@@ -257,6 +257,49 @@ class AuthMessageScaffold extends StatelessWidget {
   }
 }
 
+/// Formulario corto (Recupera tu contraseña): barra superior y el contenido
+/// con scroll, con el botón dentro del contenido, como en el mockup.
+class AuthPageScaffold extends StatelessWidget {
+  const AuthPageScaffold({
+    super.key,
+    required this.onBack,
+    required this.topBar,
+    required this.children,
+  });
+
+  /// Lo que hace el botón atrás de Android (ver [_SystemBack]).
+  final VoidCallback? onBack;
+  final Widget topBar;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SystemBack(
+      onBack: onBack,
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              _Centered(child: topBar),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+                  child: _Centered(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: children,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Las pantallas de auth se abren con `go`, así que la pila tiene una sola
 /// página: sin esto, el botón atrás de Android cerraría la app. Hace lo mismo
 /// que la flecha de la pantalla; con [onBack] null (enviando) no hace nada.
@@ -280,21 +323,25 @@ class _SystemBack extends StatelessWidget {
 
 /// Cuadro del ícono de los avisos (correo, candado). Es decoración.
 class IconTile extends StatelessWidget {
-  const IconTile({super.key, required this.icon});
+  const IconTile({super.key, required this.icon, this.size = 80});
 
   final IconData icon;
 
+  /// 80 px en los avisos; 64 px en Recupera tu contraseña.
+  final double size;
+
   @override
   Widget build(BuildContext context) {
+    // Mismas proporciones que el cuadro de 80 px del mockup.
     return ExcludeSemantics(
       child: Container(
-        width: 80,
-        height: 80,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           color: AppColors.iconTile,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(size * 22 / 80),
         ),
-        child: Icon(icon, size: 38, color: AppColors.primary),
+        child: Icon(icon, size: size * 38 / 80, color: AppColors.primary),
       ),
     );
   }

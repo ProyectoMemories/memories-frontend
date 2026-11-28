@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../view_models/auth/session_notifier.dart';
 import 'auth/check_email_view.dart';
+import 'auth/forgot_password_view.dart';
 import 'auth/login_view.dart';
 import 'auth/profile_view.dart';
 import 'auth/register_access_view.dart';
@@ -24,12 +25,13 @@ abstract final class AppRoutes {
   static const registerUnderage = '/register/underage';
   static const checkEmail = '/check-email';
   static const verifyEmail = '/verify-email';
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
   static const home = '/home';
   static const profile = '/profile';
 }
 
-/// Rutas que se ven sin sesión. Incluye las que llegan en F7 para que la
-/// regla no cambie al agregarlas. Con sesión llevan a Inicio, salvo las de
+/// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
 /// [_linkPaths].
 const _authPaths = {
   AppRoutes.login,
@@ -38,8 +40,8 @@ const _authPaths = {
   AppRoutes.registerUnderage,
   AppRoutes.checkEmail,
   AppRoutes.verifyEmail,
-  '/forgot-password',
-  '/reset-password',
+  AppRoutes.forgotPassword,
+  AppRoutes.resetPassword,
 };
 
 /// Las abre el enlace de un correo: se ven con o sin sesión, para que el
@@ -142,6 +144,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.verifyEmail,
         builder: (context, state) =>
             VerifyEmailView(token: state.uri.queryParameters['token']),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordView(),
       ),
       GoRoute(
         path: AppRoutes.home,

@@ -15,8 +15,6 @@ import '../widgets/app_toast.dart';
 import '../widgets/form_error_text.dart';
 
 /// Iniciar sesión (HU-01), pantalla "Iniciar sesión" del mockup.
-///
-/// "¿Olvidaste tu contraseña?" llega en F7, con su pantalla (tasks.md).
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
@@ -114,14 +112,23 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       errorText: state.passwordError,
                       enabled: !state.isSubmitting,
                     ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: state.isSubmitting
+                            ? null
+                            : () => context.go(AppRoutes.forgotPassword),
+                        child: const Text('¿Olvidaste tu contraseña?'),
+                      ),
+                    ),
                     if (state.errorMessage case final message?) ...[
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 4),
                       FormErrorText(
                         message,
                         announcement: state.errorAnnouncement,
                       ),
                     ],
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 14),
                     // Siempre responde: si falta algo, el campo lo dice.
                     PrimaryButton(
                       label: 'Entrar',

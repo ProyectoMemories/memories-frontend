@@ -60,9 +60,9 @@ decisiones de `design.md` §2.
 
 ## F7 · Contraseñas (`feat/auth-password`)
 
-- [ ] Enlace "¿Olvidaste tu contraseña?" en Iniciar sesión (F5 no lo
+- [x] Enlace "¿Olvidaste tu contraseña?" en Iniciar sesión (F5 no lo
       muestra porque la pantalla no existía) · widget test
-- [ ] Recuperar contraseña y aviso de enlace enviado · tests
+- [x] Recuperar contraseña y aviso de enlace enviado · tests
 - [ ] `/reset-password?token=` (no coinciden, vencido, listo) · tests
 - [ ] Fila "Cambiar contraseña" en Perfil (F5 no la muestra porque la
       pantalla no existía) y la pantalla (actual incorrecta, listo) · tests

@@ -35,7 +35,15 @@ class _LoginRecorder extends FakeAuthRepository {
 void main() {
   late _LoginRecorder repository;
 
-  Future<void> pumpLogin(WidgetTester tester) async {
+  /// Por defecto, una pantalla de teléfono como el mockup (390 × 844).
+  Future<void> pumpLogin(
+    WidgetTester tester, {
+    Size screen = const Size(390, 844),
+  }) async {
+    tester.view
+      ..physicalSize = screen
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -158,11 +166,7 @@ void main() {
   });
 
   testWidgets('cabe en un teléfono chico sin desbordarse', (tester) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await pumpLogin(tester);
+    await pumpLogin(tester, screen: const Size(320, 568));
 
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(enterButton());
@@ -172,11 +176,7 @@ void main() {
   testWidgets('en pantallas anchas va en una columna de 420 px', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await pumpLogin(tester);
+    await pumpLogin(tester, screen: const Size(1280, 900));
 
     expect(tester.getSize(enterButton()).width, lessThanOrEqualTo(420));
   });
