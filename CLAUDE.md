@@ -82,6 +82,8 @@ flutter pub get                         # dependencias
 dart format .                           # formato (el CI usa --set-exit-if-changed)
 flutter analyze                         # análisis estático
 flutter test                            # pruebas
+# Recorrido completo contra el Docker del backend (emulador abierto)
+flutter test integration_test -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8001
 ```
 
 ```bash
@@ -132,6 +134,7 @@ packages/
 ├── generate_memories_api.ps1 regenera el cliente desde el OpenAPI
 └── memories_api/             cliente generado (D79): no se edita a mano
 test/                         espejo de lib/
+integration_test/             recorrido completo contra el backend local (D48)
 ```
 - No crees carpetas ni archivos de primer nivel sin preguntar.
 - Nunca subas `.env`, `CLAUDE.local.md` ni `.claude/settings.local.json`.

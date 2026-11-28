@@ -66,5 +66,6 @@ decisiones de `design.md` §2.
 - [x] `/reset-password?token=` (no coinciden, vencido, listo) · tests
 - [x] Fila "Cambiar contraseña" en Perfil (F5 no la muestra porque la
       pantalla no existía) y la pantalla (actual incorrecta, listo) · tests
-- [ ] `integration_test` del recorrido completo contra el backend local
+- [x] `integration_test` del recorrido completo contra el backend local
+      (emulador; en Chrome falta `chromedriver`)
 - [ ] Prueba manual de todo auth en Chrome y en el emulador (D78)

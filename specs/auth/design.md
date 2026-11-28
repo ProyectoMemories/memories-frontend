@@ -242,5 +242,7 @@ Registro:
 - ViewModels: `ProviderContainer` con un doble de `AuthRepository`, sin servidor.
 - Repositorio e interceptor: dio con un adaptador falso; caso de dos 401 a la vez.
 - Widget tests: login, registro (dos pasos y menor de 14), nueva contraseña.
-- `integration_test` del recorrido completo contra el backend local, en Chrome
-  (puerto 3000) y en el emulador.
+- `integration_test` del recorrido completo contra el backend local
+  (`integration_test/`, aprobada por el equipo el 2026-11-28). Corre en el
+  emulador y lee el enlace de verificación de Mailpit; en Chrome necesita
+  `chromedriver` (**[PENDIENTE]**).
