@@ -6,12 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/auth_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
+import 'package:memories/view_models/auth/login_notice.dart';
 import 'package:memories/views/auth/login_view.dart';
 import 'package:memories/views/theme/app_theme.dart';
 
 import '../../repositories/fake_http_adapter.dart';
 import '../../view_models/auth/session_notifier_test.dart'
     show FakeAuthRepository;
+
+/// Aviso ya pedido antes de abrir Iniciar sesión.
+class _PresetNotice extends LoginNotice {
+  @override
+  String? build() => passwordChangedNotice;
+}
 
 /// Repositorio falso que anota con qué datos se intentó entrar.
 class _LoginRecorder extends FakeAuthRepository {
@@ -172,5 +179,26 @@ void main() {
     await pumpLogin(tester);
 
     expect(tester.getSize(enterButton()).width, lessThanOrEqualTo(420));
+  });
+
+  testWidgets('muestra el aviso pendiente una sola vez', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repository),
+        tokenStoreProvider.overrideWithValue(InMemoryTokenStore()),
+        loginNoticeProvider.overrideWith(_PresetNotice.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(theme: buildAppTheme(), home: const LoginView()),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Contraseña cambiada. Inicia sesión.'), findsOneWidget);
+    expect(container.read(loginNoticeProvider), isNull);
   });
 }

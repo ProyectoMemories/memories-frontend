@@ -204,8 +204,7 @@ Registro:
 - **Rutas web sin `#`:** al desplegar, el servidor tendrá que devolver
   `index.html` en cualquier ruta (por ejemplo `/verify-email`). Se resuelve con
   la decisión de despliegue, que sigue **[PENDIENTE]**.
-- **Enlaces del correo con sesión abierta** (decidido por el equipo el
-  2026-11-27; falta registrarlo en el 01):
+- **Enlaces del correo con sesión abierta** (**[DECIDIDO]**, D80):
   - `/verify-email` se abre con o sin sesión y verifica sin cerrar la sesión
     abierta, aunque el enlace sea de otra cuenta (el token prueba que quien lo
     abre recibió ese correo). Con sesión, el botón es "Ir a Inicio". Así el
@@ -213,8 +212,8 @@ Registro:
     el mismo navegador. Verificar dos veces no cambia nada en la API.
   - `/reset-password` con sesión se abre igual (F7): primero cierra la sesión
     actual y luego muestra el formulario, para que el enlace no se pierda.
-- **Fecha de nacimiento que no se cambia** (**[PROPUESTA]** de RN para el
-  05, la decide el equipo): después del registro la persona no puede cambiar
+- **Fecha de nacimiento que no se cambia** (aprobada por el equipo; se
+  registra en el 05 como RN-71, D81): después del registro la persona no puede cambiar
   su fecha de nacimiento (una corrección por soporte queda fuera del MVP;
   RN-02 no le da eso al superusuario). Si se pudiera cambiar,
   bastaría con mentir para saltarse la edad mínima (RN-08). El registro ya lo

@@ -82,6 +82,47 @@ class AuthRepository {
     ),
   );
 
+  /// Pide el enlace para crear una contraseña nueva. La API responde igual
+  /// exista o no la cuenta (D73, D74).
+  Future<void> forgotPassword(String email) => _call(
+    () => _api.forgotPasswordApiV1AuthPasswordForgotPost(
+      forgotPasswordRequest: ForgotPasswordRequest((b) => b..email = email),
+    ),
+  );
+
+  /// Guarda la contraseña nueva con el token del enlace del correo. La API
+  /// revoca todas las sesiones de la cuenta (D73).
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) => _call(
+    () => _api.resetPasswordApiV1AuthPasswordResetPost(
+      resetPasswordRequest: ResetPasswordRequest(
+        (b) => b
+          ..token = token
+          ..newPassword = newPassword,
+      ),
+    ),
+  );
+
+  /// Cambia la contraseña con la sesión iniciada. La API revoca todas las
+  /// sesiones, también esta (D73), así que los tokens locales se borran.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _call(
+      () => _api.changePasswordApiV1AuthPasswordChangePost(
+        changePasswordRequest: ChangePasswordRequest(
+          (b) => b
+            ..currentPassword = currentPassword
+            ..newPassword = newPassword,
+        ),
+      ),
+    );
+    await _tokenStore.clear();
+  }
+
   /// Pide un token de acceso nuevo; la API rota también el de renovación.
   /// Si ya hay una renovación en curso, espera esa en vez de pedir otra.
   Future<SessionTokens> refresh() => _refreshGate.run(_refreshNow);

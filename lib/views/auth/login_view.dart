@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../view_models/auth/login_notice.dart';
 import '../../view_models/auth/login_view_model.dart';
 import '../app_router.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_password_field.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/app_toast.dart';
 import '../widgets/form_error_text.dart';
 
 /// Iniciar sesión (HU-01), pantalla "Iniciar sesión" del mockup.
@@ -25,6 +27,18 @@ class LoginView extends ConsumerStatefulWidget {
 class _LoginViewState extends ConsumerState<LoginView> {
   final _identifier = TextEditingController();
   final _password = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // "Contraseña cambiada. Inicia sesión." al volver de cambiarla (HU-04,
+    // HU-05). Después del primer frame: el aviso necesita el Scaffold.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final notice = ref.read(loginNoticeProvider.notifier).take();
+      if (notice != null) showAppToast(context, notice);
+    });
+  }
 
   @override
   void dispose() {

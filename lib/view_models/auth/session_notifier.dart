@@ -37,6 +37,19 @@ class SessionNotifier extends Notifier<SessionStatus> {
     }
   }
 
+  /// Cambia la contraseña (HU-05). La API cierra todas las sesiones,
+  /// también esta (D73): la app queda sin sesión y vuelve a Iniciar sesión.
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await _repository.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+    _set(SessionStatus.signedOut);
+  }
+
   /// La renovación falló porque la sesión ya no vale (la llama el
   /// interceptor). Los tokens ya están borrados.
   void sessionExpired() => _set(SessionStatus.signedOut);
