@@ -71,8 +71,9 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
     }
 
     final enabled = !state.isSaving && !state.isClosingSession;
-    // Mientras se guarda no se puede volver: no se sabría si cambió.
-    final goBack = state.isSaving ? null : goToLogin;
+    // Mientras se guarda no se puede volver: no se sabría si cambió. Mientras
+    // se cierra la sesión tampoco: el login, con sesión, llevaría a Inicio.
+    final goBack = enabled ? goToLogin : null;
     return AuthFormScaffold(
       onBack: goBack,
       topBar: AuthTopBar(title: 'Nueva contraseña', onBack: goBack),

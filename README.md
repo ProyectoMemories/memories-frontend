@@ -51,9 +51,11 @@ flutter test                          # pruebas
 ```
 
 **Recorrido completo** (registro → verificación → login → cambiar contraseña
-→ salir) contra el backend local, en el emulador. Crea una cuenta nueva
+→ salir → recuperar la contraseña con el enlace del correo) contra el backend
+local, en el emulador. Crea una cuenta nueva
 `it.<número>@ejemplo.pe` en cada corrida y lee el enlace de verificación de
-Mailpit. No toca la sesión que tengas guardada en el emulador.
+Mailpit. No toca la sesión que tengas guardada en el emulador. Las cuentas
+de prueba quedan en tu base local (no se borran solas).
 
 ```powershell
 # Backend levantado (docker compose up -d en memories-backend) y emulador abierto

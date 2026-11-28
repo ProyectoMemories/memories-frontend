@@ -53,6 +53,8 @@ class ChangePasswordViewModel extends Notifier<ChangePasswordState> {
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
+      // La sesión ya pasó a "sin sesión", pero el router recién lleva al
+      // login en el próximo cuadro: el aviso llega antes de que lo lea.
       notice.show(passwordChangedNotice);
       return true;
     } on ApiError catch (error) {

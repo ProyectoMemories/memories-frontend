@@ -1,12 +1,13 @@
 // Recorrido completo de auth contra el backend local (specs/auth, design §1):
-// registro → verificación → login → cambiar contraseña → logout.
+// registro → verificación → login → cambiar contraseña → logout → recuperar
+// la contraseña con el enlace del correo.
 //
 // Corre en el emulador con el Docker del backend levantado (README):
 //   flutter test integration_test -d emulator-5554 \
 //     --dart-define=API_BASE_URL=http://10.0.2.2:8001
 //
-// Crea una cuenta nueva en cada corrida, con una contraseña de prueba que
-// solo existe aquí. El enlace de verificación se lee de Mailpit.
+// Crea una cuenta nueva en cada corrida, con contraseñas de prueba que solo
+// existen aquí. Los enlaces de los correos se leen de Mailpit.
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,8 +47,9 @@ void main() {
   final email = 'it.$suffix@ejemplo.pe';
   const firstPassword = 'Recorrido-de-prueba-1';
   const secondPassword = 'Recorrido-de-prueba-2';
+  const thirdPassword = 'Recorrido-de-prueba-3';
 
-  testWidgets('registro → verificación → login → cambiar contraseña → salir', (
+  testWidgets('registro, verificación, login, contraseñas y salir', (
     tester,
   ) async {
     final container = ProviderContainer(
@@ -77,7 +79,7 @@ void main() {
 
     // Verificación con el enlace que llegó a Mailpit. En Android el enlace
     // del correo todavía no abre la app (D65): se abre su ruta.
-    final token = await _verificationToken(email);
+    final token = await _linkToken(email, 'verify-email');
     container.read(routerProvider).go('/verify-email?token=$token');
     await _waitFor(tester, find.text('Correo verificado'));
     await _tap(tester, find.text('Iniciar sesión'));
@@ -109,6 +111,21 @@ void main() {
     await _tap(tester, find.text('Perfil'));
     await _tap(tester, find.text('Cerrar sesión'));
     await _waitFor(tester, find.text('Entrar'));
+
+    // Recuperar la contraseña con el enlace del correo (HU-04).
+    await _tap(tester, find.text('¿Olvidaste tu contraseña?'));
+    await tester.enterText(_field('Correo'), email);
+    await _tap(tester, find.text('Enviar enlace'));
+    await _waitFor(tester, find.text('Te enviamos el enlace'));
+    final resetToken = await _linkToken(email, 'reset-password');
+    container.read(routerProvider).go('/reset-password?token=$resetToken');
+    await _waitFor(tester, find.text('Crea una contraseña nueva'));
+    await tester.enterText(_field('Contraseña nueva'), thirdPassword);
+    await tester.enterText(_field('Repítela'), thirdPassword);
+    await _tap(tester, find.text('Guardar contraseña'));
+    await _waitFor(tester, find.text('Contraseña cambiada. Inicia sesión.'));
+    await _logIn(tester, username, thirdPassword);
+    await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
   });
 }
 
@@ -161,27 +178,29 @@ Future<void> _waitFor(
   throw TestFailure('No apareció a tiempo: $finder');
 }
 
-/// Token del último correo de verificación que recibió [email] en Mailpit.
-/// El correo sale en segundo plano (D74): se espera unos segundos.
-Future<String> _verificationToken(String email) async {
+/// Token del correo más reciente de [email] en Mailpit con un enlace a
+/// [path] (`verify-email` o `reset-password`). Los correos salen en segundo
+/// plano (D74): se espera unos segundos.
+Future<String> _linkToken(String email, String path) async {
   final dio = Dio(BaseOptions(baseUrl: _mailpitUrl));
   addTearDown(dio.close);
+  final link = RegExp('$path\\?token=([^\\s]+)');
   for (var attempt = 0; attempt < 20; attempt++) {
     final search = await dio.get<Map<String, dynamic>>(
       '/api/v1/search',
       queryParameters: {'query': 'to:"$email"'},
     );
+    // Mailpit los devuelve del más nuevo al más viejo.
     final messages = search.data?['messages'] as List<dynamic>? ?? const [];
-    if (messages.isNotEmpty) {
-      final id = (messages.first as Map<String, dynamic>)['ID'] as String;
+    for (final summary in messages.cast<Map<String, dynamic>>()) {
       final message = await dio.get<Map<String, dynamic>>(
-        '/api/v1/message/$id',
+        '/api/v1/message/${summary['ID']}',
       );
       final text = message.data?['Text'] as String? ?? '';
-      final match = RegExp(r'verify-email\?token=([^\s]+)').firstMatch(text);
+      final match = link.firstMatch(text);
       if (match != null) return match.group(1)!;
     }
     await Future<void>.delayed(const Duration(milliseconds: 500));
   }
-  throw TestFailure('No llegó el correo de verificación a $email');
+  throw TestFailure('No llegó el correo con $path a $email');
 }

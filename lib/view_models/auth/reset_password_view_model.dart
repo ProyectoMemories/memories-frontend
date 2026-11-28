@@ -62,6 +62,12 @@ class ResetPasswordViewModel extends Notifier<ResetPasswordState> {
     } on ApiError {
       // Sin conexión los tokens locales ya se borraron y la sesión quedó
       // cerrada en el dispositivo; la del servidor la cierra el cambio.
+    } catch (error, stackTrace) {
+      reportUnexpected(
+        error,
+        stackTrace,
+        'al cerrar la sesión antes de la contraseña nueva',
+      );
     } finally {
       _set(const ResetPasswordState());
     }
