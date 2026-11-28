@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:memories/repositories/api_error.dart';
 import 'package:memories/view_models/auth/session_notifier.dart';
 import 'package:memories/views/app_router.dart';
 
 import '../../view_models/users/users_fakes.dart' show luis;
 import '../signed_in_app.dart';
+import '../signed_out_app.dart' show textFieldLabeled;
 
 void main() {
   testWidgets('Perfil muestra quién soy y Cerrar sesión', (tester) async {
@@ -55,5 +57,74 @@ void main() {
     expect(app.logouts, 1);
     expect(app.location, AppRoutes.login);
     expect(find.text('Entrar'), findsOneWidget);
+  });
+
+  group('Cambiar contraseña', () {
+    Future<SignedInApp> openChangePassword(WidgetTester tester) async {
+      final app = await SignedInApp.pump(tester);
+      await tester.tap(find.text('Perfil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cambiar contraseña'));
+      await tester.pumpAndSettle();
+      return app;
+    }
+
+    testWidgets('la fila de Perfil abre la pantalla', (tester) async {
+      final app = await openChangePassword(tester);
+
+      expect(app.location, AppRoutes.changePassword);
+      expect(find.text('Cambia tu contraseña'), findsOneWidget);
+      expect(textFieldLabeled('Contraseña actual'), findsOneWidget);
+    });
+
+    testWidgets('al cambiarla vuelve al login con el aviso', (tester) async {
+      final app = await openChangePassword(tester);
+      final changes = <(String, String)>[];
+      app.repository.onChangePassword = (current, password) async =>
+          changes.add((current, password));
+
+      await tester.enterText(textFieldLabeled('Contraseña actual'), 'actual-1');
+      await tester.enterText(
+        textFieldLabeled('Contraseña nueva'),
+        'nueva-clave-1',
+      );
+      await tester.enterText(textFieldLabeled('Repítela'), 'nueva-clave-1');
+      await tester.ensureVisible(find.text('Guardar contraseña'));
+      await tester.tap(find.text('Guardar contraseña'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(changes, [('actual-1', 'nueva-clave-1')]);
+      expect(app.location, AppRoutes.login);
+      expect(find.text('Contraseña cambiada. Inicia sesión.'), findsOneWidget);
+    });
+
+    testWidgets('con la actual incorrecta lo dice en su campo', (tester) async {
+      final app = await openChangePassword(tester);
+      app.repository.onChangePassword = (_, _) async =>
+          throw const ApiError(ApiErrorCode.currentPasswordIncorrect);
+
+      await tester.enterText(textFieldLabeled('Contraseña actual'), 'otra');
+      await tester.enterText(
+        textFieldLabeled('Contraseña nueva'),
+        'nueva-clave-1',
+      );
+      await tester.enterText(textFieldLabeled('Repítela'), 'nueva-clave-1');
+      await tester.ensureVisible(find.text('Guardar contraseña'));
+      await tester.tap(find.text('Guardar contraseña'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('La contraseña actual no es correcta.'), findsOneWidget);
+      expect(app.location, AppRoutes.changePassword);
+    });
+
+    testWidgets('el botón atrás de Android vuelve a Perfil', (tester) async {
+      final app = await openChangePassword(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(app.location, AppRoutes.profile);
+    });
   });
 }

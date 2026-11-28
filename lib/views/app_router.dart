@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../view_models/auth/session_notifier.dart';
+import 'auth/change_password_view.dart';
 import 'auth/check_email_view.dart';
 import 'auth/forgot_password_view.dart';
 import 'auth/login_view.dart';
@@ -30,6 +31,7 @@ abstract final class AppRoutes {
   static const resetPassword = '/reset-password';
   static const home = '/home';
   static const profile = '/profile';
+  static const changePassword = '/profile/password';
 }
 
 /// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
@@ -162,6 +164,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.profile,
         builder: (context, state) => const ProfileView(),
+        routes: [
+          GoRoute(
+            path: 'password',
+            builder: (context, state) => const ChangePasswordView(),
+          ),
+        ],
       ),
     ],
   );

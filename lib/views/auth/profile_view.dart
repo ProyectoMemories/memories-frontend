@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../view_models/auth/profile_view_model.dart';
+import '../app_router.dart';
 import '../home_view.dart';
 import '../theme/app_colors.dart';
 import '../users/profile_header.dart';
 import '../widgets/app_bottom_bar.dart';
 
-/// Perfil provisional (HU-07): la cabecera de `users` y Cerrar sesión.
-/// "Cambiar contraseña" llega con su pantalla en F7.
+/// Perfil provisional (HU-07): la cabecera de `users`, Cambiar contraseña y
+/// Cerrar sesión. Las demás filas del mockup llegan con sus pantallas.
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
 
@@ -32,6 +34,16 @@ class ProfileView extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   const ProfileHeader(),
+                  const SizedBox(height: 14),
+                  // En el mockup también lleva "Editar perfil" y
+                  // "Administración", que llegan después.
+                  _Card(
+                    child: _ProfileRow(
+                      icon: Icons.lock_outline,
+                      label: 'Cambiar contraseña',
+                      onTap: () => context.go(AppRoutes.changePassword),
+                    ),
+                  ),
                   const SizedBox(height: 14),
                   _Card(
                     child: _ProfileRow(
