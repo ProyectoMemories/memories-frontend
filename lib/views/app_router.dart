@@ -9,6 +9,7 @@ import 'auth/login_view.dart';
 import 'auth/profile_view.dart';
 import 'auth/register_access_view.dart';
 import 'auth/register_view.dart';
+import 'auth/reset_password_view.dart';
 import 'auth/splash_view.dart';
 import 'auth/underage_view.dart';
 import 'auth/verify_email_view.dart';
@@ -45,9 +46,9 @@ const _authPaths = {
 };
 
 /// Las abre el enlace de un correo: se ven con o sin sesión, para que el
-/// enlace nunca se pierda (design §7). Verificar no toca la sesión abierta,
-/// aunque el enlace sea de otra cuenta.
-const _linkPaths = {AppRoutes.verifyEmail};
+/// enlace nunca se pierda (D80). Verificar no toca la sesión abierta, aunque
+/// el enlace sea de otra cuenta; la contraseña nueva primero la cierra.
+const _linkPaths = {AppRoutes.verifyEmail, AppRoutes.resetPassword};
 
 bool _isAuthPath(String path) => _authPaths.contains(path);
 
@@ -148,6 +149,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordView(),
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) =>
+            ResetPasswordView(token: state.uri.queryParameters['token']),
       ),
       GoRoute(
         path: AppRoutes.home,

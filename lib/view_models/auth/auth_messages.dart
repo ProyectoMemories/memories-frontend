@@ -16,6 +16,15 @@ abstract final class AuthMessages {
     return 'Demasiados intentos. Prueba en $seconds $unit.';
   }
 
+  /// Error de la API sobre la contraseña nueva, para mostrarlo en su campo
+  /// (D62-B). null si el error no es de ese campo.
+  static String? newPasswordField(ApiError error) => switch (error.code) {
+    ApiErrorCode.passwordLength => 'Usa de 8 a 64 caracteres.',
+    ApiErrorCode.passwordTooCommon =>
+      'Es una contraseña muy común; elige otra.',
+    _ => null,
+  };
+
   /// Lo que se dice cuando el error no tiene un lugar propio en la pantalla.
   static String general(ApiError error) => switch (error.code) {
     ApiErrorCode.tooManyRequests => tooManyRequests(error.retryAfter),
