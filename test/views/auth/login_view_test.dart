@@ -6,12 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/auth_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
+import 'package:memories/view_models/auth/login_notice.dart';
 import 'package:memories/views/auth/login_view.dart';
 import 'package:memories/views/theme/app_theme.dart';
 
 import '../../repositories/fake_http_adapter.dart';
 import '../../view_models/auth/session_notifier_test.dart'
     show FakeAuthRepository;
+
+/// Aviso ya pedido antes de abrir Iniciar sesión.
+class _PresetNotice extends LoginNotice {
+  @override
+  String? build() => passwordChangedNotice;
+}
 
 /// Repositorio falso que anota con qué datos se intentó entrar.
 class _LoginRecorder extends FakeAuthRepository {
@@ -28,7 +35,15 @@ class _LoginRecorder extends FakeAuthRepository {
 void main() {
   late _LoginRecorder repository;
 
-  Future<void> pumpLogin(WidgetTester tester) async {
+  /// Por defecto, una pantalla de teléfono como el mockup (390 × 844).
+  Future<void> pumpLogin(
+    WidgetTester tester, {
+    Size screen = const Size(390, 844),
+  }) async {
+    tester.view
+      ..physicalSize = screen
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -151,11 +166,7 @@ void main() {
   });
 
   testWidgets('cabe en un teléfono chico sin desbordarse', (tester) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await pumpLogin(tester);
+    await pumpLogin(tester, screen: const Size(320, 568));
 
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(enterButton());
@@ -165,12 +176,29 @@ void main() {
   testWidgets('en pantallas anchas va en una columna de 420 px', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    await pumpLogin(tester);
+    await pumpLogin(tester, screen: const Size(1280, 900));
 
     expect(tester.getSize(enterButton()).width, lessThanOrEqualTo(420));
+  });
+
+  testWidgets('muestra el aviso pendiente una sola vez', (tester) async {
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repository),
+        tokenStoreProvider.overrideWithValue(InMemoryTokenStore()),
+        loginNoticeProvider.overrideWith(_PresetNotice.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(theme: buildAppTheme(), home: const LoginView()),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Contraseña cambiada. Inicia sesión.'), findsOneWidget);
+    expect(container.read(loginNoticeProvider), isNull);
   });
 }

@@ -64,6 +64,19 @@ void main() {
       expect(go(SessionStatus.signedOut, fromLink), '/verify-email?token=abc');
     });
 
+    test('el enlace de contraseña nueva se abre con o sin sesión (D80)', () {
+      expect(go(SessionStatus.signedIn, '/reset-password?token=abc'), isNull);
+      expect(go(SessionStatus.signedOut, '/reset-password?token=abc'), isNull);
+      const fromLink = '/?from=%2Freset-password%3Ftoken%3Dabc';
+      expect(go(SessionStatus.signedIn, fromLink), '/reset-password?token=abc');
+      expect(
+        go(SessionStatus.signedOut, fromLink),
+        '/reset-password?token=abc',
+      );
+      // Recupera tu contraseña sigue siendo solo sin sesión.
+      expect(go(SessionStatus.signedIn, '/forgot-password'), AppRoutes.home);
+    });
+
     test('un destino que apunta a la carga se ignora (sin bucles)', () {
       expect(
         go(SessionStatus.signedIn, '/?from=%2F%3Ffrom%3D%252Fprofile'),

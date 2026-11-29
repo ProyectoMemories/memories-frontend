@@ -50,6 +50,20 @@ flutter analyze                       # análisis estático
 flutter test                          # pruebas
 ```
 
+**Recorrido completo** (registro → verificación → login → cambiar contraseña
+→ salir → recuperar la contraseña con el enlace del correo) contra el backend
+local, en el emulador. Crea una cuenta nueva
+`it.<número>@ejemplo.pe` en cada corrida y lee el enlace de verificación de
+Mailpit. No toca la sesión que tengas guardada en el emulador. Las cuentas
+de prueba quedan en tu base local (no se borran solas).
+
+```powershell
+# Backend levantado (docker compose up -d en memories-backend) y emulador abierto
+flutter test integration_test -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8001
+```
+
+En Chrome todavía no corre: necesita `chromedriver`, que no está instalado.
+
 ## Probar auth contra el backend local
 
 **1. Levanta el backend** (`docker compose up -d` en `memories-backend`) y la
@@ -86,6 +100,20 @@ de Android desde el correo sigue pendiente (D65).
 | Perfil → Cerrar sesión | Vuelves a Iniciar sesión |
 | Después de salir, recargas o reabres | Sigues en Iniciar sesión |
 | Pones una contraseña incorrecta seis veces seguidas | "Demasiados intentos. Prueba en N segundos.", y N baja cada segundo |
+
+**4. Revisa las contraseñas, en Chrome y en el emulador** (el correo llega a
+Mailpit, http://localhost:8025):
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Iniciar sesión → "¿Olvidaste tu contraseña?" → tu correo → Enviar enlace | "Te enviamos el enlace" (sale igual con un correo que no existe) |
+| Abres el enlace del correo en Chrome de la PC | "Crea una contraseña nueva" |
+| Pones dos contraseñas distintas y Guardar contraseña | "Las contraseñas no coinciden." |
+| Pones la misma dos veces y Guardar contraseña | Vuelves a Iniciar sesión con "Contraseña cambiada. Inicia sesión."; entras con la nueva |
+| Abres otra vez el mismo enlace y guardas | "El enlace venció" con "Pedir otro enlace" |
+| Con la sesión iniciada en Chrome, abres un enlace nuevo de contraseña | Se cierra la sesión y ves "Crea una contraseña nueva" |
+| Perfil → Cambiar contraseña con la actual incorrecta | "La contraseña actual no es correcta." |
+| Perfil → Cambiar contraseña con la actual correcta | Vuelves a Iniciar sesión con el aviso; la otra plataforma (Chrome o emulador) también pierde la sesión |
 
 ## Cliente de la API
 

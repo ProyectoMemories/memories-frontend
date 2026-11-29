@@ -53,6 +53,14 @@ abstract final class AuthValidators {
     return null;
   }
 
+  /// "Confirma la contraseña nueva" en Nueva contraseña y Cambiar
+  /// contraseña (HU-04, HU-05).
+  static String? repeatedPassword(String password, String repeated) {
+    if (repeated.isEmpty) return 'Confirma la contraseña nueva.';
+    if (repeated != password) return 'Las contraseñas no coinciden.';
+    return null;
+  }
+
   /// Edad cumplida en [today], como `age_on` de la API.
   static int ageOn(DateTime birthDate, DateTime today) {
     final hadBirthday =

@@ -17,6 +17,15 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> Function(Registration) onRegister = (_) async {};
   Future<void> Function(String) onVerifyEmail = (_) async {};
   Future<void> Function(String) onResendVerification = (_) async {};
+  Future<void> Function(String) onForgotPassword = (_) async {};
+  Future<void> Function(String token, String newPassword) onResetPassword = (
+    _,
+    _,
+  ) async {};
+  Future<void> Function(String current, String newPassword) onChangePassword = (
+    _,
+    _,
+  ) async {};
   int refreshCalls = 0;
 
   @override
@@ -40,6 +49,21 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> resendVerification(String email) => onResendVerification(email);
+
+  @override
+  Future<void> forgotPassword(String email) => onForgotPassword(email);
+
+  @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) => onResetPassword(token, newPassword);
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) => onChangePassword(currentPassword, newPassword);
 }
 
 /// TokenStore cuyo `read` falla, como un Keystore dañado.
@@ -165,5 +189,33 @@ void main() {
     container.read(sessionProvider.notifier).sessionExpired();
 
     expect(container.read(sessionProvider), SessionStatus.signedOut);
+  });
+
+  test('changePassword correcto deja sin sesión (D73)', () async {
+    store.tokens = const SessionTokens(accessToken: 'acceso');
+    final container = buildContainer();
+    await restoredStatus(container);
+
+    await container
+        .read(sessionProvider.notifier)
+        .changePassword(currentPassword: 'actual-1', newPassword: 'nueva-1234');
+
+    expect(container.read(sessionProvider), SessionStatus.signedOut);
+  });
+
+  test('changePassword con error sigue con sesión', () async {
+    store.tokens = const SessionTokens(accessToken: 'acceso');
+    repository.onChangePassword = (_, _) async =>
+        throw const ApiError(ApiErrorCode.currentPasswordIncorrect);
+    final container = buildContainer();
+    await restoredStatus(container);
+
+    await expectLater(
+      container
+          .read(sessionProvider.notifier)
+          .changePassword(currentPassword: 'otra', newPassword: 'nueva-1234'),
+      throwsA(isA<ApiError>()),
+    );
+    expect(container.read(sessionProvider), SessionStatus.signedIn);
   });
 }

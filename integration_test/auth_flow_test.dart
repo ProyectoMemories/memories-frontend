@@ -1,0 +1,240 @@
+// Recorrido completo de auth contra el backend local (specs/auth, design §1):
+// registro → verificación → login → cambiar contraseña → logout → recuperar
+// la contraseña con el enlace del correo.
+//
+// Corre en el emulador con el Docker del backend levantado (README):
+//   flutter test integration_test -d emulator-5554 \
+//     --dart-define=API_BASE_URL=http://10.0.2.2:8001
+//
+// Crea una cuenta nueva en cada corrida, con contraseñas de prueba que solo
+// existen aquí. Los enlaces de los correos se leen de Mailpit.
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:memories/main.dart';
+import 'package:memories/repositories/session/token_store.dart';
+import 'package:memories/views/app_router.dart';
+import 'package:memories/views/widgets/app_text_field.dart';
+
+/// Mailpit visto desde el emulador (en la PC es http://localhost:8025).
+const _mailpitUrl = String.fromEnvironment(
+  'MAILPIT_URL',
+  defaultValue: 'http://10.0.2.2:8025',
+);
+
+/// Los dos tokens en memoria: el test no toca la sesión que la persona
+/// tenga guardada en el Keystore del emulador.
+class _InMemoryTokenStore implements TokenStore {
+  SessionTokens? _tokens;
+
+  @override
+  Future<SessionTokens?> read() async => _tokens;
+
+  @override
+  Future<void> save(SessionTokens tokens) async => _tokens = tokens;
+
+  @override
+  Future<void> clear() async => _tokens = null;
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  final suffix = DateTime.now().millisecondsSinceEpoch.toString();
+  final username = 'it.$suffix';
+  final email = 'it.$suffix@ejemplo.pe';
+  const firstPassword = 'Recorrido-de-prueba-1';
+  const secondPassword = 'Recorrido-de-prueba-2';
+  const thirdPassword = 'Recorrido-de-prueba-3';
+
+  testWidgets('registro, verificación, login, contraseñas y salir', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [tokenStoreProvider.overrideWithValue(_InMemoryTokenStore())],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MemoriesApp(),
+      ),
+    );
+    await _waitFor(tester, find.text('Entrar'));
+
+    // Registro en dos pasos.
+    await _tap(tester, find.widgetWithText(OutlinedButton, 'Crear cuenta'));
+    await tester.enterText(_field('Nombre'), 'Prueba');
+    await tester.enterText(_field('Apellido paterno'), 'Recorrido');
+    await _pickBirthDate(tester, '01/05/2000');
+    await _tap(tester, find.text('Siguiente'));
+    await tester.enterText(_field('Nombre de usuario'), username);
+    await tester.enterText(_field('Correo'), email);
+    await tester.enterText(_field('Contraseña'), firstPassword);
+    await _tap(tester, find.textContaining('Acepto la política'));
+    await _tap(tester, find.widgetWithText(FilledButton, 'Crear cuenta'));
+    await _waitFor(tester, find.text('Revisa tu correo'));
+
+    // Verificación con el enlace que llegó a Mailpit. En Android el enlace
+    // del correo todavía no abre la app (D65): se abre su ruta.
+    final token = await _linkToken(email, 'verify-email');
+    container.read(routerProvider).go('/verify-email?token=$token');
+    await _waitFor(tester, find.text('Correo verificado'));
+    await _tap(tester, find.text('Iniciar sesión'));
+
+    // Login: Inicio saluda con el nombre de la cuenta nueva.
+    await _logIn(tester, username, firstPassword);
+    await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
+
+    // Cambiar contraseña: cierra la sesión y vuelve al login con el aviso.
+    await _tap(tester, find.text('Perfil'));
+    await _waitFor(tester, find.text('@$username · $email'));
+    await _tap(tester, find.text('Cambiar contraseña'));
+    await tester.enterText(_field('Contraseña actual'), firstPassword);
+    await tester.enterText(_field('Contraseña nueva'), secondPassword);
+    await tester.enterText(
+      _field('Confirma la contraseña nueva'),
+      secondPassword,
+    );
+    await _tap(tester, find.text('Guardar contraseña'));
+    await _waitFor(tester, find.text('Contraseña cambiada. Inicia sesión.'));
+
+    // La contraseña vieja ya no sirve; la nueva sí.
+    await _logIn(tester, username, firstPassword);
+    await _waitFor(
+      tester,
+      find.text('El usuario o la contraseña no son correctos.'),
+    );
+    await _logIn(tester, username, secondPassword);
+    await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
+
+    // Cerrar sesión.
+    await _tap(tester, find.text('Perfil'));
+    await _tap(tester, find.text('Cerrar sesión'));
+    await _waitFor(tester, find.text('Entrar'));
+
+    // Recuperar la contraseña con el enlace del correo (HU-04).
+    await _tap(tester, find.text('¿Olvidaste tu contraseña?'));
+    await tester.enterText(_field('Correo'), email);
+    await _tap(tester, find.text('Enviar enlace'));
+    await _waitFor(tester, find.text('Te enviamos el enlace'));
+    // En la vida real el enlace se abre después, desde el correo: se espera a
+    // que el aviso se vaya para que no tape el botón de guardar.
+    await _waitFor(tester, find.text('Te enviamos el enlace'), gone: true);
+    final resetToken = await _linkToken(email, 'reset-password');
+    container.read(routerProvider).go('/reset-password?token=$resetToken');
+    await _waitFor(tester, find.text('Crea una contraseña nueva'));
+    await tester.enterText(_field('Contraseña nueva'), thirdPassword);
+    await tester.enterText(
+      _field('Confirma la contraseña nueva'),
+      thirdPassword,
+    );
+    await _tap(tester, find.text('Guardar contraseña'));
+    await _waitFor(tester, find.text('Contraseña cambiada. Inicia sesión.'));
+
+    // El mismo enlace ya no sirve: la pantalla se abre (la app no puede
+    // saberlo antes), pero al guardar la API lo rechaza. Antes se espera a
+    // que se vaya el aviso, que taparía el botón.
+    await _waitFor(
+      tester,
+      find.text('Contraseña cambiada. Inicia sesión.'),
+      gone: true,
+    );
+    container.read(routerProvider).go('/reset-password?token=$resetToken');
+    await _waitFor(tester, find.text('Crea una contraseña nueva'));
+    await tester.enterText(_field('Contraseña nueva'), 'Recorrido-de-prueba-4');
+    await tester.enterText(
+      _field('Confirma la contraseña nueva'),
+      'Recorrido-de-prueba-4',
+    );
+    await _tap(tester, find.text('Guardar contraseña'));
+    await _waitFor(tester, find.text('El enlace venció'));
+    await _tap(tester, find.text('Iniciar sesión'));
+
+    // La contraseña sigue siendo la del primer uso del enlace.
+    await _logIn(tester, username, thirdPassword);
+    await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
+  });
+}
+
+Finder _field(String label) => find.descendant(
+  of: find.widgetWithText(AppTextField, label.toUpperCase()),
+  matching: find.byType(TextField),
+);
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await _waitFor(tester, finder);
+  await tester.ensureVisible(finder.first);
+  await tester.tap(finder.first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _logIn(
+  WidgetTester tester,
+  String identifier,
+  String password,
+) async {
+  await _waitFor(tester, find.text('Entrar'));
+  await tester.enterText(_field('Correo o nombre de usuario'), identifier);
+  await tester.enterText(_field('Contraseña'), password);
+  await _tap(tester, find.text('Entrar'));
+}
+
+/// Calendario de Material en modo texto, en español.
+Future<void> _pickBirthDate(WidgetTester tester, String date) async {
+  await _tap(tester, find.text('DD/MM/AAAA'));
+  await _tap(tester, find.byIcon(Icons.edit_outlined));
+  await tester.enterText(
+    find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)),
+    date,
+  );
+  await _tap(tester, find.text('ACEPTAR'));
+}
+
+/// Espera a que aparezca [finder] (o a que se vaya, con [gone]): las
+/// respuestas de la API real tardan. Bombea cuadros sueltos porque una rueda
+/// de carga no deja asentarse.
+Future<void> _waitFor(
+  WidgetTester tester,
+  Finder finder, {
+  bool gone = false,
+  Duration timeout = const Duration(seconds: 20),
+}) async {
+  final end = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (finder.evaluate().isEmpty == gone) return;
+  }
+  throw TestFailure(
+    gone ? 'No se fue a tiempo: $finder' : 'No apareció a tiempo: $finder',
+  );
+}
+
+/// Token del correo más reciente de [email] en Mailpit con un enlace a
+/// [path] (`verify-email` o `reset-password`). Los correos salen en segundo
+/// plano (D74): se espera unos segundos.
+Future<String> _linkToken(String email, String path) async {
+  final dio = Dio(BaseOptions(baseUrl: _mailpitUrl));
+  addTearDown(dio.close);
+  final link = RegExp('$path\\?token=([^\\s]+)');
+  for (var attempt = 0; attempt < 20; attempt++) {
+    final search = await dio.get<Map<String, dynamic>>(
+      '/api/v1/search',
+      queryParameters: {'query': 'to:"$email"'},
+    );
+    // Mailpit los devuelve del más nuevo al más viejo.
+    final messages = search.data?['messages'] as List<dynamic>? ?? const [];
+    for (final summary in messages.cast<Map<String, dynamic>>()) {
+      final message = await dio.get<Map<String, dynamic>>(
+        '/api/v1/message/${summary['ID']}',
+      );
+      final text = message.data?['Text'] as String? ?? '';
+      final match = link.firstMatch(text);
+      if (match != null) return match.group(1)!;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+  throw TestFailure('No llegó el correo con $path a $email');
+}

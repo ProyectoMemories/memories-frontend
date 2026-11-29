@@ -295,6 +295,79 @@ void main() {
     });
   });
 
+  group('contraseñas', () {
+    test('forgotPassword envía el correo; la API responde 202', () async {
+      adapter.handler = (_) async => jsonReply(202, {'detail': 'ok'});
+
+      await buildRepository(ClientPlatform.android)
+          .forgotPassword('ana@ejemplo.pe');
+
+      final request = adapter.requests.single;
+      expect(request.path, '/api/v1/auth/password/forgot');
+      expect(request.data, {'email': 'ana@ejemplo.pe'});
+    });
+
+    test('resetPassword envía el token y la nueva', () async {
+      await buildRepository(ClientPlatform.android)
+          .resetPassword(token: 'tok', newPassword: 'nueva-clave-1');
+
+      final request = adapter.requests.single;
+      expect(request.path, '/api/v1/auth/password/reset');
+      expect(request.data, {'token': 'tok', 'new_password': 'nueva-clave-1'});
+    });
+
+    test('resetPassword con enlace vencido: expiredToken', () async {
+      adapter.handler = (_) async => apiError(400, 'expired_token');
+
+      await expectLater(
+        buildRepository(ClientPlatform.android)
+            .resetPassword(token: 'tok', newPassword: 'nueva-clave-1'),
+        throwsApiError(ApiErrorCode.expiredToken),
+      );
+    });
+
+    test('changePassword envía las dos y borra los tokens locales', () async {
+      store.tokens = const SessionTokens(
+        accessToken: 'acceso',
+        refreshToken: 'sesion.secreto',
+      );
+
+      await buildRepository(
+        ClientPlatform.android,
+      ).changePassword(currentPassword: 'actual-1', newPassword: 'nueva-1234');
+
+      final request = adapter.requests.single;
+      expect(request.path, '/api/v1/auth/password/change');
+      expect(request.data, {
+        'current_password': 'actual-1',
+        'new_password': 'nueva-1234',
+      });
+      // La API revocó todas las sesiones (D73): los tokens ya no sirven.
+      expect(store.tokens, isNull);
+    });
+
+    test(
+      'changePassword con la actual incorrecta conserva la sesión',
+      () async {
+        const tokens = SessionTokens(
+          accessToken: 'acceso',
+          refreshToken: 'sesion.secreto',
+        );
+        store.tokens = tokens;
+        adapter.handler = (_) async =>
+            apiError(422, 'current_password_incorrect');
+
+        await expectLater(
+          buildRepository(
+            ClientPlatform.android,
+          ).changePassword(currentPassword: 'otra', newPassword: 'nueva-1234'),
+          throwsApiError(ApiErrorCode.currentPasswordIncorrect),
+        );
+        expect(store.tokens?.accessToken, 'acceso');
+      },
+    );
+  });
+
   group('logout', () {
     test(
       'en Android revoca con el token guardado y borra los locales',
