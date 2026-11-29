@@ -84,8 +84,20 @@ Mailpit en http://localhost:8025.
 | Entras con una cuenta sin verificar usando su nombre de usuario | "Revisa tu correo", que te pide el correo para reenviar |
 | En Android, botón atrás del sistema en Registro o Revisa tu correo | Vuelve de pantalla, no cierra la app |
 
-En el emulador el enlace del correo se abre en Chrome de la PC: abrir la app
-de Android desde el correo sigue pendiente (D65).
+**Enlace del correo en la app de Android (D65).** La app abre los enlaces
+`/verify-email` y `/reset-password`. En local son `http://localhost:3000/...`
+y Android no deja que una app reclame `localhost`, así que tocar el enlace en
+el navegador del emulador no abre la app. Para probarlo, copia el enlace de
+Mailpit y entrégaselo a la app (con la app abierta o cerrada):
+
+```powershell
+$enlace = "http://localhost:3000/verify-email?token=PEGA_EL_TOKEN"
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell am start -W -a android.intent.action.VIEW -d "'$enlace'" io.github.proyectomemories.memories
+```
+
+Debe abrir la app en "Correo verificado". Que el toque en el correo abra la
+app solo, sin preguntar, necesita el dominio real con `https` (despliegue,
+[PENDIENTE]).
 
 **3. Revisa la sesión, en Chrome y en el emulador:**
 

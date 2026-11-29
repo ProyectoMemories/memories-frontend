@@ -150,10 +150,11 @@ la app y no el navegador.
   enlace, **entonces** va a esa pantalla.
 - **Dado** un enlace de Memories que no es de esas dos pantallas, **cuando**
   lo toco, **entonces** no abre la app.
-- **En local** (debug) los enlaces son `http://localhost:3000/...`. En el
-  emulador, el correo se abre desde Mailpit en el navegador del emulador
-  (`http://10.0.2.2:8025`). Android pide aprobar una vez que la app abra esos
-  enlaces (un comando `adb`, en el README).
+- **En local** (debug) los enlaces son `http://localhost:3000/...`. Android
+  no deja que una app reclame `localhost` (solo dominios reales), así que
+  tocar el enlace en el navegador del emulador no abre la app. En local se
+  prueba entregándole el enlace a la app con `adb` (README), igual que lo hará
+  Android con el dominio real.
 - **En release** el enlace es el del dominio real con `https` y Android lo
   verifica solo (App Links). Necesita el dominio y el archivo
   `/.well-known/assetlinks.json` publicados: **[PENDIENTE]** (despliegue).

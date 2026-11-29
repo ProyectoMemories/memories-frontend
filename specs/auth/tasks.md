@@ -72,8 +72,8 @@ decisiones de `design.md` §2.
 
 ## F8 · Enlaces del correo en Android (`feat/android-links`, D65)
 
-- [ ] `intent-filter` de debug para `http://localhost:3000` (`/verify-email`, `/reset-password`) · se comprueba con `adb shell am start` en el emulador
-- [ ] Test de `redirectFor` para las dos rutas en un arranque en frío (sesión comprobándose)
-- [ ] README (comando `adb` para aprobar los enlaces y cómo abrir Mailpit en el emulador) y guía del frontend en Drive (fila de enlaces)
-- [ ] Prueba manual: tocar el enlace en Mailpit desde el emulador con la app cerrada y abierta
+- [x] `intent-filter` de debug para `http://localhost:3000` (`/verify-email`, `/reset-password`) · se comprueba con `adb shell am start` en el emulador
+- [x] Test de `redirectFor` para las dos rutas en un arranque en frío (el enlace llega completo); arreglo de `redirectFor`
+- [x] README (cómo entregar el enlace con `adb`) y guía del frontend en Drive (fila de enlaces)
+- [x] Prueba en el emulador con un enlace real de Mailpit, con la app abierta y cerrada: llega a "Correo verificado"
 

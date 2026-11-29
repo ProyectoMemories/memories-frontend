@@ -243,13 +243,19 @@ Registro:
   `MainActivity` un `intent-filter` `VIEW` + `BROWSABLE` con
   `http://localhost:3000` y solo las rutas `/verify-email` y
   `/reset-password` (`android:path`).
-  - No lleva `autoVerify`: `localhost` no se puede verificar. Se aprueba una
-    vez con `adb shell pm set-app-links-user-selection --user cur --package
-    io.github.proyectomemories.memories true localhost`.
+  - No lleva `autoVerify`. Android no registra `localhost` como dominio de
+    enlaces (probado en el emulador, API 37): ni la verificación ni la
+    aprobación manual con `pm set-app-links-user-selection` lo aceptan. En
+    local, el enlace se entrega con `adb shell am start ... -d "<enlace>"
+    io.github.proyectomemories.memories`. Un enlace de otra app sin paquete
+    muestra el selector de apps, con Memories en la lista.
 - **Flutter:** el deep linking viene activo (`flutter_deeplinking_enabled`).
-  go_router recibe `/verify-email?token=...` y aplica las mismas
-  redirecciones que en la web (`_linkPaths`). No hace falta código nuevo en
-  el router.
+  go_router recibe el enlace y aplica las mismas redirecciones que en la web
+  (`_linkPaths`).
+  - **En frío llega completo** (`http://localhost:3000/verify-email?...`).
+    `redirectFor` lo guardaba así como destino pendiente y
+    `_sameSiteLocation` lo descartaba (tiene sitio), así que la app caía en
+    Iniciar sesión. Ahora guarda solo la ruta y la consulta. Tiene su test.
   - Lo que se prueba es que funciona con la app cerrada y con la app abierta
     (`singleTop`: llega como intent nuevo).
 - **Release:** `intent-filter` con `android:autoVerify="true"`, `https` y el
