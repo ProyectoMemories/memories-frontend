@@ -90,7 +90,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
               ),
               const SizedBox(height: 16),
               AppPasswordField(
-                label: 'Repítela',
+                label: 'Confirma la contraseña nueva',
                 controller: _repeated,
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],

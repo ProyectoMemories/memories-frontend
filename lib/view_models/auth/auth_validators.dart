@@ -53,9 +53,10 @@ abstract final class AuthValidators {
     return null;
   }
 
-  /// "Repítela" en Nueva contraseña y Cambiar contraseña (HU-04, HU-05).
+  /// "Confirma la contraseña nueva" en Nueva contraseña y Cambiar
+  /// contraseña (HU-04, HU-05).
   static String? repeatedPassword(String password, String repeated) {
-    if (repeated.isEmpty) return 'Repite la contraseña.';
+    if (repeated.isEmpty) return 'Confirma la contraseña nueva.';
     if (repeated != password) return 'Las contraseñas no coinciden.';
     return null;
   }

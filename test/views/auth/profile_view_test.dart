@@ -88,7 +88,10 @@ void main() {
         textFieldLabeled('Contraseña nueva'),
         'nueva-clave-1',
       );
-      await tester.enterText(textFieldLabeled('Repítela'), 'nueva-clave-1');
+      await tester.enterText(
+        textFieldLabeled('Confirma la contraseña nueva'),
+        'nueva-clave-1',
+      );
       await tester.ensureVisible(find.text('Guardar contraseña'));
       await tester.tap(find.text('Guardar contraseña'));
       await tester.pump();
@@ -109,7 +112,10 @@ void main() {
         textFieldLabeled('Contraseña nueva'),
         'nueva-clave-1',
       );
-      await tester.enterText(textFieldLabeled('Repítela'), 'nueva-clave-1');
+      await tester.enterText(
+        textFieldLabeled('Confirma la contraseña nueva'),
+        'nueva-clave-1',
+      );
       await tester.ensureVisible(find.text('Guardar contraseña'));
       await tester.tap(find.text('Guardar contraseña'));
       await tester.pumpAndSettle();

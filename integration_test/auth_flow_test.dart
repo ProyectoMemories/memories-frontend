@@ -94,7 +94,10 @@ void main() {
     await _tap(tester, find.text('Cambiar contraseña'));
     await tester.enterText(_field('Contraseña actual'), firstPassword);
     await tester.enterText(_field('Contraseña nueva'), secondPassword);
-    await tester.enterText(_field('Repítela'), secondPassword);
+    await tester.enterText(
+      _field('Confirma la contraseña nueva'),
+      secondPassword,
+    );
     await _tap(tester, find.text('Guardar contraseña'));
     await _waitFor(tester, find.text('Contraseña cambiada. Inicia sesión.'));
 
@@ -117,13 +120,40 @@ void main() {
     await tester.enterText(_field('Correo'), email);
     await _tap(tester, find.text('Enviar enlace'));
     await _waitFor(tester, find.text('Te enviamos el enlace'));
+    // En la vida real el enlace se abre después, desde el correo: se espera a
+    // que el aviso se vaya para que no tape el botón de guardar.
+    await _waitFor(tester, find.text('Te enviamos el enlace'), gone: true);
     final resetToken = await _linkToken(email, 'reset-password');
     container.read(routerProvider).go('/reset-password?token=$resetToken');
     await _waitFor(tester, find.text('Crea una contraseña nueva'));
     await tester.enterText(_field('Contraseña nueva'), thirdPassword);
-    await tester.enterText(_field('Repítela'), thirdPassword);
+    await tester.enterText(
+      _field('Confirma la contraseña nueva'),
+      thirdPassword,
+    );
     await _tap(tester, find.text('Guardar contraseña'));
     await _waitFor(tester, find.text('Contraseña cambiada. Inicia sesión.'));
+
+    // El mismo enlace ya no sirve: la pantalla se abre (la app no puede
+    // saberlo antes), pero al guardar la API lo rechaza. Antes se espera a
+    // que se vaya el aviso, que taparía el botón.
+    await _waitFor(
+      tester,
+      find.text('Contraseña cambiada. Inicia sesión.'),
+      gone: true,
+    );
+    container.read(routerProvider).go('/reset-password?token=$resetToken');
+    await _waitFor(tester, find.text('Crea una contraseña nueva'));
+    await tester.enterText(_field('Contraseña nueva'), 'Recorrido-de-prueba-4');
+    await tester.enterText(
+      _field('Confirma la contraseña nueva'),
+      'Recorrido-de-prueba-4',
+    );
+    await _tap(tester, find.text('Guardar contraseña'));
+    await _waitFor(tester, find.text('El enlace venció'));
+    await _tap(tester, find.text('Iniciar sesión'));
+
+    // La contraseña sigue siendo la del primer uso del enlace.
     await _logIn(tester, username, thirdPassword);
     await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
   });
@@ -163,19 +193,23 @@ Future<void> _pickBirthDate(WidgetTester tester, String date) async {
   await _tap(tester, find.text('ACEPTAR'));
 }
 
-/// Espera a que aparezca [finder]: las respuestas de la API real tardan.
-/// Bombea cuadros sueltos porque una rueda de carga no deja asentarse.
+/// Espera a que aparezca [finder] (o a que se vaya, con [gone]): las
+/// respuestas de la API real tardan. Bombea cuadros sueltos porque una rueda
+/// de carga no deja asentarse.
 Future<void> _waitFor(
   WidgetTester tester,
   Finder finder, {
+  bool gone = false,
   Duration timeout = const Duration(seconds: 20),
 }) async {
   final end = DateTime.now().add(timeout);
   while (DateTime.now().isBefore(end)) {
     await tester.pump(const Duration(milliseconds: 100));
-    if (finder.evaluate().isNotEmpty) return;
+    if (finder.evaluate().isEmpty == gone) return;
   }
-  throw TestFailure('No apareció a tiempo: $finder');
+  throw TestFailure(
+    gone ? 'No se fue a tiempo: $finder' : 'No apareció a tiempo: $finder',
+  );
 }
 
 /// Token del correo más reciente de [email] en Mailpit con un enlace a

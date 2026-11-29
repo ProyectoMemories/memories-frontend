@@ -68,4 +68,4 @@ decisiones de `design.md` §2.
       pantalla no existía) y la pantalla (actual incorrecta, listo) · tests
 - [x] `integration_test` del recorrido completo contra el backend local
       (emulador; en Chrome falta `chromedriver`)
-- [ ] Prueba manual de todo auth en Chrome y en el emulador (D78)
+- [x] Prueba manual de todo auth en Chrome y en el emulador (D78)

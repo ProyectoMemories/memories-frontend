@@ -85,7 +85,10 @@ void main() {
         textFieldLabeled('Contraseña nueva'),
         'nueva-clave-1',
       );
-      await tester.enterText(textFieldLabeled('Repítela'), 'nueva-clave-1');
+      await tester.enterText(
+        textFieldLabeled('Confirma la contraseña nueva'),
+        'nueva-clave-1',
+      );
       await tester.tap(find.text('Guardar contraseña'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -95,7 +98,9 @@ void main() {
       expect(find.text('Contraseña cambiada. Inicia sesión.'), findsOneWidget);
     });
 
-    testWidgets('si no coinciden, lo dice en Repítela', (tester) async {
+    testWidgets('si no coinciden, lo dice en Confirma la contraseña nueva', (
+      tester,
+    ) async {
       final app = await SignedOutApp.pump(tester);
       app.router.go('/reset-password?token=tok');
       await tester.pumpAndSettle();
@@ -104,7 +109,10 @@ void main() {
         textFieldLabeled('Contraseña nueva'),
         'nueva-clave-1',
       );
-      await tester.enterText(textFieldLabeled('Repítela'), 'otra-clave-1');
+      await tester.enterText(
+        textFieldLabeled('Confirma la contraseña nueva'),
+        'otra-clave-1',
+      );
       await tester.tap(find.text('Guardar contraseña'));
       await tester.pumpAndSettle();
 
@@ -123,7 +131,10 @@ void main() {
         textFieldLabeled('Contraseña nueva'),
         'nueva-clave-1',
       );
-      await tester.enterText(textFieldLabeled('Repítela'), 'nueva-clave-1');
+      await tester.enterText(
+        textFieldLabeled('Confirma la contraseña nueva'),
+        'nueva-clave-1',
+      );
       await tester.tap(find.text('Guardar contraseña'));
       await tester.pumpAndSettle();
 
