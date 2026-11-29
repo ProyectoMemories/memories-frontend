@@ -67,5 +67,5 @@ decisiones de `design.md` §2.
 - [x] Fila "Cambiar contraseña" en Perfil (F5 no la muestra porque la
       pantalla no existía) y la pantalla (actual incorrecta, listo) · tests
 - [x] `integration_test` del recorrido completo contra el backend local
-      (emulador; en Chrome falta `chromedriver`)
+      (emulador; en Chrome desde D85, con `chromedriver`)
 - [x] Prueba manual de todo auth en Chrome y en el emulador (D78)
