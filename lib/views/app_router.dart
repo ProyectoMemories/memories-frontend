@@ -64,9 +64,16 @@ String? redirectFor(SessionStatus status, Uri location) {
 
   if (status == SessionStatus.checking) {
     if (path == AppRoutes.splash) return null;
+    // Solo la ruta y la consulta: en Android, el enlace del correo que abre la
+    // app en frío llega completo (http://localhost:3000/verify-email?...), y
+    // _sameSiteLocation descarta todo lo que traiga otro sitio (D65).
+    final from = Uri(
+      path: path,
+      query: location.hasQuery ? location.query : null,
+    );
     return Uri(
       path: AppRoutes.splash,
-      queryParameters: {'from': location.toString()},
+      queryParameters: {'from': from.toString()},
     ).toString();
   }
 

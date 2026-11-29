@@ -84,6 +84,8 @@ flutter analyze                         # análisis estático
 flutter test                            # pruebas
 # Recorrido completo contra el Docker del backend (emulador abierto)
 flutter test integration_test -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8001
+# El mismo en Chrome (D85): chromedriver --port=4444 corriendo y el puerto 3000 libre
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/auth_flow_test.dart -d web-server --browser-name=chrome --web-port 3000 --dart-define=API_BASE_URL=http://localhost:8001 --dart-define=MAILPIT_URL=http://localhost:8025
 ```
 
 ```bash
@@ -135,6 +137,7 @@ packages/
 └── memories_api/             cliente generado (D79): no se edita a mano
 test/                         espejo de lib/
 integration_test/             recorrido completo contra el backend local (D48)
+test_driver/                  puente de flutter drive para correrlo en Chrome (D85)
 ```
 - No crees carpetas ni archivos de primer nivel sin preguntar.
 - Nunca subas `.env`, `CLAUDE.local.md` ni `.claude/settings.local.json`.

@@ -77,6 +77,40 @@ void main() {
       expect(go(SessionStatus.signedIn, '/forgot-password'), AppRoutes.home);
     });
 
+    test(
+      'Android en frío: el enlace completo del correo no se pierde (D65)',
+      () {
+        // Así llega el enlace cuando abre la app cerrada: con sitio y puerto.
+        const link = 'http://localhost:3000/verify-email?token=abc';
+        final waiting = go(SessionStatus.checking, link);
+        expect(waiting, '/?from=%2Fverify-email%3Ftoken%3Dabc');
+
+        expect(
+          go(SessionStatus.signedOut, waiting!),
+          '/verify-email?token=abc',
+        );
+        expect(go(SessionStatus.signedIn, waiting), '/verify-email?token=abc');
+        expect(
+          go(
+            SessionStatus.signedOut,
+            go(
+              SessionStatus.checking,
+              'http://localhost:3000/reset-password?token=x',
+            )!,
+          ),
+          '/reset-password?token=x',
+        );
+      },
+    );
+
+    test('en frío, un enlace de otro sitio solo da la ruta interna', () {
+      // Otra app puede abrir MainActivity con cualquier enlace: se queda la
+      // ruta y se aplican las reglas de sesión de siempre.
+      final waiting = go(SessionStatus.checking, 'https://otro.sitio/profile');
+      expect(waiting, '/?from=%2Fprofile');
+      expect(go(SessionStatus.signedOut, waiting!), AppRoutes.login);
+    });
+
     test('un destino que apunta a la carga se ignora (sin bucles)', () {
       expect(
         go(SessionStatus.signedIn, '/?from=%2F%3Ffrom%3D%252Fprofile'),

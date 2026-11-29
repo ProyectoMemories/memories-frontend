@@ -42,6 +42,9 @@ dev_dependencies:
   # Recorrido completo contra el backend local (D48); viene con el SDK.
   integration_test:
     sdk: flutter
+  # Lo pide flutter drive para correr el recorrido en Chrome (D85).
+  flutter_driver:
+    sdk: flutter
   flutter_lints: 6.0.0
 
 flutter:
