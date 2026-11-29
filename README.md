@@ -51,18 +51,43 @@ flutter test                          # pruebas
 ```
 
 **Recorrido completo** (registro → verificación → login → cambiar contraseña
-→ salir → recuperar la contraseña con el enlace del correo) contra el backend
-local, en el emulador. Crea una cuenta nueva
-`it.<número>@ejemplo.pe` en cada corrida y lee el enlace de verificación de
-Mailpit. No toca la sesión que tengas guardada en el emulador. Las cuentas
-de prueba quedan en tu base local (no se borran solas).
+→ salir → recuperar la contraseña con el enlace del correo → reusar el enlace)
+contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
+`it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. No toca
+la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
+(no se borran solas).
+
+**En el emulador:**
 
 ```powershell
 # Backend levantado (docker compose up -d en memories-backend) y emulador abierto
 flutter test integration_test -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8001
 ```
 
-En Chrome todavía no corre: necesita `chromedriver`, que no está instalado.
+**En Chrome** (D85). La primera vez, instala `chromedriver`:
+
+1. Mira tu versión de Chrome en `chrome://version` (por ejemplo, 158).
+2. En https://googlechromelabs.github.io/chrome-for-testing/ baja el zip
+   `chromedriver-win64` de la misma versión mayor.
+3. Descomprímelo en una carpeta tuya. Los comandos de abajo usan
+   `%USERPROFILE%\tools\chromedriver` como ejemplo.
+
+Antes de correrlo: el backend con Mailpit al día (`docker compose up -d` en
+`memories-backend`, que deja a Mailpit aceptar llamadas desde
+`localhost:3000`) y el puerto 3000 libre (cierra la app web si la tienes
+abierta). `flutter drive` busca chromedriver en el puerto 4444.
+
+```powershell
+# Terminal 1: deja chromedriver corriendo
+& "$env:USERPROFILE\tools\chromedriver\chromedriver-win64\chromedriver.exe" --port=4444
+
+# Terminal 2
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/auth_flow_test.dart -d web-server --browser-name=chrome --web-port 3000 --dart-define=API_BASE_URL=http://localhost:8001 --dart-define=MAILPIT_URL=http://localhost:8025
+```
+
+Debe terminar con `All tests passed.`. Con `-d chrome` en lugar de
+`-d web-server` se queda esperando la conexión de depuración: usa
+`web-server`.
 
 ## Probar auth contra el backend local
 
@@ -84,8 +109,20 @@ Mailpit en http://localhost:8025.
 | Entras con una cuenta sin verificar usando su nombre de usuario | "Revisa tu correo", que te pide el correo para reenviar |
 | En Android, botón atrás del sistema en Registro o Revisa tu correo | Vuelve de pantalla, no cierra la app |
 
-En el emulador el enlace del correo se abre en Chrome de la PC: abrir la app
-de Android desde el correo sigue pendiente (D65).
+**Enlace del correo en la app de Android (D65).** La app abre los enlaces
+`/verify-email` y `/reset-password`. En local son `http://localhost:3000/...`
+y Android no deja que una app reclame `localhost`, así que tocar el enlace en
+el navegador del emulador no abre la app. Para probarlo, copia el enlace de
+Mailpit y entrégaselo a la app (con la app abierta o cerrada):
+
+```powershell
+$enlace = "http://localhost:3000/verify-email?token=PEGA_EL_TOKEN"
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell am start -W -a android.intent.action.VIEW -d "'$enlace'" io.github.proyectomemories.memories
+```
+
+Debe abrir la app en "Correo verificado". Que el toque en el correo abra la
+app solo, sin preguntar, necesita el dominio real con `https` (despliegue,
+[PENDIENTE]).
 
 **3. Revisa la sesión, en Chrome y en el emulador:**
 
