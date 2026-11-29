@@ -103,6 +103,14 @@ void main() {
       },
     );
 
+    test('en frío, un enlace de otro sitio solo da la ruta interna', () {
+      // Otra app puede abrir MainActivity con cualquier enlace: se queda la
+      // ruta y se aplican las reglas de sesión de siempre.
+      final waiting = go(SessionStatus.checking, 'https://otro.sitio/profile');
+      expect(waiting, '/?from=%2Fprofile');
+      expect(go(SessionStatus.signedOut, waiting!), AppRoutes.login);
+    });
+
     test('un destino que apunta a la carga se ignora (sin bucles)', () {
       expect(
         go(SessionStatus.signedIn, '/?from=%2F%3Ffrom%3D%252Fprofile'),

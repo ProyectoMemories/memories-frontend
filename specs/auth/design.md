@@ -268,8 +268,8 @@ Registro:
   - en el emulador: `adb shell am start -W -a android.intent.action.VIEW -d
     "http://localhost:3000/verify-email?token=..."` con la app cerrada y
     abierta;
-  - prueba manual tocando el enlace en Mailpit desde el navegador del
-    emulador.
+  - en local, tocar el enlace en el navegador del emulador abre la web, no
+    la app: el toque directo se prueba cuando exista el dominio real.
 
 ## 8. Pruebas (con `engineering:testing-strategy`)
 

@@ -80,8 +80,9 @@ Como persona nueva, quiero crear mi cuenta en dos pasos cortos.
 - **Dado** que llegué a "Revisa tu correo" desde el login con mi nombre de
   usuario (o recargué la página), **cuando** quiero reenviar el correo,
   **entonces** la pantalla me pide el correo, porque la app no lo conoce.
-- En Android, el enlace abre la app si está instalada (HU-08). Sin la app,
-  se abre en el navegador (app web).
+- En Android, el enlace abre la app si está instalada, con el dominio real;
+  en local se le entrega con `adb` (HU-08). Sin la app, se abre en el
+  navegador (app web).
 
 ## HU-04 · Recuperar la contraseña (RF-05, RN-19, D73) · "Recuperar contraseña", "Confirmación: enlace enviado", "Nueva contraseña", "Confirmación: contraseña cambiada"
 
