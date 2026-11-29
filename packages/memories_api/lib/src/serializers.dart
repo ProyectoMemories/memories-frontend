@@ -16,6 +16,7 @@ import 'package:memories_api/src/model/date.dart';
 
 import 'package:memories_api/src/model/account_status.dart';
 import 'package:memories_api/src/model/change_password_request.dart';
+import 'package:memories_api/src/model/change_username_request.dart';
 import 'package:memories_api/src/model/client_platform.dart';
 import 'package:memories_api/src/model/error_response.dart';
 import 'package:memories_api/src/model/field_error.dart';
@@ -24,12 +25,14 @@ import 'package:memories_api/src/model/http_validation_error.dart';
 import 'package:memories_api/src/model/health_response.dart';
 import 'package:memories_api/src/model/location_inner.dart';
 import 'package:memories_api/src/model/login_request.dart';
+import 'package:memories_api/src/model/privacy_policy_response.dart';
 import 'package:memories_api/src/model/profile_response.dart';
 import 'package:memories_api/src/model/refresh_token_request.dart';
 import 'package:memories_api/src/model/register_request.dart';
 import 'package:memories_api/src/model/resend_verification_request.dart';
 import 'package:memories_api/src/model/reset_password_request.dart';
 import 'package:memories_api/src/model/token_response.dart';
+import 'package:memories_api/src/model/update_profile_request.dart';
 import 'package:memories_api/src/model/user_response.dart';
 import 'package:memories_api/src/model/validation_error.dart';
 import 'package:memories_api/src/model/validation_error_response.dart';
@@ -40,6 +43,7 @@ part 'serializers.g.dart';
 @SerializersFor([
   AccountStatus,
   ChangePasswordRequest,
+  ChangeUsernameRequest,
   ClientPlatform,
   ErrorResponse,
   FieldError,
@@ -48,12 +52,14 @@ part 'serializers.g.dart';
   HealthResponse,
   LocationInner,
   LoginRequest,
+  PrivacyPolicyResponse,
   ProfileResponse,
   RefreshTokenRequest,
   RegisterRequest,
   ResendVerificationRequest,
   ResetPasswordRequest,
   TokenResponse,
+  UpdateProfileRequest,
   UserResponse,
   ValidationError,
   ValidationErrorResponse,

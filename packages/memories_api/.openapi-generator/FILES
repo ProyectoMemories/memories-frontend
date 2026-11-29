@@ -5,6 +5,7 @@ analysis_options.yaml
 doc/AccountStatus.md
 doc/AuthApi.md
 doc/ChangePasswordRequest.md
+doc/ChangeUsernameRequest.md
 doc/ClientPlatform.md
 doc/ErrorResponse.md
 doc/FieldError.md
@@ -12,14 +13,17 @@ doc/ForgotPasswordRequest.md
 doc/HTTPValidationError.md
 doc/HealthApi.md
 doc/HealthResponse.md
+doc/LegalApi.md
 doc/LocationInner.md
 doc/LoginRequest.md
+doc/PrivacyPolicyResponse.md
 doc/ProfileResponse.md
 doc/RefreshTokenRequest.md
 doc/RegisterRequest.md
 doc/ResendVerificationRequest.md
 doc/ResetPasswordRequest.md
 doc/TokenResponse.md
+doc/UpdateProfileRequest.md
 doc/UserResponse.md
 doc/UsersApi.md
 doc/ValidationError.md
@@ -29,6 +33,7 @@ lib/memories_api.dart
 lib/src/api.dart
 lib/src/api/auth_api.dart
 lib/src/api/health_api.dart
+lib/src/api/legal_api.dart
 lib/src/api/users_api.dart
 lib/src/api_util.dart
 lib/src/auth/api_key_auth.dart
@@ -39,6 +44,7 @@ lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
 lib/src/model/account_status.dart
 lib/src/model/change_password_request.dart
+lib/src/model/change_username_request.dart
 lib/src/model/client_platform.dart
 lib/src/model/date.dart
 lib/src/model/error_response.dart
@@ -48,12 +54,14 @@ lib/src/model/health_response.dart
 lib/src/model/http_validation_error.dart
 lib/src/model/location_inner.dart
 lib/src/model/login_request.dart
+lib/src/model/privacy_policy_response.dart
 lib/src/model/profile_response.dart
 lib/src/model/refresh_token_request.dart
 lib/src/model/register_request.dart
 lib/src/model/resend_verification_request.dart
 lib/src/model/reset_password_request.dart
 lib/src/model/token_response.dart
+lib/src/model/update_profile_request.dart
 lib/src/model/user_response.dart
 lib/src/model/validation_error.dart
 lib/src/model/validation_error_response.dart
