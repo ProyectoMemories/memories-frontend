@@ -69,3 +69,11 @@ decisiones de `design.md` §2.
 - [x] `integration_test` del recorrido completo contra el backend local
       (emulador; en Chrome falta `chromedriver`)
 - [x] Prueba manual de todo auth en Chrome y en el emulador (D78)
+
+## F8 · Enlaces del correo en Android (`feat/android-links`, D65)
+
+- [ ] `intent-filter` de debug para `http://localhost:3000` (`/verify-email`, `/reset-password`) · se comprueba con `adb shell am start` en el emulador
+- [ ] Test de `redirectFor` para las dos rutas en un arranque en frío (sesión comprobándose)
+- [ ] README (comando `adb` para aprobar los enlaces y cómo abrir Mailpit en el emulador) y guía del frontend en Drive (fila de enlaces)
+- [ ] Prueba manual: tocar el enlace en Mailpit desde el emulador con la app cerrada y abierta
+

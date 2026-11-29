@@ -237,6 +237,34 @@ Registro:
   `not_authenticated`). Si se ve en la práctica, `logout` toma el
   `RefreshGate` en exclusiva.
 
+## 7b. Enlaces del correo en Android (HU-08, D65)
+
+- **Debug:** `android/app/src/debug/AndroidManifest.xml` agrega a
+  `MainActivity` un `intent-filter` `VIEW` + `BROWSABLE` con
+  `http://localhost:3000` y solo las rutas `/verify-email` y
+  `/reset-password` (`android:path`).
+  - No lleva `autoVerify`: `localhost` no se puede verificar. Se aprueba una
+    vez con `adb shell pm set-app-links-user-selection --user cur --package
+    io.github.proyectomemories.memories true localhost`.
+- **Flutter:** el deep linking viene activo (`flutter_deeplinking_enabled`).
+  go_router recibe `/verify-email?token=...` y aplica las mismas
+  redirecciones que en la web (`_linkPaths`). No hace falta código nuevo en
+  el router.
+  - Lo que se prueba es que funciona con la app cerrada y con la app abierta
+    (`singleTop`: llega como intent nuevo).
+- **Release:** `intent-filter` con `android:autoVerify="true"`, `https` y el
+  dominio real, más `assetlinks.json` con la huella del certificado de
+  firma. Queda **[PENDIENTE]** hasta el despliegue: no se crea configuración
+  de despliegue (CLAUDE.md §13).
+- **Pruebas:**
+  - test de `redirectFor` con las dos rutas desde un arranque en frío (sesión
+    `checking`);
+  - en el emulador: `adb shell am start -W -a android.intent.action.VIEW -d
+    "http://localhost:3000/verify-email?token=..."` con la app cerrada y
+    abierta;
+  - prueba manual tocando el enlace en Mailpit desde el navegador del
+    emulador.
+
 ## 8. Pruebas (con `engineering:testing-strategy`)
 
 - ViewModels: `ProviderContainer` con un doble de `AuthRepository`, sin servidor.
