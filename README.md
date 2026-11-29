@@ -51,18 +51,36 @@ flutter test                          # pruebas
 ```
 
 **Recorrido completo** (registro → verificación → login → cambiar contraseña
-→ salir → recuperar la contraseña con el enlace del correo) contra el backend
-local, en el emulador. Crea una cuenta nueva
-`it.<número>@ejemplo.pe` en cada corrida y lee el enlace de verificación de
-Mailpit. No toca la sesión que tengas guardada en el emulador. Las cuentas
-de prueba quedan en tu base local (no se borran solas).
+→ salir → recuperar la contraseña con el enlace del correo → reusar el enlace)
+contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
+`it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. No toca
+la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
+(no se borran solas).
+
+**En el emulador:**
 
 ```powershell
 # Backend levantado (docker compose up -d en memories-backend) y emulador abierto
 flutter test integration_test -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8001
 ```
 
-En Chrome todavía no corre: necesita `chromedriver`, que no está instalado.
+**En Chrome** (D85). Necesita `chromedriver` de la misma versión mayor que tu
+Chrome (descárgalo de "Chrome for Testing") y el backend con Mailpit al día
+(`docker compose up -d`: Mailpit acepta llamadas desde `localhost:3000`). El
+puerto 3000 tiene que estar libre: cierra antes la app web si la tienes
+abierta.
+
+```powershell
+# Terminal 1: deja chromedriver corriendo
+& "$env:USERPROFILE\tools\chromedriver\chromedriver-win64\chromedriver.exe" --port=4444
+
+# Terminal 2
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/auth_flow_test.dart -d web-server --browser-name=chrome --web-port 3000 --dart-define=API_BASE_URL=http://localhost:8001 --dart-define=MAILPIT_URL=http://localhost:8025
+```
+
+Debe terminar con `All tests passed.`. Con `-d chrome` en lugar de
+`-d web-server` se queda esperando la conexión de depuración: usa
+`web-server`.
 
 ## Probar auth contra el backend local
 

@@ -244,5 +244,5 @@ Registro:
 - Widget tests: login, registro (dos pasos y menor de 14), nueva contraseña.
 - `integration_test` del recorrido completo contra el backend local
   (`integration_test/`, aprobada por el equipo el 2026-11-28). Corre en el
-  emulador y lee el enlace de verificación de Mailpit; en Chrome necesita
-  `chromedriver` (**[PENDIENTE]**).
+  emulador y en Chrome (D85: `test_driver/`, `chromedriver` y el CORS de
+  Mailpit para `localhost:3000`) y lee los enlaces de Mailpit.

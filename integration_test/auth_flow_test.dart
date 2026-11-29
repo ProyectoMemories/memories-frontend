@@ -66,13 +66,13 @@ void main() {
 
     // Registro en dos pasos.
     await _tap(tester, find.widgetWithText(OutlinedButton, 'Crear cuenta'));
-    await tester.enterText(_field('Nombre'), 'Prueba');
-    await tester.enterText(_field('Apellido paterno'), 'Recorrido');
+    await _type(tester, 'Nombre', 'Prueba');
+    await _type(tester, 'Apellido paterno', 'Recorrido');
     await _pickBirthDate(tester, '01/05/2000');
     await _tap(tester, find.text('Siguiente'));
-    await tester.enterText(_field('Nombre de usuario'), username);
-    await tester.enterText(_field('Correo'), email);
-    await tester.enterText(_field('Contraseña'), firstPassword);
+    await _type(tester, 'Nombre de usuario', username);
+    await _type(tester, 'Correo', email);
+    await _type(tester, 'Contraseña', firstPassword);
     await _tap(tester, find.textContaining('Acepto la política'));
     await _tap(tester, find.widgetWithText(FilledButton, 'Crear cuenta'));
     await _waitFor(tester, find.text('Revisa tu correo'));
@@ -92,12 +92,9 @@ void main() {
     await _tap(tester, find.text('Perfil'));
     await _waitFor(tester, find.text('@$username · $email'));
     await _tap(tester, find.text('Cambiar contraseña'));
-    await tester.enterText(_field('Contraseña actual'), firstPassword);
-    await tester.enterText(_field('Contraseña nueva'), secondPassword);
-    await tester.enterText(
-      _field('Confirma la contraseña nueva'),
-      secondPassword,
-    );
+    await _type(tester, 'Contraseña actual', firstPassword);
+    await _type(tester, 'Contraseña nueva', secondPassword);
+    await _type(tester, 'Confirma la contraseña nueva', secondPassword);
     await _tap(tester, find.text('Guardar contraseña'));
     await _waitFor(tester, find.text('Contraseña cambiada. Inicia sesión.'));
 
@@ -117,7 +114,7 @@ void main() {
 
     // Recuperar la contraseña con el enlace del correo (HU-04).
     await _tap(tester, find.text('¿Olvidaste tu contraseña?'));
-    await tester.enterText(_field('Correo'), email);
+    await _type(tester, 'Correo', email);
     await _tap(tester, find.text('Enviar enlace'));
     await _waitFor(tester, find.text('Te enviamos el enlace'));
     // En la vida real el enlace se abre después, desde el correo: se espera a
@@ -126,11 +123,8 @@ void main() {
     final resetToken = await _linkToken(email, 'reset-password');
     container.read(routerProvider).go('/reset-password?token=$resetToken');
     await _waitFor(tester, find.text('Crea una contraseña nueva'));
-    await tester.enterText(_field('Contraseña nueva'), thirdPassword);
-    await tester.enterText(
-      _field('Confirma la contraseña nueva'),
-      thirdPassword,
-    );
+    await _type(tester, 'Contraseña nueva', thirdPassword);
+    await _type(tester, 'Confirma la contraseña nueva', thirdPassword);
     await _tap(tester, find.text('Guardar contraseña'));
     await _waitFor(tester, find.text('Contraseña cambiada. Inicia sesión.'));
 
@@ -144,9 +138,10 @@ void main() {
     );
     container.read(routerProvider).go('/reset-password?token=$resetToken');
     await _waitFor(tester, find.text('Crea una contraseña nueva'));
-    await tester.enterText(_field('Contraseña nueva'), 'Recorrido-de-prueba-4');
-    await tester.enterText(
-      _field('Confirma la contraseña nueva'),
+    await _type(tester, 'Contraseña nueva', 'Recorrido-de-prueba-4');
+    await _type(
+      tester,
+      'Confirma la contraseña nueva',
       'Recorrido-de-prueba-4',
     );
     await _tap(tester, find.text('Guardar contraseña'));
@@ -164,6 +159,17 @@ Finder _field(String label) => find.descendant(
   matching: find.byType(TextField),
 );
 
+/// Escribe en el campo con esa etiqueta. Primero lo toca: en Chrome, el texto
+/// escrito en un campo sin foco lo pisa el campo real del navegador.
+Future<void> _type(WidgetTester tester, String label, String text) async {
+  final field = _field(label);
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  await tester.enterText(field, text);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await _waitFor(tester, finder);
   await tester.ensureVisible(finder.first);
@@ -177,8 +183,8 @@ Future<void> _logIn(
   String password,
 ) async {
   await _waitFor(tester, find.text('Entrar'));
-  await tester.enterText(_field('Correo o nombre de usuario'), identifier);
-  await tester.enterText(_field('Contraseña'), password);
+  await _type(tester, 'Correo o nombre de usuario', identifier);
+  await _type(tester, 'Contraseña', password);
   await _tap(tester, find.text('Entrar'));
 }
 
@@ -207,8 +213,16 @@ Future<void> _waitFor(
     await tester.pump(const Duration(milliseconds: 100));
     if (finder.evaluate().isEmpty == gone) return;
   }
+  // Lo que se ve en pantalla, para saber dónde se quedó.
+  final visible = find
+      .byType(Text)
+      .evaluate()
+      .map((element) => (element.widget as Text).data)
+      .whereType<String>()
+      .join(' | ');
   throw TestFailure(
-    gone ? 'No se fue a tiempo: $finder' : 'No apareció a tiempo: $finder',
+    '${gone ? 'No se fue a tiempo' : 'No apareció a tiempo'}: $finder. '
+    'En pantalla: $visible',
   );
 }
 
