@@ -65,6 +65,7 @@ All URIs are relative to *http://localhost*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AuthApi*](doc/AuthApi.md) | [**changePasswordApiV1AuthPasswordChangePost**](doc/AuthApi.md#changepasswordapiv1authpasswordchangepost) | **POST** /api/v1/auth/password/change | Change Password
+[*AuthApi*](doc/AuthApi.md) | [**changeUsernameApiV1AuthUsernamePatch**](doc/AuthApi.md#changeusernameapiv1authusernamepatch) | **PATCH** /api/v1/auth/username | Change Username
 [*AuthApi*](doc/AuthApi.md) | [**forgotPasswordApiV1AuthPasswordForgotPost**](doc/AuthApi.md#forgotpasswordapiv1authpasswordforgotpost) | **POST** /api/v1/auth/password/forgot | Forgot Password
 [*AuthApi*](doc/AuthApi.md) | [**loginApiV1AuthLoginPost**](doc/AuthApi.md#loginapiv1authloginpost) | **POST** /api/v1/auth/login | Login
 [*AuthApi*](doc/AuthApi.md) | [**logoutApiV1AuthLogoutPost**](doc/AuthApi.md#logoutapiv1authlogoutpost) | **POST** /api/v1/auth/logout | Logout
@@ -74,13 +75,16 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**resetPasswordApiV1AuthPasswordResetPost**](doc/AuthApi.md#resetpasswordapiv1authpasswordresetpost) | **POST** /api/v1/auth/password/reset | Reset Password
 [*AuthApi*](doc/AuthApi.md) | [**verifyEmailApiV1AuthVerifyEmailPost**](doc/AuthApi.md#verifyemailapiv1authverifyemailpost) | **POST** /api/v1/auth/verify-email | Verify Email
 [*HealthApi*](doc/HealthApi.md) | [**healthHealthGet**](doc/HealthApi.md#healthhealthget) | **GET** /health | Health
+[*LegalApi*](doc/LegalApi.md) | [**getPrivacyPolicyApiV1LegalPrivacyPolicyGet**](doc/LegalApi.md#getprivacypolicyapiv1legalprivacypolicyget) | **GET** /api/v1/legal/privacy-policy | Get Privacy Policy
 [*UsersApi*](doc/UsersApi.md) | [**getMyProfileApiV1UsersMeGet**](doc/UsersApi.md#getmyprofileapiv1usersmeget) | **GET** /api/v1/users/me | Get My Profile
+[*UsersApi*](doc/UsersApi.md) | [**updateMyProfileApiV1UsersMePatch**](doc/UsersApi.md#updatemyprofileapiv1usersmepatch) | **PATCH** /api/v1/users/me | Update My Profile
 
 
 ## Documentation For Models
 
  - [AccountStatus](doc/AccountStatus.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
+ - [ChangeUsernameRequest](doc/ChangeUsernameRequest.md)
  - [ClientPlatform](doc/ClientPlatform.md)
  - [ErrorResponse](doc/ErrorResponse.md)
  - [FieldError](doc/FieldError.md)
@@ -89,12 +93,14 @@ Class | Method | HTTP request | Description
  - [HealthResponse](doc/HealthResponse.md)
  - [LocationInner](doc/LocationInner.md)
  - [LoginRequest](doc/LoginRequest.md)
+ - [PrivacyPolicyResponse](doc/PrivacyPolicyResponse.md)
  - [ProfileResponse](doc/ProfileResponse.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
  - [RegisterRequest](doc/RegisterRequest.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [ResetPasswordRequest](doc/ResetPasswordRequest.md)
  - [TokenResponse](doc/TokenResponse.md)
+ - [UpdateProfileRequest](doc/UpdateProfileRequest.md)
  - [UserResponse](doc/UserResponse.md)
  - [ValidationError](doc/ValidationError.md)
  - [ValidationErrorResponse](doc/ValidationErrorResponse.md)

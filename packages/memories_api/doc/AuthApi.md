@@ -10,6 +10,7 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**changePasswordApiV1AuthPasswordChangePost**](AuthApi.md#changepasswordapiv1authpasswordchangepost) | **POST** /api/v1/auth/password/change | Change Password
+[**changeUsernameApiV1AuthUsernamePatch**](AuthApi.md#changeusernameapiv1authusernamepatch) | **PATCH** /api/v1/auth/username | Change Username
 [**forgotPasswordApiV1AuthPasswordForgotPost**](AuthApi.md#forgotpasswordapiv1authpasswordforgotpost) | **POST** /api/v1/auth/password/forgot | Forgot Password
 [**loginApiV1AuthLoginPost**](AuthApi.md#loginapiv1authloginpost) | **POST** /api/v1/auth/login | Login
 [**logoutApiV1AuthLogoutPost**](AuthApi.md#logoutapiv1authlogoutpost) | **POST** /api/v1/auth/logout | Logout
@@ -46,6 +47,48 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **changePasswordRequest** | [**ChangePasswordRequest**](ChangePasswordRequest.md)|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **changeUsernameApiV1AuthUsernamePatch**
+> changeUsernameApiV1AuthUsernamePatch(changeUsernameRequest)
+
+Change Username
+
+Cambia el usuario de quien inició sesión. La sesión sigue abierta.
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAuthApi();
+final ChangeUsernameRequest changeUsernameRequest = ; // ChangeUsernameRequest | 
+
+try {
+    api.changeUsernameApiV1AuthUsernamePatch(changeUsernameRequest);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->changeUsernameApiV1AuthUsernamePatch: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **changeUsernameRequest** | [**ChangeUsernameRequest**](ChangeUsernameRequest.md)|  | 
 
 ### Return type
 
