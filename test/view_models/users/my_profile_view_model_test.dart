@@ -98,7 +98,7 @@ void main() {
     expect(repository.calls, 1);
   });
 
-  test('retry vuelve a pedir el perfil', () async {
+  test('reload vuelve a pedir el perfil', () async {
     repository.onMyProfile = () async =>
         throw const ApiError(ApiErrorCode.network);
     final container = buildContainer(SessionStatus.signedIn);
@@ -109,7 +109,7 @@ void main() {
     );
 
     repository.onMyProfile = () async => ana;
-    container.read(myProfileProvider.notifier).retry();
+    container.read(myProfileProvider.notifier).reload();
 
     expect(await container.read(myProfileProvider.future), ana);
     expect(repository.calls, 2);

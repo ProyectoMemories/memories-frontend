@@ -21,8 +21,9 @@ class MyProfileViewModel extends AsyncNotifier<Profile?> {
     return ref.read(usersRepositoryProvider).myProfile();
   }
 
-  /// Vuelve a pedir el perfil después de un error (botón de Perfil).
-  void retry() => ref.invalidateSelf();
+  /// Vuelve a pedir el perfil: después de un error (botón de Perfil) o de
+  /// editarlo (HU-02).
+  void reload() => ref.invalidateSelf();
 }
 
 final myProfileProvider = AsyncNotifierProvider<MyProfileViewModel, Profile?>(

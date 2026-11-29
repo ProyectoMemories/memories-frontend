@@ -17,7 +17,7 @@ class ProfileHeader extends ConsumerWidget {
     final content = switch (profile) {
       AsyncData(:final value?) => _ProfileData(profile: value),
       AsyncError() when !profile.isLoading => _LoadError(
-        onRetry: () => ref.read(myProfileProvider.notifier).retry(),
+        onRetry: () => ref.read(myProfileProvider.notifier).reload(),
       ),
       _ => const _Loading(),
     };
