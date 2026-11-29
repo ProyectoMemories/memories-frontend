@@ -237,6 +237,40 @@ Registro:
   `not_authenticated`). Si se ve en la práctica, `logout` toma el
   `RefreshGate` en exclusiva.
 
+## 7b. Enlaces del correo en Android (HU-08, D65)
+
+- **Debug:** `android/app/src/debug/AndroidManifest.xml` agrega a
+  `MainActivity` un `intent-filter` `VIEW` + `BROWSABLE` con
+  `http://localhost:3000` y solo las rutas `/verify-email` y
+  `/reset-password` (`android:path`).
+  - No lleva `autoVerify`. Android no registra `localhost` como dominio de
+    enlaces (probado en el emulador, API 37): ni la verificación ni la
+    aprobación manual con `pm set-app-links-user-selection` lo aceptan. En
+    local, el enlace se entrega con `adb shell am start ... -d "<enlace>"
+    io.github.proyectomemories.memories`. Un enlace de otra app sin paquete
+    muestra el selector de apps, con Memories en la lista.
+- **Flutter:** el deep linking viene activo (`flutter_deeplinking_enabled`).
+  go_router recibe el enlace y aplica las mismas redirecciones que en la web
+  (`_linkPaths`).
+  - **En frío llega completo** (`http://localhost:3000/verify-email?...`).
+    `redirectFor` lo guardaba así como destino pendiente y
+    `_sameSiteLocation` lo descartaba (tiene sitio), así que la app caía en
+    Iniciar sesión. Ahora guarda solo la ruta y la consulta. Tiene su test.
+  - Lo que se prueba es que funciona con la app cerrada y con la app abierta
+    (`singleTop`: llega como intent nuevo).
+- **Release:** `intent-filter` con `android:autoVerify="true"`, `https` y el
+  dominio real, más `assetlinks.json` con la huella del certificado de
+  firma. Queda **[PENDIENTE]** hasta el despliegue: no se crea configuración
+  de despliegue (CLAUDE.md §13).
+- **Pruebas:**
+  - test de `redirectFor` con las dos rutas desde un arranque en frío (sesión
+    `checking`);
+  - en el emulador: `adb shell am start -W -a android.intent.action.VIEW -d
+    "http://localhost:3000/verify-email?token=..."` con la app cerrada y
+    abierta;
+  - en local, tocar el enlace en el navegador del emulador abre la web, no
+    la app: el toque directo se prueba cuando exista el dominio real.
+
 ## 8. Pruebas (con `engineering:testing-strategy`)
 
 - ViewModels: `ProviderContainer` con un doble de `AuthRepository`, sin servidor.

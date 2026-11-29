@@ -80,8 +80,9 @@ Como persona nueva, quiero crear mi cuenta en dos pasos cortos.
 - **Dado** que llegué a "Revisa tu correo" desde el login con mi nombre de
   usuario (o recargué la página), **cuando** quiero reenviar el correo,
   **entonces** la pantalla me pide el correo, porque la app no lo conoce.
-- En Android, el enlace se abre en el navegador (app web). Abrir la app
-  directo desde el correo queda **[PENDIENTE]** (D65).
+- En Android, el enlace abre la app si está instalada, con el dominio real;
+  en local se le entrega con `adb` (HU-08). Sin la app, se abre en el
+  navegador (app web).
 
 ## HU-04 · Recuperar la contraseña (RF-05, RN-19, D73) · "Recuperar contraseña", "Confirmación: enlace enviado", "Nueva contraseña", "Confirmación: contraseña cambiada"
 
@@ -132,6 +133,32 @@ Como persona nueva, quiero crear mi cuenta en dos pasos cortos.
   "Cerrar sesión". ("Cambiar contraseña" aparece en F7, con su pantalla; F5
   muestra solo "Cerrar sesión".) El nombre del saludo y la cabecera con
   nombre, usuario y correo ya están, en `specs/users` (HU-01).
+
+## HU-08 · Abrir la app de Android desde el enlace del correo (D65)
+
+Como persona que usa la app de Android, quiero que el enlace del correo abra
+la app y no el navegador.
+
+- **Dado** que tengo la app instalada, **cuando** toco el enlace de "Confirma
+  tu correo" en el teléfono, **entonces** se abre la app en "Correo
+  verificado" (o "El enlace venció"), con o sin sesión, igual que en la web.
+- **Dado** el enlace de "Crea una contraseña nueva", **cuando** lo toco,
+  **entonces** se abre la app en "Crea una contraseña nueva" (si había sesión,
+  primero la cierra, D80).
+- **Dado** que la app estaba cerrada, **cuando** toco el enlace, **entonces**
+  arranca, comprueba la sesión y llega a esa pantalla.
+- **Dado** que la app ya estaba abierta en otra pantalla, **cuando** toco el
+  enlace, **entonces** va a esa pantalla.
+- **Dado** un enlace de Memories que no es de esas dos pantallas, **cuando**
+  lo toco, **entonces** no abre la app.
+- **En local** (debug) los enlaces son `http://localhost:3000/...`. Android
+  no deja que una app reclame `localhost` (solo dominios reales), así que
+  tocar el enlace en el navegador del emulador no abre la app. En local se
+  prueba entregándole el enlace a la app con `adb` (README), igual que lo hará
+  Android con el dominio real.
+- **En release** el enlace es el del dominio real con `https` y Android lo
+  verifica solo (App Links). Necesita el dominio y el archivo
+  `/.well-known/assetlinks.json` publicados: **[PENDIENTE]** (despliegue).
 
 ## Fuera de esta spec
 

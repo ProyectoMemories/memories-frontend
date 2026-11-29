@@ -5,5 +5,21 @@
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Permite http:// solo hacia la API local (res/xml de debug). -->
-    <application android:networkSecurityConfig="@xml/network_security_config"/>
+    <application android:networkSecurityConfig="@xml/network_security_config">
+        <!-- Enlaces de los correos en local (D65): http://localhost:3000 es la
+             app web de desarrollo (WEB_APP_ORIGIN del backend). Solo las dos
+             rutas que abre el correo. Sin autoVerify: localhost no se puede
+             verificar ni aprobar; en local el enlace se entrega con adb am start (README). En release irá el
+             dominio real con autoVerify, cuando exista (despliegue). -->
+        <activity android:name=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="http" android:host="localhost" android:port="3000"/>
+                <data android:path="/verify-email"/>
+                <data android:path="/reset-password"/>
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>
