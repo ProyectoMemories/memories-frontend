@@ -1,10 +1,12 @@
 // Recorrido completo de auth contra el backend local (specs/auth, design §1):
 // registro → verificación → login → cambiar contraseña → logout → recuperar
-// la contraseña con el enlace del correo.
+// la contraseña con el enlace del correo → reusar el enlace ya no sirve.
 //
-// Corre en el emulador con el Docker del backend levantado (README):
+// Corre en el emulador y en Chrome con el Docker del backend levantado. Los
+// comandos de los dos están en el README ("Recorrido completo"):
 //   flutter test integration_test -d emulator-5554 \
 //     --dart-define=API_BASE_URL=http://10.0.2.2:8001
+//   flutter drive ... -d web-server (con chromedriver; ver README)
 //
 // Crea una cuenta nueva en cada corrida, con contraseñas de prueba que solo
 // existen aquí. Los enlaces de los correos se leen de Mailpit.
@@ -213,7 +215,7 @@ Future<void> _waitFor(
     await tester.pump(const Duration(milliseconds: 100));
     if (finder.evaluate().isEmpty == gone) return;
   }
-  // Lo que se ve en pantalla, para saber dónde se quedó.
+  // Los textos simples que se ven en pantalla, para saber dónde se quedó.
   final visible = find
       .byType(Text)
       .evaluate()

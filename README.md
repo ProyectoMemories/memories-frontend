@@ -64,11 +64,18 @@ la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
 flutter test integration_test -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8001
 ```
 
-**En Chrome** (D85). Necesita `chromedriver` de la misma versión mayor que tu
-Chrome (descárgalo de "Chrome for Testing") y el backend con Mailpit al día
-(`docker compose up -d`: Mailpit acepta llamadas desde `localhost:3000`). El
-puerto 3000 tiene que estar libre: cierra antes la app web si la tienes
-abierta.
+**En Chrome** (D85). La primera vez, instala `chromedriver`:
+
+1. Mira tu versión de Chrome en `chrome://version` (por ejemplo, 158).
+2. En https://googlechromelabs.github.io/chrome-for-testing/ baja el zip
+   `chromedriver-win64` de la misma versión mayor.
+3. Descomprímelo en una carpeta tuya. Los comandos de abajo usan
+   `%USERPROFILE%\tools\chromedriver` como ejemplo.
+
+Antes de correrlo: el backend con Mailpit al día (`docker compose up -d` en
+`memories-backend`, que deja a Mailpit aceptar llamadas desde
+`localhost:3000`) y el puerto 3000 libre (cierra la app web si la tienes
+abierta). `flutter drive` busca chromedriver en el puerto 4444.
 
 ```powershell
 # Terminal 1: deja chromedriver corriendo
