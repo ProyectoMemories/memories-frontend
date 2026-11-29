@@ -15,8 +15,8 @@ el 2026-11-28.
 
 ## U2 · Editar perfil (`feat/profile-edit`, D83)
 
-- [ ] Cliente regenerado con `PATCH /users/me` y `PATCH /auth/username` (backend PR #28 en `main`) · test: `flutter analyze` pasa
-- [ ] `UsersRepository.updateMyProfile` y `AuthRepository.changeUsername` · tests con un dio falso
+- [x] Cliente regenerado con `PATCH /users/me` y `PATCH /auth/username` (backend PR #28 en `main`) · test: `flutter analyze` pasa
+- [x] `UsersRepository.updateMyProfile` y `AuthRepository.changeUsername` · tests con un dio falso
 - [ ] `EditProfileViewModel` y `profileNoticeProvider` · tests: sin cambios, orden, 409, falla a medias, recarga, cambio de cuenta
 - [ ] Pantalla "Editar perfil" y ruta `/profile/edit` · widget tests
 - [ ] Fila "Editar perfil" en Perfil y aviso "Perfil actualizado" · widget tests

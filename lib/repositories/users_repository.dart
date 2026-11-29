@@ -10,8 +10,13 @@ import 'api_error.dart';
 /// El token lo pone `SessionInterceptor`: si la sesión ya no vale, él avisa y
 /// la app vuelve a Iniciar sesión.
 class UsersRepository {
-  UsersRepository({required this._api});
+  UsersRepository({required MemoriesApi api})
+    : _client = api,
+      _api = api.getUsersApi();
 
+  static const _myProfilePath = '/api/v1/users/me';
+
+  final MemoriesApi _client;
   final UsersApi _api;
 
   /// Datos de la cuenta que inició sesión (`GET /users/me`).
@@ -25,14 +30,72 @@ class UsersRepository {
     // Un 200 sin cuerpo no debería llegar; si llega, es un error de la API.
     final body = response.data;
     if (body == null) throw const ApiError(ApiErrorCode.unknown);
-    return Profile(
-      firstName: body.firstName,
-      paternalSurname: body.paternalSurname,
-      maternalSurname: body.maternalSurname,
-      username: body.username,
-      email: body.email,
-    );
+    return _toProfile(body);
   }
+
+  /// Cambia nombres y apellidos (`PATCH /users/me`, HU-02). Solo manda lo
+  /// que [changes] trae.
+  ///
+  /// No usa el método generado: `dart-dio` omite los campos null y así no se
+  /// podría quitar el apellido materno (design.md §8). El cuerpo sale del
+  /// serializador generado y va por el mismo dio, con su interceptor.
+  Future<Profile> updateMyProfile(ProfileChanges changes) async {
+    final request = UpdateProfileRequest(
+      (b) => b
+        ..firstName = changes.firstName
+        ..paternalSurname = changes.paternalSurname
+        ..maternalSurname = changes.maternalSurname?.value,
+    );
+    final body = Map<String, Object?>.of(
+      _client.serializers.serializeWith(
+        UpdateProfileRequest.serializer,
+        request,
+      ) as Map<String, Object?>,
+    );
+    if (changes.maternalSurname case (value: null)) {
+      body['maternal_surname'] = null;
+    }
+    final Response<Object> response;
+    try {
+      response = await _client.dio.patch<Object>(_myProfilePath, data: body);
+    } on DioException catch (error) {
+      throw ApiError.fromDio(error);
+    }
+    final data = response.data;
+    if (data == null) throw const ApiError(ApiErrorCode.unknown);
+    final profile = _client.serializers.deserializeWith(
+      ProfileResponse.serializer,
+      data,
+    );
+    if (profile == null) throw const ApiError(ApiErrorCode.unknown);
+    return _toProfile(profile);
+  }
+
+  static Profile _toProfile(ProfileResponse body) => Profile(
+    firstName: body.firstName,
+    paternalSurname: body.paternalSurname,
+    maternalSurname: body.maternalSurname,
+    username: body.username,
+    email: body.email,
+  );
+}
+
+/// Lo que cambia en "Editar perfil". Un campo null no se manda: no cambia.
+/// El apellido materno va envuelto para distinguir "no cambia" (null) de
+/// "quitarlo" (`(value: null)`).
+class ProfileChanges {
+  const ProfileChanges({
+    this.firstName,
+    this.paternalSurname,
+    this.maternalSurname,
+  });
+
+  final String? firstName;
+  final String? paternalSurname;
+  final ({String? value})? maternalSurname;
+
+  bool get isEmpty =>
+      firstName == null && paternalSurname == null && maternalSurname == null;
 }
 
 /// Perfil de quien inició sesión, sin tipos del cliente generado (CLAUDE.md
@@ -65,5 +128,5 @@ class Profile {
 }
 
 final usersRepositoryProvider = Provider<UsersRepository>(
-  (ref) => UsersRepository(api: ref.watch(memoriesApiProvider).getUsersApi()),
+  (ref) => UsersRepository(api: ref.watch(memoriesApiProvider)),
 );

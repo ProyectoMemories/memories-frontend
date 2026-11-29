@@ -104,6 +104,13 @@ sesión" va la tarjeta nueva `ProfileHeader`
 - `UsersRepository.updateMyProfile({firstName, paternalSurname,
   maternalSurname})` → `Profile` (`PATCH /users/me`). Manda solo lo que
   cambió; para quitar el apellido materno manda `null`.
+  - El cliente generado (`dart-dio`) omite los campos `null` al serializar,
+    así que no puede mandar ese `null`. El repositorio arma el cuerpo con el
+    serializador generado de `UpdateProfileRequest`, agrega
+    `"maternal_surname": null` cuando hay que quitarlo y lo envía con el mismo
+    `dio` del cliente (mismo interceptor de sesión). La respuesta se lee con
+    el serializador generado de `ProfileResponse`. El cliente sigue sin
+    editarse a mano.
 - `AuthRepository.changeUsername(username)` (`PATCH /auth/username`): el
   usuario es credencial y su endpoint es de auth (D81).
 

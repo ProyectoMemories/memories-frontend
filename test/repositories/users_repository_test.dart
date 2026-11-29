@@ -22,7 +22,7 @@ void main() {
   UsersRepository buildRepository() {
     final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))
       ..httpClientAdapter = adapter;
-    return UsersRepository(api: MemoriesApi(dio: dio).getUsersApi());
+    return UsersRepository(api: MemoriesApi(dio: dio));
   }
 
   setUp(() => adapter = FakeHttpAdapter((_) async => jsonReply(204)));
@@ -67,6 +67,78 @@ void main() {
       await expectLater(
         buildRepository().myProfile(),
         throwsApiError(ApiErrorCode.notAuthenticated),
+      );
+    });
+  });
+
+  group('updateMyProfile', () {
+    setUp(() => adapter.handler = (_) async => jsonReply(200, profileBody()));
+
+    test('manda PATCH /users/me solo con lo que cambió', () async {
+      final profile = await buildRepository().updateMyProfile(
+        const ProfileChanges(firstName: 'Anita'),
+      );
+
+      final request = adapter.requests.single;
+      expect(request.method, 'PATCH');
+      expect(request.path, '/api/v1/users/me');
+      expect(request.data, {'first_name': 'Anita'});
+      expect(profile.username, 'ana.paz');
+    });
+
+    test('con un apellido materno nuevo lo manda', () async {
+      await buildRepository().updateMyProfile(
+        const ProfileChanges(
+          paternalSurname: 'Paz',
+          maternalSurname: (value: 'Soto'),
+        ),
+      );
+
+      expect(adapter.requests.single.data, {
+        'paternal_surname': 'Paz',
+        'maternal_surname': 'Soto',
+      });
+    });
+
+    test('para quitar el apellido materno manda null', () async {
+      adapter.handler = (_) async =>
+          jsonReply(200, profileBody(maternalSurname: null));
+
+      final profile = await buildRepository().updateMyProfile(
+        const ProfileChanges(maternalSurname: (value: null)),
+      );
+
+      final data = adapter.requests.single.data as Map;
+      expect(data, {'maternal_surname': null});
+      expect(data.containsKey('maternal_surname'), isTrue);
+      expect(profile.maternalSurname, isNull);
+    });
+
+    test('422 de la API: validationError con el campo', () async {
+      adapter.handler = (_) async => jsonReply(422, {
+        'code': 'validation_error',
+        'message': 'Revisa los datos.',
+        'errors': [
+          {'field': 'first_name', 'message': 'No puede quedar vacío.'},
+        ],
+      });
+
+      await expectLater(
+        buildRepository().updateMyProfile(const ProfileChanges(firstName: 'x')),
+        throwsA(
+          isA<ApiError>()
+              .having((e) => e.code, 'code', ApiErrorCode.validationError)
+              .having((e) => e.fields, 'fields', {'first_name'}),
+        ),
+      );
+    });
+
+    test('sin conexión o 5xx: ApiError de red', () async {
+      adapter.handler = (_) async => jsonReply(503);
+
+      await expectLater(
+        buildRepository().updateMyProfile(const ProfileChanges(firstName: 'x')),
+        throwsApiError(ApiErrorCode.network),
       );
     });
   });

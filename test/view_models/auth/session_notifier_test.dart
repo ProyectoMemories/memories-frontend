@@ -26,7 +26,15 @@ class FakeAuthRepository implements AuthRepository {
     _,
     _,
   ) async {};
+  Future<void> Function(String) onChangeUsername = (_) async {};
+  final List<String> usernameChanges = [];
   int refreshCalls = 0;
+
+  @override
+  Future<void> changeUsername(String username) {
+    usernameChanges.add(username);
+    return onChangeUsername(username);
+  }
 
   @override
   Future<void> login({required String identifier, required String password}) =>
