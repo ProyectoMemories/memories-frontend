@@ -68,12 +68,24 @@ de Markdown para cuatro elementos.
 
 - **Texto borrador:** dice "BORRADOR NO REVISADO POR UN ABOGADO" en su
   primera línea (D84).
-- **Toque en el enlace dentro de la fila de la casilla:** el enlace es un
-  `TextSpan` con su propio `TapGestureRecognizer`, que gana sobre el toque de
-  la fila: abrirlo no marca la casilla. La fila mide 44 px de alto, pero el
-  área del enlace es la de su línea de texto.
-- **Lector de pantalla:** con el enlace, el texto se reparte en partes. La
-  casilla lleva la frase completa como etiqueta, el texto de alrededor no se
-  lee dos veces y el enlace queda como nodo de enlace propio.
-- **Ruta con `push`:** la ruta del router sigue siendo la del registro
-  mientras la política está encima; las pruebas miran la pantalla.
+- **Enlace dentro de la fila de la casilla:**
+  - es un `WidgetSpan` con su propio `InkWell`, que gana sobre el toque de la
+    fila: abrirlo no marca la casilla;
+  - mide al menos 24 px de alto (WCAG 2.5.8); la fila mide 44 px;
+  - se alcanza con Tab y se abre con Enter en web;
+  - mientras se envía el registro no abre nada, como el resto de la fila.
+- **Lector de pantalla:** la casilla lleva la frase completa como etiqueta y
+  el texto de alrededor no se lee dos veces. El enlace queda como nodo propio
+  de tipo enlace.
+- **Ruta con `push`:** la ruta del router (y la URL en web) sigue siendo la
+  del registro mientras la política está encima. No es un error; las pruebas
+  miran la pantalla.
+- **Límites de `PolicyMarkdown`:** una línea que sigue a una viñeta sin `- `
+  es un párrafo aparte; `###`, `* ` y `1. ` se muestran tal cual. El texto del
+  backend no usa nada de eso.
+- **Carpeta `legal`:** CLAUDE.md §5 nombra las features como los módulos del
+  backend, y allí la política vive en `auth`. Aquí va en
+  `views/legal/` y `view_models/legal/`, como el grupo de la API
+  (`/api/v1/legal`, `LegalApi`) y como se aprobó esta spec.
+  **[PROPUESTA]** registrar en el 01 que una feature de la app puede seguir
+  el grupo de la API cuando no coincide con el módulo.

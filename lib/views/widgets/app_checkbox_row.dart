@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -81,6 +80,7 @@ class AppCheckboxRow extends StatelessWidget {
                     child: _Label(
                       label: label,
                       link: link,
+                      enabled: enabled,
                       style: textTheme.bodyMedium?.copyWith(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -110,37 +110,28 @@ class AppCheckboxRow extends StatelessWidget {
 }
 
 /// El texto de la casilla, con el enlace si lo hay. El enlace es un
-/// `TextSpan` con su propio reconocedor: gana sobre el toque de la fila (abrirlo
-/// no marca la casilla) y el lector de pantalla lo anuncia como enlace.
-class _Label extends StatefulWidget {
-  const _Label({required this.label, required this.link, required this.style});
+/// `WidgetSpan` con su propio `InkWell`: gana sobre el toque de la fila
+/// (abrirlo no marca la casilla), se alcanza con Tab y se abre con Enter en
+/// web, y el lector de pantalla lo anuncia como enlace.
+class _Label extends StatelessWidget {
+  const _Label({
+    required this.label,
+    required this.link,
+    required this.style,
+    required this.enabled,
+  });
 
   final String label;
   final ({String text, VoidCallback onTap})? link;
   final TextStyle? style;
-
-  @override
-  State<_Label> createState() => _LabelState();
-}
-
-class _LabelState extends State<_Label> {
-  // Se crea una vez y se libera con el widget; onTap se lee en cada toque.
-  late final _recognizer = TapGestureRecognizer()
-    ..onTap = () => widget.link?.onTap();
-
-  @override
-  void dispose() {
-    _recognizer.dispose();
-    super.dispose();
-  }
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    final link = widget.link;
-    final label = widget.label;
+    final link = this.link;
     final start = link == null ? -1 : label.indexOf(link.text);
-    if (link == null || start < 0) return Text(label, style: widget.style);
-    final linkStyle = TextStyle(
+    if (link == null || start < 0) return Text(label, style: style);
+    final linkStyle = style?.copyWith(
       color: AppColors.primary,
       decoration: TextDecoration.underline,
       decorationColor: AppColors.primary,
@@ -149,10 +140,29 @@ class _LabelState extends State<_Label> {
     // AppCheckboxRow): el texto de alrededor no se lee otra vez.
     return Text.rich(
       TextSpan(
-        style: widget.style,
+        style: style,
         children: [
           TextSpan(text: label.substring(0, start), semanticsLabel: ''),
-          TextSpan(text: link.text, style: linkStyle, recognizer: _recognizer),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Semantics(
+              container: true,
+              link: true,
+              child: InkWell(
+                // Mientras se envía no abre nada, como el resto de la fila.
+                onTap: enabled ? link.onTap : null,
+                borderRadius: BorderRadius.circular(4),
+                child: ConstrainedBox(
+                  // 24 px de alto como mínimo (WCAG 2.5.8).
+                  constraints: const BoxConstraints(minHeight: 24),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text(link.text, style: linkStyle),
+                  ),
+                ),
+              ),
+            ),
+          ),
           TextSpan(
             text: label.substring(start + link.text.length),
             semanticsLabel: '',

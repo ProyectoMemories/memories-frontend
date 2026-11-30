@@ -1,6 +1,7 @@
-// Recorrido completo de auth contra el backend local (specs/auth, design §1):
-// registro (leyendo la política) → verificación → login → cambiar contraseña → logout → recuperar
-// la contraseña con el enlace del correo → reusar el enlace ya no sirve.
+// Recorrido completo de auth contra el backend local (specs/auth, design
+// §1): registro (leyendo la política) → verificación → login → cambiar
+// contraseña → logout → recuperar la contraseña con el enlace del correo →
+// reusar el enlace ya no sirve.
 //
 // Corre en el emulador y en Chrome con el Docker del backend levantado. Los
 // comandos de los dos están en el README ("Recorrido completo"):
@@ -78,9 +79,7 @@ void main() {
     await _type(tester, 'Contraseña', firstPassword);
     // La política se lee desde la casilla y al volver lo escrito sigue
     // (privacy-policy, HU-01).
-    await tester.tapOnText(
-      find.textRange.ofSubstring('política de privacidad'),
-    );
+    await _tap(tester, find.text('política de privacidad'));
     await _waitFor(tester, find.textContaining('Versión '));
     await _waitFor(tester, find.text('Política de privacidad de Memories'));
     await _tap(tester, find.byTooltip('Volver'));

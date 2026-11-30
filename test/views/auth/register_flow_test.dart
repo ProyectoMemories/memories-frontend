@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/auth_repository.dart';
 import 'package:memories/views/app_router.dart';
+import 'package:memories/views/theme/app_colors.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 
 import '../signed_out_app.dart';
@@ -41,9 +43,7 @@ void main() {
   /// Toca el enlace "política de privacidad" dentro de la frase.
   Future<void> tapLink(WidgetTester tester) async {
     await tester.ensureVisible(find.byType(AppCheckboxRow));
-    await tester.tapOnText(
-      find.textRange.ofSubstring('política de privacidad'),
-    );
+    await tester.tap(find.text('política de privacidad'));
     await tester.pumpAndSettle();
   }
 
@@ -295,6 +295,41 @@ void main() {
     expect(registrations, hasLength(1));
   });
 
+  testWidgets('el enlace se abre con el teclado (Tab y Enter en web)', (
+    tester,
+  ) async {
+    await openRegister(tester);
+    await fillStep1(tester);
+    await tapText(tester, 'Siguiente');
+    await fillStep2(tester);
+
+    // Tab hasta que el foco llegue al enlace (pasa por la casilla).
+    bool linkFocused() =>
+        Focus.of(tester.element(find.text('política de privacidad')))
+            .hasPrimaryFocus;
+    for (var i = 0; i < 8 && !linkFocused(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(linkFocused(), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Versión 2026-11-borrador'), findsOneWidget);
+  });
+
+  testWidgets('el enlace va subrayado y en el color de acento', (tester) async {
+    await openRegister(tester);
+    await fillStep1(tester);
+    await tapText(tester, 'Siguiente');
+
+    final style = tester
+        .widget<Text>(find.text('política de privacidad'))
+        .style;
+    expect(style?.decoration, TextDecoration.underline);
+    expect(style?.color, AppColors.primary);
+  });
+
   testWidgets('el enlace de la casilla se lee como enlace', (tester) async {
     final handle = tester.ensureSemantics();
     await openRegister(tester);
@@ -319,18 +354,19 @@ void main() {
     await fillStep1(tester);
     await tapText(tester, 'Siguiente');
 
-    final checkbox = find.bySemanticsLabel(
-      RegExp('^Acepto la política de privacidad'),
+    // La frase completa es la etiqueta de la casilla (el enlace va aparte).
+    final checkbox = find.semantics.byLabel(
+      'Acepto la política de privacidad y el tratamiento de mis datos '
+      'personales.',
     );
     expect(
-      tester.getSemantics(checkbox),
+      checkbox.evaluate().single,
       isSemantics(hasCheckedState: true, isChecked: false, isEnabled: true),
     );
 
-    await tester.tap(checkbox);
-    await tester.pumpAndSettle();
+    await tapCheckbox(tester);
     expect(
-      tester.getSemantics(checkbox),
+      checkbox.evaluate().single,
       isSemantics(hasCheckedState: true, isChecked: true, isEnabled: true),
     );
     handle.dispose();
