@@ -145,7 +145,7 @@ test_driver/                  puente de flutter drive para correrlo en Chrome (D
   Comentarios, specs, commits y textos de la interfaz, **en español**.
 - Las features se llaman igual que los módulos del backend: `auth`, `users`,
   `albums`, `memories`. Cada una tiene su subcarpeta en `views/` y
-  `view_models/` desde el primer archivo (D66). Si una pantalla no coincide
+  `view_models/` desde el primer archivo (D66). Si una feature no coincide
   con un módulo, se nombra como su grupo de la API: la política de privacidad
   va en `legal`, como `/api/v1/legal` (D86).
 - No uses la estructura `data/domain/ui` que proponen algunas skills de
