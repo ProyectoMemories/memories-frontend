@@ -188,6 +188,27 @@ void main() {
     expect(state().errorMessage, 'Demasiados intentos. Prueba en 30 segundos.');
   });
 
+  test('el aviso avisa otra vez aunque el anterior no se tomó', () async {
+    final notices = <String?>[];
+    container.listen(profileNoticeProvider, (_, next) => notices.add(next));
+
+    await save(firstName: 'Lucho');
+    await save(firstName: 'Luchito');
+
+    expect(notices, ['Perfil actualizado', 'Perfil actualizado']);
+  });
+
+  test('al cambiar la sesión el aviso pendiente se borra', () async {
+    await save(firstName: 'Lucho');
+    expect(container.read(profileNoticeProvider), 'Perfil actualizado');
+
+    (container.read(sessionProvider.notifier) as FakeSessionNotifier).emit(
+      SessionStatus.signedOut,
+    );
+
+    expect(container.read(profileNoticeProvider), isNull);
+  });
+
   test('un segundo toque mientras guarda no hace nada', () async {
     final first = save(firstName: 'Lucho');
     final second = await save(firstName: 'Lucho');

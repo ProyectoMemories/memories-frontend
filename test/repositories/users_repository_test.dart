@@ -97,6 +97,17 @@ void main() {
       expect(patch.extra['secure'], isNotEmpty);
     });
 
+    test('una respuesta con otra forma es ApiError, no otro error', () async {
+      adapter.handler = (_) async => jsonReply(200, {'inesperado': true});
+
+      await expectLater(
+        buildRepository().updateMyProfile(
+          const ProfileChanges(firstName: 'Anita'),
+        ),
+        throwsApiError(ApiErrorCode.unknown),
+      );
+    });
+
     test('con un apellido materno nuevo lo manda', () async {
       await buildRepository().updateMyProfile(
         const ProfileChanges(

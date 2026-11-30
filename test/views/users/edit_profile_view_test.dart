@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/api_error.dart';
@@ -148,6 +150,33 @@ void main() {
 
     expect(app.location, AppRoutes.editProfile);
     expect(find.text('Ese nombre de usuario ya está en uso.'), findsOneWidget);
+  });
+
+  testWidgets('mientras guarda no se puede volver ni guardar otra vez', (
+    tester,
+  ) async {
+    final pending = Completer<Profile>();
+    final users = editableUsers()..onUpdateMyProfile = (_) => pending.future;
+    final app = await openEditProfile(tester, users: users);
+
+    await tester.enterText(textFieldLabeled('Nombre'), 'Anita');
+    await tester.ensureVisible(find.text('Guardar cambios'));
+    await tester.tap(find.text('Guardar cambios'));
+    await tester.pump();
+
+    final back = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.chevron_left),
+    );
+    expect(back.onPressed, isNull);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(app.location, AppRoutes.editProfile);
+    expect(tester.widget<TextField>(textFieldLabeled('Nombre')).enabled, false);
+
+    pending.complete(ana);
+    await tester.pumpAndSettle();
+    expect(app.location, AppRoutes.profile);
+    expect(users.updates, hasLength(1));
   });
 
   testWidgets('al entrar con otra cuenta se ven sus datos (RNF-02)', (

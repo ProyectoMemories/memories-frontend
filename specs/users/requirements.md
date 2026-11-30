@@ -1,6 +1,6 @@
 # Users en la app — requisitos
 
-Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **en revisión**.
+Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29).
 
 - Fuente: Lista de requisitos (RF-04, RNF-02), 01-decisiones (D50, D57, D78,
   D79; por registrar: D81 "users es dueño del perfil" y D82 "el nombre va
@@ -72,5 +72,5 @@ mi nombre de usuario.
 
 ## Fuera de esta entrega
 
-Cambiar el correo (D83), desactivar y eliminar la cuenta, "Administración" del superusuario y la foto de
-perfil (el mockup solo muestra iniciales).
+Cambiar el correo (D83), desactivar y eliminar la cuenta, "Administración"
+del superusuario y la foto de perfil (el mockup solo muestra iniciales).

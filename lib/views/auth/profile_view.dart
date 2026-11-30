@@ -12,7 +12,8 @@ import '../widgets/app_bottom_bar.dart';
 import '../widgets/app_toast.dart';
 
 /// Perfil provisional (HU-07): la cabecera de `users`, Editar perfil (HU-02
-/// de users), Cambiar contraseña y Cerrar sesión. Las demás filas del mockup llegan con sus pantallas.
+/// de users), Cambiar contraseña y Cerrar sesión. Las demás filas del mockup
+/// llegan con sus pantallas.
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
 

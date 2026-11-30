@@ -68,17 +68,27 @@ class UsersRepository {
       response = await _client.dio.patch<Object>(
         _myProfilePath,
         data: body,
-        options: Options(extra: _bearerAuth),
+        options: Options(
+          extra: _bearerAuth,
+          contentType: Headers.jsonContentType,
+        ),
       );
     } on DioException catch (error) {
       throw ApiError.fromDio(error);
     }
     final data = response.data;
     if (data == null) throw const ApiError(ApiErrorCode.unknown);
-    final profile = _client.serializers.deserializeWith(
-      ProfileResponse.serializer,
-      data,
-    );
+    final ProfileResponse? profile;
+    try {
+      profile = _client.serializers.deserializeWith(
+        ProfileResponse.serializer,
+        data,
+      );
+    } catch (_) {
+      // Una respuesta con otra forma es un error de la API, como en el
+      // método generado: hacia arriba solo sale ApiError.
+      throw const ApiError(ApiErrorCode.unknown);
+    }
     if (profile == null) throw const ApiError(ApiErrorCode.unknown);
     return _toProfile(profile);
   }

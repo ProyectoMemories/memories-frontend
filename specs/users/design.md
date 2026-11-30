@@ -38,7 +38,7 @@ Sin dependencias nuevas.
   pasar a "con sesión", pide el perfil de nuevo. Así, al cerrar sesión y
   entrar con otra cuenta, nunca quedan los datos de la anterior (RNF-02).
 - Sin reintentos automáticos (`retry: null`, como en auth): el reintento es el
-  botón de Perfil, que llama a `retry()` (`ref.invalidateSelf()`).
+  botón de Perfil, que llama a `reload()` (`ref.invalidateSelf()`).
 - No usa `autoDispose`: al ir de Inicio a Perfil no se vuelve a pedir.
 
 ## 4. Pantallas (mockup "Recuerdos 4.0 Movil")
@@ -83,7 +83,7 @@ sesión" va la tarjeta nueva `ProfileHeader`
   ("Ángela" → "Á").
 - ViewModel con un repositorio falso: sin sesión no pide nada; **cerrar
   sesión y entrar con otra cuenta muestra la cuenta nueva** (RNF-02);
-  `retry()` vuelve a pedir.
+  `reload()` vuelve a pedir (también después de editar, HU-02).
 - Widget tests: Inicio con nombre, cargando y con error; Perfil con la tarjeta,
   cargando, error y "Reintentar"; la semántica de la tarjeta.
 - Manual: en Chrome y en el emulador con tus dos cuentas de prueba.
