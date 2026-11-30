@@ -368,6 +368,29 @@ void main() {
     );
   });
 
+  group('changeUsername', () {
+    test('manda PATCH /auth/username y conserva la sesión', () async {
+      store = InMemoryTokenStore(const SessionTokens(accessToken: 'acceso'));
+
+      await buildRepository(ClientPlatform.android).changeUsername('ana.rios');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'PATCH');
+      expect(request.path, '/api/v1/auth/username');
+      expect(request.data, {'username': 'ana.rios'});
+      expect(store.tokens?.accessToken, 'acceso');
+    });
+
+    test('usuario de otra cuenta: usernameTaken', () async {
+      adapter.handler = (_) async => apiError(409, 'username_taken');
+
+      await expectLater(
+        buildRepository(ClientPlatform.web).changeUsername('luis.rios'),
+        throwsApiError(ApiErrorCode.usernameTaken),
+      );
+    });
+  });
+
   group('logout', () {
     test(
       'en Android revoca con el token guardado y borra los locales',

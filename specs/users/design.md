@@ -9,6 +9,7 @@ Riverpod (D13, D57) y la estructura del CLAUDE.md §5. Usa el tema de
 | Paso | Rama | Qué entrega | Se prueba |
 |---|---|---|---|
 | U1 | `feat/profile-name` | Cliente regenerado, repositorio, nombre en Inicio y tarjeta de Perfil | Tests del repositorio, del ViewModel y widget tests; contra el backend local en Chrome y el emulador |
+| U2 | `feat/profile-edit` | Cliente regenerado, "Editar perfil" y su fila en Perfil | Tests de repositorios, ViewModel y widget tests; contra el backend local en Chrome y el emulador |
 
 Sin dependencias nuevas.
 
@@ -37,7 +38,7 @@ Sin dependencias nuevas.
   pasar a "con sesión", pide el perfil de nuevo. Así, al cerrar sesión y
   entrar con otra cuenta, nunca quedan los datos de la anterior (RNF-02).
 - Sin reintentos automáticos (`retry: null`, como en auth): el reintento es el
-  botón de Perfil, que llama a `retry()` (`ref.invalidateSelf()`).
+  botón de Perfil, que llama a `reload()` (`ref.invalidateSelf()`).
 - No usa `autoDispose`: al ir de Inicio a Perfil no se vuelve a pedir.
 
 ## 4. Pantallas (mockup "Recuerdos 4.0 Movil")
@@ -82,7 +83,7 @@ sesión" va la tarjeta nueva `ProfileHeader`
   ("Ángela" → "Á").
 - ViewModel con un repositorio falso: sin sesión no pide nada; **cerrar
   sesión y entrar con otra cuenta muestra la cuenta nueva** (RNF-02);
-  `retry()` vuelve a pedir.
+  `reload()` vuelve a pedir (también después de editar, HU-02).
 - Widget tests: Inicio con nombre, cargando y con error; Perfil con la tarjeta,
   cargando, error y "Reintentar"; la semántica de la tarjeta.
 - Manual: en Chrome y en el emulador con tus dos cuentas de prueba.
@@ -94,3 +95,76 @@ sesión" va la tarjeta nueva `ProfileHeader`
 - **Nombres largos** en la tarjeta: se cortan con "…" (§4).
 - **Una petición más al entrar**: una sola por sesión, compartida por Inicio y
   Perfil.
+
+## 8. U2 · Editar perfil (D83)
+
+**Datos.**
+
+- Cliente regenerado cuando el backend de U2 (PR #28) esté en `main`.
+- `UsersRepository.updateMyProfile({firstName, paternalSurname,
+  maternalSurname})` → `Profile` (`PATCH /users/me`). Manda solo lo que
+  cambió; para quitar el apellido materno manda `null`.
+  - El cliente generado (`dart-dio`) omite los campos `null` al serializar,
+    así que no puede mandar ese `null`. El repositorio arma el cuerpo con el
+    serializador generado de `UpdateProfileRequest`, agrega
+    `"maternal_surname": null` cuando hay que quitarlo y lo envía con el mismo
+    `dio` del cliente (mismo interceptor de sesión). La respuesta se lee con
+    el serializador generado de `ProfileResponse`. El cliente sigue sin
+    editarse a mano.
+- `AuthRepository.changeUsername(username)` (`PATCH /auth/username`): el
+  usuario es credencial y su endpoint es de auth (D81).
+
+**ViewModel** `lib/view_models/users/edit_profile_view_model.dart`
+(`autoDispose`):
+
+- Arranca con el `Profile` de `myProfileProvider`.
+- `save(...)`:
+  1. Valida igual que el registro (`AuthValidators`).
+  2. Si nada cambió, devuelve "listo" sin llamar.
+  3. Si cambió, primero el usuario (lo que más puede fallar: 409), después los
+     nombres.
+  4. Al terminar, `myProfileProvider` se recarga y deja el aviso "Perfil
+     actualizado" (`profileNoticeProvider`, igual que `loginNotice`).
+- **Si el usuario se guarda y los nombres fallan:** recarga el perfil, muestra
+  el error y sigue en la pantalla con lo que falta.
+- **Errores:**
+  - `username_taken` → en el campo: "Ese nombre de usuario ya está en uso.".
+  - 422 → en el campo que diga la API.
+  - 429 y sin conexión → mensaje general, como en auth.
+
+**Pantalla** `lib/views/users/edit_profile_view.dart`, ruta
+`/profile/edit` (hija de Perfil):
+
+- Usa `AuthFormScaffold`, como "Cambiar contraseña". Barra superior "Editar
+  perfil".
+- Campos: "Nombre", "Apellido paterno", "Apellido materno · opcional" y
+  "Nombre de usuario" con la ayuda "Puedes cambiarlo; debe ser único.".
+- "Correo": se muestra sin poder editarse, con la ayuda "El correo no se
+  puede cambiar por ahora.".
+- Pie: botón "Guardar cambios". Mientras guarda, campos, atrás y botón
+  quedan desactivados.
+
+**Perfil:**
+
+- La fila "Editar perfil" (ícono de lápiz) va primera en la tarjeta de
+  "Cambiar contraseña".
+- Al volver de guardar, el aviso inferior "Perfil actualizado"
+  (`AppToast`).
+
+**Pruebas:**
+
+- Repositorios con un dio falso: solo manda lo que cambió y `null` en el
+  materno.
+- ViewModel:
+  - sin cambios no llama;
+  - el orden usuario → nombres;
+  - 409 en el campo;
+  - falla a medias;
+  - recarga `myProfileProvider`;
+  - **cambiar de cuenta muestra los datos de la nueva** (RNF-02).
+- Widget tests: la fila de Perfil, el formulario lleno, los errores en los
+  campos, el correo sin editar, el aviso al volver y nada de fecha de
+  nacimiento.
+- Manual en Chrome y en el emulador. El recorrido de `integration_test` suma
+  "editar perfil" después del login.
+
