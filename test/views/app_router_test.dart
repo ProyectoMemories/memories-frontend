@@ -111,6 +111,15 @@ void main() {
       expect(go(SessionStatus.signedOut, waiting!), AppRoutes.login);
     });
 
+    test('la política se abre con o sin sesión, también en frío', () {
+      expect(go(SessionStatus.signedIn, '/privacy'), isNull);
+      expect(go(SessionStatus.signedOut, '/privacy'), isNull);
+      final waiting = go(SessionStatus.checking, '/privacy');
+      expect(waiting, '/?from=%2Fprivacy');
+      expect(go(SessionStatus.signedOut, waiting!), AppRoutes.privacy);
+      expect(go(SessionStatus.signedIn, waiting), AppRoutes.privacy);
+    });
+
     test('un destino que apunta a la carga se ignora (sin bucles)', () {
       expect(
         go(SessionStatus.signedIn, '/?from=%2F%3Ffrom%3D%252Fprofile'),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/auth_repository.dart';
+import 'package:memories/repositories/legal_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/repositories/users_repository.dart';
 import 'package:memories/views/app_router.dart';
@@ -9,6 +10,7 @@ import 'package:memories/views/theme/app_theme.dart';
 
 import '../repositories/fake_http_adapter.dart';
 import '../view_models/auth/session_notifier_test.dart' show FakeAuthRepository;
+import '../view_models/legal/legal_fakes.dart' show FakeLegalRepository;
 import '../view_models/users/users_fakes.dart' show FakeUsersRepository;
 
 /// La app completa con una sesión ya guardada, un repositorio de auth falso
@@ -32,6 +34,7 @@ class SignedInApp {
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
         usersRepositoryProvider.overrideWithValue(usersRepository),
+        legalRepositoryProvider.overrideWithValue(FakeLegalRepository()),
         tokenStoreProvider.overrideWithValue(
           InMemoryTokenStore(const SessionTokens(accessToken: 'acceso')),
         ),

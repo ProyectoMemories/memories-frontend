@@ -49,8 +49,8 @@ Como persona nueva, quiero crear mi cuenta en dos pasos cortos.
 - **Paso 2:** nombre de usuario (regla de RN-10, D40, revisada antes de enviar),
   correo, contraseña de 8 a 64 caracteres (D62-B) y la casilla de la política de
   privacidad (RN-50, D65). "Crear cuenta" siempre responde: sin la casilla
-  marcada, pide marcarla y no envía nada. El texto de la casilla todavía no
-  enlaza a la política porque no existe su página: **[PENDIENTE]**.
+  marcada, pide marcarla y no envía nada. "política de privacidad" es un
+  enlace a la página de la política (`specs/privacy-policy`, D84).
 - **Dado** datos válidos, **cuando** pulso "Crear cuenta", **entonces** voy a
   "Revisa tu correo" con mi correo escrito.
 - **Dado** un usuario o correo ya usados, **cuando** pulso "Crear cuenta",

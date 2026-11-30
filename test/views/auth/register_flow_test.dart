@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/auth_repository.dart';
 import 'package:memories/views/app_router.dart';
+import 'package:memories/views/theme/app_colors.dart';
+import 'package:memories/views/widgets/app_checkbox_row.dart';
 
 import '../signed_out_app.dart';
 
@@ -26,6 +29,21 @@ void main() {
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.text(text).last);
     await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  /// Toca el cuadro de la casilla (fuera del enlace).
+  Future<void> tapCheckbox(WidgetTester tester) async {
+    final row = find.byType(AppCheckboxRow);
+    await tester.ensureVisible(row);
+    await tester.tapAt(tester.getTopLeft(row) + const Offset(12, 12));
+    await tester.pumpAndSettle();
+  }
+
+  /// Toca el enlace "política de privacidad" dentro de la frase.
+  Future<void> tapLink(WidgetTester tester) async {
+    await tester.ensureVisible(find.byType(AppCheckboxRow));
+    await tester.tap(find.text('política de privacidad'));
     await tester.pumpAndSettle();
   }
 
@@ -139,11 +157,7 @@ void main() {
     await fillStep1(tester);
     await tapText(tester, 'Siguiente');
     await fillStep2(tester);
-    await tapText(
-      tester,
-      'Acepto la política de privacidad y el tratamiento '
-      'de mis datos personales.',
-    );
+    await tapCheckbox(tester);
 
     await tapText(tester, 'Crear cuenta');
 
@@ -164,11 +178,7 @@ void main() {
     await fillStep1(tester);
     await tapText(tester, 'Siguiente');
     await fillStep2(tester);
-    await tapText(
-      tester,
-      'Acepto la política de privacidad y el tratamiento '
-      'de mis datos personales.',
-    );
+    await tapCheckbox(tester);
 
     await tapText(tester, 'Crear cuenta');
 
@@ -218,11 +228,7 @@ void main() {
     await fillStep1(tester);
     await tapText(tester, 'Siguiente');
     await fillStep2(tester);
-    await tapText(
-      tester,
-      'Acepto la política de privacidad y el tratamiento de mis datos '
-      'personales.',
-    );
+    await tapCheckbox(tester);
 
     await tester.tap(find.text('Crear cuenta').last);
     await tester.pump();
@@ -240,6 +246,106 @@ void main() {
     expect(app.location, AppRoutes.checkEmail);
   });
 
+  testWidgets('el enlace abre la política y al volver lo escrito sigue', (
+    tester,
+  ) async {
+    await openRegister(tester);
+    await fillStep1(tester);
+    await tapText(tester, 'Siguiente');
+    await fillStep2(tester);
+    await tapCheckbox(tester);
+
+    await tapLink(tester);
+    // Con push la ruta del router no cambia: se mira la pantalla.
+    expect(find.text('Versión 2026-11-borrador'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.pumpAndSettle();
+
+    expect(app.location, AppRoutes.registerAccess);
+    TextField field(String label) =>
+        tester.widget<TextField>(textFieldLabeled(label));
+    expect(field('Nombre de usuario').controller!.text, 'ana.lopez');
+    expect(field('Correo').controller!.text, 'ana@ejemplo.pe');
+    // La casilla sigue marcada: crear la cuenta no pide marcarla.
+    await tapText(tester, 'Crear cuenta');
+    expect(registrations, hasLength(1));
+  });
+
+  testWidgets('tocar el enlace no marca la casilla; el resto de la frase sí', (
+    tester,
+  ) async {
+    await openRegister(tester);
+    await fillStep1(tester);
+    await tapText(tester, 'Siguiente');
+    await fillStep2(tester);
+
+    await tapLink(tester);
+    expect(find.text('Versión 2026-11-borrador'), findsOneWidget);
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Crear cuenta');
+    expect(
+      find.text('Acepta la política de privacidad para continuar.'),
+      findsOneWidget,
+    );
+
+    await tapCheckbox(tester);
+    await tapText(tester, 'Crear cuenta');
+    expect(registrations, hasLength(1));
+  });
+
+  testWidgets('el enlace se abre con el teclado (Tab y Enter en web)', (
+    tester,
+  ) async {
+    await openRegister(tester);
+    await fillStep1(tester);
+    await tapText(tester, 'Siguiente');
+    await fillStep2(tester);
+
+    // Tab hasta que el foco llegue al enlace (pasa por la casilla).
+    bool linkFocused() =>
+        Focus.of(tester.element(find.text('política de privacidad')))
+            .hasPrimaryFocus;
+    for (var i = 0; i < 8 && !linkFocused(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(linkFocused(), isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Versión 2026-11-borrador'), findsOneWidget);
+  });
+
+  testWidgets('el enlace va subrayado y en el color de acento', (tester) async {
+    await openRegister(tester);
+    await fillStep1(tester);
+    await tapText(tester, 'Siguiente');
+
+    final style = tester
+        .widget<Text>(find.text('política de privacidad'))
+        .style;
+    expect(style?.decoration, TextDecoration.underline);
+    expect(style?.color, AppColors.primary);
+  });
+
+  testWidgets('el enlace de la casilla se lee como enlace', (tester) async {
+    final handle = tester.ensureSemantics();
+    await openRegister(tester);
+    await fillStep1(tester);
+    await tapText(tester, 'Siguiente');
+
+    // El enlace es un nodo del párrafo, no un widget: se busca en el árbol
+    // de semántica.
+    final link = find.semantics.byLabel('política de privacidad');
+    expect(
+      link.evaluate().single,
+      isSemantics(isLink: true, hasTapAction: true),
+    );
+    handle.dispose();
+  });
+
   testWidgets('la casilla se lee como casilla, con su texto y su estado', (
     tester,
   ) async {
@@ -248,18 +354,19 @@ void main() {
     await fillStep1(tester);
     await tapText(tester, 'Siguiente');
 
-    final checkbox = find.bySemanticsLabel(
-      RegExp('^Acepto la política de privacidad'),
+    // La frase completa es la etiqueta de la casilla (el enlace va aparte).
+    final checkbox = find.semantics.byLabel(
+      'Acepto la política de privacidad y el tratamiento de mis datos '
+      'personales.',
     );
     expect(
-      tester.getSemantics(checkbox),
+      checkbox.evaluate().single,
       isSemantics(hasCheckedState: true, isChecked: false, isEnabled: true),
     );
 
-    await tester.tap(checkbox);
-    await tester.pumpAndSettle();
+    await tapCheckbox(tester);
     expect(
-      tester.getSemantics(checkbox),
+      checkbox.evaluate().single,
       isSemantics(hasCheckedState: true, isChecked: true, isEnabled: true),
     );
     handle.dispose();

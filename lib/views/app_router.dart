@@ -15,6 +15,7 @@ import 'auth/splash_view.dart';
 import 'auth/underage_view.dart';
 import 'auth/verify_email_view.dart';
 import 'home_view.dart';
+import 'legal/privacy_policy_view.dart';
 import 'not_found_view.dart';
 import 'users/edit_profile_view.dart';
 
@@ -30,6 +31,7 @@ abstract final class AppRoutes {
   static const verifyEmail = '/verify-email';
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
+  static const privacy = '/privacy';
   static const home = '/home';
   static const profile = '/profile';
   static const changePassword = '/profile/password';
@@ -54,7 +56,13 @@ const _authPaths = {
 /// el enlace sea de otra cuenta; la contraseña nueva primero la cierra.
 const _linkPaths = {AppRoutes.verifyEmail, AppRoutes.resetPassword};
 
+/// Se ven igual con o sin sesión y no redirigen nunca (HU-01 de
+/// privacy-policy).
+const _publicPaths = {AppRoutes.privacy};
+
 bool _isAuthPath(String path) => _authPaths.contains(path);
+
+bool _isPublicPath(String path) => _publicPaths.contains(path);
 
 bool _isLinkPath(String path) => _linkPaths.contains(path);
 
@@ -81,6 +89,7 @@ String? redirectFor(SessionStatus status, Uri location) {
 
   if (path == AppRoutes.splash) {
     final from = _sameSiteLocation(location.queryParameters['from']);
+    if (from != null && _isPublicPath(from.path)) return from.toString();
     return switch (status) {
       SessionStatus.signedIn
           when from != null &&
@@ -93,6 +102,7 @@ String? redirectFor(SessionStatus status, Uri location) {
     };
   }
 
+  if (_isPublicPath(path)) return null;
   final isAuth = _isAuthPath(path);
   if (status == SessionStatus.signedIn && isAuth && !_isLinkPath(path)) {
     return AppRoutes.home;
@@ -165,6 +175,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.resetPassword,
         builder: (context, state) =>
             ResetPasswordView(token: state.uri.queryParameters['token']),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        builder: (context, state) => const PrivacyPolicyView(),
       ),
       GoRoute(
         path: AppRoutes.home,

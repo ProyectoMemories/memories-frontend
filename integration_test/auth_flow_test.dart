@@ -1,7 +1,7 @@
-// Recorrido completo de auth contra el backend local (specs/auth, design §1):
-// registro → verificación → login → editar perfil (users, HU-02) → cambiar
-// contraseña → logout → recuperar la contraseña con el enlace del correo →
-// reusar el enlace ya no sirve.
+// Recorrido completo de auth contra el backend local (specs/auth, design
+// §1): registro (leyendo la política) → verificación → login → editar perfil
+// (users, HU-02) → cambiar contraseña → logout → recuperar la contraseña con
+// el enlace del correo → reusar el enlace ya no sirve.
 //
 // Corre en el emulador y en Chrome con el Docker del backend levantado. Los
 // comandos de los dos están en el README ("Recorrido completo"):
@@ -19,6 +19,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:memories/main.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/views/app_router.dart';
+import 'package:memories/views/widgets/app_checkbox_row.dart';
 import 'package:memories/views/widgets/app_text_field.dart';
 
 /// Mailpit visto desde el emulador (en la PC es http://localhost:8025).
@@ -78,7 +79,18 @@ void main() {
     await _type(tester, 'Nombre de usuario', username);
     await _type(tester, 'Correo', email);
     await _type(tester, 'Contraseña', firstPassword);
-    await _tap(tester, find.textContaining('Acepto la política'));
+    // La política se lee desde la casilla y al volver lo escrito sigue
+    // (privacy-policy, HU-01).
+    await _tap(tester, find.text('política de privacidad'));
+    await _waitFor(tester, find.textContaining('Versión '));
+    await _waitFor(tester, find.text('Política de privacidad de Memories'));
+    await _tap(tester, find.byTooltip('Volver'));
+    await _waitFor(tester, find.text(email));
+    // El cuadro de la casilla: el centro de la frase cae sobre el enlace.
+    final checkbox = find.byType(AppCheckboxRow);
+    await tester.ensureVisible(checkbox);
+    await tester.tapAt(tester.getTopLeft(checkbox) + const Offset(12, 12));
+    await tester.pumpAndSettle();
     await _tap(tester, find.widgetWithText(FilledButton, 'Crear cuenta'));
     await _waitFor(tester, find.text('Revisa tu correo'));
 

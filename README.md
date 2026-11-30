@@ -50,8 +50,9 @@ flutter analyze                       # análisis estático
 flutter test                          # pruebas
 ```
 
-**Recorrido completo** (registro → verificación → login → editar perfil →
-cambiar contraseña → salir → recuperar la contraseña con el enlace del correo → reusar el enlace)
+**Recorrido completo** (registro leyendo la política → verificación → login
+→ editar perfil → cambiar contraseña → salir → recuperar la contraseña con el
+enlace del correo → reusar el enlace)
 contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
 `it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. No toca
 la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
@@ -164,6 +165,16 @@ Mailpit, http://localhost:8025):
 | Dejas el nombre vacío | "Escribe tu nombre." y no se envía nada |
 | Pones el usuario de otra cuenta | "Ese nombre de usuario ya está en uso." y sigues en la pantalla |
 | Cambias el usuario, cierras sesión y entras con el nuevo | Entras; con el anterior ya no |
+
+**6. Revisa la política de privacidad, en Chrome y en el emulador:**
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Registro 2 → tocas "política de privacidad" | Se abre "Política de privacidad" con "Versión 2026-11-borrador" y el texto con títulos, listas y negritas; la casilla no se marca |
+| Vuelves con la flecha | Sigues en Registro 2 con lo que escribiste y la casilla como estaba |
+| Tocas el resto de la frase | La casilla se marca o desmarca, como antes |
+| Solo web: abres http://localhost:3000/privacy, con o sin sesión | Se ve la política |
+| Apagas la API (`docker compose stop api`) y abres la política | "No pudimos cargar la política." con "Reintentar"; con `docker compose start api`, Reintentar la muestra |
 
 ## Cliente de la API
 

@@ -12,6 +12,7 @@ class AppCheckboxRow extends StatelessWidget {
     required this.label,
     this.errorText,
     this.enabled = true,
+    this.link,
   });
 
   final bool value;
@@ -19,6 +20,10 @@ class AppCheckboxRow extends StatelessWidget {
   final String label;
   final String? errorText;
   final bool enabled;
+
+  /// Parte de [label] que se ve como enlace y abre otra cosa en vez de
+  /// marcar la casilla ("política de privacidad" en Registro 2).
+  final ({String text, VoidCallback onTap})? link;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,9 @@ class AppCheckboxRow extends StatelessWidget {
       children: [
         Semantics(
           container: true,
+          // Con enlace, el texto se reparte en partes: la casilla lleva la
+          // frase completa y el enlace queda como nodo propio.
+          label: link == null ? null : label,
           checked: value,
           enabled: enabled,
           hint: errorText,
@@ -69,8 +77,10 @@ class AppCheckboxRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      label,
+                    child: _Label(
+                      label: label,
+                      link: link,
+                      enabled: enabled,
                       style: textTheme.bodyMedium?.copyWith(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -95,6 +105,70 @@ class AppCheckboxRow extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// El texto de la casilla, con el enlace si lo hay. El enlace es un
+/// `WidgetSpan` con su propio `InkWell`: gana sobre el toque de la fila
+/// (abrirlo no marca la casilla), se alcanza con Tab y se abre con Enter en
+/// web, y el lector de pantalla lo anuncia como enlace.
+class _Label extends StatelessWidget {
+  const _Label({
+    required this.label,
+    required this.link,
+    required this.style,
+    required this.enabled,
+  });
+
+  final String label;
+  final ({String text, VoidCallback onTap})? link;
+  final TextStyle? style;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = this.link;
+    final start = link == null ? -1 : label.indexOf(link.text);
+    if (link == null || start < 0) return Text(label, style: style);
+    final linkStyle = style?.copyWith(
+      color: AppColors.primary,
+      decoration: TextDecoration.underline,
+      decorationColor: AppColors.primary,
+    );
+    // La casilla ya lleva la frase completa como etiqueta (ver
+    // AppCheckboxRow): el texto de alrededor no se lee otra vez.
+    return Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          TextSpan(text: label.substring(0, start), semanticsLabel: ''),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Semantics(
+              container: true,
+              link: true,
+              child: InkWell(
+                // Mientras se envía no abre nada, como el resto de la fila.
+                onTap: enabled ? link.onTap : null,
+                borderRadius: BorderRadius.circular(4),
+                child: ConstrainedBox(
+                  // 24 px de alto como mínimo (WCAG 2.5.8).
+                  constraints: const BoxConstraints(minHeight: 24),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text(link.text, style: linkStyle),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          TextSpan(
+            text: label.substring(start + link.text.length),
+            semanticsLabel: '',
+          ),
+        ],
+      ),
     );
   }
 }
