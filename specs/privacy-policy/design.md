@@ -68,5 +68,12 @@ de Markdown para cuatro elementos.
 
 - **Texto borrador:** dice "BORRADOR NO REVISADO POR UN ABOGADO" en su
   primera línea (D84).
-- **Toque en el enlace dentro de la fila de la casilla:** el enlace tiene su
-  propio reconocedor y un área mínima de 44 px de alto en la fila.
+- **Toque en el enlace dentro de la fila de la casilla:** el enlace es un
+  `TextSpan` con su propio `TapGestureRecognizer`, que gana sobre el toque de
+  la fila: abrirlo no marca la casilla. La fila mide 44 px de alto, pero el
+  área del enlace es la de su línea de texto.
+- **Lector de pantalla:** con el enlace, el texto se reparte en partes. La
+  casilla lleva la frase completa como etiqueta, el texto de alrededor no se
+  lee dos veces y el enlace queda como nodo de enlace propio.
+- **Ruta con `push`:** la ruta del router sigue siendo la del registro
+  mientras la política está encima; las pruebas miran la pantalla.

@@ -152,6 +152,16 @@ Mailpit, http://localhost:8025):
 | Perfil → Cambiar contraseña con la actual incorrecta | "La contraseña actual no es correcta." |
 | Perfil → Cambiar contraseña con la actual correcta | Vuelves a Iniciar sesión con el aviso; la otra plataforma (Chrome o emulador) también pierde la sesión |
 
+**6. Revisa la política de privacidad, en Chrome y en el emulador:**
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Registro 2 → tocas "política de privacidad" | Se abre "Política de privacidad" con "Versión 2026-11-borrador" y el texto con títulos, listas y negritas; la casilla no se marca |
+| Vuelves con la flecha | Sigues en Registro 2 con lo que escribiste y la casilla como estaba |
+| Tocas el resto de la frase | La casilla se marca o desmarca, como antes |
+| Solo web: abres http://localhost:3000/privacy, con o sin sesión | Se ve la política |
+| Apagas la API (`docker compose stop api`) y abres la política | "No pudimos cargar la política." con "Reintentar"; con `docker compose start api`, Reintentar la muestra |
+
 ## Cliente de la API
 
 El cliente vive en `packages/memories_api`. Se genera desde el OpenAPI del

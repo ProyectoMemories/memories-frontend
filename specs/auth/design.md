@@ -219,9 +219,8 @@ Registro:
   bastaría con mentir para saltarse la edad mínima (RN-08). El registro ya lo
   avisa bajo la fecha; quien lo hace cumplir es la API, cuando llegue el
   módulo `users` (hoy no hay forma de cambiarla).
-- **Política de privacidad sin página:** la casilla del registro no enlaza a
-  la política ni muestra su versión hasta que exista el texto.
-  **[PENDIENTE]**.
+- **Política de privacidad:** resuelto en `specs/privacy-policy` (D84): la
+  casilla enlaza a `/privacy`, que muestra la versión y el texto.
 - **Puerto 3000 en web:** con otro puerto, CORS bloquea y `/refresh` responde
   `origin_not_allowed`.
 - **Renovaciones simultáneas:** un error en el interceptor cierra la sesión del

@@ -1,6 +1,6 @@
 # Política de privacidad en la app — requisitos
 
-Estado: **en revisión**
+Estado: **aprobada** (2026-11-29)
 
 - Fuente: 05-reglas-de-negocio (RN-49, RN-50, RN-51), 01-decisiones (D65,
   D84).
