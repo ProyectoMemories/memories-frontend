@@ -86,6 +86,17 @@ void main() {
       expect(profile.username, 'ana.paz');
     });
 
+    test('va marcado como endpoint con token, igual que el generado', () async {
+      await buildRepository().updateMyProfile(
+        const ProfileChanges(firstName: 'Anita'),
+      );
+      await buildRepository().myProfile();
+
+      final [patch, get] = adapter.requests;
+      expect(patch.extra['secure'], get.extra['secure']);
+      expect(patch.extra['secure'], isNotEmpty);
+    });
+
     test('con un apellido materno nuevo lo manda', () async {
       await buildRepository().updateMyProfile(
         const ProfileChanges(

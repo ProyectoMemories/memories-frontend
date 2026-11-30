@@ -16,6 +16,14 @@ class UsersRepository {
 
   static const _myProfilePath = '/api/v1/users/me';
 
+  // La misma marca que pone el cliente generado en los endpoints con token:
+  // sin ella SessionInterceptor no agrega el token y la API responde 401.
+  static const _bearerAuth = <String, Object>{
+    'secure': [
+      {'type': 'http', 'scheme': 'bearer', 'name': 'HTTPBearer'},
+    ],
+  };
+
   final MemoriesApi _client;
   final UsersApi _api;
 
@@ -57,7 +65,11 @@ class UsersRepository {
     }
     final Response<Object> response;
     try {
-      response = await _client.dio.patch<Object>(_myProfilePath, data: body);
+      response = await _client.dio.patch<Object>(
+        _myProfilePath,
+        data: body,
+        options: Options(extra: _bearerAuth),
+      );
     } on DioException catch (error) {
       throw ApiError.fromDio(error);
     }

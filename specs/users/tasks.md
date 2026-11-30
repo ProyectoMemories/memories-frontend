@@ -20,6 +20,6 @@ el 2026-11-28.
 - [x] `EditProfileViewModel` y `profileNoticeProvider` · tests: sin cambios, orden, 409, falla a medias, recarga, cambio de cuenta
 - [x] Pantalla "Editar perfil" y ruta `/profile/edit` · widget tests
 - [x] Fila "Editar perfil" en Perfil y aviso "Perfil actualizado" · widget tests
-- [ ] `integration_test`: editar perfil en el recorrido; README y guía del frontend en Drive
+- [x] `integration_test`: editar perfil en el recorrido; README y guía del frontend en Drive
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
 
