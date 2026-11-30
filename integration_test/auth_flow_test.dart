@@ -1,6 +1,7 @@
 // Recorrido completo de auth contra el backend local (specs/auth, design §1):
-// registro → verificación → login → cambiar contraseña → logout → recuperar
-// la contraseña con el enlace del correo → reusar el enlace ya no sirve.
+// registro → verificación → login → editar perfil (users, HU-02) → cambiar
+// contraseña → logout → recuperar la contraseña con el enlace del correo →
+// reusar el enlace ya no sirve.
 //
 // Corre en el emulador y en Chrome con el Docker del backend levantado. Los
 // comandos de los dos están en el README ("Recorrido completo"):
@@ -46,6 +47,8 @@ void main() {
 
   final suffix = DateTime.now().millisecondsSinceEpoch.toString();
   final username = 'it.$suffix';
+  // Editar perfil lo cambia; desde ahí se entra con este.
+  final newUsername = 'it.edit.$suffix';
   final email = 'it.$suffix@ejemplo.pe';
   const firstPassword = 'Recorrido-de-prueba-1';
   const secondPassword = 'Recorrido-de-prueba-2';
@@ -90,9 +93,21 @@ void main() {
     await _logIn(tester, username, firstPassword);
     await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
 
-    // Cambiar contraseña: cierra la sesión y vuelve al login con el aviso.
+    // Editar perfil (HU-02 de users): apellidos y usuario nuevos.
     await _tap(tester, find.text('Perfil'));
     await _waitFor(tester, find.text('@$username · $email'));
+    await _tap(tester, find.text('Editar perfil'));
+    await _type(tester, 'Apellido paterno', 'Editado');
+    await _type(tester, 'Apellido materno · opcional', 'Segundo');
+    await _type(tester, 'Nombre de usuario', newUsername);
+    await _tap(tester, find.text('Guardar cambios'));
+    await _waitFor(tester, find.text('Perfil actualizado'));
+    await _waitFor(tester, find.text('Prueba Editado'));
+    await _waitFor(tester, find.text('@$newUsername · $email'));
+    // El aviso taparía el botón de guardar de la pantalla siguiente.
+    await _waitFor(tester, find.text('Perfil actualizado'), gone: true);
+
+    // Cambiar contraseña: cierra la sesión y vuelve al login con el aviso.
     await _tap(tester, find.text('Cambiar contraseña'));
     await _type(tester, 'Contraseña actual', firstPassword);
     await _type(tester, 'Contraseña nueva', secondPassword);
@@ -100,13 +115,13 @@ void main() {
     await _tap(tester, find.text('Guardar contraseña'));
     await _waitFor(tester, find.text('Contraseña cambiada. Inicia sesión.'));
 
-    // La contraseña vieja ya no sirve; la nueva sí.
-    await _logIn(tester, username, firstPassword);
+    // La contraseña vieja ya no sirve; la nueva sí, con el usuario nuevo.
+    await _logIn(tester, newUsername, firstPassword);
     await _waitFor(
       tester,
       find.text('El usuario o la contraseña no son correctos.'),
     );
-    await _logIn(tester, username, secondPassword);
+    await _logIn(tester, newUsername, secondPassword);
     await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
 
     // Cerrar sesión.
@@ -151,7 +166,7 @@ void main() {
     await _tap(tester, find.text('Iniciar sesión'));
 
     // La contraseña sigue siendo la del primer uso del enlace.
-    await _logIn(tester, username, thirdPassword);
+    await _logIn(tester, newUsername, thirdPassword);
     await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
   });
 }

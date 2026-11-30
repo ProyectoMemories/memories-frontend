@@ -1,6 +1,6 @@
 # Users en la app — requisitos
 
-Estado: **aprobada** (2026-11-28)
+Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29).
 
 - Fuente: Lista de requisitos (RF-04, RNF-02), 01-decisiones (D50, D57, D78,
   D79; por registrar: D81 "users es dueño del perfil" y D82 "el nombre va
@@ -9,8 +9,11 @@ Estado: **aprobada** (2026-11-28)
   pantallas "Perfil" e "Inicio: álbumes".
 - Backend: `memories-backend/specs/users` (ya en `main`, PR #27):
   `GET /api/v1/users/me`.
-- Alcance de esta entrega: **solo mostrar** quién inició sesión. Editar el
-  perfil, desactivar y eliminar la cuenta llegan después, en esta misma spec.
+- Backend de U2: `memories-backend/specs/users` U2 (PR #28):
+  `PATCH /api/v1/users/me` y `PATCH /api/v1/auth/username` (D83). Reglas:
+  RN-07, RN-09, RN-10, RN-71.
+- Entregas: U1 mostrar quién inició sesión (hecha); U2 editar el perfil.
+  Desactivar y eliminar la cuenta llegan después, en esta misma spec.
 
 ## HU-01 · Saber con qué cuenta entré (RF-04)
 
@@ -37,8 +40,37 @@ con qué cuenta entré.
   **entonces** lee el nombre, el usuario y el correo, sin leer las iniciales
   del avatar.
 
+## HU-02 · Editar mi perfil (RF-04, U2, D83)
+
+Como persona con sesión iniciada, quiero corregir mi nombre, mis apellidos y
+mi nombre de usuario.
+
+- **Dado** Perfil, **cuando** lo abro, **entonces** la primera fila de la
+  tarjeta de opciones es "Editar perfil" (ícono de lápiz), sobre "Cambiar
+  contraseña", como en el mockup.
+- **Dado** "Editar perfil", **cuando** lo abro, **entonces** veo mis datos ya
+  escritos en "Nombre", "Apellido paterno", "Apellido materno · opcional" y
+  "Nombre de usuario" (con la ayuda "Puedes cambiarlo; debe ser único."), y mi
+  correo sin poder editarlo, con la ayuda "El correo no se puede cambiar por
+  ahora." (el mockup lo deja editar; D83 lo deja fijo).
+- **Dado** que cambio datos válidos, **cuando** toco "Guardar cambios",
+  **entonces** vuelvo a Perfil con el aviso "Perfil actualizado" y la tarjeta
+  y el saludo de Inicio ya muestran lo nuevo.
+- **Dado** que no cambié nada, **cuando** toco "Guardar cambios", **entonces**
+  vuelvo a Perfil sin llamar a la API.
+- **Dado** el nombre o el apellido paterno vacíos, o un usuario que no cumple
+  RN-10, **cuando** toco "Guardar cambios", **entonces** el campo dice qué
+  falta, con los mismos mensajes del registro, y no se envía nada.
+- **Dado** un usuario que ya usa otra cuenta, **cuando** guardo, **entonces**
+  el campo dice "Ese nombre de usuario ya está en uso." y sigo en la pantalla.
+- **Dado** que la fecha de nacimiento no se cambia (RN-71), **cuando** abro
+  "Editar perfil", **entonces** no aparece.
+- **Dado** que mientras se guarda toco atrás o vuelvo a tocar "Guardar
+  cambios", **cuando** pasa, **entonces** no hace nada hasta que responda.
+- **Dado** que cambio de cuenta, **cuando** abro "Editar perfil", **entonces**
+  veo los datos de la cuenta nueva (RNF-02).
+
 ## Fuera de esta entrega
 
-Editar perfil (con la fecha de nacimiento fija, regla por registrar en el 05),
-desactivar y eliminar la cuenta, "Administración" del superusuario y la foto de
-perfil (el mockup solo muestra iniciales).
+Cambiar el correo (D83), desactivar y eliminar la cuenta, "Administración"
+del superusuario y la foto de perfil (el mockup solo muestra iniciales).

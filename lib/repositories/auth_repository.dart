@@ -123,6 +123,16 @@ class AuthRepository {
     await _tokenStore.clear();
   }
 
+  /// Cambia el nombre de usuario (`PATCH /auth/username`, HU-02 de users).
+  /// Es de auth porque el usuario sirve para entrar (D81); la sesión sigue.
+  Future<void> changeUsername(String username) => _call(
+    () => _api.changeUsernameApiV1AuthUsernamePatch(
+      changeUsernameRequest: ChangeUsernameRequest(
+        (b) => b..username = username,
+      ),
+    ),
+  );
+
   /// Pide un token de acceso nuevo; la API rota también el de renovación.
   /// Si ya hay una renovación en curso, espera esa en vez de pedir otra.
   Future<SessionTokens> refresh() => _refreshGate.run(_refreshNow);

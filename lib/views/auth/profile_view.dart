@@ -3,19 +3,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../view_models/auth/profile_view_model.dart';
+import '../../view_models/users/profile_notice.dart';
 import '../app_router.dart';
 import '../home_view.dart';
 import '../theme/app_colors.dart';
 import '../users/profile_header.dart';
 import '../widgets/app_bottom_bar.dart';
+import '../widgets/app_toast.dart';
 
-/// Perfil provisional (HU-07): la cabecera de `users`, Cambiar contraseña y
-/// Cerrar sesión. Las demás filas del mockup llegan con sus pantallas.
+/// Perfil provisional (HU-07): la cabecera de `users`, Editar perfil (HU-02
+/// de users), Cambiar contraseña y Cerrar sesión. Las demás filas del mockup
+/// llegan con sus pantallas.
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // "Perfil actualizado" al volver de Editar perfil (HU-02). Perfil sigue
+    // montado debajo (es la ruta padre), por eso se escucha y no se lee en
+    // initState. Se muestra en el cuadro siguiente, cuando ya se volvió.
+    ref.listen(profileNoticeProvider, (_, next) {
+      if (next == null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        final notice = ref.read(profileNoticeProvider.notifier).take();
+        if (notice != null) showAppToast(context, notice);
+      });
+    });
     final state = ref.watch(profileViewModelProvider);
     return Scaffold(
       body: SafeArea(
@@ -35,13 +49,23 @@ class ProfileView extends ConsumerWidget {
                   const SizedBox(height: 16),
                   const ProfileHeader(),
                   const SizedBox(height: 14),
-                  // En el mockup también lleva "Editar perfil" y
-                  // "Administración", que llegan después.
+                  // En el mockup también lleva "Administración", que llega
+                  // después.
                   _Card(
-                    child: _ProfileRow(
-                      icon: Icons.lock_outline,
-                      label: 'Cambiar contraseña',
-                      onTap: () => context.go(AppRoutes.changePassword),
+                    child: Column(
+                      children: [
+                        _ProfileRow(
+                          icon: Icons.edit_outlined,
+                          label: 'Editar perfil',
+                          onTap: () => context.go(AppRoutes.editProfile),
+                        ),
+                        const Divider(height: 1, indent: 52),
+                        _ProfileRow(
+                          icon: Icons.lock_outline,
+                          label: 'Cambiar contraseña',
+                          onTap: () => context.go(AppRoutes.changePassword),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 14),

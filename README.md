@@ -50,8 +50,8 @@ flutter analyze                       # análisis estático
 flutter test                          # pruebas
 ```
 
-**Recorrido completo** (registro → verificación → login → cambiar contraseña
-→ salir → recuperar la contraseña con el enlace del correo → reusar el enlace)
+**Recorrido completo** (registro → verificación → login → editar perfil →
+cambiar contraseña → salir → recuperar la contraseña con el enlace del correo → reusar el enlace)
 contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
 `it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. No toca
 la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
@@ -151,6 +151,19 @@ Mailpit, http://localhost:8025):
 | Con la sesión iniciada en Chrome, abres un enlace nuevo de contraseña | Se cierra la sesión y ves "Crea una contraseña nueva" |
 | Perfil → Cambiar contraseña con la actual incorrecta | "La contraseña actual no es correcta." |
 | Perfil → Cambiar contraseña con la actual correcta | Vuelves a Iniciar sesión con el aviso; la otra plataforma (Chrome o emulador) también pierde la sesión |
+
+**5. Revisa Editar perfil, en Chrome y en el emulador:**
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Abres Perfil | La primera fila es "Editar perfil", sobre "Cambiar contraseña" |
+| Perfil → Editar perfil | Tus datos ya escritos; el correo no se puede editar ("El correo no se puede cambiar por ahora.") y no aparece la fecha de nacimiento |
+| Cambias el nombre o un apellido y Guardar cambios | Vuelves a Perfil con "Perfil actualizado"; la tarjeta y el saludo de Inicio muestran lo nuevo |
+| Borras el apellido materno y guardas | Se quita (en Swagger, `GET /users/me` da `maternal_surname: null`) |
+| No cambias nada y Guardar cambios | Vuelves a Perfil sin aviso |
+| Dejas el nombre vacío | "Escribe tu nombre." y no se envía nada |
+| Pones el usuario de otra cuenta | "Ese nombre de usuario ya está en uso." y sigues en la pantalla |
+| Cambias el usuario, cierras sesión y entras con el nuevo | Entras; con el anterior ya no |
 
 ## Cliente de la API
 
