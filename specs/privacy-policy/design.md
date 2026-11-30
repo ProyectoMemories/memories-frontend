@@ -83,9 +83,7 @@ de Markdown para cuatro elementos.
 - **Límites de `PolicyMarkdown`:** una línea que sigue a una viñeta sin `- `
   es un párrafo aparte; `###`, `* ` y `1. ` se muestran tal cual. El texto del
   backend no usa nada de eso.
-- **Carpeta `legal`:** CLAUDE.md §5 nombra las features como los módulos del
-  backend, y allí la política vive en `auth`. Aquí va en
-  `views/legal/` y `view_models/legal/`, como el grupo de la API
-  (`/api/v1/legal`, `LegalApi`) y como se aprobó esta spec.
-  **[PROPUESTA]** registrar en el 01 que una feature de la app puede seguir
-  el grupo de la API cuando no coincide con el módulo.
+- **Carpeta `legal` [DECIDIDO, D86]:** en el backend la política vive en
+  `auth`, porque el consentimiento se guarda al registrarse (RN-50). En la
+  app va en `views/legal/` y `view_models/legal/`, como el grupo de la API
+  (`/api/v1/legal`, `LegalApi`).
