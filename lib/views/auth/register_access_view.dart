@@ -127,8 +127,8 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
           ),
         ),
         const SizedBox(height: 12),
-        // Sin enlace ni versión hasta que exista la página de la política
-        // (design §7, [PENDIENTE]).
+        // El enlace abre la política con push: el registro queda debajo, con
+        // lo escrito (HU-01 de privacy-policy).
         AppCheckboxRow(
           value: _acceptsPrivacyPolicy,
           onChanged: (value) => setState(() => _acceptsPrivacyPolicy = value),
@@ -137,6 +137,10 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
               'datos personales.',
           errorText: errors[RegisterField.privacyPolicy],
           enabled: enabled,
+          link: (
+            text: 'política de privacidad',
+            onTap: () => context.push(AppRoutes.privacy),
+          ),
         ),
         if (state.errorMessage case final message?) ...[
           const SizedBox(height: 14),
