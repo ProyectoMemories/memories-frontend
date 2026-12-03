@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'birth_date_sheet.dart';
 
-/// Selector de fecha con el estilo de los campos del mockup ("Fecha de
-/// nacimiento"): muestra DD/MM/AAAA y abre el calendario de Material.
+/// Campo de fecha con el estilo de los campos del mockup ("Fecha de
+/// nacimiento"): muestra DD/MM/AAAA y abre la hoja de ruedas
+/// ([showBirthDateSheet], design de auth §4).
 class AppDateField extends StatelessWidget {
   const AppDateField({
     super.key,
@@ -12,6 +14,7 @@ class AppDateField extends StatelessWidget {
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
+    required this.describe,
     this.helperText,
     this.errorText,
     this.enabled = true,
@@ -22,6 +25,9 @@ class AppDateField extends StatelessWidget {
   final ValueChanged<DateTime> onChanged;
   final DateTime firstDate;
   final DateTime lastDate;
+
+  /// Línea bajo la fecha elegida en la hoja (por ejemplo, la edad).
+  final DateNote Function(DateTime date) describe;
   final String? helperText;
   final String? errorText;
   final bool enabled;
@@ -32,14 +38,12 @@ class AppDateField extends StatelessWidget {
   static String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
   Future<void> _pick(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: value ?? lastDate,
+    final picked = await showBirthDateSheet(
+      context,
+      initialDate: value,
       firstDate: firstDate,
       lastDate: lastDate,
-      // Para una fecha de nacimiento, primero el año.
-      initialDatePickerMode: DatePickerMode.year,
-      helpText: label,
+      describe: describe,
     );
     if (picked != null) onChanged(picked);
   }

@@ -109,9 +109,29 @@ Registro:
   sin el paso 1 (recarga en web), vuelve a `/register`.
 - La app revisa antes de enviar lo mismo que la API (RN-08, RN-10, D40,
   D62-B), para marcar el campo sin esperar. La API igual lo vuelve a revisar.
-- La fecha de nacimiento se elige con el calendario de Material en español:
-  `flutter_localizations` (del SDK de Flutter, sin versión aparte) traduce los
-  textos de Material de toda la app.
+- La fecha de nacimiento se elige en una **hoja inferior con tres ruedas**
+  (`lib/views/widgets/birth_date_sheet.dart`), con el estilo del mockup; antes
+  era el calendario de Material, que abría en la fecha de hoy y en 2026
+  (`design:design-critique`, 2026-12-02). La hoja muestra:
+  - título "¿Cuándo naciste?";
+  - la fecha elegida en grande ("17 de mayo de 2000") y la edad que da
+    ("Tienes 26 años."; con menos de 14: "Con esta fecha tendrías 10 años.
+    Memories es para personas de 14 años o más.", sin bloquear: el registro
+    sigue a "Menor de 14", RN-08);
+  - ruedas "DÍA", "MES" (por nombre) y "AÑO", con una franja de selección en
+    `iconTile`; se mueven arrastrando, con la rueda del mouse o tocando un
+    valor; los días se ajustan al mes (31 de febrero pasa a 28 o 29) y no se
+    puede pasar de hoy;
+  - botones "Usar esta fecha" y "Cancelar" (`design:ux-copy`).
+- **"Usar esta fecha" se activa solo después de mover una rueda** (o si ya
+  había una fecha): la fecha no se cambia después (RN-71) y no debe quedar una
+  que la persona no eligió. Sin fecha previa, las ruedas arrancan en el 1 de
+  enero de hace 18 años y el texto dice "Mueve las ruedas para elegir tu
+  fecha."
+- Lector de pantalla: cada rueda es un control ajustable ("Día, 17",
+  "Mes, mayo", "Año, 2000") que se sube o baja con el gesto del sistema.
+- `flutter_localizations` (del SDK de Flutter, sin versión aparte) sigue
+  traduciendo los textos de Material de toda la app.
 - El correo llega a `/check-email` por `extra` de `go_router`, no en la URL:
   no va al servidor ni aparece en la barra de direcciones. En web, go_router
   lo guarda en el historial de esa pestaña, así que sobrevive a una recarga.

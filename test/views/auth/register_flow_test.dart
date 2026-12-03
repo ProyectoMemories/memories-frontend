@@ -10,6 +10,7 @@ import 'package:memories/views/theme/app_colors.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 
 import '../signed_out_app.dart';
+import '../widgets/birth_date_wheels.dart';
 
 void main() {
   late SignedOutApp app;
@@ -44,23 +45,6 @@ void main() {
   Future<void> tapLink(WidgetTester tester) async {
     await tester.ensureVisible(find.byType(AppCheckboxRow));
     await tester.tap(find.text('política de privacidad'));
-    await tester.pumpAndSettle();
-  }
-
-  /// Elige la fecha escribiéndola en el calendario de Material, en español.
-  Future<void> pickBirthDate(WidgetTester tester, String date) async {
-    await tester.tap(find.text('DD/MM/AAAA'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.edit_outlined));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byType(TextField),
-      ),
-      date,
-    );
-    await tester.tap(find.text('ACEPTAR'));
     await tester.pumpAndSettle();
   }
 
