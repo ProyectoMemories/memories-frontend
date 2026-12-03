@@ -77,3 +77,16 @@ decisiones de `design.md` §2.
 - [x] README (cómo entregar el enlace con `adb`) y guía del frontend en Drive (fila de enlaces)
 - [x] Prueba en el emulador con un enlace real de Mailpit, con la app abierta y cerrada: llega a "Correo verificado"
 
+## F9 · Fecha de nacimiento con ruedas (design §4, Registro)
+
+Pedido por Joey el 2026-12-02 (el calendario de Material no se veía
+interactivo ni amigable). Falta que el equipo lo revise en el PR.
+
+- [x] Hoja `showBirthDateSheet` con ruedas Día, Mes y Año, fecha en grande y
+      edad · widget tests: arranca sin fecha y "Usar esta fecha" desactivado;
+      al mover una rueda se activa y devuelve la fecha; 31 de febrero se
+      ajusta; no pasa de hoy; menos de 14 lo avisa; lector de pantalla
+- [x] `AppDateField` abre la hoja en vez del calendario de Material · tests
+      del registro y del `integration_test` eligen la fecha con las ruedas
+- [ ] Captura en Chrome a 390 × 844 (hecha) y prueba manual en el emulador
+
