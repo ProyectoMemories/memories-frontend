@@ -4,7 +4,7 @@ import '../../repositories/api_error.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/session/session_expired_signal.dart';
 import '../../repositories/session/token_store.dart';
-import 'report_unexpected.dart';
+import '../report_unexpected.dart';
 
 /// Estado de la sesión de la app. Decide qué rutas se ven (design.md §4).
 enum SessionStatus { checking, signedIn, signedOut }

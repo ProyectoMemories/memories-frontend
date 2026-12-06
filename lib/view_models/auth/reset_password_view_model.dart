@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../repositories/api_error.dart';
 import '../../repositories/auth_repository.dart';
 import '../form_status.dart';
+import '../report_unexpected.dart';
 import 'auth_messages.dart';
 import 'auth_validators.dart';
 import 'login_notice.dart';
-import 'report_unexpected.dart';
 import 'session_notifier.dart';
 
 enum ResetPasswordField { newPassword, repeated }

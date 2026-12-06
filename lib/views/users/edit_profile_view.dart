@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../repositories/users_repository.dart';
+import '../../repositories/users_repository.dart' show Profile;
 import '../../view_models/users/edit_profile_view_model.dart';
 import '../../view_models/users/my_profile_view_model.dart';
 import '../app_router.dart';

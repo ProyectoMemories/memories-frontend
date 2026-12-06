@@ -50,12 +50,9 @@ class FormErrorText extends StatelessWidget {
 /// El error general de un formulario con su espacio arriba, o nada si no
 /// hay error. Va al final de los campos, antes del botón.
 class FormMessage extends StatelessWidget {
-  const FormMessage(this.message, {super.key, this.announcement});
+  const FormMessage(this.message, {super.key});
 
   final String? message;
-
-  /// Ver [FormErrorText.announcement].
-  final String? announcement;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +60,7 @@ class FormMessage extends StatelessWidget {
     if (message == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.beforeMessage),
-      child: FormErrorText(message, announcement: announcement),
+      child: FormErrorText(message),
     );
   }
 }

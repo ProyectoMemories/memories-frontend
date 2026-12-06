@@ -70,7 +70,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 26),
             child: ConstrainedBox(
-              // Un solo diseño: en pantallas anchas, una columna centrada.
+              // Un solo diseño: en pantallas anchas, una columna centrada. Va
+              // sin MaxWidthBox: dentro del scroll centrado basta limitar el
+              // ancho, y un Align cambiaría cómo se mide la columna.
               constraints: const BoxConstraints(
                 maxWidth: AppLayout.narrowWidth,
               ),

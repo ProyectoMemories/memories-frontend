@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../repositories/api_error.dart';
-import 'auth/report_unexpected.dart';
+import 'report_unexpected.dart';
 
 /// Estado de un formulario, igual en todas las pantallas (specs/clean-code
 /// HU-02). [F] es el `enum` con los campos de ese formulario.

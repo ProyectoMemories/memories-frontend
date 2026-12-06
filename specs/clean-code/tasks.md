@@ -13,3 +13,5 @@ Rama `refactor/views-clean-code`. Una tarea por commit; `flutter analyze` y `flu
 PR siguiente (`refactor/split-long-views`, HU-03):
 
 - [ ] `login_view.dart` en partes; `birth_date_sheet.dart` en partes, con el formato de fechas en su propio archivo
+- [ ] `widgets/auth_layouts.dart` (369 líneas, 6 widgets públicos) en un archivo por pieza: `auth_top_bar.dart`, `auth_form_scaffold.dart`, `auth_message_scaffold.dart`, `auth_page_scaffold.dart`…
+- [ ] Revisar `register_view_model.dart` (215) y `edit_profile_view_model.dart` (182): partir solo si hay una parte con otro propósito

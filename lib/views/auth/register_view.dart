@@ -67,7 +67,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
       case NextStepResult.underage:
         context.go(AppRoutes.registerUnderage);
       case NextStepResult.incomplete:
-        announceFieldErrors(context);
+        announceIfFieldErrors(context, ref.read(registerViewModelProvider));
     }
   }
 

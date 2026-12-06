@@ -37,7 +37,7 @@ class FormStatus<F extends Enum> {
 | `NameFields` (nombre, apellido paterno, apellido materno · opcional) | `widgets/name_fields.dart` | los tres campos repetidos en Registro 1 y Editar perfil |
 | `RetryMessage` (mensaje y "Reintentar"; `inline` para tarjetas) | `widgets/retry_message.dart` | los dos `_LoadError` de la política y de la cabecera de Perfil. "No pudimos verificar" se queda: es una pantalla de aviso con botón principal |
 | `MaxWidthBox` y `AppLayout` (anchos 420 y 720) | `widgets/max_width_box.dart`, `theme/app_layout.dart` | los `ConstrainedBox(maxWidth: …)` sueltos |
-| `AppSpacing.betweenFields` (12) y `AppSpacing.beforeMessage` (14) | `theme/app_layout.dart` | los espacios que más se repiten (más de 20 veces); los que salen una vez se quedan donde están |
+| `AppSpacing.betweenFields` (12) y `AppSpacing.beforeMessage` (14) | `theme/app_layout.dart` | los espacios entre campos y antes del error general; con `FormMessage` y `NameFields` el segundo queda en un solo lugar. Los que salen una vez se quedan donde están |
 
 Los tamaños de letra escritos a mano (10) son todos distintos y salen una sola vez, medidos del mockup en su contexto. No hay repetición que juntar: se quedan. Uno nuevo que se repita va al tema.
 
