@@ -5,12 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../view_models/auth/auth_validators.dart' show AuthValidators;
 import '../../view_models/auth/register_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_date_field.dart';
-import '../widgets/birth_date_sheet.dart' show DateNote;
-import '../widgets/app_text_field.dart';
 import '../widgets/auth_layouts.dart';
+import '../widgets/birth_date_sheet.dart' show DateNote;
 import '../widgets/form_error_text.dart';
+import '../widgets/name_fields.dart';
 
 /// Texto bajo la fecha en la hoja (design §4). La regla (RN-08) la decide
 /// el ViewModel con `ageFor`; aquí solo se arma la frase. Con menos de 14 lo
@@ -66,7 +67,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
       case NextStepResult.underage:
         context.go(AppRoutes.registerUnderage);
       case NextStepResult.incomplete:
-        announceFieldErrors(context);
+        announceIfFieldErrors(context, ref.read(registerViewModelProvider));
     }
   }
 
@@ -75,38 +76,23 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
     final errors = ref.watch(registerViewModelProvider).errors;
     final today = ref.watch(todayProvider)();
 
-    void goBack() => context.go(AppRoutes.login);
-
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Crear cuenta', onBack: goBack),
+      barTitle: 'Crear cuenta',
+      onBack: () => context.go(AppRoutes.login),
       progress: const StepProgress(current: 1, total: 2),
       title: 'Cuéntanos quién eres',
       footer: PrimaryButton(label: 'Siguiente', onPressed: _next),
       children: [
-        AppTextField(
-          label: 'Nombre',
-          controller: _firstName,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.givenName],
-          errorText: errors[RegisterField.firstName],
+        NameFields(
+          firstName: _firstName,
+          paternalSurname: _paternalSurname,
+          maternalSurname: _maternalSurname,
+          firstNameError: errors[RegisterField.firstName],
+          paternalSurnameError: errors[RegisterField.paternalSurname],
+          maternalSurnameError: errors[RegisterField.maternalSurname],
+          lastAction: TextInputAction.done,
         ),
-        const SizedBox(height: 12),
-        AppTextField(
-          label: 'Apellido paterno',
-          controller: _paternalSurname,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.familyName],
-          errorText: errors[RegisterField.paternalSurname],
-        ),
-        const SizedBox(height: 12),
-        AppTextField(
-          label: 'Apellido materno · opcional',
-          controller: _maternalSurname,
-          textInputAction: TextInputAction.done,
-          errorText: errors[RegisterField.maternalSurname],
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         AppDateField(
           label: 'Fecha de nacimiento',
           value: _birthDate,

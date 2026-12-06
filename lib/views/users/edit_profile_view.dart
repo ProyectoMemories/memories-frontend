@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../repositories/users_repository.dart';
+import '../../repositories/users_repository.dart' show Profile;
 import '../../view_models/users/edit_profile_view_model.dart';
 import '../../view_models/users/my_profile_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/auth_layouts.dart';
 import '../widgets/form_error_text.dart';
+import '../widgets/name_fields.dart';
 
 /// "Editar perfil" (HU-02, D83): nombres, apellidos y usuario. El correo se
 /// ve pero no se cambia, y la fecha de nacimiento no aparece (RN-71).
@@ -66,9 +68,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
       context.go(AppRoutes.profile);
       return;
     }
-    if (ref.read(editProfileViewModelProvider).errors.isNotEmpty) {
-      announceFieldErrors(context);
-    }
+    announceIfFieldErrors(context, ref.read(editProfileViewModelProvider));
   }
 
   @override
@@ -86,47 +86,32 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     if (_original == null) return const _LoadingProfile();
 
     final state = ref.watch(editProfileViewModelProvider);
-    final enabled = !state.isSaving;
-    // Mientras se guarda no se puede volver: no se sabría qué cambió.
-    final goBack = enabled ? () => context.go(AppRoutes.profile) : null;
+    final enabled = !state.isSending;
     final errors = state.errors;
 
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Editar perfil', onBack: goBack),
+      barTitle: 'Editar perfil',
+      onBack: () => context.go(AppRoutes.profile),
+      // Mientras se guarda no se vuelve: no se sabría qué cambió.
+      isBusy: state.isSending,
       title: 'Tus datos',
+      errorMessage: state.errorMessage,
       footer: PrimaryButton(
         label: 'Guardar cambios',
         onPressed: _save,
-        isLoading: state.isSaving,
+        isLoading: state.isSending,
       ),
       children: [
-        AppTextField(
-          label: 'Nombre',
-          controller: _firstName,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.givenName],
-          errorText: errors[EditProfileField.firstName],
+        NameFields(
+          firstName: _firstName,
+          paternalSurname: _paternalSurname,
+          maternalSurname: _maternalSurname,
+          firstNameError: errors[EditProfileField.firstName],
+          paternalSurnameError: errors[EditProfileField.paternalSurname],
+          maternalSurnameError: errors[EditProfileField.maternalSurname],
           enabled: enabled,
         ),
-        const SizedBox(height: 12),
-        AppTextField(
-          label: 'Apellido paterno',
-          controller: _paternalSurname,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.familyName],
-          errorText: errors[EditProfileField.paternalSurname],
-          enabled: enabled,
-        ),
-        const SizedBox(height: 12),
-        AppTextField(
-          label: 'Apellido materno · opcional',
-          controller: _maternalSurname,
-          textInputAction: TextInputAction.next,
-          errorText: errors[EditProfileField.maternalSurname],
-          enabled: enabled,
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         AppTextField(
           label: 'Nombre de usuario',
           controller: _username,
@@ -137,7 +122,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           onSubmitted: (_) => _save(),
           enabled: enabled,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         // D83: el correo queda fijo por ahora; el mockup lo deja editar.
         AppTextField(
           label: 'Correo',
@@ -145,10 +130,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           helperText: 'El correo no se puede cambiar por ahora.',
           enabled: false,
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
-          FormErrorText(message),
-        ],
       ],
     );
   }
@@ -164,8 +145,8 @@ class _LoadingProfile extends ConsumerWidget {
     final failed = ref.watch(myProfileProvider).hasError;
     void goBack() => context.go(AppRoutes.profile);
     return AuthFormScaffold(
+      barTitle: 'Editar perfil',
       onBack: goBack,
-      topBar: AuthTopBar(title: 'Editar perfil', onBack: goBack),
       title: 'Tus datos',
       footer: PrimaryButton(
         label: failed ? 'Volver a Perfil' : 'Guardar cambios',

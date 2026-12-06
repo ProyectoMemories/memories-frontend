@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/api_error.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/session/session_expired_signal.dart';
 import '../../repositories/session/token_store.dart';
+import '../report_unexpected.dart';
 
 /// Estado de la sesión de la app. Decide qué rutas se ven (design.md §4).
 enum SessionStatus { checking, signedIn, signedOut }
@@ -71,14 +71,7 @@ class SessionNotifier extends Notifier<SessionStatus> {
     } catch (error, stackTrace) {
       // Por ejemplo, un Keystore dañado: sin esto la app se quedaría en
       // "comprobando" para siempre.
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stackTrace,
-          library: 'memories',
-          context: ErrorDescription('al recuperar la sesión'),
-        ),
-      );
+      reportUnexpected(error, stackTrace, 'al recuperar la sesión');
       _set(SessionStatus.signedOut);
     }
   }

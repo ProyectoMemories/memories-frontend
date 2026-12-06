@@ -84,13 +84,10 @@ class _CheckEmailViewState extends ConsumerState<CheckEmailView> {
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               helperText: 'Para reenviarte el enlace.',
-              errorText: state.emailError,
-              enabled: !state.isResending,
+              errorText: state.errors[CheckEmailField.email],
+              enabled: !state.isSending,
             ),
-          if (state.errorMessage case final message?) ...[
-            const SizedBox(height: 14),
-            FormErrorText(message),
-          ],
+          FormMessage(state.errorMessage),
         ],
       ),
       actions: [
@@ -99,8 +96,8 @@ class _CheckEmailViewState extends ConsumerState<CheckEmailView> {
           onPressed: () => context.go(AppRoutes.login),
         ),
         SecondaryButton(
-          label: state.isResending ? 'Reenviando…' : 'Reenviar correo',
-          onPressed: state.isResending ? null : _resend,
+          label: state.isSending ? 'Reenviando…' : 'Reenviar correo',
+          onPressed: state.isSending ? null : _resend,
         ),
       ],
     );

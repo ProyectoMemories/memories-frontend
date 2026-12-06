@@ -7,9 +7,11 @@ import '../../view_models/users/profile_notice.dart';
 import '../app_router.dart';
 import '../home_view.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
 import '../users/profile_header.dart';
 import '../widgets/app_bottom_bar.dart';
 import '../widgets/app_toast.dart';
+import '../widgets/max_width_box.dart';
 
 /// Perfil provisional (HU-07): la cabecera de `users`, Editar perfil (HU-02
 /// de users), Cambiar contraseña y Cerrar sesión. Las demás filas del mockup
@@ -33,53 +35,51 @@ class ProfileView extends ConsumerWidget {
     final state = ref.watch(profileViewModelProvider);
     return Scaffold(
       body: SafeArea(
-        child: Align(
+        child: MaxWidthBox(
+          maxWidth: AppLayout.wideWidth,
           alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Perfil',
-                    style: Theme.of(context).textTheme.headlineMedium,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Perfil',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 16),
+                const ProfileHeader(),
+                const SizedBox(height: 14),
+                // En el mockup también lleva "Administración", que llega
+                // después.
+                _Card(
+                  child: Column(
+                    children: [
+                      _ProfileRow(
+                        icon: Icons.edit_outlined,
+                        label: 'Editar perfil',
+                        onTap: () => context.go(AppRoutes.editProfile),
+                      ),
+                      const Divider(height: 1, indent: 52),
+                      _ProfileRow(
+                        icon: Icons.lock_outline,
+                        label: 'Cambiar contraseña',
+                        onTap: () => context.go(AppRoutes.changePassword),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  const ProfileHeader(),
-                  const SizedBox(height: 14),
-                  // En el mockup también lleva "Administración", que llega
-                  // después.
-                  _Card(
-                    child: Column(
-                      children: [
-                        _ProfileRow(
-                          icon: Icons.edit_outlined,
-                          label: 'Editar perfil',
-                          onTap: () => context.go(AppRoutes.editProfile),
-                        ),
-                        const Divider(height: 1, indent: 52),
-                        _ProfileRow(
-                          icon: Icons.lock_outline,
-                          label: 'Cambiar contraseña',
-                          onTap: () => context.go(AppRoutes.changePassword),
-                        ),
-                      ],
-                    ),
+                ),
+                const SizedBox(height: 14),
+                _Card(
+                  child: _ProfileRow(
+                    icon: Icons.logout,
+                    label: 'Cerrar sesión',
+                    isLoading: state.isLoggingOut,
+                    onTap: () =>
+                        ref.read(profileViewModelProvider.notifier).logOut(),
                   ),
-                  const SizedBox(height: 14),
-                  _Card(
-                    child: _ProfileRow(
-                      icon: Icons.logout,
-                      label: 'Cerrar sesión',
-                      isLoading: state.isLoggingOut,
-                      onTap: () =>
-                          ref.read(profileViewModelProvider.notifier).logOut(),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

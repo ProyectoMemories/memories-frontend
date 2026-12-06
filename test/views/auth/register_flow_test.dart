@@ -146,7 +146,7 @@ void main() {
     await tapText(tester, 'Crear cuenta');
 
     expect(registrations.single.username, 'ana.lopez');
-    expect(registrations.single.birthDate, DateTime(2000, 5, 1));
+    expect(registrations.single.birthDate, DateTime(2000, 5));
     expect(app.location, AppRoutes.checkEmail);
     expect(find.text('Revisa tu correo'), findsOneWidget);
     expect(

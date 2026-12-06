@@ -43,10 +43,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
       context.go(AppRoutes.login);
       return;
     }
-    final state = ref.read(provider);
-    if (state.newPasswordError != null || state.repeatedError != null) {
-      announceFieldErrors(context);
-    }
+    announceIfFieldErrors(context, ref.read(provider));
   }
 
   @override
@@ -70,18 +67,19 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
       );
     }
 
-    final enabled = !state.isSaving && !state.isClosingSession;
-    // Mientras se guarda no se puede volver: no se sabría si cambió. Mientras
-    // se cierra la sesión tampoco: el login, con sesión, llevaría a Inicio.
-    final goBack = enabled ? goToLogin : null;
+    final enabled = !state.isSending && !state.isClosingSession;
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Nueva contraseña', onBack: goBack),
+      barTitle: 'Nueva contraseña',
+      onBack: goToLogin,
+      // Mientras se cierra la sesión tampoco se vuelve: el login, con sesión,
+      // llevaría a Inicio.
+      isBusy: !enabled,
       title: 'Crea una contraseña nueva',
+      errorMessage: state.errorMessage,
       footer: PrimaryButton(
         label: 'Guardar contraseña',
         onPressed: enabled ? _save : null,
-        isLoading: state.isSaving,
+        isLoading: state.isSending,
       ),
       children: [
         AutofillGroup(
@@ -94,7 +92,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
                 helperText: 'De 8 a 64 caracteres.',
-                errorText: state.newPasswordError,
+                errorText: state.errors[ResetPasswordField.newPassword],
                 enabled: enabled,
               ),
               const SizedBox(height: 16),
@@ -104,7 +102,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],
                 onSubmitted: (_) => _save(),
-                errorText: state.repeatedError,
+                errorText: state.errors[ResetPasswordField.repeated],
                 enabled: enabled,
               ),
             ],
@@ -115,10 +113,6 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
           'Al cambiarla, el enlace deja de servir.',
           style: Theme.of(context).textTheme.labelSmall,
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
-          FormErrorText(message),
-        ],
       ],
     );
   }

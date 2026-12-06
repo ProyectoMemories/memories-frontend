@@ -163,6 +163,13 @@ void main() {
       await tester.pump();
       expect(app.location, AppRoutes.resetPassword);
 
+      // Mientras se cierra la sesión, ni la flecha ni el atrás del sistema
+      // vuelven: el login, con sesión, llevaría a Inicio.
+      await tester.tap(find.byTooltip('Volver'));
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(app.location, AppRoutes.resetPassword);
+
       logout.complete();
       await tester.pumpAndSettle();
 
@@ -170,5 +177,33 @@ void main() {
       expect(app.location, AppRoutes.resetPassword);
       expect(find.text('Crea una contraseña nueva'), findsOneWidget);
     });
+  });
+
+  testWidgets('Cambiar contraseña: mientras guarda no se puede volver', (
+    tester,
+  ) async {
+    final app = await SignedInApp.pump(tester);
+    final saving = Completer<void>();
+    app.repository.onChangePassword = (_, _) => saving.future;
+    app.container.read(routerProvider).go(AppRoutes.changePassword);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(textFieldLabeled('Contraseña actual'), 'actual-1');
+    await tester.enterText(textFieldLabeled('Contraseña nueva'), 'nueva-1234');
+    await tester.enterText(
+      textFieldLabeled('Confirma la contraseña nueva'),
+      'nueva-1234',
+    );
+    await tester.tap(find.text('Guardar contraseña'));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(app.location, AppRoutes.changePassword);
+
+    saving.complete();
+    await tester.pumpAndSettle();
+    expect(app.location, AppRoutes.login);
   });
 }

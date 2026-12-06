@@ -136,7 +136,7 @@ void main() {
 
       expect(result, EditProfileResult.failed);
       expect(users.updates, isEmpty);
-      expect(state().isSaving, isFalse);
+      expect(state().isSending, isFalse);
       expect(
         state().errors[EditProfileField.username],
         'Ese nombre de usuario ya está en uso.',

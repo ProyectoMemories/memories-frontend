@@ -35,10 +35,13 @@ void main() {
     'sin correo o con uno mal escrito, lo marca y no llama a la API',
     () async {
       expect(await viewModel().resend(''), isFalse);
-      expect(state().emailError, 'Escribe tu correo.');
+      expect(state().errors[CheckEmailField.email], 'Escribe tu correo.');
 
       expect(await viewModel().resend('ana'), isFalse);
-      expect(state().emailError, 'Escribe un correo válido.');
+      expect(
+        state().errors[CheckEmailField.email],
+        'Escribe un correo válido.',
+      );
       expect(resent, isEmpty);
     },
   );
@@ -50,6 +53,6 @@ void main() {
     );
     expect(await viewModel().resend('ana@ejemplo.pe'), isFalse);
     expect(state().errorMessage, 'Demasiados intentos. Prueba en 30 segundos.');
-    expect(state().isResending, isFalse);
+    expect(state().isSending, isFalse);
   });
 }

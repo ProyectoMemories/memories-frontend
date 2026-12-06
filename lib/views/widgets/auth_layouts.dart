@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
-
-/// Ancho de la columna de auth en pantallas anchas (design §3).
-const _maxContentWidth = 420.0;
+import 'form_error_text.dart';
+import 'max_width_box.dart';
 
 /// Barra superior del registro: flecha atrás, título al centro.
 class AuthTopBar extends StatelessWidget {
@@ -93,41 +92,62 @@ class StepProgress extends StatelessWidget {
   }
 }
 
-/// Formulario de varios campos (Registro 1 y 2): barra superior, contenido
-/// con scroll y el botón principal fijo abajo, como en el mockup.
+/// Formulario de varios campos (Registro, contraseñas, Editar perfil): barra
+/// superior, contenido con scroll y el botón principal fijo abajo, como en el
+/// mockup. Resuelve lo que todos repetían: "atrás" quieto mientras se envía y
+/// el error general al final.
 class AuthFormScaffold extends StatelessWidget {
   const AuthFormScaffold({
     super.key,
+    required this.barTitle,
     required this.onBack,
-    required this.topBar,
+    this.isBusy = false,
     this.progress,
     required this.title,
     required this.children,
+    this.errorMessage,
     required this.footer,
   });
 
-  /// Lo que hace el botón atrás de Android (ver [_SystemBack]).
-  final VoidCallback? onBack;
-  final Widget topBar;
+  /// Texto de la barra superior.
+  final String barTitle;
+
+  /// Lo que hacen la flecha y el botón atrás de Android (ver [_SystemBack]).
+  final VoidCallback onBack;
+
+  /// Enviando: la flecha y el atrás no hacen nada, porque no se sabría si el
+  /// cambio se guardó.
+  final bool isBusy;
   final Widget? progress;
   final String title;
   final List<Widget> children;
+
+  /// Error general del formulario, bajo los campos (ver [FormMessage]).
+  final String? errorMessage;
   final Widget footer;
 
   @override
   Widget build(BuildContext context) {
+    final back = isBusy ? null : onBack;
     return _SystemBack(
-      onBack: onBack,
+      onBack: back,
       child: Scaffold(
         body: SafeArea(
           bottom: false,
           child: Column(
             children: [
-              _Centered(child: Column(children: [topBar, ?progress])),
+              MaxWidthBox(
+                child: Column(
+                  children: [
+                    AuthTopBar(title: barTitle, onBack: back),
+                    ?progress,
+                  ],
+                ),
+              ),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                  child: _Centered(
+                  child: MaxWidthBox(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -137,6 +157,7 @@ class AuthFormScaffold extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         ...children,
+                        FormMessage(errorMessage),
                       ],
                     ),
                   ),
@@ -151,7 +172,7 @@ class AuthFormScaffold extends StatelessWidget {
                   top: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
-                    child: _Centered(child: footer),
+                    child: MaxWidthBox(child: footer),
                   ),
                 ),
               ),
@@ -210,7 +231,7 @@ class AuthMessageScaffold extends StatelessWidget {
                       hasScrollBody: false,
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(24, top, 24, 28),
-                        child: _Centered(
+                        child: MaxWidthBox(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -280,11 +301,11 @@ class AuthPageScaffold extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              _Centered(child: topBar),
+              MaxWidthBox(child: topBar),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
-                  child: _Centered(
+                  child: MaxWidthBox(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: children,
@@ -342,22 +363,6 @@ class IconTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(size * 22 / 80),
         ),
         child: Icon(icon, size: size * 38 / 80, color: AppColors.primary),
-      ),
-    );
-  }
-}
-
-class _Centered extends StatelessWidget {
-  const _Centered({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _maxContentWidth),
-        child: child,
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../view_models/auth/register_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_checkbox_row.dart';
 import '../widgets/app_password_field.dart';
@@ -61,9 +62,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
       case SubmitResult.underage:
         context.go(AppRoutes.registerUnderage);
       case SubmitResult.failed:
-        if (ref.read(registerViewModelProvider).errors.isNotEmpty) {
-          announceFieldErrors(context);
-        }
+        announceIfFieldErrors(context, ref.read(registerViewModelProvider));
     }
   }
 
@@ -71,21 +70,21 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
   Widget build(BuildContext context) {
     final state = ref.watch(registerViewModelProvider);
     final errors = state.errors;
-    final enabled = !state.isSubmitting;
-
-    // Mientras se crea la cuenta no se puede volver: el resultado se
-    // perdería y la cuenta quedaría creada sin que la persona lo sepa.
-    final goBack = enabled ? () => context.go(AppRoutes.register) : null;
+    final enabled = !state.isSending;
 
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Crear cuenta', onBack: goBack),
+      barTitle: 'Crear cuenta',
+      onBack: () => context.go(AppRoutes.register),
+      // Mientras se crea la cuenta no se vuelve: el resultado se perdería y
+      // la cuenta quedaría creada sin que la persona lo sepa.
+      isBusy: state.isSending,
+      errorMessage: state.errorMessage,
       progress: const StepProgress(current: 2, total: 2),
       title: 'Tus datos de acceso',
       footer: PrimaryButton(
         label: 'Crear cuenta',
         onPressed: _submit,
-        isLoading: state.isSubmitting,
+        isLoading: state.isSending,
       ),
       children: [
         AutofillGroup(
@@ -103,7 +102,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
                 errorText: errors[RegisterField.username],
                 enabled: enabled,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.betweenFields),
               AppTextField(
                 label: 'Correo',
                 controller: _email,
@@ -113,7 +112,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
                 errorText: errors[RegisterField.email],
                 enabled: enabled,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.betweenFields),
               AppPasswordField(
                 label: 'Contraseña',
                 controller: _password,
@@ -126,7 +125,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         // El enlace abre la política con push: el registro queda debajo, con
         // lo escrito (HU-01 de privacy-policy).
         AppCheckboxRow(
@@ -142,10 +141,6 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
             onTap: () => context.push(AppRoutes.privacy),
           ),
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
-          FormErrorText(message),
-        ],
       ],
     );
   }

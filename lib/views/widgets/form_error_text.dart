@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
+import '../../view_models/form_status.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
+
+/// Si [status] tiene errores en sus campos, se lo avisa al lector de
+/// pantalla (ver [announceFieldErrors]).
+void announceIfFieldErrors(BuildContext context, FormStatus status) {
+  if (status.hasFieldErrors) announceFieldErrors(context);
+}
 
 /// Avisa al lector de pantalla que hay campos con error: los mensajes bajo
 /// cada campo no se anuncian solos.
@@ -35,6 +43,24 @@ class FormErrorText extends StatelessWidget {
               ?.copyWith(color: AppColors.danger),
         ),
       ),
+    );
+  }
+}
+
+/// El error general de un formulario con su espacio arriba, o nada si no
+/// hay error. Va al final de los campos, antes del botón.
+class FormMessage extends StatelessWidget {
+  const FormMessage(this.message, {super.key});
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = this.message;
+    if (message == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.beforeMessage),
+      child: FormErrorText(message),
     );
   }
 }

@@ -62,14 +62,23 @@ void main() {
 
   test('campos vacíos, cortos o distintos: los marca sin llamar', () async {
     expect(await save(current: ''), isFalse);
-    expect(state().currentPasswordError, 'Escribe tu contraseña actual.');
+    expect(
+      state().errors[ChangePasswordField.current],
+      'Escribe tu contraseña actual.',
+    );
 
     expect(await save(newPassword: 'corta'), isFalse);
-    expect(state().currentPasswordError, isNull);
-    expect(state().newPasswordError, 'Usa de 8 a 64 caracteres.');
+    expect(state().errors[ChangePasswordField.current], isNull);
+    expect(
+      state().errors[ChangePasswordField.newPassword],
+      'Usa de 8 a 64 caracteres.',
+    );
 
     expect(await save(repeated: 'otra-clave-1'), isFalse);
-    expect(state().repeatedError, 'Las contraseñas no coinciden.');
+    expect(
+      state().errors[ChangePasswordField.repeated],
+      'Las contraseñas no coinciden.',
+    );
     expect(changes, isEmpty);
   });
 
@@ -80,7 +89,7 @@ void main() {
     expect(await save(), isFalse);
 
     expect(
-      state().currentPasswordError,
+      state().errors[ChangePasswordField.current],
       'La contraseña actual no es correcta.',
     );
     expect(container.read(sessionProvider), SessionStatus.signedIn);
@@ -94,7 +103,7 @@ void main() {
     await save();
 
     expect(
-      state().newPasswordError,
+      state().errors[ChangePasswordField.newPassword],
       'Es una contraseña muy común; elige otra.',
     );
   });

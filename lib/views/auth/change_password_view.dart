@@ -42,29 +42,24 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
           repeated: _repeated.text,
         );
     if (saved || !mounted) return;
-    final state = ref.read(changePasswordViewModelProvider);
-    final hasFieldError =
-        state.currentPasswordError != null ||
-        state.newPasswordError != null ||
-        state.repeatedError != null;
-    if (hasFieldError) announceFieldErrors(context);
+    announceIfFieldErrors(context, ref.read(changePasswordViewModelProvider));
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(changePasswordViewModelProvider);
-    final enabled = !state.isSaving;
-    // Mientras se guarda no se puede volver: no se sabría si cambió.
-    final goBack = enabled ? () => context.go(AppRoutes.profile) : null;
+    final enabled = !state.isSending;
 
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Cambiar contraseña', onBack: goBack),
+      barTitle: 'Cambiar contraseña',
+      onBack: () => context.go(AppRoutes.profile),
+      isBusy: state.isSending,
       title: 'Cambia tu contraseña',
+      errorMessage: state.errorMessage,
       footer: PrimaryButton(
         label: 'Guardar contraseña',
         onPressed: _save,
-        isLoading: state.isSaving,
+        isLoading: state.isSending,
       ),
       children: [
         AutofillGroup(
@@ -75,7 +70,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                 label: 'Contraseña actual',
                 controller: _current,
                 textInputAction: TextInputAction.next,
-                errorText: state.currentPasswordError,
+                errorText: state.errors[ChangePasswordField.current],
                 enabled: enabled,
               ),
               const SizedBox(height: 16),
@@ -85,7 +80,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
                 helperText: 'De 8 a 64 caracteres.',
-                errorText: state.newPasswordError,
+                errorText: state.errors[ChangePasswordField.newPassword],
                 enabled: enabled,
               ),
               const SizedBox(height: 16),
@@ -95,7 +90,7 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],
                 onSubmitted: (_) => _save(),
-                errorText: state.repeatedError,
+                errorText: state.errors[ChangePasswordField.repeated],
                 enabled: enabled,
               ),
             ],
@@ -107,10 +102,6 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
           'también en este.',
           style: Theme.of(context).textTheme.labelSmall,
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
-          FormErrorText(message),
-        ],
       ],
     );
   }

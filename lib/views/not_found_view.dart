@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app_router.dart';
 import 'widgets/app_buttons.dart';
+import 'widgets/max_width_box.dart';
 
 /// Una ruta que no existe. Sin sesión, "Ir a Inicio" termina en Iniciar
 /// sesión por la redirección del router.
@@ -16,8 +17,7 @@ class NotFoundView extends StatelessWidget {
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+            child: MaxWidthBox(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -35,8 +35,8 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
     if (!mounted) return;
     if (sent) {
       showAppToast(context, 'Te enviamos el enlace');
-    } else if (ref.read(forgotPasswordViewModelProvider).emailError != null) {
-      announceFieldErrors(context);
+    } else {
+      announceIfFieldErrors(context, ref.read(forgotPasswordViewModelProvider));
     }
   }
 
@@ -74,13 +74,10 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.email],
           onSubmitted: (_) => _send(),
-          errorText: state.emailError,
+          errorText: state.errors[ForgotPasswordField.email],
           enabled: !state.isSending,
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
-          FormErrorText(message),
-        ],
+        FormMessage(state.errorMessage),
         const SizedBox(height: 20),
         PrimaryButton(
           label: 'Enviar enlace',

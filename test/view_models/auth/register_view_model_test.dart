@@ -45,7 +45,7 @@ void main() {
     firstName: firstName,
     paternalSurname: paternalSurname,
     maternalSurname: maternalSurname,
-    birthDate: withoutBirthDate ? null : birthDate ?? DateTime(2000, 5, 1),
+    birthDate: withoutBirthDate ? null : birthDate ?? DateTime(2000, 5),
   );
 
   Future<SubmitResult> submitStep2({
@@ -111,7 +111,7 @@ void main() {
   });
 
   group('paso 2', () {
-    setUp(() => fillStep1());
+    setUp(fillStep1);
 
     test('crea la cuenta con los datos de los dos pasos', () async {
       expect(
@@ -125,7 +125,7 @@ void main() {
       expect(sent.password, 'clave-segura');
       expect(sent.firstName, 'Ana');
       expect(sent.paternalSurname, 'López');
-      expect(sent.birthDate, DateTime(2000, 5, 1));
+      expect(sent.birthDate, DateTime(2000, 5));
       expect(sent.acceptsPrivacyPolicy, isTrue);
     });
 
@@ -205,7 +205,7 @@ void main() {
         'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.',
       );
       expect(result.personalData, isNotNull);
-      expect(result.isSubmitting, isFalse);
+      expect(result.isSending, isFalse);
     });
 
     test('la API dice underage: va a Menor de 14 y borra los datos', () async {

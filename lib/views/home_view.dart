@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../view_models/users/my_profile_view_model.dart';
 import 'app_router.dart';
+import 'theme/app_layout.dart';
 import 'widgets/app_bottom_bar.dart';
+import 'widgets/max_width_box.dart';
 
 /// Saludo de "Inicio: álbumes" según la hora del día.
 String greetingFor(DateTime now) {
@@ -24,20 +26,18 @@ class HomeView extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       body: SafeArea(
-        child: Align(
+        child: MaxWidthBox(
+          maxWidth: AppLayout.wideWidth,
           alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _Greeting(),
-                  const SizedBox(height: 2),
-                  Text('Tus álbumes', style: textTheme.headlineMedium),
-                ],
-              ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _Greeting(),
+                const SizedBox(height: 2),
+                Text('Tus álbumes', style: textTheme.headlineMedium),
+              ],
             ),
           ),
         ),

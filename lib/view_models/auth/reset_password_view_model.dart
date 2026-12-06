@@ -1,39 +1,37 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/api_error.dart';
 import '../../repositories/auth_repository.dart';
+import '../form_status.dart';
+import '../report_unexpected.dart';
 import 'auth_messages.dart';
 import 'auth_validators.dart';
 import 'login_notice.dart';
-import 'report_unexpected.dart';
 import 'session_notifier.dart';
 
-/// Estado de "Nueva contraseña" (`/reset-password?token=`, HU-04).
-@immutable
-class ResetPasswordState {
+enum ResetPasswordField { newPassword, repeated }
+
+/// Estado de "Nueva contraseña" (`/reset-password?token=`, HU-04): el del
+/// formulario más el enlace inválido y el cierre de la sesión abierta.
+class ResetPasswordState extends FormStatus<ResetPasswordField> {
   const ResetPasswordState({
     this.isClosingSession = false,
-    this.isSaving = false,
     this.linkInvalid = false,
-    this.newPasswordError,
-    this.repeatedError,
-    this.errorMessage,
+    super.isSending,
+    super.errors,
+    super.errorMessage,
   });
 
   /// Había una sesión abierta y se está cerrando antes de mostrar el
   /// formulario (D80).
   final bool isClosingSession;
-  final bool isSaving;
 
   /// Sin token, vencido o ya usado: hay que pedir otro enlace.
   final bool linkInvalid;
-  final String? newPasswordError;
-  final String? repeatedError;
-  final String? errorMessage;
 }
 
-class ResetPasswordViewModel extends Notifier<ResetPasswordState> {
+class ResetPasswordViewModel extends Notifier<ResetPasswordState>
+    with SetIfMounted {
   ResetPasswordViewModel(this._token);
 
   final String? _token;
@@ -69,7 +67,7 @@ class ResetPasswordViewModel extends Notifier<ResetPasswordState> {
         'al cerrar la sesión antes de la contraseña nueva',
       );
     } finally {
-      _set(const ResetPasswordState());
+      setIfMounted(const ResetPasswordState());
     }
   }
 
@@ -80,37 +78,37 @@ class ResetPasswordViewModel extends Notifier<ResetPasswordState> {
     required String repeated,
   }) async {
     final token = _token;
-    if (token == null || state.isSaving || state.isClosingSession) {
+    if (token == null || state.isSending || state.isClosingSession) {
       return false;
     }
     final newPasswordError = AuthValidators.newPassword(newPassword);
-    final repeatedError = newPasswordError == null
-        ? AuthValidators.repeatedPassword(newPassword, repeated)
-        : null;
-    if (newPasswordError != null || repeatedError != null) {
-      state = ResetPasswordState(
-        newPasswordError: newPasswordError,
-        repeatedError: repeatedError,
-      );
+    final errors = {
+      ResetPasswordField.newPassword: ?newPasswordError,
+      // Solo se compara con una contraseña nueva válida.
+      if (newPasswordError == null)
+        ResetPasswordField.repeated: ?AuthValidators.repeatedPassword(
+          newPassword,
+          repeated,
+        ),
+    };
+    if (errors.isNotEmpty) {
+      state = ResetPasswordState(errors: errors);
       return false;
     }
-    state = const ResetPasswordState(isSaving: true);
-    // Se lee antes del await: después el notifier podría ya no existir.
+    state = const ResetPasswordState(isSending: true);
+    // Se leen antes del await: después el notifier podría ya no existir.
     final notice = ref.read(loginNoticeProvider.notifier);
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .resetPassword(token: token, newPassword: newPassword);
-      notice.show(passwordChangedNotice);
-      return true;
-    } on ApiError catch (error) {
-      _set(_stateFor(error));
-      return false;
-    } catch (error, stackTrace) {
-      reportUnexpected(error, stackTrace, 'al guardar la contraseña nueva');
-      _set(const ResetPasswordState(errorMessage: AuthMessages.unexpected));
+    final auth = ref.read(authRepositoryProvider);
+    final error = await callApi(
+      () => auth.resetPassword(token: token, newPassword: newPassword),
+      'al guardar la contraseña nueva',
+    );
+    if (error != null) {
+      setIfMounted(_stateFor(error));
       return false;
     }
+    notice.show(passwordChangedNotice);
+    return true;
   }
 
   static ResetPasswordState _stateFor(ApiError error) {
@@ -120,13 +118,11 @@ class ResetPasswordViewModel extends Notifier<ResetPasswordState> {
     }
     final fieldError = AuthMessages.newPasswordField(error);
     if (fieldError != null) {
-      return ResetPasswordState(newPasswordError: fieldError);
+      return ResetPasswordState(
+        errors: {ResetPasswordField.newPassword: fieldError},
+      );
     }
     return ResetPasswordState(errorMessage: AuthMessages.general(error));
-  }
-
-  void _set(ResetPasswordState next) {
-    if (ref.mounted) state = next;
   }
 }
 

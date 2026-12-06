@@ -8,6 +8,7 @@ import '../../view_models/auth/login_notice.dart';
 import '../../view_models/auth/login_view_model.dart';
 import '../app_router.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_password_field.dart';
 import '../widgets/app_text_field.dart';
@@ -59,9 +60,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
       if (next.unverified && previous?.unverified != true) {
         context.go(AppRoutes.checkEmail, extra: next.unverifiedEmail);
       }
-      final hasFieldError =
-          next.identifierError != null || next.passwordError != null;
-      if (hasFieldError) announceFieldErrors(context);
+      announceIfFieldErrors(context, next);
     });
     final textTheme = Theme.of(context).textTheme;
 
@@ -71,8 +70,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 26),
             child: ConstrainedBox(
-              // Un solo diseño: en pantallas anchas, una columna centrada.
-              constraints: const BoxConstraints(maxWidth: 420),
+              // Un solo diseño: en pantallas anchas, una columna centrada. Va
+              // sin MaxWidthBox: dentro del scroll centrado basta limitar el
+              // ancho, y un Align cambiaría cómo se mide la columna.
+              constraints: const BoxConstraints(
+                maxWidth: AppLayout.narrowWidth,
+              ),
               child: AutofillGroup(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,8 +103,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         AutofillHints.username,
                         AutofillHints.email,
                       ],
-                      errorText: state.identifierError,
-                      enabled: !state.isSubmitting,
+                      errorText: state.errors[LoginField.identifier],
+                      enabled: !state.isSending,
                     ),
                     const SizedBox(height: 14),
                     AppPasswordField(
@@ -109,13 +112,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       controller: _password,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _submit(),
-                      errorText: state.passwordError,
-                      enabled: !state.isSubmitting,
+                      errorText: state.errors[LoginField.password],
+                      enabled: !state.isSending,
                     ),
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: state.isSubmitting
+                        onPressed: state.isSending
                             ? null
                             : () => context.go(AppRoutes.forgotPassword),
                         child: const Text('¿Olvidaste tu contraseña?'),
@@ -133,12 +136,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     PrimaryButton(
                       label: 'Entrar',
                       onPressed: _submit,
-                      isLoading: state.isSubmitting,
+                      isLoading: state.isSending,
                     ),
                     const SizedBox(height: 12),
                     SecondaryButton(
                       label: 'Crear cuenta',
-                      onPressed: state.isSubmitting
+                      onPressed: state.isSending
                           ? null
                           : () => context.go(AppRoutes.register),
                     ),

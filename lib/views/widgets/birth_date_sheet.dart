@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
 import 'app_buttons.dart';
 
 /// Meses por nombre. La app solo está en español.
@@ -44,7 +45,7 @@ Future<DateTime?> showBirthDateSheet(
     showDragHandle: true,
     backgroundColor: AppColors.surface,
     // Un solo diseño: en pantallas anchas, del ancho de la columna de auth.
-    constraints: const BoxConstraints(maxWidth: 420),
+    constraints: const BoxConstraints(maxWidth: AppLayout.narrowWidth),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
@@ -96,8 +97,7 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
   @override
   void initState() {
     super.initState();
-    final start =
-        widget.initialDate ?? DateTime(widget.lastDate.year - 18, 1, 1);
+    final start = widget.initialDate ?? DateTime(widget.lastDate.year - 18);
     _year = start.year;
     _month = start.month;
     _day = start.day;
