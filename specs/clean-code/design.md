@@ -35,7 +35,7 @@ class FormStatus<F extends Enum> {
 | `announceIfFieldErrors(context, status)` | `widgets/form_error_text.dart` | las tres formas de "si hay errores, anunciarlos" |
 | `FormMessage(errorMessage)` | `widgets/form_error_text.dart` | el `if (state.errorMessage case …) ...[SizedBox, FormErrorText]` de los formularios que no usan `AuthFormScaffold` (Recupera tu contraseña, Revisa tu correo). Iniciar sesión se queda con el suyo: va con otro espacio y con el anuncio de la cuenta regresiva |
 | `NameFields` (nombre, apellido paterno, apellido materno · opcional) | `widgets/name_fields.dart` | los tres campos repetidos en Registro 1 y Editar perfil |
-| `RetryMessage` (mensaje y "Reintentar") | `widgets/retry_message.dart` | Correo verificado con error, la política y la cabecera de Perfil |
+| `RetryMessage` (mensaje y "Reintentar"; `inline` para tarjetas) | `widgets/retry_message.dart` | los dos `_LoadError` de la política y de la cabecera de Perfil. "No pudimos verificar" se queda: es una pantalla de aviso con botón principal |
 | `MaxWidthBox` y `AppLayout` (anchos 420 y 720) | `widgets/max_width_box.dart`, `theme/app_layout.dart` | los `ConstrainedBox(maxWidth: …)` sueltos |
 | `AppSpacing.betweenFields` (12) y `AppSpacing.beforeMessage` (14) | `theme/app_layout.dart` | los espacios que más se repiten (más de 20 veces); los que salen una vez se quedan donde están |
 

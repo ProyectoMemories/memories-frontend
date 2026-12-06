@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../view_models/legal/privacy_policy_view_model.dart';
 import '../app_router.dart';
 import '../widgets/auth_layouts.dart';
-import '../widgets/form_error_text.dart';
 import '../widgets/max_width_box.dart';
+import '../widgets/retry_message.dart';
 import 'policy_markdown.dart';
 
 /// "Política de privacidad" (HU-01 de privacy-policy, RN-50, D84). Pública:
@@ -57,7 +57,8 @@ class PrivacyPolicyView extends ConsumerWidget {
                     ),
                   ),
                 ),
-                AsyncError() => _LoadError(
+                AsyncError() => RetryMessage(
+                  message: 'No pudimos cargar la política.',
                   onRetry: () =>
                       ref.read(privacyPolicyProvider.notifier).retry(),
                 ),
@@ -67,33 +68,6 @@ class PrivacyPolicyView extends ConsumerWidget {
                   ),
                 ),
               },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LoadError extends StatelessWidget {
-  const _LoadError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const FormErrorText('No pudimos cargar la política.'),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: onRetry,
-              style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-              child: const Text('Reintentar'),
             ),
           ],
         ),

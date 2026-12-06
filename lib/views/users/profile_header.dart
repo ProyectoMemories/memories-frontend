@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../repositories/users_repository.dart' show Profile;
 import '../../view_models/users/my_profile_view_model.dart';
 import '../theme/app_colors.dart';
+import '../widgets/retry_message.dart';
 
 /// Cabecera de Perfil con quién inició sesión (users, design.md §4).
 class ProfileHeader extends ConsumerWidget {
@@ -16,7 +17,9 @@ class ProfileHeader extends ConsumerWidget {
     // Al reintentar, el error sigue en el estado mientras carga.
     final content = switch (profile) {
       AsyncData(:final value?) => _ProfileData(profile: value),
-      AsyncError() when !profile.isLoading => _LoadError(
+      AsyncError() when !profile.isLoading => RetryMessage(
+        message: 'No pudimos cargar tus datos.',
+        inline: true,
         onRetry: () => ref.read(myProfileProvider.notifier).reload(),
       ),
       _ => const _Loading(),
@@ -123,32 +126,6 @@ class _Loading extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _LoadError extends StatelessWidget {
-  const _LoadError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            'No pudimos cargar tus datos.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-        ),
-        const SizedBox(width: 8),
-        TextButton(
-          onPressed: onRetry,
-          style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-          child: const Text('Reintentar'),
-        ),
-      ],
     );
   }
 }
