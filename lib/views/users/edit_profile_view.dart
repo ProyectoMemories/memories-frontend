@@ -11,6 +11,7 @@ import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/auth_layouts.dart';
 import '../widgets/form_error_text.dart';
+import '../widgets/name_fields.dart';
 
 /// "Editar perfil" (HU-02, D83): nombres, apellidos y usuario. El correo se
 /// ve pero no se cambia, y la fecha de nacimiento no aparece (RN-71).
@@ -101,29 +102,13 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
         isLoading: state.isSending,
       ),
       children: [
-        AppTextField(
-          label: 'Nombre',
-          controller: _firstName,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.givenName],
-          errorText: errors[EditProfileField.firstName],
-          enabled: enabled,
-        ),
-        const SizedBox(height: AppSpacing.betweenFields),
-        AppTextField(
-          label: 'Apellido paterno',
-          controller: _paternalSurname,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.familyName],
-          errorText: errors[EditProfileField.paternalSurname],
-          enabled: enabled,
-        ),
-        const SizedBox(height: AppSpacing.betweenFields),
-        AppTextField(
-          label: 'Apellido materno · opcional',
-          controller: _maternalSurname,
-          textInputAction: TextInputAction.next,
-          errorText: errors[EditProfileField.maternalSurname],
+        NameFields(
+          firstName: _firstName,
+          paternalSurname: _paternalSurname,
+          maternalSurname: _maternalSurname,
+          firstNameError: errors[EditProfileField.firstName],
+          paternalSurnameError: errors[EditProfileField.paternalSurname],
+          maternalSurnameError: errors[EditProfileField.maternalSurname],
           enabled: enabled,
         ),
         const SizedBox(height: AppSpacing.betweenFields),

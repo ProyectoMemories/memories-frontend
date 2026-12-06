@@ -8,10 +8,10 @@ import '../app_router.dart';
 import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_date_field.dart';
-import '../widgets/app_text_field.dart';
 import '../widgets/auth_layouts.dart';
 import '../widgets/birth_date_sheet.dart' show DateNote;
 import '../widgets/form_error_text.dart';
+import '../widgets/name_fields.dart';
 
 /// Texto bajo la fecha en la hoja (design §4). La regla (RN-08) la decide
 /// el ViewModel con `ageFor`; aquí solo se arma la frase. Con menos de 14 lo
@@ -83,27 +83,14 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
       title: 'Cuéntanos quién eres',
       footer: PrimaryButton(label: 'Siguiente', onPressed: _next),
       children: [
-        AppTextField(
-          label: 'Nombre',
-          controller: _firstName,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.givenName],
-          errorText: errors[RegisterField.firstName],
-        ),
-        const SizedBox(height: AppSpacing.betweenFields),
-        AppTextField(
-          label: 'Apellido paterno',
-          controller: _paternalSurname,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.familyName],
-          errorText: errors[RegisterField.paternalSurname],
-        ),
-        const SizedBox(height: AppSpacing.betweenFields),
-        AppTextField(
-          label: 'Apellido materno · opcional',
-          controller: _maternalSurname,
-          textInputAction: TextInputAction.done,
-          errorText: errors[RegisterField.maternalSurname],
+        NameFields(
+          firstName: _firstName,
+          paternalSurname: _paternalSurname,
+          maternalSurname: _maternalSurname,
+          firstNameError: errors[RegisterField.firstName],
+          paternalSurnameError: errors[RegisterField.paternalSurname],
+          maternalSurnameError: errors[RegisterField.maternalSurname],
+          lastAction: TextInputAction.done,
         ),
         const SizedBox(height: AppSpacing.betweenFields),
         AppDateField(
