@@ -119,17 +119,21 @@ Registro:
     Memories es para personas de 14 años o más.", sin bloquear: el registro
     sigue a "Menor de 14", RN-08);
   - ruedas "DÍA", "MES" (por nombre) y "AÑO", con una franja de selección en
-    `iconTile`; se mueven arrastrando, con la rueda del mouse o tocando un
-    valor; los días se ajustan al mes (31 de febrero pasa a 28 o 29) y no se
-    puede pasar de hoy;
+    `iconTile`; se mueven arrastrando (también con el mouse en web), con la
+    rueda del mouse, tocando un valor o, con foco de teclado, con las flechas
+    arriba y abajo (borde visible con foco); los días se ajustan al mes (31
+    de febrero pasa a 28 o 29) y no se puede pasar de hoy;
   - botones "Usar esta fecha" y "Cancelar" (`design:ux-copy`).
-- **"Usar esta fecha" se activa solo después de mover una rueda** (o si ya
-  había una fecha): la fecha no se cambia después (RN-71) y no debe quedar una
+- **"Usar esta fecha" se activa solo después de elegir en una rueda** (moverla
+  o tocar un valor, también el del centro; o si ya había una fecha): la fecha no se cambia después (RN-71) y no debe quedar una
   que la persona no eligió. Sin fecha previa, las ruedas arrancan en el 1 de
   enero de hace 18 años y el texto dice "Mueve las ruedas para elegir tu
   fecha."
 - Lector de pantalla: cada rueda es un control ajustable ("Día, 17",
-  "Mes, mayo", "Año, 2000") que se sube o baja con el gesto del sistema.
+  "Mes, mayo", "Año, 2000") que se sube o baja con el gesto del sistema; la
+  línea de la edad se anuncia al cambiar.
+- La edad y si queda bajo 14 los calcula `RegisterViewModel.ageFor` (RN-08);
+  la vista solo arma la frase (`ageNote`).
 - `flutter_localizations` (del SDK de Flutter, sin versión aparte) sigue
   traduciendo los textos de Material de toda la app.
 - El correo llega a `/check-email` por `extra` de `go_router`, no en la URL:

@@ -88,5 +88,10 @@ interactivo ni amigable). Falta que el equipo lo revise en el PR.
       ajusta; no pasa de hoy; menos de 14 lo avisa; lector de pantalla
 - [x] `AppDateField` abre la hoja en vez del calendario de Material · tests
       del registro y del `integration_test` eligen la fecha con las ruedas
+- [x] Revisión (reviewer): arrastre con mouse en web, flechas con foco,
+      tocar el valor del centro elige, anuncio de la edad y `ageFor` en el
+      ViewModel · tests: recorte de mes y bisiestos con hoy = 17/05/2026,
+      teclado, mouse, centro, `ageFor` y `ageNote`
+- [x] `integration_test` en Chrome y en el emulador (2026-12-06)
 - [ ] Captura en Chrome a 390 × 844 (hecha) y prueba manual en el emulador
 

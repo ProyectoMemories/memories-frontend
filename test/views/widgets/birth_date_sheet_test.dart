@@ -1,6 +1,8 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:memories/views/auth/register_view.dart' show ageNote;
+import 'package:memories/views/theme/app_colors.dart';
 import 'package:memories/views/theme/app_theme.dart';
 import 'package:memories/views/widgets/birth_date_sheet.dart';
 
@@ -9,11 +11,16 @@ import 'birth_date_wheels.dart';
 final _today = DateTime(2026, 12, 2);
 final _first = DateTime(_today.year - 120);
 
+/// Nota de prueba: la hoja muestra lo que le den (la edad la arma Registro).
+DateNote _note(DateTime date) =>
+    (text: 'Nota ${date.year}', warning: date.year > 2012);
+
 void main() {
   /// Abre la hoja y devuelve lo que entregue al cerrarse.
   Future<List<DateTime?>> openSheet(
     WidgetTester tester, {
     DateTime? initialDate,
+    DateTime? today,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 844)
@@ -31,8 +38,8 @@ void main() {
                   context,
                   initialDate: initialDate,
                   firstDate: _first,
-                  lastDate: _today,
-                  describe: (date) => ageNote(date, _today),
+                  lastDate: today ?? _today,
+                  describe: _note,
                 ),
               ),
               child: const Text('abrir'),
@@ -74,7 +81,7 @@ void main() {
     await spinWheel(tester, BirthDateSheet.dayKey, 16);
 
     expect(find.text('17 de mayo de 2000'), findsOneWidget);
-    expect(find.text('Tienes 26 años.'), findsOneWidget);
+    expect(find.text('Nota 2000'), findsOneWidget);
     expect(canUse(tester), isTrue);
     await tester.tap(find.text('Usar esta fecha'));
     await tester.pumpAndSettle();
@@ -104,18 +111,15 @@ void main() {
     expect(find.text('2 de diciembre de 2026'), findsOneWidget);
   });
 
-  testWidgets('con menos de 14 años lo avisa sin bloquear', (tester) async {
+  testWidgets('una nota de aviso se pinta en rojo y no bloquea', (
+    tester,
+  ) async {
     await openSheet(tester);
 
     await spinWheel(tester, BirthDateSheet.yearKey, 2016 - _first.year);
 
-    expect(
-      find.text(
-        'Con esta fecha tendrías 10 años. Memories es para personas de 14 '
-        'años o más.',
-      ),
-      findsOneWidget,
-    );
+    final note = tester.widget<Text>(find.text('Nota 2016'));
+    expect(note.style?.color, AppColors.danger);
     expect(canUse(tester), isTrue);
   });
 
@@ -172,12 +176,100 @@ void main() {
     handle.dispose();
   });
 
-  test('ageNote: edad con 14 o más; aviso con menos', () {
-    expect(ageNote(DateTime(2000, 5, 17), _today), (
-      text: 'Tienes 26 años.',
-      warning: false,
-    ));
-    expect(ageNote(DateTime(2025, 1, 1), _today).text, contains('1 año.'));
-    expect(ageNote(DateTime(2016, 1, 1), _today).warning, isTrue);
+  group('no pasar de hoy (hoy = 17/05/2026)', () {
+    final may17 = DateTime(2026, 5, 17);
+    final first = DateTime(may17.year - 120);
+
+    testWidgets('diciembre de 2000 → año 2026 queda en mayo y hasta el 17', (
+      tester,
+    ) async {
+      await openSheet(
+        tester,
+        initialDate: DateTime(2000, 12, 31),
+        today: may17,
+      );
+
+      await spinWheel(tester, BirthDateSheet.yearKey, 2026 - first.year);
+
+      expect(find.text('17 de mayo de 2026'), findsOneWidget);
+    });
+
+    testWidgets('29/02/2004 → año 2005 pasa a 28/02/2005', (tester) async {
+      await openSheet(tester, initialDate: DateTime(2004, 2, 29), today: may17);
+
+      await spinWheel(tester, BirthDateSheet.yearKey, 2005 - first.year);
+
+      expect(find.text('28 de febrero de 2005'), findsOneWidget);
+    });
+
+    testWidgets('29/02/2000 → año 2004 (bisiesto) se queda en el 29', (
+      tester,
+    ) async {
+      await openSheet(tester, initialDate: DateTime(2000, 2, 29), today: may17);
+
+      await spinWheel(tester, BirthDateSheet.yearKey, 2004 - first.year);
+
+      expect(find.text('29 de febrero de 2004'), findsOneWidget);
+    });
+  });
+
+  testWidgets('tocar el valor del centro también cuenta como elegido', (
+    tester,
+  ) async {
+    await openSheet(tester);
+
+    // Sin fecha arranca en el 1 de enero de 2008, que queda al centro.
+    await tester.tap(find.text('2008'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 de enero de 2008'), findsOneWidget);
+    expect(canUse(tester), isTrue);
+  });
+
+  testWidgets('con teclado: Tab llega a la rueda y las flechas la mueven', (
+    tester,
+  ) async {
+    await openSheet(tester, initialDate: DateTime(2000, 5, 17));
+
+    // Tab hasta que la rueda del día tenga el foco.
+    bool dayFocused() =>
+        Focus.of(tester.element(find.text('17').first)).hasPrimaryFocus;
+    for (var i = 0; i < 6 && !dayFocused(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(dayFocused(), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(find.text('18 de mayo de 2000'), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(find.text('16 de mayo de 2000'), findsOneWidget);
+  });
+
+  testWidgets('en web también se arrastra con el mouse', (tester) async {
+    await openSheet(tester, initialDate: DateTime(2000, 5, 17));
+
+    final day = find.byKey(BirthDateSheet.dayKey);
+    final gesture = await tester.startGesture(
+      tester.getCenter(day),
+      kind: PointerDeviceKind.mouse,
+    );
+    // Despacio, para que no sea un lanzamiento.
+    for (var i = 0; i < 12; i++) {
+      await gesture.moveBy(const Offset(0, -11));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(const Duration(milliseconds: 300));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    // Se movió: ya no es el 17 (con el mouse antes no se podía arrastrar).
+    expect(find.text('17 de mayo de 2000'), findsNothing);
+    expect(find.text('20 de mayo de 2000'), findsOneWidget);
   });
 }
