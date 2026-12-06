@@ -67,9 +67,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
       context.go(AppRoutes.profile);
       return;
     }
-    if (ref.read(editProfileViewModelProvider).errors.isNotEmpty) {
-      announceFieldErrors(context);
-    }
+    announceIfFieldErrors(context, ref.read(editProfileViewModelProvider));
   }
 
   @override
@@ -88,14 +86,15 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
 
     final state = ref.watch(editProfileViewModelProvider);
     final enabled = !state.isSending;
-    // Mientras se guarda no se puede volver: no se sabría qué cambió.
-    final goBack = enabled ? () => context.go(AppRoutes.profile) : null;
     final errors = state.errors;
 
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Editar perfil', onBack: goBack),
+      barTitle: 'Editar perfil',
+      onBack: () => context.go(AppRoutes.profile),
+      // Mientras se guarda no se vuelve: no se sabría qué cambió.
+      isBusy: state.isSending,
       title: 'Tus datos',
+      errorMessage: state.errorMessage,
       footer: PrimaryButton(
         label: 'Guardar cambios',
         onPressed: _save,
@@ -146,10 +145,6 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           helperText: 'El correo no se puede cambiar por ahora.',
           enabled: false,
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: AppSpacing.beforeMessage),
-          FormErrorText(message),
-        ],
       ],
     );
   }
@@ -165,8 +160,8 @@ class _LoadingProfile extends ConsumerWidget {
     final failed = ref.watch(myProfileProvider).hasError;
     void goBack() => context.go(AppRoutes.profile);
     return AuthFormScaffold(
+      barTitle: 'Editar perfil',
       onBack: goBack,
-      topBar: AuthTopBar(title: 'Editar perfil', onBack: goBack),
       title: 'Tus datos',
       footer: PrimaryButton(
         label: failed ? 'Volver a Perfil' : 'Guardar cambios',

@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../view_models/auth/auth_messages.dart';
 import '../../view_models/auth/reset_password_view_model.dart';
 import '../app_router.dart';
-import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_password_field.dart';
 import '../widgets/auth_layouts.dart';
@@ -44,10 +43,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
       context.go(AppRoutes.login);
       return;
     }
-    final state = ref.read(provider);
-    if (state.hasFieldErrors) {
-      announceFieldErrors(context);
-    }
+    announceIfFieldErrors(context, ref.read(provider));
   }
 
   @override
@@ -72,13 +68,14 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
     }
 
     final enabled = !state.isSending && !state.isClosingSession;
-    // Mientras se guarda no se puede volver: no se sabría si cambió. Mientras
-    // se cierra la sesión tampoco: el login, con sesión, llevaría a Inicio.
-    final goBack = enabled ? goToLogin : null;
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Nueva contraseña', onBack: goBack),
+      barTitle: 'Nueva contraseña',
+      onBack: goToLogin,
+      // Mientras se cierra la sesión tampoco se vuelve: el login, con sesión,
+      // llevaría a Inicio.
+      isBusy: !enabled,
       title: 'Crea una contraseña nueva',
+      errorMessage: state.errorMessage,
       footer: PrimaryButton(
         label: 'Guardar contraseña',
         onPressed: enabled ? _save : null,
@@ -116,10 +113,6 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
           'Al cambiarla, el enlace deja de servir.',
           style: Theme.of(context).textTheme.labelSmall,
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: AppSpacing.beforeMessage),
-          FormErrorText(message),
-        ],
       ],
     );
   }

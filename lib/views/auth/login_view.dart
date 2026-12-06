@@ -60,7 +60,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
       if (next.unverified && previous?.unverified != true) {
         context.go(AppRoutes.checkEmail, extra: next.unverifiedEmail);
       }
-      if (next.hasFieldErrors) announceFieldErrors(context);
+      announceIfFieldErrors(context, next);
     });
     final textTheme = Theme.of(context).textTheme;
 

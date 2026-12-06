@@ -62,9 +62,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
       case SubmitResult.underage:
         context.go(AppRoutes.registerUnderage);
       case SubmitResult.failed:
-        if (ref.read(registerViewModelProvider).errors.isNotEmpty) {
-          announceFieldErrors(context);
-        }
+        announceIfFieldErrors(context, ref.read(registerViewModelProvider));
     }
   }
 
@@ -74,13 +72,13 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
     final errors = state.errors;
     final enabled = !state.isSending;
 
-    // Mientras se crea la cuenta no se puede volver: el resultado se
-    // perdería y la cuenta quedaría creada sin que la persona lo sepa.
-    final goBack = enabled ? () => context.go(AppRoutes.register) : null;
-
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Crear cuenta', onBack: goBack),
+      barTitle: 'Crear cuenta',
+      onBack: () => context.go(AppRoutes.register),
+      // Mientras se crea la cuenta no se vuelve: el resultado se perdería y
+      // la cuenta quedaría creada sin que la persona lo sepa.
+      isBusy: state.isSending,
+      errorMessage: state.errorMessage,
       progress: const StepProgress(current: 2, total: 2),
       title: 'Tus datos de acceso',
       footer: PrimaryButton(
@@ -143,10 +141,6 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
             onTap: () => context.push(AppRoutes.privacy),
           ),
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: AppSpacing.beforeMessage),
-          FormErrorText(message),
-        ],
       ],
     );
   }

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../view_models/auth/change_password_view_model.dart';
 import '../app_router.dart';
-import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_password_field.dart';
 import '../widgets/auth_layouts.dart';
@@ -43,21 +42,20 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
           repeated: _repeated.text,
         );
     if (saved || !mounted) return;
-    final state = ref.read(changePasswordViewModelProvider);
-    if (state.hasFieldErrors) announceFieldErrors(context);
+    announceIfFieldErrors(context, ref.read(changePasswordViewModelProvider));
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(changePasswordViewModelProvider);
     final enabled = !state.isSending;
-    // Mientras se guarda no se puede volver: no se sabría si cambió.
-    final goBack = enabled ? () => context.go(AppRoutes.profile) : null;
 
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Cambiar contraseña', onBack: goBack),
+      barTitle: 'Cambiar contraseña',
+      onBack: () => context.go(AppRoutes.profile),
+      isBusy: state.isSending,
       title: 'Cambia tu contraseña',
+      errorMessage: state.errorMessage,
       footer: PrimaryButton(
         label: 'Guardar contraseña',
         onPressed: _save,
@@ -104,10 +102,6 @@ class _ChangePasswordViewState extends ConsumerState<ChangePasswordView> {
           'también en este.',
           style: Theme.of(context).textTheme.labelSmall,
         ),
-        if (state.errorMessage case final message?) ...[
-          const SizedBox(height: AppSpacing.beforeMessage),
-          FormErrorText(message),
-        ],
       ],
     );
   }

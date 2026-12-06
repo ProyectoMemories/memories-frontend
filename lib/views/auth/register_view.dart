@@ -76,11 +76,9 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
     final errors = ref.watch(registerViewModelProvider).errors;
     final today = ref.watch(todayProvider)();
 
-    void goBack() => context.go(AppRoutes.login);
-
     return AuthFormScaffold(
-      onBack: goBack,
-      topBar: AuthTopBar(title: 'Crear cuenta', onBack: goBack),
+      barTitle: 'Crear cuenta',
+      onBack: () => context.go(AppRoutes.login),
       progress: const StepProgress(current: 1, total: 2),
       title: 'Cuéntanos quién eres',
       footer: PrimaryButton(label: 'Siguiente', onPressed: _next),

@@ -33,6 +33,7 @@ class FormStatus<F extends Enum> {
 |---|---|---|
 | `AuthFormScaffold` con `barTitle`, `onBack`, `isBusy` y `errorMessage` | `widgets/auth_layouts.dart` | el `AuthTopBar` armado en cada pantalla, el `goBack = enabled ? … : null` y el `if (state.errorMessage case …)` al final |
 | `announceIfFieldErrors(context, status)` | `widgets/form_error_text.dart` | las tres formas de "si hay errores, anunciarlos" |
+| `FormMessage(errorMessage)` | `widgets/form_error_text.dart` | el `if (state.errorMessage case …) ...[SizedBox, FormErrorText]` de los formularios que no usan `AuthFormScaffold` (Recupera tu contraseña, Revisa tu correo). Iniciar sesión se queda con el suyo: va con otro espacio y con el anuncio de la cuenta regresiva |
 | `NameFields` (nombre, apellido paterno, apellido materno · opcional) | `widgets/name_fields.dart` | los tres campos repetidos en Registro 1 y Editar perfil |
 | `RetryMessage` (mensaje y "Reintentar") | `widgets/retry_message.dart` | Correo verificado con error, la política y la cabecera de Perfil |
 | `MaxWidthBox` y `AppLayout` (anchos 420 y 720) | `widgets/max_width_box.dart`, `theme/app_layout.dart` | los `ConstrainedBox(maxWidth: …)` sueltos |
