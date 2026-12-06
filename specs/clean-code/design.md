@@ -31,7 +31,7 @@ class FormStatus<F extends Enum> {
 
 | Pieza | Dónde | Reemplaza |
 |---|---|---|
-| `AuthFormScaffold` con `barTitle`, `onBack`, `isBusy` y `errorMessage` | `widgets/auth_layouts.dart` | el `AuthTopBar` armado en cada pantalla, el `goBack = enabled ? … : null` y el `if (state.errorMessage case …)` al final |
+| `AuthFormScaffold` con `barTitle`, `onBack`, `isBusy` y `errorMessage` | `widgets/auth_form_scaffold.dart` (ver HU-03) | el `AuthTopBar` armado en cada pantalla, el `goBack = enabled ? … : null` y el `if (state.errorMessage case …)` al final |
 | `announceIfFieldErrors(context, status)` | `widgets/form_error_text.dart` | las tres formas de "si hay errores, anunciarlos" |
 | `FormMessage(errorMessage)` | `widgets/form_error_text.dart` | el `if (state.errorMessage case …) ...[SizedBox, FormErrorText]` de los formularios que no usan `AuthFormScaffold` (Recupera tu contraseña, Revisa tu correo). Iniciar sesión se queda con el suyo: va con otro espacio y con el anuncio de la cuenta regresiva |
 | `NameFields` (nombre, apellido paterno, apellido materno · opcional) | `widgets/name_fields.dart` | los tres campos repetidos en Registro 1 y Editar perfil |
@@ -40,6 +40,16 @@ class FormStatus<F extends Enum> {
 | `AppSpacing.betweenFields` (12) y `AppSpacing.beforeMessage` (14) | `theme/app_layout.dart` | los espacios entre campos y antes del error general; con `FormMessage` y `NameFields` el segundo queda en un solo lugar. Los que salen una vez se quedan donde están |
 
 Los tamaños de letra escritos a mano (10) son todos distintos y salen una sola vez, medidos del mockup en su contexto. No hay repetición que juntar: se quedan. Uno nuevo que se repita va al tema.
+
+## Archivos largos (HU-03, PR `refactor/split-long-views`)
+
+| Antes | Después |
+|---|---|
+| `widgets/auth_layouts.dart` (369 líneas, 6 widgets) | Un archivo por pieza: `auth_top_bar.dart` (barra y `StepProgress`), `auth_form_scaffold.dart`, `auth_message_scaffold.dart`, `auth_page_scaffold.dart`, `icon_tile.dart` y `system_back.dart` (`SystemBack`, antes privado). `auth_layouts.dart` queda como índice de `export`, así las pantallas no cambian sus imports. `SystemBack` no se exporta: solo lo usan los tres scaffolds |
+| `widgets/birth_date_sheet.dart` (472) | La hoja con su estado (220, con `_wheels()` aparte); `date_wheels.dart` (`DateWheels` y `DateWheel`, antes privados); `birth_date_preview.dart` (`BirthDatePreview` y el `typedef DateNote`, que la hoja reexporta para no importarse en círculo) y `spanish_dates.dart` (`spanishMonths` y `longDate`) |
+| `auth/login_view.dart` (280) | `build` con `_fields`, `_actions` y `_LoginTitle` (172); las polaroids en `auth/polaroid_header.dart` |
+
+Se quedan enteros, con la razón en `tasks.md`: `register_view_model.dart` (215) y `edit_profile_view_model.dart` (182).
 
 ## Analizador (HU-04)
 

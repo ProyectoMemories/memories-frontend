@@ -125,7 +125,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
   /// El error del envío, "Entrar" y "Crear cuenta".
   List<Widget> _actions(LoginState state) => [
-    // Con otro espacio que FormMessage y el anuncio de la cuenta regresiva.
+    // Sin FormMessage: aquí va con otro espacio y con el anuncio de la
+    // cuenta regresiva (specs/clean-code, design).
     if (state.errorMessage case final message?) ...[
       const SizedBox(height: 4),
       FormErrorText(message, announcement: state.errorAnnouncement),
