@@ -70,6 +70,13 @@ class RegisterViewModel extends Notifier<RegisterState> {
   @override
   RegisterState build() => const RegisterState();
 
+  /// Edad que da [birthDate] hoy y si queda bajo la mínima (RN-08). La hoja
+  /// de la fecha la muestra sin bloquear: quien decide es [next].
+  ({int age, bool underage}) ageFor(DateTime birthDate) {
+    final age = AuthValidators.ageOn(birthDate, ref.read(todayProvider)());
+    return (age: age, underage: age < AuthValidators.minimumAge);
+  }
+
   /// Revisa el paso 1. Con menos de 14 años no guarda nada ni llama a la API
   /// (RN-08).
   NextStepResult next({

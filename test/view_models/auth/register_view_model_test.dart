@@ -237,4 +237,17 @@ void main() {
     expect(await first, SubmitResult.registered);
     expect(registrations, hasLength(1));
   });
+
+  group('ageFor (RN-08)', () {
+    test('cumplidos hoy: la edad cuenta desde el día del cumpleaños', () {
+      expect(viewModel().ageFor(DateTime(2012, 11, 27)), (
+        age: 14,
+        underage: false,
+      ));
+      expect(viewModel().ageFor(DateTime(2012, 11, 28)), (
+        age: 13,
+        underage: true,
+      ));
+    });
+  });
 }

@@ -20,6 +20,8 @@ import 'package:memories/main.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/views/app_router.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
+import 'package:memories/views/widgets/app_date_field.dart';
+import 'package:memories/views/widgets/birth_date_sheet.dart';
 import 'package:memories/views/widgets/app_text_field.dart';
 
 /// Mailpit visto desde el emulador (en la PC es http://localhost:8025).
@@ -217,15 +219,27 @@ Future<void> _logIn(
   await _tap(tester, find.text('Entrar'));
 }
 
-/// Calendario de Material en modo texto, en español.
+/// Hoja de la fecha (design §4): año, mes y día con las ruedas, y
+/// "Usar esta fecha".
 Future<void> _pickBirthDate(WidgetTester tester, String date) async {
-  await _tap(tester, find.text('DD/MM/AAAA'));
-  await _tap(tester, find.byIcon(Icons.edit_outlined));
-  await tester.enterText(
-    find.descendant(of: find.byType(Dialog), matching: find.byType(TextField)),
-    date,
+  final [day, month, year] = date.split('/').map(int.parse).toList();
+  final field = tester.widget<AppDateField>(find.byType(AppDateField));
+  await _tap(tester, find.byType(AppDateField));
+  await _spin(tester, BirthDateSheet.yearKey, year - field.firstDate.year);
+  await _spin(tester, BirthDateSheet.monthKey, month - 1);
+  await _spin(tester, BirthDateSheet.dayKey, day - 1);
+  await _tap(tester, find.text('Usar esta fecha'));
+}
+
+Future<void> _spin(WidgetTester tester, Key wheel, int index) async {
+  final list = tester.widget<ListWheelScrollView>(
+    find.descendant(
+      of: find.byKey(wheel),
+      matching: find.byType(ListWheelScrollView),
+    ),
   );
-  await _tap(tester, find.text('ACEPTAR'));
+  (list.controller! as FixedExtentScrollController).jumpToItem(index);
+  await tester.pumpAndSettle();
 }
 
 /// Espera a que aparezca [finder] (o a que se vaya, con [gone]): las

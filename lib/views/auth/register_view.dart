@@ -2,13 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../view_models/auth/auth_validators.dart' show AuthValidators;
 import '../../view_models/auth/register_view_model.dart';
 import '../app_router.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_date_field.dart';
+import '../widgets/birth_date_sheet.dart' show DateNote;
 import '../widgets/app_text_field.dart';
 import '../widgets/auth_layouts.dart';
 import '../widgets/form_error_text.dart';
+
+/// Texto bajo la fecha en la hoja (design §4). La regla (RN-08) la decide
+/// el ViewModel con `ageFor`; aquí solo se arma la frase. Con menos de 14 lo
+/// avisa sin bloquear: el registro sigue a "Menor de 14".
+DateNote ageNote(({int age, bool underage}) check) {
+  final age = check.age;
+  final years = age == 1 ? '1 año' : '$age años';
+  if (!check.underage) {
+    return (text: 'Tienes $years.', warning: false);
+  }
+  return (
+    text:
+        'Con esta fecha tendrías $years. Memories es para personas de '
+        '${AuthValidators.minimumAge} años o más.',
+    warning: true,
+  );
+}
 
 /// Crear cuenta, paso 1 (HU-02): pantalla "Registro 1: datos" del mockup.
 class RegisterView extends ConsumerStatefulWidget {
@@ -99,6 +118,9 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
               'Debes tener al menos 14 años para usar Memories. Revísala '
               'bien: después no podrás cambiarla.',
           errorText: errors[RegisterField.birthDate],
+          describe: (date) => ageNote(
+            ref.read(registerViewModelProvider.notifier).ageFor(date),
+          ),
           onChanged: (date) => setState(() => _birthDate = date),
         ),
       ],
