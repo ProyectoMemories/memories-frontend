@@ -12,6 +12,6 @@ Rama `refactor/views-clean-code`. Una tarea por commit; `flutter analyze` y `flu
 
 PR siguiente (`refactor/split-long-views`, HU-03):
 
-- [ ] `login_view.dart` en partes; `birth_date_sheet.dart` en partes, con el formato de fechas en su propio archivo
-- [ ] `widgets/auth_layouts.dart` (369 líneas, 6 widgets públicos) en un archivo por pieza: `auth_top_bar.dart`, `auth_form_scaffold.dart`, `auth_message_scaffold.dart`, `auth_page_scaffold.dart`…
-- [ ] Revisar `register_view_model.dart` (215) y `edit_profile_view_model.dart` (182): partir solo si hay una parte con otro propósito
+- [x] `login_view.dart` en partes (`_fields`, `_actions`, `_LoginTitle`; las polaroids en `polaroid_header.dart`); `birth_date_sheet.dart` en `date_wheels.dart`, `birth_date_preview.dart` y `spanish_dates.dart`
+- [x] `widgets/auth_layouts.dart` (369 líneas) en un archivo por pieza; `auth_layouts.dart` queda como índice que las reexporta, así las pantallas no cambian sus imports
+- [x] Revisados `register_view_model.dart` (215) y `edit_profile_view_model.dart` (182): se quedan. Cada uno tiene un solo propósito y su largo viene de traducir cada error de la API a su campo; partirlos dejaría la lógica de un formulario en dos archivos
