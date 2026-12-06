@@ -39,7 +39,7 @@ class FormStatus<F extends Enum> {
 | `MaxWidthBox` y `AppLayout` (anchos 420 y 720) | `widgets/max_width_box.dart`, `theme/app_layout.dart` | los `ConstrainedBox(maxWidth: …)` sueltos |
 | `AppSpacing.betweenFields` (12) y `AppSpacing.beforeMessage` (14) | `theme/app_layout.dart` | los espacios que más se repiten (más de 20 veces); los que salen una vez se quedan donde están |
 
-Los tamaños de letra sueltos que se repiten pasan al tema; los que salen una sola vez se quedan con un comentario.
+Los tamaños de letra escritos a mano (10) son todos distintos y salen una sola vez, medidos del mockup en su contexto. No hay repetición que juntar: se quedan. Uno nuevo que se repita va al tema.
 
 ## Analizador (HU-04)
 

@@ -191,7 +191,21 @@ Specify (`requirements.md`: **qué**, no cómo) → Plan (`design.md`) → Tasks
   nunca escrita en el código.
 - SOLID con criterio: nada de abstracciones sin un segundo caso de uso real.
 - Funciones pequeñas, nombres explícitos, sin código muerto. Un comentario
-  explica **por qué**, no **qué**.
+  explica **por qué**, no **qué**. Los límites son una guía (unas 20 líneas
+  por función, unas 150 por archivo): pasarse un poco está bien si se lee de
+  una vez; lo que no se acepta es que crezca sin control. Dart no los mide
+  solo: los revisan el autor y el subagente `reviewer`.
+- Lo que se repite se extrae (DRY, specs/clean-code): si el mismo bloque de
+  widgets o de lógica aparece en tres lugares, va a un widget o a un helper
+  compartido. Ya existen y se usan antes de escribir otro:
+  - Formularios: `FormStatus`, `callApi` y `SetIfMounted`
+    (`view_models/form_status.dart`); `AuthFormScaffold` (barra, `isBusy`
+    y error), `FormMessage`, `announceIfFieldErrors` y `NameFields`.
+  - Diseño: `MaxWidthBox`, `AppLayout` y `AppSpacing`
+    (`theme/app_layout.dart`); `RetryMessage`. Nada de anchos, espacios
+    repetidos ni colores escritos a mano en una pantalla.
+- `flutter analyze` usa reglas más estrictas que `flutter_lints`
+  (`analysis_options.yaml`): se corrigen, no se silencian.
 - Errores explícitos: nada de `catch` vacíos.
 
 ## 8. Sesión (D56, RN-67)
