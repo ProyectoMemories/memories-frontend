@@ -87,7 +87,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
     if (_original == null) return const _LoadingProfile();
 
     final state = ref.watch(editProfileViewModelProvider);
-    final enabled = !state.isSaving;
+    final enabled = !state.isSending;
     // Mientras se guarda no se puede volver: no se sabría qué cambió.
     final goBack = enabled ? () => context.go(AppRoutes.profile) : null;
     final errors = state.errors;
@@ -99,7 +99,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
       footer: PrimaryButton(
         label: 'Guardar cambios',
         onPressed: _save,
-        isLoading: state.isSaving,
+        isLoading: state.isSending,
       ),
       children: [
         AppTextField(

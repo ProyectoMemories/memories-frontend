@@ -1,32 +1,19 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/api_error.dart';
+import '../form_status.dart';
 import 'auth_messages.dart';
 import 'auth_validators.dart';
 import 'login_notice.dart';
-import 'report_unexpected.dart';
 import 'session_notifier.dart';
 
+enum ChangePasswordField { current, newPassword, repeated }
+
 /// Estado de "Cambiar contraseña" (HU-05).
-@immutable
-class ChangePasswordState {
-  const ChangePasswordState({
-    this.isSaving = false,
-    this.currentPasswordError,
-    this.newPasswordError,
-    this.repeatedError,
-    this.errorMessage,
-  });
+typedef ChangePasswordState = FormStatus<ChangePasswordField>;
 
-  final bool isSaving;
-  final String? currentPasswordError;
-  final String? newPasswordError;
-  final String? repeatedError;
-  final String? errorMessage;
-}
-
-class ChangePasswordViewModel extends Notifier<ChangePasswordState> {
+class ChangePasswordViewModel extends Notifier<ChangePasswordState>
+    with SetIfMounted {
   @override
   ChangePasswordState build() => const ChangePasswordState();
 
@@ -38,72 +25,67 @@ class ChangePasswordViewModel extends Notifier<ChangePasswordState> {
     required String newPassword,
     required String repeated,
   }) async {
-    if (state.isSaving) return false;
+    if (state.isSending) return false;
     final errors = _validate(currentPassword, newPassword, repeated);
-    if (errors != null) {
-      state = errors;
+    if (errors.isNotEmpty) {
+      state = ChangePasswordState(errors: errors);
       return false;
     }
-    state = const ChangePasswordState(isSaving: true);
+    state = const ChangePasswordState.sending();
     // Se leen antes del await: después el notifier podría ya no existir.
     final notice = ref.read(loginNoticeProvider.notifier);
     final session = ref.read(sessionProvider.notifier);
-    try {
-      await session.changePassword(
+    final error = await callApi(
+      () => session.changePassword(
         currentPassword: currentPassword,
         newPassword: newPassword,
-      );
-      // La sesión ya pasó a "sin sesión", pero el router recién lleva al
-      // login en el próximo cuadro: el aviso llega antes de que lo lea.
-      notice.show(passwordChangedNotice);
-      return true;
-    } on ApiError catch (error) {
-      _set(_stateFor(error));
-      return false;
-    } catch (error, stackTrace) {
-      reportUnexpected(error, stackTrace, 'al cambiar la contraseña');
-      _set(const ChangePasswordState(errorMessage: AuthMessages.unexpected));
+      ),
+      'al cambiar la contraseña',
+    );
+    if (error != null) {
+      setIfMounted(_stateFor(error));
       return false;
     }
+    // La sesión ya pasó a "sin sesión", pero el router recién lleva al login
+    // en el próximo cuadro: el aviso llega antes de que lo lea.
+    notice.show(passwordChangedNotice);
+    return true;
   }
 
-  static ChangePasswordState? _validate(
+  static Map<ChangePasswordField, String> _validate(
     String currentPassword,
     String newPassword,
     String repeated,
   ) {
-    final currentError = currentPassword.isEmpty
-        ? 'Escribe tu contraseña actual.'
-        : null;
     final newError = AuthValidators.newPassword(newPassword);
-    final repeatedError = newError == null
-        ? AuthValidators.repeatedPassword(newPassword, repeated)
-        : null;
-    if (currentError == null && newError == null && repeatedError == null) {
-      return null;
-    }
-    return ChangePasswordState(
-      currentPasswordError: currentError,
-      newPasswordError: newError,
-      repeatedError: repeatedError,
-    );
+    return {
+      if (currentPassword.isEmpty)
+        ChangePasswordField.current: 'Escribe tu contraseña actual.',
+      ChangePasswordField.newPassword: ?newError,
+      // Solo se compara con una contraseña nueva válida.
+      if (newError == null)
+        ChangePasswordField.repeated: ?AuthValidators.repeatedPassword(
+          newPassword,
+          repeated,
+        ),
+    };
   }
 
   static ChangePasswordState _stateFor(ApiError error) {
     if (error.code == ApiErrorCode.currentPasswordIncorrect) {
       return const ChangePasswordState(
-        currentPasswordError: 'La contraseña actual no es correcta.',
+        errors: {
+          ChangePasswordField.current: 'La contraseña actual no es correcta.',
+        },
       );
     }
     final fieldError = AuthMessages.newPasswordField(error);
     if (fieldError != null) {
-      return ChangePasswordState(newPasswordError: fieldError);
+      return ChangePasswordState(
+        errors: {ChangePasswordField.newPassword: fieldError},
+      );
     }
-    return ChangePasswordState(errorMessage: AuthMessages.general(error));
-  }
-
-  void _set(ChangePasswordState next) {
-    if (ref.mounted) state = next;
+    return ChangePasswordState.failed(AuthMessages.general(error));
   }
 }
 

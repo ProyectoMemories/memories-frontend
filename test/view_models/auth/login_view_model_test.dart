@@ -53,7 +53,7 @@ void main() {
 
       expect(container.read(sessionProvider), SessionStatus.signedIn);
       expect(state().errorMessage, isNull);
-      expect(state().isSubmitting, isFalse);
+      expect(state().isSending, isFalse);
     },
   );
 
@@ -72,13 +72,13 @@ void main() {
     repository.onLogin = () => answer.future;
 
     final first = viewModel().submit(identifier: 'ana', password: 'clave');
-    expect(state().isSubmitting, isTrue);
+    expect(state().isSending, isTrue);
     await viewModel().submit(identifier: 'ana', password: 'clave');
     answer.complete();
     await first;
 
     expect(logins, hasLength(1));
-    expect(state().isSubmitting, isFalse);
+    expect(state().isSending, isFalse);
   });
 
   test('datos incorrectos: error genérico (D62-E)', () async {
@@ -246,8 +246,8 @@ void main() {
   test('sin contraseña: marca el campo y no llama a la API', () async {
     await viewModel().submit(identifier: 'ana', password: '');
 
-    expect(state().passwordError, 'Escribe tu contraseña.');
-    expect(state().identifierError, isNull);
+    expect(state().errors[LoginField.password], 'Escribe tu contraseña.');
+    expect(state().errors[LoginField.identifier], isNull);
     expect(logins, isEmpty);
   });
 
@@ -256,8 +256,11 @@ void main() {
     () async {
       await viewModel().submit(identifier: '   ', password: 'clave-segura');
 
-      expect(state().identifierError, 'Escribe tu correo o nombre de usuario.');
-      expect(state().passwordError, isNull);
+      expect(
+        state().errors[LoginField.identifier],
+        'Escribe tu correo o nombre de usuario.',
+      );
+      expect(state().errors[LoginField.password], isNull);
       expect(logins, isEmpty);
     },
   );
@@ -265,8 +268,8 @@ void main() {
   test('con los dos vacíos marca los dos', () async {
     await viewModel().submit(identifier: '', password: '');
 
-    expect(state().identifierError, isNotNull);
-    expect(state().passwordError, isNotNull);
+    expect(state().errors[LoginField.identifier], isNotNull);
+    expect(state().errors[LoginField.password], isNotNull);
   });
 
   test('al completar los campos, se borran sus errores', () async {
@@ -274,8 +277,8 @@ void main() {
 
     await viewModel().submit(identifier: 'ana', password: 'clave-segura');
 
-    expect(state().identifierError, isNull);
-    expect(state().passwordError, isNull);
+    expect(state().errors[LoginField.identifier], isNull);
+    expect(state().errors[LoginField.password], isNull);
     expect(logins, hasLength(1));
   });
 
@@ -288,7 +291,7 @@ void main() {
 
     await viewModel().submit(identifier: 'ana', password: 'clave-segura');
 
-    expect(state().isSubmitting, isFalse);
+    expect(state().isSending, isFalse);
     expect(state().errorMessage, 'Algo salió mal. Inténtalo de nuevo.');
     expect(reported.single.exception, isA<StateError>());
   });

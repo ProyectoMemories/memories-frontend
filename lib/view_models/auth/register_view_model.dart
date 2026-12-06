@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/api_error.dart';
 import '../../repositories/auth_repository.dart';
+import '../form_status.dart';
 import 'auth_messages.dart';
 import 'auth_validators.dart';
 
@@ -36,25 +37,16 @@ class PersonalData {
 
 /// Estado de "Registro 1" y "Registro 2" (design.md §4).
 @immutable
-class RegisterState {
+class RegisterState extends FormStatus<RegisterField> {
   const RegisterState({
     this.personalData,
-    this.errors = const {},
-    this.isSubmitting = false,
-    this.errorMessage,
+    super.isSending,
+    super.errors,
+    super.errorMessage,
   });
 
   /// null hasta que el paso 1 está completo: el paso 2 lo necesita.
   final PersonalData? personalData;
-
-  /// Mensaje debajo de cada campo con error.
-  final Map<RegisterField, String> errors;
-
-  final bool isSubmitting;
-
-  /// Error del envío que no es de un campo (sin conexión, demasiados
-  /// intentos…).
-  final String? errorMessage;
 }
 
 enum NextStepResult { incomplete, underage, ready }
@@ -129,7 +121,7 @@ class RegisterViewModel extends Notifier<RegisterState> {
   }) async {
     final personal = state.personalData;
     // El paso 2 no se muestra sin el paso 1; esto cubre un toque tardío.
-    if (state.isSubmitting || personal == null) return SubmitResult.failed;
+    if (state.isSending || personal == null) return SubmitResult.failed;
     final cleanUsername = username.trim();
     final cleanEmail = email.trim();
     final errors = {
@@ -146,49 +138,32 @@ class RegisterViewModel extends Notifier<RegisterState> {
       return SubmitResult.failed;
     }
 
-    state = RegisterState(personalData: personal, isSubmitting: true);
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .register(
-            Registration(
-              username: cleanUsername,
-              email: cleanEmail,
-              password: password,
-              firstName: personal.firstName,
-              paternalSurname: personal.paternalSurname,
-              maternalSurname: personal.maternalSurname,
-              birthDate: personal.birthDate,
-              acceptsPrivacyPolicy: true,
-            ),
-          );
-      // El estado se descarta solo al salir del registro.
-      return SubmitResult.registered;
-    } on ApiError catch (error) {
-      if (!ref.mounted) return SubmitResult.failed;
-      if (error.code == ApiErrorCode.underage) {
-        state = const RegisterState();
-        return SubmitResult.underage;
-      }
-      state = _stateFor(error, personal);
-      return SubmitResult.failed;
-    } catch (error, stackTrace) {
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stackTrace,
-          library: 'memories',
-          context: ErrorDescription('al crear la cuenta'),
+    state = RegisterState(personalData: personal, isSending: true);
+    final auth = ref.read(authRepositoryProvider);
+    final error = await callApi(
+      () => auth.register(
+        Registration(
+          username: cleanUsername,
+          email: cleanEmail,
+          password: password,
+          firstName: personal.firstName,
+          paternalSurname: personal.paternalSurname,
+          maternalSurname: personal.maternalSurname,
+          birthDate: personal.birthDate,
+          acceptsPrivacyPolicy: true,
         ),
-      );
-      if (ref.mounted) {
-        state = RegisterState(
-          personalData: personal,
-          errorMessage: AuthMessages.unexpected,
-        );
-      }
-      return SubmitResult.failed;
+      ),
+      'al crear la cuenta',
+    );
+    // Si sale bien, el estado se descarta solo al salir del registro.
+    if (error == null) return SubmitResult.registered;
+    if (!ref.mounted) return SubmitResult.failed;
+    if (error.code == ApiErrorCode.underage) {
+      state = const RegisterState();
+      return SubmitResult.underage;
     }
+    state = _stateFor(error, personal);
+    return SubmitResult.failed;
   }
 
   static RegisterState _stateFor(ApiError error, PersonalData personal) {

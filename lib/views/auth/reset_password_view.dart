@@ -45,7 +45,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
       return;
     }
     final state = ref.read(provider);
-    if (state.newPasswordError != null || state.repeatedError != null) {
+    if (state.hasFieldErrors) {
       announceFieldErrors(context);
     }
   }
@@ -71,7 +71,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
       );
     }
 
-    final enabled = !state.isSaving && !state.isClosingSession;
+    final enabled = !state.isSending && !state.isClosingSession;
     // Mientras se guarda no se puede volver: no se sabría si cambió. Mientras
     // se cierra la sesión tampoco: el login, con sesión, llevaría a Inicio.
     final goBack = enabled ? goToLogin : null;
@@ -82,7 +82,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
       footer: PrimaryButton(
         label: 'Guardar contraseña',
         onPressed: enabled ? _save : null,
-        isLoading: state.isSaving,
+        isLoading: state.isSending,
       ),
       children: [
         AutofillGroup(
@@ -95,7 +95,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
                 helperText: 'De 8 a 64 caracteres.',
-                errorText: state.newPasswordError,
+                errorText: state.errors[ResetPasswordField.newPassword],
                 enabled: enabled,
               ),
               const SizedBox(height: 16),
@@ -105,7 +105,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],
                 onSubmitted: (_) => _save(),
-                errorText: state.repeatedError,
+                errorText: state.errors[ResetPasswordField.repeated],
                 enabled: enabled,
               ),
             ],

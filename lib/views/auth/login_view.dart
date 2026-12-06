@@ -60,9 +60,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
       if (next.unverified && previous?.unverified != true) {
         context.go(AppRoutes.checkEmail, extra: next.unverifiedEmail);
       }
-      final hasFieldError =
-          next.identifierError != null || next.passwordError != null;
-      if (hasFieldError) announceFieldErrors(context);
+      if (next.hasFieldErrors) announceFieldErrors(context);
     });
     final textTheme = Theme.of(context).textTheme;
 
@@ -103,8 +101,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         AutofillHints.username,
                         AutofillHints.email,
                       ],
-                      errorText: state.identifierError,
-                      enabled: !state.isSubmitting,
+                      errorText: state.errors[LoginField.identifier],
+                      enabled: !state.isSending,
                     ),
                     const SizedBox(height: 14),
                     AppPasswordField(
@@ -112,13 +110,13 @@ class _LoginViewState extends ConsumerState<LoginView> {
                       controller: _password,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _submit(),
-                      errorText: state.passwordError,
-                      enabled: !state.isSubmitting,
+                      errorText: state.errors[LoginField.password],
+                      enabled: !state.isSending,
                     ),
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: state.isSubmitting
+                        onPressed: state.isSending
                             ? null
                             : () => context.go(AppRoutes.forgotPassword),
                         child: const Text('¿Olvidaste tu contraseña?'),
@@ -136,12 +134,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     PrimaryButton(
                       label: 'Entrar',
                       onPressed: _submit,
-                      isLoading: state.isSubmitting,
+                      isLoading: state.isSending,
                     ),
                     const SizedBox(height: 12),
                     SecondaryButton(
                       label: 'Crear cuenta',
-                      onPressed: state.isSubmitting
+                      onPressed: state.isSending
                           ? null
                           : () => context.go(AppRoutes.register),
                     ),

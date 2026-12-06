@@ -78,7 +78,9 @@ void main() {
 
     expect(await vm.save(newPassword: 'corta', repeated: 'corta'), isFalse);
     expect(
-      container.read(resetPasswordViewModelProvider('tok')).newPasswordError,
+      container
+          .read(resetPasswordViewModelProvider('tok'))
+          .errors[ResetPasswordField.newPassword],
       'Usa de 8 a 64 caracteres.',
     );
 
@@ -87,8 +89,11 @@ void main() {
       isFalse,
     );
     final state = container.read(resetPasswordViewModelProvider('tok'));
-    expect(state.newPasswordError, isNull);
-    expect(state.repeatedError, 'Las contraseñas no coinciden.');
+    expect(state.errors[ResetPasswordField.newPassword], isNull);
+    expect(
+      state.errors[ResetPasswordField.repeated],
+      'Las contraseñas no coinciden.',
+    );
     expect(resets, isEmpty);
   });
 
@@ -132,7 +137,9 @@ void main() {
     ).save(newPassword: 'password123', repeated: 'password123');
 
     expect(
-      container.read(resetPasswordViewModelProvider('tok')).newPasswordError,
+      container
+          .read(resetPasswordViewModelProvider('tok'))
+          .errors[ResetPasswordField.newPassword],
       'Es una contraseña muy común; elige otra.',
     );
   });

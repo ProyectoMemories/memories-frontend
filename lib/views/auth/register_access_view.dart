@@ -72,7 +72,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
   Widget build(BuildContext context) {
     final state = ref.watch(registerViewModelProvider);
     final errors = state.errors;
-    final enabled = !state.isSubmitting;
+    final enabled = !state.isSending;
 
     // Mientras se crea la cuenta no se puede volver: el resultado se
     // perdería y la cuenta quedaría creada sin que la persona lo sepa.
@@ -86,7 +86,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
       footer: PrimaryButton(
         label: 'Crear cuenta',
         onPressed: _submit,
-        isLoading: state.isSubmitting,
+        isLoading: state.isSending,
       ),
       children: [
         AutofillGroup(

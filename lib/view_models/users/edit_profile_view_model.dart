@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/api_error.dart';
@@ -6,7 +5,7 @@ import '../../repositories/auth_repository.dart';
 import '../../repositories/users_repository.dart';
 import '../auth/auth_messages.dart';
 import '../auth/auth_validators.dart';
-import '../auth/report_unexpected.dart';
+import '../form_status.dart';
 import 'my_profile_view_model.dart';
 import 'profile_notice.dart';
 
@@ -15,20 +14,10 @@ enum EditProfileField { firstName, paternalSurname, maternalSurname, username }
 enum EditProfileResult { failed, unchanged, saved }
 
 /// Estado de "Editar perfil" (HU-02, D83).
-@immutable
-class EditProfileState {
-  const EditProfileState({
-    this.isSaving = false,
-    this.errors = const {},
-    this.errorMessage,
-  });
+typedef EditProfileState = FormStatus<EditProfileField>;
 
-  final bool isSaving;
-  final Map<EditProfileField, String> errors;
-  final String? errorMessage;
-}
-
-class EditProfileViewModel extends Notifier<EditProfileState> {
+class EditProfileViewModel extends Notifier<EditProfileState>
+    with SetIfMounted {
   @override
   EditProfileState build() => const EditProfileState();
 
@@ -41,7 +30,7 @@ class EditProfileViewModel extends Notifier<EditProfileState> {
     required String maternalSurname,
     required String username,
   }) async {
-    if (state.isSaving) return EditProfileResult.failed;
+    if (state.isSending) return EditProfileResult.failed;
     final cleanUsername = username.trim();
     final errors = _validate(
       firstName,
@@ -64,7 +53,7 @@ class EditProfileViewModel extends Notifier<EditProfileState> {
       state = const EditProfileState();
       return EditProfileResult.unchanged;
     }
-    state = const EditProfileState(isSaving: true);
+    state = const EditProfileState.sending();
     // Se leen antes del await: después el notifier podría ya no existir.
     final auth = ref.read(authRepositoryProvider);
     final users = ref.read(usersRepositoryProvider);
@@ -72,17 +61,17 @@ class EditProfileViewModel extends Notifier<EditProfileState> {
     final notice = ref.read(profileNoticeProvider.notifier);
 
     if (usernameChanged) {
-      final error = await _attempt(
+      final error = await callApi(
         () => auth.changeUsername(cleanUsername),
         'al cambiar el nombre de usuario',
       );
       if (error != null) {
-        _set(_usernameErrorState(error));
+        setIfMounted(_usernameErrorState(error));
         return EditProfileResult.failed;
       }
     }
     if (!changes.isEmpty) {
-      final error = await _attempt(
+      final error = await callApi(
         () => users.updateMyProfile(changes),
         'al guardar el perfil',
       );
@@ -90,31 +79,14 @@ class EditProfileViewModel extends Notifier<EditProfileState> {
         // El usuario ya se guardó: el perfil se recarga para que Perfil e
         // Inicio lo muestren y un nuevo intento mande solo los nombres.
         if (usernameChanged) profile.reload();
-        _set(_namesErrorState(error, usernameSaved: usernameChanged));
+        setIfMounted(_namesErrorState(error, usernameSaved: usernameChanged));
         return EditProfileResult.failed;
       }
     }
     profile.reload();
     notice.show(profileUpdatedNotice);
-    _set(const EditProfileState());
+    setIfMounted(const EditProfileState());
     return EditProfileResult.saved;
-  }
-
-  /// Corre [request] y devuelve el error de la API, o null si salió bien.
-  /// Un fallo que no es de la API se reporta y se trata como desconocido.
-  static Future<ApiError?> _attempt(
-    Future<void> Function() request,
-    String when,
-  ) async {
-    try {
-      await request();
-      return null;
-    } on ApiError catch (error) {
-      return error;
-    } catch (error, stackTrace) {
-      reportUnexpected(error, stackTrace, when);
-      return const ApiError(ApiErrorCode.unknown);
-    }
   }
 
   /// Mismos mensajes que el registro (HU-02).
@@ -201,10 +173,6 @@ class EditProfileViewModel extends Notifier<EditProfileState> {
                 '${general ?? 'Revisa los campos marcados.'}'
           : general,
     );
-  }
-
-  void _set(EditProfileState next) {
-    if (ref.mounted) state = next;
   }
 }
 

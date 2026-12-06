@@ -1,65 +1,42 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../repositories/api_error.dart';
 import '../../repositories/auth_repository.dart';
+import '../form_status.dart';
 import 'auth_messages.dart';
 import 'auth_validators.dart';
 
+/// El correo solo se pide cuando no llegó desde el registro.
+enum CheckEmailField { email }
+
 /// Estado de "Revisa tu correo" (HU-03).
-@immutable
-class CheckEmailState {
-  const CheckEmailState({
-    this.isResending = false,
-    this.emailError,
-    this.errorMessage,
-  });
+typedef CheckEmailState = FormStatus<CheckEmailField>;
 
-  final bool isResending;
-
-  /// Solo cuando la pantalla pide el correo (no llegó desde el registro).
-  final String? emailError;
-  final String? errorMessage;
-}
-
-class CheckEmailViewModel extends Notifier<CheckEmailState> {
+class CheckEmailViewModel extends Notifier<CheckEmailState> with SetIfMounted {
   @override
   CheckEmailState build() => const CheckEmailState();
 
   /// Reenvía el enlace. Devuelve true si la vista debe mostrar "Correo
   /// reenviado". La API responde igual exista o no la cuenta (D74).
   Future<bool> resend(String email) async {
-    if (state.isResending) return false;
+    if (state.isSending) return false;
     final cleanEmail = email.trim();
     final emailError = AuthValidators.email(cleanEmail);
     if (emailError != null) {
-      state = CheckEmailState(emailError: emailError);
+      state = CheckEmailState(errors: {CheckEmailField.email: emailError});
       return false;
     }
-    state = const CheckEmailState(isResending: true);
-    try {
-      await ref.read(authRepositoryProvider).resendVerification(cleanEmail);
-      if (ref.mounted) state = const CheckEmailState();
-      return true;
-    } on ApiError catch (error) {
-      if (ref.mounted) {
-        state = CheckEmailState(errorMessage: AuthMessages.general(error));
-      }
-      return false;
-    } catch (error, stackTrace) {
-      FlutterError.reportError(
-        FlutterErrorDetails(
-          exception: error,
-          stack: stackTrace,
-          library: 'memories',
-          context: ErrorDescription('al reenviar el correo'),
-        ),
-      );
-      if (ref.mounted) {
-        state = const CheckEmailState(errorMessage: AuthMessages.unexpected);
-      }
-      return false;
-    }
+    state = const CheckEmailState.sending();
+    final auth = ref.read(authRepositoryProvider);
+    final error = await callApi(
+      () => auth.resendVerification(cleanEmail),
+      'al reenviar el correo',
+    );
+    setIfMounted(
+      error == null
+          ? const CheckEmailState()
+          : CheckEmailState.failed(AuthMessages.general(error)),
+    );
+    return error == null;
   }
 }
 

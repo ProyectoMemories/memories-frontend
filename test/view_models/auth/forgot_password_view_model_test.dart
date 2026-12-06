@@ -35,10 +35,13 @@ void main() {
 
   test('sin correo o mal escrito: lo marca y no llama a la API', () async {
     expect(await viewModel().send(''), isFalse);
-    expect(state().emailError, 'Escribe tu correo.');
+    expect(state().errors[ForgotPasswordField.email], 'Escribe tu correo.');
 
     expect(await viewModel().send('ana'), isFalse);
-    expect(state().emailError, 'Escribe un correo válido.');
+    expect(
+      state().errors[ForgotPasswordField.email],
+      'Escribe un correo válido.',
+    );
     expect(sent, isEmpty);
   });
 

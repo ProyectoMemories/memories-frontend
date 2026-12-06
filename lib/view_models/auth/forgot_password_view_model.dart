@@ -1,27 +1,17 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../repositories/api_error.dart';
 import '../../repositories/auth_repository.dart';
+import '../form_status.dart';
 import 'auth_messages.dart';
 import 'auth_validators.dart';
-import 'report_unexpected.dart';
+
+enum ForgotPasswordField { email }
 
 /// Estado de "Recupera tu contraseña" (HU-04).
-@immutable
-class ForgotPasswordState {
-  const ForgotPasswordState({
-    this.isSending = false,
-    this.emailError,
-    this.errorMessage,
-  });
+typedef ForgotPasswordState = FormStatus<ForgotPasswordField>;
 
-  final bool isSending;
-  final String? emailError;
-  final String? errorMessage;
-}
-
-class ForgotPasswordViewModel extends Notifier<ForgotPasswordState> {
+class ForgotPasswordViewModel extends Notifier<ForgotPasswordState>
+    with SetIfMounted {
   @override
   ForgotPasswordState build() => const ForgotPasswordState();
 
@@ -32,26 +22,23 @@ class ForgotPasswordViewModel extends Notifier<ForgotPasswordState> {
     final cleanEmail = email.trim();
     final emailError = AuthValidators.email(cleanEmail);
     if (emailError != null) {
-      state = ForgotPasswordState(emailError: emailError);
+      state = ForgotPasswordState(
+        errors: {ForgotPasswordField.email: emailError},
+      );
       return false;
     }
-    state = const ForgotPasswordState(isSending: true);
-    try {
-      await ref.read(authRepositoryProvider).forgotPassword(cleanEmail);
-      _set(const ForgotPasswordState());
-      return true;
-    } on ApiError catch (error) {
-      _set(ForgotPasswordState(errorMessage: AuthMessages.general(error)));
-      return false;
-    } catch (error, stackTrace) {
-      reportUnexpected(error, stackTrace, 'al pedir el enlace de contraseña');
-      _set(const ForgotPasswordState(errorMessage: AuthMessages.unexpected));
-      return false;
-    }
-  }
-
-  void _set(ForgotPasswordState next) {
-    if (ref.mounted) state = next;
+    state = const ForgotPasswordState.sending();
+    final auth = ref.read(authRepositoryProvider);
+    final error = await callApi(
+      () => auth.forgotPassword(cleanEmail),
+      'al pedir el enlace de contraseña',
+    );
+    setIfMounted(
+      error == null
+          ? const ForgotPasswordState()
+          : ForgotPasswordState.failed(AuthMessages.general(error)),
+    );
+    return error == null;
   }
 }
 

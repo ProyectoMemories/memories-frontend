@@ -205,7 +205,7 @@ void main() {
         'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.',
       );
       expect(result.personalData, isNotNull);
-      expect(result.isSubmitting, isFalse);
+      expect(result.isSending, isFalse);
     });
 
     test('la API dice underage: va a Menor de 14 y borra los datos', () async {

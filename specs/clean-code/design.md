@@ -23,6 +23,9 @@ class FormStatus<F extends Enum> {
   - `RegisterState`: los datos del paso 1;
   - `ResetPasswordState`: enlace inválido y cierre de la sesión abierta.
 - Los campos de cada formulario son un `enum` (`ChangePasswordField.current`, …), como ya hacen Registro y Editar perfil.
+- En el mismo archivo:
+  - `callApi(request, when)` llama a la API y devuelve el `ApiError`, o null si salió bien. Un fallo que no es de la API se reporta y llega como `unknown`. Reemplaza el `try`/`on ApiError`/`catch` que repetía cada ViewModel; algunos además reescribían `reportUnexpected` a mano.
+  - El mixin `SetIfMounted` reemplaza el `_set` (`if (ref.mounted) state = …`) que repetía cada uno.
 
 ## Componentes compartidos (HU-01)
 
