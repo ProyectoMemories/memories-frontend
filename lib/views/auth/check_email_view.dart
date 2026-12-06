@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../view_models/auth/check_email_view_model.dart';
 import '../app_router.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/app_toast.dart';
@@ -88,7 +89,7 @@ class _CheckEmailViewState extends ConsumerState<CheckEmailView> {
               enabled: !state.isResending,
             ),
           if (state.errorMessage case final message?) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.beforeMessage),
             FormErrorText(message),
           ],
         ],

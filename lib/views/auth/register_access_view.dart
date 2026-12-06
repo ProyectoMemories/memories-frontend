@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../view_models/auth/register_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_checkbox_row.dart';
 import '../widgets/app_password_field.dart';
@@ -103,7 +104,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
                 errorText: errors[RegisterField.username],
                 enabled: enabled,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.betweenFields),
               AppTextField(
                 label: 'Correo',
                 controller: _email,
@@ -113,7 +114,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
                 errorText: errors[RegisterField.email],
                 enabled: enabled,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.betweenFields),
               AppPasswordField(
                 label: 'Contraseña',
                 controller: _password,
@@ -126,7 +127,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         // El enlace abre la política con push: el registro queda debajo, con
         // lo escrito (HU-01 de privacy-policy).
         AppCheckboxRow(
@@ -143,7 +144,7 @@ class _RegisterAccessViewState extends ConsumerState<RegisterAccessView> {
           ),
         ),
         if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.beforeMessage),
           FormErrorText(message),
         ],
       ],

@@ -6,6 +6,7 @@ import '../../view_models/legal/privacy_policy_view_model.dart';
 import '../app_router.dart';
 import '../widgets/auth_layouts.dart';
 import '../widgets/form_error_text.dart';
+import '../widgets/max_width_box.dart';
 import 'policy_markdown.dart';
 
 /// "Política de privacidad" (HU-01 de privacy-policy, RN-50, D84). Pública:
@@ -32,33 +33,27 @@ class PrivacyPolicyView extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: AuthTopBar(
-                  title: 'Política de privacidad',
-                  onBack: () => _goBack(context),
-                ),
+            MaxWidthBox(
+              child: AuthTopBar(
+                title: 'Política de privacidad',
+                onBack: () => _goBack(context),
               ),
             ),
             Expanded(
               child: switch (policy) {
                 AsyncData(:final value) => SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            'Versión ${value.version}',
-                            style: textTheme.labelSmall,
-                          ),
-                          const SizedBox(height: 16),
-                          PolicyMarkdown(value.text),
-                        ],
-                      ),
+                  child: MaxWidthBox(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Versión ${value.version}',
+                          style: textTheme.labelSmall,
+                        ),
+                        const SizedBox(height: 16),
+                        PolicyMarkdown(value.text),
+                      ],
                     ),
                   ),
                 ),

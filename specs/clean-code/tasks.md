@@ -3,7 +3,7 @@
 Rama `refactor/views-clean-code`. Una tarea por commit; `flutter analyze` y `flutter test` en verde en cada una.
 
 - [x] Reglas nuevas en `analysis_options.yaml` y lo que marquen · test: `flutter analyze` limpio
-- [ ] `AppLayout`, `AppSpacing` y `CenteredColumn` en las pantallas · tests de widgets existentes
+- [x] `AppLayout`, `AppSpacing` y `MaxWidthBox` en las pantallas · tests de widgets existentes
 - [ ] `FormStatus` y los estados de los ViewModels de formulario · tests de ViewModels
 - [ ] `AuthFormScaffold` con `barTitle`, `isBusy` y `errorMessage`; `announceIfFieldErrors` · widget tests de cada formulario
 - [ ] `NameFields` en Registro 1 y Editar perfil · widget tests de registro y de Editar perfil

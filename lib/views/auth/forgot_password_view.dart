@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../view_models/auth/forgot_password_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/app_toast.dart';
@@ -78,7 +79,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
           enabled: !state.isSending,
         ),
         if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.beforeMessage),
           FormErrorText(message),
         ],
         const SizedBox(height: 20),

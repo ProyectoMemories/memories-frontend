@@ -8,6 +8,7 @@ import '../../view_models/auth/login_notice.dart';
 import '../../view_models/auth/login_view_model.dart';
 import '../app_router.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_password_field.dart';
 import '../widgets/app_text_field.dart';
@@ -72,7 +73,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 26),
             child: ConstrainedBox(
               // Un solo diseño: en pantallas anchas, una columna centrada.
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: const BoxConstraints(
+                maxWidth: AppLayout.narrowWidth,
+              ),
               child: AutofillGroup(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

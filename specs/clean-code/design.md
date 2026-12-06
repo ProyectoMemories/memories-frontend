@@ -32,7 +32,7 @@ class FormStatus<F extends Enum> {
 | `announceIfFieldErrors(context, status)` | `widgets/form_error_text.dart` | las tres formas de "si hay errores, anunciarlos" |
 | `NameFields` (nombre, apellido paterno, apellido materno · opcional) | `widgets/name_fields.dart` | los tres campos repetidos en Registro 1 y Editar perfil |
 | `RetryMessage` (mensaje y "Reintentar") | `widgets/retry_message.dart` | Correo verificado con error, la política y la cabecera de Perfil |
-| `CenteredColumn` y `AppLayout` (anchos 420 y 720) | `widgets/centered_column.dart`, `theme/app_layout.dart` | los `ConstrainedBox(maxWidth: …)` sueltos |
+| `MaxWidthBox` y `AppLayout` (anchos 420 y 720) | `widgets/max_width_box.dart`, `theme/app_layout.dart` | los `ConstrainedBox(maxWidth: …)` sueltos |
 | `AppSpacing.betweenFields` (12) y `AppSpacing.beforeMessage` (14) | `theme/app_layout.dart` | los espacios que más se repiten (más de 20 veces); los que salen una vez se quedan donde están |
 
 Los tamaños de letra sueltos que se repiten pasan al tema; los que salen una sola vez se quedan con un comentario.

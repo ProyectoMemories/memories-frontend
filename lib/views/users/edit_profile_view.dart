@@ -6,6 +6,7 @@ import '../../repositories/users_repository.dart';
 import '../../view_models/users/edit_profile_view_model.dart';
 import '../../view_models/users/my_profile_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/auth_layouts.dart';
@@ -109,7 +110,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           errorText: errors[EditProfileField.firstName],
           enabled: enabled,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         AppTextField(
           label: 'Apellido paterno',
           controller: _paternalSurname,
@@ -118,7 +119,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           errorText: errors[EditProfileField.paternalSurname],
           enabled: enabled,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         AppTextField(
           label: 'Apellido materno · opcional',
           controller: _maternalSurname,
@@ -126,7 +127,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           errorText: errors[EditProfileField.maternalSurname],
           enabled: enabled,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         AppTextField(
           label: 'Nombre de usuario',
           controller: _username,
@@ -137,7 +138,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           onSubmitted: (_) => _save(),
           enabled: enabled,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         // D83: el correo queda fijo por ahora; el mockup lo deja editar.
         AppTextField(
           label: 'Correo',
@@ -146,7 +147,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           enabled: false,
         ),
         if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.beforeMessage),
           FormErrorText(message),
         ],
       ],

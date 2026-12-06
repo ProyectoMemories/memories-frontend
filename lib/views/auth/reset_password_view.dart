@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../view_models/auth/auth_messages.dart';
 import '../../view_models/auth/reset_password_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_password_field.dart';
 import '../widgets/auth_layouts.dart';
@@ -116,7 +117,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView> {
           style: Theme.of(context).textTheme.labelSmall,
         ),
         if (state.errorMessage case final message?) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.beforeMessage),
           FormErrorText(message),
         ],
       ],

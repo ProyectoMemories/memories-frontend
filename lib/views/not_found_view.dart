@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'app_router.dart';
+import 'theme/app_layout.dart';
 import 'widgets/app_buttons.dart';
 
 /// Una ruta que no existe. Sin sesión, "Ir a Inicio" termina en Iniciar
@@ -17,7 +18,9 @@ class NotFoundView extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: const BoxConstraints(
+                maxWidth: AppLayout.narrowWidth,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

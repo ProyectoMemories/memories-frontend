@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../view_models/auth/auth_validators.dart' show AuthValidators;
 import '../../view_models/auth/register_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_date_field.dart';
 import '../widgets/app_text_field.dart';
@@ -91,7 +92,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
           autofillHints: const [AutofillHints.givenName],
           errorText: errors[RegisterField.firstName],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         AppTextField(
           label: 'Apellido paterno',
           controller: _paternalSurname,
@@ -99,14 +100,14 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
           autofillHints: const [AutofillHints.familyName],
           errorText: errors[RegisterField.paternalSurname],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         AppTextField(
           label: 'Apellido materno · opcional',
           controller: _maternalSurname,
           textInputAction: TextInputAction.done,
           errorText: errors[RegisterField.maternalSurname],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.betweenFields),
         AppDateField(
           label: 'Fecha de nacimiento',
           value: _birthDate,
