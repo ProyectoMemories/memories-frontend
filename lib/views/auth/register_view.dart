@@ -7,9 +7,9 @@ import '../../view_models/auth/register_view_model.dart';
 import '../app_router.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_date_field.dart';
-import '../widgets/birth_date_sheet.dart' show DateNote;
 import '../widgets/app_text_field.dart';
 import '../widgets/auth_layouts.dart';
+import '../widgets/birth_date_sheet.dart' show DateNote;
 import '../widgets/form_error_text.dart';
 
 /// Texto bajo la fecha en la hoja (design §4). La regla (RN-08) la decide

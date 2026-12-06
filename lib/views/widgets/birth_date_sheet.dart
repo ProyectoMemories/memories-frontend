@@ -96,8 +96,7 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
   @override
   void initState() {
     super.initState();
-    final start =
-        widget.initialDate ?? DateTime(widget.lastDate.year - 18, 1, 1);
+    final start = widget.initialDate ?? DateTime(widget.lastDate.year - 18);
     _year = start.year;
     _month = start.month;
     _day = start.day;

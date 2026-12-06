@@ -21,8 +21,8 @@ import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/views/app_router.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 import 'package:memories/views/widgets/app_date_field.dart';
-import 'package:memories/views/widgets/birth_date_sheet.dart';
 import 'package:memories/views/widgets/app_text_field.dart';
+import 'package:memories/views/widgets/birth_date_sheet.dart';
 
 /// Mailpit visto desde el emulador (en la PC es http://localhost:8025).
 const _mailpitUrl = String.fromEnvironment(
