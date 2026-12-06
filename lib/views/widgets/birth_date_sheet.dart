@@ -1,30 +1,10 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_layout.dart';
 import 'app_buttons.dart';
-
-/// Meses por nombre. La app solo está en español.
-const _months = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
-
-/// "17 de mayo de 2000".
-String longDate(DateTime date) =>
-    '${date.day} de ${_months[date.month - 1]} de ${date.year}';
+import 'date_wheels.dart';
+import 'spanish_dates.dart';
 
 /// Línea bajo la fecha elegida; [warning] la pinta como aviso.
 typedef DateNote = ({String text, bool warning});
@@ -156,6 +136,45 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
     }
   }
 
+  /// Día, mes y año. Los días y los meses que se pueden elegir dependen de
+  /// lo ya elegido (no se pasa de hoy).
+  DateWheels _wheels() {
+    return DateWheels(
+      children: [
+        DateWheel(
+          key: BirthDateSheet.dayKey,
+          label: 'Día',
+          flex: 2,
+          controller: _days,
+          itemCount: _lastDay(_year, _month),
+          selected: _day - 1,
+          itemLabel: (index) => '${index + 1}',
+          onSelected: (index) => _update(day: index + 1),
+        ),
+        DateWheel(
+          key: BirthDateSheet.monthKey,
+          label: 'Mes',
+          flex: 4,
+          controller: _monthsWheel,
+          itemCount: _lastMonth(_year),
+          selected: _month - 1,
+          itemLabel: (index) => spanishMonths[index],
+          onSelected: (index) => _update(month: index + 1),
+        ),
+        DateWheel(
+          key: BirthDateSheet.yearKey,
+          label: 'Año',
+          flex: 3,
+          controller: _years,
+          itemCount: widget.lastDate.year - widget.firstDate.year + 1,
+          selected: _year - widget.firstDate.year,
+          itemLabel: (index) => '${widget.firstDate.year + index}',
+          onSelected: (index) => _update(year: widget.firstDate.year + index),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -180,41 +199,7 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
               note: _chosen ? note : null,
             ),
             const SizedBox(height: 20),
-            _Wheels(
-              children: [
-                _Wheel(
-                  key: BirthDateSheet.dayKey,
-                  label: 'Día',
-                  flex: 2,
-                  controller: _days,
-                  itemCount: _lastDay(_year, _month),
-                  selected: _day - 1,
-                  itemLabel: (index) => '${index + 1}',
-                  onSelected: (index) => _update(day: index + 1),
-                ),
-                _Wheel(
-                  key: BirthDateSheet.monthKey,
-                  label: 'Mes',
-                  flex: 4,
-                  controller: _monthsWheel,
-                  itemCount: _lastMonth(_year),
-                  selected: _month - 1,
-                  itemLabel: (index) => _months[index],
-                  onSelected: (index) => _update(month: index + 1),
-                ),
-                _Wheel(
-                  key: BirthDateSheet.yearKey,
-                  label: 'Año',
-                  flex: 3,
-                  controller: _years,
-                  itemCount: widget.lastDate.year - widget.firstDate.year + 1,
-                  selected: _year - widget.firstDate.year,
-                  itemLabel: (index) => '${widget.firstDate.year + index}',
-                  onSelected: (index) =>
-                      _update(year: widget.firstDate.year + index),
-                ),
-              ],
-            ),
+            _wheels(),
             const SizedBox(height: 24),
             PrimaryButton(
               label: 'Usar esta fecha',
@@ -282,190 +267,6 @@ class _Preview extends StatelessWidget {
             ],
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Alto de cada valor de las ruedas: 44 px para tocarlo.
-const _itemExtent = 44.0;
-const _wheelHeight = _itemExtent * 5;
-
-/// Las ruedas lado a lado sobre la franja que marca la selección.
-class _Wheels extends StatelessWidget {
-  const _Wheels({required this.children});
-
-  final List<_Wheel> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            for (final wheel in children)
-              Expanded(
-                flex: wheel.flex,
-                child: ExcludeSemantics(
-                  child: Text(
-                    wheel.label.toUpperCase(),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelMedium,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: _wheelHeight,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Franja de la selección, como el cuadro del ícono del mockup.
-              Container(
-                height: _itemExtent,
-                decoration: BoxDecoration(
-                  color: AppColors.iconTile,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              // En web también se arrastra con el mouse: el comportamiento por
-              // defecto solo deja arrastrar con toque, lápiz y trackpad.
-              ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context)
-                    .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
-                child: Row(
-                  children: [
-                    for (final wheel in children)
-                      Expanded(flex: wheel.flex, child: wheel),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Una rueda: se mueve arrastrando (también con el mouse), con la rueda del
-/// mouse, tocando un valor o, con foco, con las flechas arriba y abajo. Para
-/// el lector de pantalla es un control ajustable ("Día, 17").
-class _Wheel extends StatelessWidget {
-  const _Wheel({
-    super.key,
-    required this.label,
-    required this.flex,
-    required this.controller,
-    required this.itemCount,
-    required this.selected,
-    required this.itemLabel,
-    required this.onSelected,
-  });
-
-  final String label;
-  final int flex;
-  final FixedExtentScrollController controller;
-  final int itemCount;
-  final int selected;
-  final String Function(int index) itemLabel;
-  final ValueChanged<int> onSelected;
-
-  void _moveTo(int index) {
-    // Tocar el valor que ya está al centro no mueve la rueda ni avisa:
-    // también cuenta como elegido (RN-71 pide una elección explícita).
-    if (index == selected) {
-      onSelected(index);
-      return;
-    }
-    controller.animateToItem(
-      index,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOut,
-    );
-  }
-
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    final step = switch (event.logicalKey) {
-      LogicalKeyboardKey.arrowUp => -1,
-      LogicalKeyboardKey.arrowDown => 1,
-      _ => 0,
-    };
-    final next = selected + step;
-    if (step == 0 || next < 0 || next >= itemCount) {
-      return KeyEventResult.ignored;
-    }
-    _moveTo(next);
-    return KeyEventResult.handled;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final hasNext = selected + 1 < itemCount;
-    final hasPrevious = selected > 0;
-    return Focus(
-      onKeyEvent: _onKey,
-      child: Builder(
-        builder: (context) => DecoratedBox(
-          // Borde visible con foco de teclado (WCAG 2.4.7).
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: Focus.of(context).hasFocus
-                  ? AppColors.primary
-                  : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: _semanticWheel(textTheme, hasNext, hasPrevious),
-        ),
-      ),
-    );
-  }
-
-  Widget _semanticWheel(TextTheme textTheme, bool hasNext, bool hasPrevious) {
-    return Semantics(
-      label: label,
-      value: itemLabel(selected),
-      increasedValue: hasNext ? itemLabel(selected + 1) : null,
-      decreasedValue: hasPrevious ? itemLabel(selected - 1) : null,
-      onIncrease: hasNext ? () => _moveTo(selected + 1) : null,
-      onDecrease: hasPrevious ? () => _moveTo(selected - 1) : null,
-      child: ExcludeSemantics(
-        child: ListWheelScrollView.useDelegate(
-          controller: controller,
-          itemExtent: _itemExtent,
-          physics: const FixedExtentScrollPhysics(),
-          diameterRatio: 1.8,
-          overAndUnderCenterOpacity: 0.45,
-          onSelectedItemChanged: onSelected,
-          childDelegate: ListWheelChildBuilderDelegate(
-            childCount: itemCount,
-            builder: (context, index) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _moveTo(index),
-              child: Center(
-                child: Text(
-                  itemLabel(index),
-                  style: index == selected
-                      ? textTheme.bodyLarge?.copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        )
-                      : textTheme.bodyLarge?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
