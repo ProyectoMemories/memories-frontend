@@ -21,7 +21,7 @@ el 2026-11-28.
 - [x] Pantalla "Editar perfil" y ruta `/profile/edit` · widget tests (incluye cambio de cuenta y atrás bloqueado mientras guarda)
 - [x] Fila "Editar perfil" en Perfil y aviso "Perfil actualizado" · widget tests
 - [x] `integration_test`: editar perfil en el recorrido; README y guía del frontend en Drive
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador
 
 ## U3 · Desactivar mi cuenta (`feat/users-deactivate`, RF-25, RN-68, D87)
 
