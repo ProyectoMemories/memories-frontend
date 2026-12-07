@@ -31,4 +31,4 @@ el 2026-11-28.
 - [x] `showAppSheet` (hoja única) y `icon` en los botones; la hoja de la fecha la usa · widget tests existentes en verde
 - [x] Fila "Desactivar cuenta" con subtítulo y hoja "¿Desactivar tu cuenta?" · widget tests
 - [x] `integration_test` con desactivar y volver a entrar; README y guía del frontend en Drive
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador
