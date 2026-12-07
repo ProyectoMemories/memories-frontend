@@ -128,6 +128,8 @@ void main() {
 
     await tester.tap(sheetButton('Cancelar'), warnIfMissed: false);
     await tester.binding.handlePopRoute();
+    // Tocar fuera de la hoja tampoco la cierra.
+    await tester.tapAt(const Offset(10, 10));
     await tester.pump();
     expect(find.text('¿Desactivar tu cuenta?'), findsOneWidget);
 

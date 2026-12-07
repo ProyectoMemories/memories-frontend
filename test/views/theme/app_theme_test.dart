@@ -76,13 +76,12 @@ void main() {
     }
   });
 
-  test('las hojas inferiores son iguales: fondo, esquinas y barrita', () {
+  test('las hojas inferiores son iguales: fondo y esquinas', () {
     final sheet = buildAppTheme().bottomSheetTheme;
 
     expect(sheet.backgroundColor, AppColors.background);
-    expect(sheet.showDragHandle, isTrue);
-    expect(sheet.dragHandleColor, AppColors.sheetHandle);
-    expect(sheet.dragHandleSize, const Size(42, 5));
+    // La barrita la dibuja showAppSheet en todas (ver app_sheet_test).
+    expect(sheet.showDragHandle, isFalse);
     expect(
       sheet.shape,
       const RoundedRectangleBorder(

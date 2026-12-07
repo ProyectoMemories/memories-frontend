@@ -115,9 +115,9 @@ ThemeData buildAppTheme() {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      showDragHandle: true,
-      dragHandleColor: AppColors.sheetHandle,
-      dragHandleSize: Size(42, 5),
+      // La barrita la dibuja showAppSheet: Flutter la esconde en las hojas
+      // que no se arrastran y así las hojas no saldrían iguales.
+      showDragHandle: false,
       // Un solo diseño: en pantallas anchas, del ancho de la columna.
       constraints: BoxConstraints(maxWidth: AppLayout.narrowWidth),
     ),
@@ -195,6 +195,13 @@ const _textTheme = TextTheme(
     color: AppColors.label,
   ),
   // Ayudas, errores y la barra inferior.
+  // Línea secundaria de las tarjetas ("@usuario · correo" en Perfil).
+  bodySmall: TextStyle(
+    fontFamily: AppFonts.text,
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textSecondary,
+  ),
   labelSmall: TextStyle(
     fontFamily: AppFonts.text,
     fontSize: 12,

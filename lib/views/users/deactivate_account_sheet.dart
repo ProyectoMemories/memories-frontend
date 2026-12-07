@@ -101,10 +101,8 @@ class _Consequences extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(height: 1.45);
     return DefaultTextStyle.merge(
-      style: style,
+      style: Theme.of(context).textTheme.bodyMedium,
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
