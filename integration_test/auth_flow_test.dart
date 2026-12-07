@@ -2,7 +2,7 @@
 // §1): registro (leyendo la política) → verificación → login → editar perfil
 // (users, HU-02) → cambiar contraseña → logout → recuperar la contraseña con
 // el enlace del correo → reusar el enlace ya no sirve → desactivar la cuenta
-// y volver a entrar (users, HU-03).
+// y volver a entrar (users, HU-03) → eliminarla y cancelar entrando (HU-04).
 //
 // Corre en el emulador y en Chrome con el Docker del backend levantado. Los
 // comandos de los dos están en el README ("Recorrido completo"):
@@ -186,24 +186,46 @@ void main() {
 
     // Desactivar la cuenta (users, HU-03): vuelve a Iniciar sesión con el
     // aviso, y entrar otra vez la reactiva (RN-68).
-    await _tap(tester, find.text('Perfil'));
-    await _tap(tester, find.text('Desactivar cuenta'));
-    await _waitFor(tester, find.text('¿Desactivar tu cuenta?'));
-    await _type(tester, 'Contraseña actual', thirdPassword);
-    await _tap(
+    await _closeAccount(
       tester,
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('Desactivar cuenta'),
-      ),
+      'Desactivar cuenta',
+      thirdPassword,
+      'Tu cuenta está desactivada. Para volver, inicia sesión.',
     );
-    await _waitFor(
+    await _logIn(tester, newUsername, thirdPassword);
+    await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
+
+    // Eliminar la cuenta (users, HU-04): vuelve a Iniciar sesión con el
+    // aviso, y entrar antes de 30 días cancela la eliminación (RN-14).
+    await _closeAccount(
       tester,
-      find.text('Tu cuenta está desactivada. Para volver, inicia sesión.'),
+      'Eliminar cuenta',
+      thirdPassword,
+      'Tu cuenta se eliminará en 30 días. Para cancelarlo, inicia sesión '
+          'antes.',
     );
     await _logIn(tester, newUsername, thirdPassword);
     await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
   });
+}
+
+/// Desde Inicio: Perfil → la fila → la hoja con la contraseña → el aviso del
+/// login (desactivar y eliminar tienen la misma forma).
+Future<void> _closeAccount(
+  WidgetTester tester,
+  String action,
+  String password,
+  String notice,
+) async {
+  await _tap(tester, find.text('Perfil'));
+  await _tap(tester, find.text(action));
+  await _waitFor(tester, find.byType(BottomSheet));
+  await _type(tester, 'Contraseña actual', password);
+  await _tap(
+    tester,
+    find.descendant(of: find.byType(BottomSheet), matching: find.text(action)),
+  );
+  await _waitFor(tester, find.text(notice));
 }
 
 Finder _field(String label) => find.descendant(
@@ -238,6 +260,32 @@ Future<void> _logIn(
   await _type(tester, 'Correo o nombre de usuario', identifier);
   await _type(tester, 'Contraseña', password);
   await _tap(tester, find.text('Entrar'));
+  await _retryIfThrottled(tester);
+}
+
+/// El login admite 5 intentos por minuto por IP (D77) y el recorrido entra
+/// más veces. Si la API lo frena, se espera la cuenta regresiva y se vuelve a
+/// tocar Entrar, como haría una persona.
+Future<void> _retryIfThrottled(WidgetTester tester) async {
+  final throttled = find.textContaining(
+    'Demasiados intentos',
+    findRichText: true,
+  );
+  final end = DateTime.now().add(const Duration(seconds: 5));
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (find.text('Entrar').evaluate().isEmpty) return;
+    if (throttled.evaluate().isNotEmpty) {
+      await _waitFor(
+        tester,
+        throttled,
+        gone: true,
+        timeout: const Duration(seconds: 70),
+      );
+      await _tap(tester, find.text('Entrar'));
+      return _retryIfThrottled(tester);
+    }
+  }
 }
 
 /// Hoja de la fecha (design §4): año, mes y día con las ruedas, y
