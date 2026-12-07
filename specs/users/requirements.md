@@ -1,6 +1,6 @@
 # Users en la app — requisitos
 
-Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29) y entregada (PR #17). U3 **aprobada** con el backend (2026-12-07) y entregada (PR #23). U4 **aprobada** con el backend (2026-12-07).
+Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29) y entregada (PR #17). U3 **aprobada** con el backend (2026-12-07) y entregada (PR #23). U4 **aprobada** con el backend (2026-12-07). U5 **en revisión** (2026-12-07).
 
 - Fuente: Lista de requisitos (RF-04, RNF-02), 01-decisiones (D50, D57, D78,
   D79; por registrar: D81 "users es dueño del perfil" y D82 "el nombre va
@@ -17,8 +17,12 @@ Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026
 - Backend de U4: `memories-backend/specs/users` U4 (PR #35):
   `POST /api/v1/auth/account/delete` y la purga automática (RF-26, RN-14,
   RN-15, D88, D89).
+- Backend de U5: `memories-backend/specs/users` U5a y U5b (PR #37 y #38):
+  `GET /api/v1/admin/accounts`, `POST …/{id}/suspend`, `POST …/{id}/unsuspend`
+  e `is_superuser` en `/users/me` (RF-15, RN-02, RN-16, RN-17, D90, D91).
 - Entregas: U1 mostrar quién inició sesión (hecha); U2 editar el perfil
-  (hecha); U3 desactivar la cuenta (hecha); U4 eliminar la cuenta.
+  (hecha); U3 desactivar la cuenta (hecha); U4 eliminar la cuenta (hecha);
+  U5 administración del superusuario.
 
 ## HU-01 · Saber con qué cuenta entré (RF-04)
 
@@ -151,7 +155,60 @@ Pedido por Victor el 2026-12-07.
   Perfil) y no la columna de 420 px de auth. En el teléfono se ve igual que
   antes.
 
+## HU-07 · Entrar a Administración (RF-15, D91, U5)
+
+Como superusuario, quiero llegar a la lista de cuentas desde Perfil.
+
+- **Dado** que soy superusuario, **cuando** abro Perfil, **entonces** bajo
+  "Cambiar contraseña" veo "Administración" con el ícono de escudo y debajo
+  "Solo lo ve el superusuario", como en el mockup.
+- **Dado** que no soy superusuario, o que mis datos todavía cargan o fallaron,
+  **cuando** abro Perfil, **entonces** no veo esa fila.
+- **Dado** que no soy superusuario, **cuando** escribo la dirección
+  `/profile/admin` a mano, **entonces** veo "No encontramos esta página." (la
+  API además responde 404, D91).
+
+## HU-08 · Ver y buscar cuentas (RF-15, RN-02, U5)
+
+- **Dado** Administración, **cuando** la abro, **entonces** veo las cuentas de
+  la más nueva a la más antigua. Cada una muestra nombre y apellido,
+  `@usuario · correo` y su estado: "Activa", "Sin verificar", "Desactivada",
+  "Suspendida" o "Se eliminará". Un superusuario lleva además "Superusuario".
+  Nada de álbumes, fotos ni recuerdos (RN-02).
+- **Dado** que escribo en "Buscar por usuario o correo", **cuando** dejo de
+  escribir, **entonces** la lista muestra solo las cuentas cuyo usuario o
+  correo empieza con eso. Si no hay ninguna: "No hay cuentas con ese usuario
+  o correo.".
+- **Dado** que hay más de 20 cuentas, **cuando** llego al final, **entonces**
+  veo "Cargar más" y al tocarlo se agregan las siguientes, sin repetir.
+- **Dado** que no hay conexión o la API falla, **cuando** carga, **entonces**
+  veo "No pudimos cargar las cuentas." y "Reintentar".
+
+## HU-09 · Suspender una cuenta y levantar la suspensión (RF-15, RN-16, RN-17, U5)
+
+- **Dado** una cuenta "Activa", "Sin verificar" o "Desactivada", **cuando** la
+  toco, **entonces** se abre una hoja con sus datos, lo que pasa al suspender
+  (no podrá iniciar sesión, se cierran sus sesiones, le avisamos por correo) y
+  los botones "Suspender cuenta" (en rojo) y "Cancelar".
+- **Dado** una cuenta "Suspendida", **cuando** la toco, **entonces** la hoja
+  dice que podrá volver a iniciar sesión y que no le enviamos correo, con
+  "Levantar suspensión" y "Cancelar".
+- **Dado** un superusuario o una cuenta que "Se eliminará", **cuando** la toco,
+  **entonces** la hoja solo explica por qué no se puede suspender ("El rol de
+  superusuario se quita en superusers.json." / "Se eliminará sola: no se puede
+  suspender.") y tiene "Cerrar".
+- **Dado** que confirmo, **cuando** la API responde, **entonces** se cierra la
+  hoja, veo "Cuenta suspendida" o "Suspensión levantada" y la lista se vuelve
+  a cargar con el estado nuevo.
+- **Dado** un error, **cuando** pasa, **entonces** la hoja sigue abierta con el
+  mensaje: la cuenta ya no existe, ya es superusuario, se eliminará,
+  demasiados intentos o sin conexión.
+- **Dado** que mientras se guarda toco atrás, "Cancelar" o fuera de la hoja,
+  **cuando** pasa, **entonces** no hace nada hasta que responda.
+
 ## Fuera de esta entrega
 
-Cambiar el correo (D83), "Administración"
-del superusuario y la foto de perfil (el mockup solo muestra iniciales).
+Cambiar el correo (D83) y la foto de perfil (el mockup solo muestra
+iniciales). En Administración: ver el detalle de una cuenta, sus álbumes o su
+actividad (RN-02 no lo permite) y dar o quitar el rol de superusuario (se hace
+en `superusers.json`, D90).
