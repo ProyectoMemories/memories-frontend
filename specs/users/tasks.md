@@ -29,6 +29,6 @@ el 2026-11-28.
 - [x] `AuthRepository.deactivateAccount` y `SessionNotifier.deactivateAccount` · tests con un dio falso y del notifier
 - [x] `DeactivateAccountViewModel` · tests del ViewModel
 - [x] `showAppSheet` (hoja única) y `icon` en los botones; la hoja de la fecha la usa · widget tests existentes en verde
-- [ ] Fila "Desactivar cuenta" con subtítulo y hoja "¿Desactivar tu cuenta?" · widget tests
+- [x] Fila "Desactivar cuenta" con subtítulo y hoja "¿Desactivar tu cuenta?" · widget tests
 - [ ] `integration_test` con desactivar y volver a entrar; README y guía del frontend en Drive
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador

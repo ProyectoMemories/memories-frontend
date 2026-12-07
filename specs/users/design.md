@@ -192,8 +192,8 @@ Medido del mockup ("Perfil" y "Desactivar cuenta", Recuerdos 4.0 Movil) el 2026-
 
 **Hoja "¿Desactivar tu cuenta?"** `lib/views/users/deactivate_account_sheet.dart`:
 
-- Título en Fraunces, el tamaño del título de las hojas (24 px, 700).
-- Tres puntos (15 px, interlineado 1.45, separados 6 px):
+- Título en Fraunces con `titleLarge`, el mismo de la hoja de la fecha ("¿Cuándo naciste?"): las dos hojas iguales.
+- Tres puntos con `bodyMedium` (15 px, interlineado 1.45, separados 6 px):
   - "No podrás usar la app hasta que vuelvas a iniciar sesión.";
   - "Tus fotos, textos y recuerdos **siguen visibles** para los miembros de tus álbumes.";
   - "Para reactivarla, solo inicia sesión.".
