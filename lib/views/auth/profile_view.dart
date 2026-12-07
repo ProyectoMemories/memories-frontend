@@ -9,6 +9,7 @@ import '../home_view.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_layout.dart';
 import '../users/deactivate_account_sheet.dart';
+import '../users/delete_account_sheet.dart';
 import '../users/profile_header.dart';
 import '../widgets/app_bottom_bar.dart';
 import '../widgets/app_toast.dart';
@@ -89,6 +90,14 @@ class ProfileView extends ConsumerWidget {
                         subtitle: 'Vuelve cuando quieras',
                         onTap: () => showDeactivateAccountSheet(context),
                       ),
+                      const Divider(height: 1, indent: 52),
+                      _ProfileRow(
+                        icon: Icons.delete_outline,
+                        label: 'Eliminar cuenta',
+                        subtitle: 'Tienes 30 días para arrepentirte',
+                        isDanger: true,
+                        onTap: () => showDeleteAccountSheet(context),
+                      ),
                     ],
                   ),
                 ),
@@ -124,10 +133,15 @@ class _Card extends StatelessWidget {
 /// Título de una fila (15 px, 800, igual en todas) y su subtítulo opcional
 /// (12 px, 700, `textSecondary`), medidos del mockup.
 class _RowText extends StatelessWidget {
-  const _RowText({required this.label, required this.subtitle});
+  const _RowText({
+    required this.label,
+    required this.subtitle,
+    required this.color,
+  });
 
   final String label;
   final String? subtitle;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +157,7 @@ class _RowText extends StatelessWidget {
             label,
             style: textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: color,
             ),
           ),
           if (subtitle != null) ...[
@@ -169,6 +183,7 @@ class _ProfileRow extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.isLoading = false,
+    this.isDanger = false,
   });
 
   final IconData icon;
@@ -179,8 +194,12 @@ class _ProfileRow extends StatelessWidget {
   final VoidCallback onTap;
   final bool isLoading;
 
+  /// Ícono y título en rojo ("Eliminar cuenta"); el subtítulo no cambia.
+  final bool isDanger;
+
   @override
   Widget build(BuildContext context) {
+    final color = isDanger ? AppColors.danger : AppColors.textPrimary;
     return InkWell(
       onTap: isLoading ? null : onTap,
       child: ConstrainedBox(
@@ -189,10 +208,10 @@ class _ProfileRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.textPrimary),
+              Icon(icon, color: color),
               const SizedBox(width: 14),
               Expanded(
-                child: _RowText(label: label, subtitle: subtitle),
+                child: _RowText(label: label, subtitle: subtitle, color: color),
               ),
               if (isLoading)
                 const SizedBox.square(
