@@ -12,6 +12,7 @@ import 'api_error.dart';
 class AdminRepository {
   AdminRepository({required MemoriesApi api}) : _api = api.getAdminApi();
 
+  /// La API devuelve de a 20 (su valor por defecto, design.md §11).
   static const pageSize = 20;
 
   final AdminApi _api;
@@ -22,7 +23,6 @@ class AdminRepository {
     try {
       response = await _api.listAccountsApiV1AdminAccountsGet(
         q: (search == null || search.isEmpty) ? null : search,
-        limit: pageSize,
         cursor: cursor,
       );
     } on DioException catch (error) {

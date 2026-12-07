@@ -1,0 +1,161 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:memories/repositories/admin_repository.dart';
+import 'package:memories/repositories/api_error.dart';
+import 'package:memories/view_models/auth/session_notifier.dart';
+import 'package:memories/view_models/users/accounts_view_model.dart';
+
+import '../../views/app_router_test.dart' show FakeSessionNotifier;
+import 'admin_fakes.dart';
+
+void main() {
+  late FakeAdminRepository repository;
+
+  ProviderContainer buildContainer({
+    SessionStatus session = SessionStatus.signedIn,
+  }) {
+    final container = ProviderContainer.test(
+      overrides: [
+        adminRepositoryProvider.overrideWithValue(repository),
+        sessionProvider.overrideWith(() => FakeSessionNotifier(session)),
+        accountsSearchDelayProvider.overrideWithValue(
+          const Duration(milliseconds: 10),
+        ),
+      ],
+    );
+    // autoDispose: sin alguien que escuche, se descartaría en cada lectura.
+    container.listen(accountsViewModelProvider, (_, _) {});
+    return container;
+  }
+
+  Future<AccountsList> loaded(ProviderContainer container) =>
+      container.read(accountsViewModelProvider.future);
+
+  AccountsViewModel viewModel(ProviderContainer container) =>
+      container.read(accountsViewModelProvider.notifier);
+
+  Future<void> waitSearch() =>
+      Future<void>.delayed(const Duration(milliseconds: 30));
+
+  setUp(() => repository = FakeAdminRepository());
+
+  test('pide la primera página sin búsqueda', () async {
+    final container = buildContainer();
+
+    final list = await loaded(container);
+
+    expect(list.items.map((a) => a.username), ['ana', 'luis']);
+    expect(list.hasMore, isFalse);
+    expect(repository.listCalls, [(search: '', cursor: null)]);
+  });
+
+  test('sin sesión no pide nada', () async {
+    final container = buildContainer(session: SessionStatus.signedOut);
+
+    expect((await loaded(container)).items, isEmpty);
+    expect(repository.listCalls, isEmpty);
+  });
+
+  test('escribir rápido hace una sola búsqueda, con el último texto', () async {
+    final container = buildContainer();
+    await loaded(container);
+
+    viewModel(container)
+      ..search('a')
+      ..search('an')
+      ..search(' ana ');
+    await waitSearch();
+    final list = await loaded(container);
+
+    expect(repository.listCalls.skip(1), [(search: 'ana', cursor: null)]);
+    expect(list.items.map((a) => a.username), ['ana']);
+  });
+
+  test('una búsqueda vieja que llega tarde se descarta', () async {
+    final slow = Completer<AccountPage>();
+    repository.onList = (search, _) => search == 'lu'
+        ? slow.future
+        : Future.value(AccountPage(items: [account('ana')], nextCursor: null));
+    final container = buildContainer();
+    await loaded(container);
+
+    viewModel(container).search('lu');
+    await waitSearch();
+    viewModel(container).search('an');
+    await waitSearch();
+    slow.complete(AccountPage(items: [account('luis')], nextCursor: null));
+    final list = await loaded(container);
+
+    expect(list.items.map((a) => a.username), ['ana']);
+  });
+
+  test('cargar más agrega la página siguiente sin repetir', () async {
+    repository.onList = (_, cursor) async => cursor == null
+        ? AccountPage(items: [account('ana')], nextCursor: 'c1')
+        : AccountPage(items: [account('luis')], nextCursor: null);
+    final container = buildContainer();
+    await loaded(container);
+
+    await viewModel(container).loadMore();
+
+    final list = container.read(accountsViewModelProvider).value!;
+    expect(list.items.map((a) => a.username), ['ana', 'luis']);
+    expect(list.hasMore, isFalse);
+    expect(repository.listCalls.last, (search: '', cursor: 'c1'));
+  });
+
+  test('un segundo toque mientras carga más no pide otra vez', () async {
+    final gate = Completer<AccountPage>();
+    repository.onList = (_, cursor) => cursor == null
+        ? Future.value(AccountPage(items: [account('ana')], nextCursor: 'c1'))
+        : gate.future;
+    final container = buildContainer();
+    await loaded(container);
+
+    final first = viewModel(container).loadMore();
+    await viewModel(container).loadMore();
+    expect(
+      container.read(accountsViewModelProvider).value!.isLoadingMore,
+      isTrue,
+    );
+    gate.complete(AccountPage(items: [account('luis')], nextCursor: null));
+    await first;
+
+    expect(repository.listCalls, hasLength(2));
+  });
+
+  test(
+    'si falla cargar más, quedan las de antes y se puede reintentar',
+    () async {
+      repository.onList = (_, cursor) async => cursor == null
+          ? AccountPage(items: [account('ana')], nextCursor: 'c1')
+          : throw const ApiError(ApiErrorCode.network);
+      final container = buildContainer();
+      await loaded(container);
+
+      await viewModel(container).loadMore();
+
+      final list = container.read(accountsViewModelProvider).value!;
+      expect(list.items.map((a) => a.username), ['ana']);
+      expect(list.loadMoreFailed, isTrue);
+      expect(list.hasMore, isTrue);
+    },
+  );
+
+  test(
+    'un error de la primera página queda como error; reload vuelve a pedir',
+    () async {
+      repository.onList = (_, _) async =>
+          throw const ApiError(ApiErrorCode.network);
+      final container = buildContainer();
+      await expectLater(loaded(container), throwsA(isA<ApiError>()));
+
+      repository.onList = null;
+      viewModel(container).reload();
+
+      expect((await loaded(container)).items, hasLength(2));
+    },
+  );
+}
