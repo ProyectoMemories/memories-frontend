@@ -7,13 +7,17 @@ import 'package:memories_api/memories_api.dart';
 import 'auth_repository_test.dart' show throwsApiError;
 import 'fake_http_adapter.dart';
 
-Map<String, Object?> profileBody({String? maternalSurname = 'Ríos'}) => {
+Map<String, Object?> profileBody({
+  String? maternalSurname = 'Ríos',
+  bool isSuperuser = false,
+}) => {
   'id': '0193a7e2-0000-7000-8000-000000000001',
   'username': 'ana.paz',
   'email': 'ana@ejemplo.pe',
   'first_name': 'Ana',
   'paternal_surname': 'Paz',
   'maternal_surname': maternalSurname,
+  'is_superuser': isSuperuser,
 };
 
 void main() {
@@ -41,6 +45,16 @@ void main() {
       expect(profile.maternalSurname, 'Ríos');
       expect(profile.username, 'ana.paz');
       expect(profile.email, 'ana@ejemplo.pe');
+      expect(profile.isSuperuser, isFalse);
+    });
+
+    test('dice si es superusuario', () async {
+      adapter.handler = (_) async =>
+          jsonReply(200, profileBody(isSuperuser: true));
+
+      final profile = await buildRepository().myProfile();
+
+      expect(profile.isSuperuser, isTrue);
     });
 
     test('sin apellido materno queda null', () async {

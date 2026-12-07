@@ -20,6 +20,9 @@ enum ApiErrorCode {
   notAuthenticated('not_authenticated'),
   accessTokenExpired('access_token_expired'),
   originNotAllowed('origin_not_allowed'),
+  notFound('not_found'),
+  cannotSuspendSuperuser('cannot_suspend_superuser'),
+  accountPendingDeletion('account_pending_deletion'),
 
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),
