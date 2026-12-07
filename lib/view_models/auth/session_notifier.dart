@@ -50,6 +50,13 @@ class SessionNotifier extends Notifier<SessionStatus> {
     _set(SessionStatus.signedOut);
   }
 
+  /// Desactiva la cuenta (HU-03 de users, RN-68). Como al cambiar la
+  /// contraseña, la app queda sin sesión y vuelve a Iniciar sesión.
+  Future<void> deactivateAccount(String currentPassword) async {
+    await _repository.deactivateAccount(currentPassword);
+    _set(SessionStatus.signedOut);
+  }
+
   /// La renovación falló porque la sesión ya no vale (la llama el
   /// interceptor). Los tokens ya están borrados.
   void sessionExpired() => _set(SessionStatus.signedOut);

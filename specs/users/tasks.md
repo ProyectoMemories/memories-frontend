@@ -26,7 +26,7 @@ el 2026-11-28.
 ## U3 · Desactivar mi cuenta (`feat/users-deactivate`, RF-25, RN-68, D87)
 
 - [x] Cliente regenerado con `POST /api/v1/auth/account/deactivate` (backend PR #32 en `main`) · `flutter analyze` pasa
-- [ ] `AuthRepository.deactivateAccount` y `SessionNotifier.deactivateAccount` · tests con un dio falso y del notifier
+- [x] `AuthRepository.deactivateAccount` y `SessionNotifier.deactivateAccount` · tests con un dio falso y del notifier
 - [ ] `DeactivateAccountViewModel` · tests del ViewModel
 - [ ] `showAppSheet` (hoja única) y `icon` en los botones; la hoja de la fecha la usa · widget tests existentes en verde
 - [ ] Fila "Desactivar cuenta" con subtítulo y hoja "¿Desactivar tu cuenta?" · widget tests

@@ -133,6 +133,20 @@ class AuthRepository {
     ),
   );
 
+  /// Desactiva la cuenta con la contraseña actual (HU-03 de users, D87). La
+  /// API cierra todas las sesiones, también esta, así que los tokens locales
+  /// se borran; en web la API borra la cookie.
+  Future<void> deactivateAccount(String currentPassword) async {
+    await _call(
+      () => _api.deactivateAccountApiV1AuthAccountDeactivatePost(
+        deactivateAccountRequest: DeactivateAccountRequest(
+          (b) => b..currentPassword = currentPassword,
+        ),
+      ),
+    );
+    await _tokenStore.clear();
+  }
+
   /// Pide un token de acceso nuevo; la API rota también el de renovación.
   /// Si ya hay una renovación en curso, espera esa en vez de pedir otra.
   Future<SessionTokens> refresh() => _refreshGate.run(_refreshNow);
