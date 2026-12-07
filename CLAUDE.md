@@ -25,7 +25,11 @@ solo hay README técnico, este CLAUDE.md y `specs/`.
 | Referencia histórica de las reglas del asistente (D76) | Context Proyecto para Claude / 00-instrucciones-asistente |
 | Qué Skill usar en cada tarea | Context Proyecto para Claude / 03-manual-skills |
 | Requisitos (RF-xx, RNF-xx) | Lista de requisitos |
+| Producto (visión, alcance, usuarios) | Memories-PRD, la versión más reciente |
 | Mockup oficial | Claude Design, "Memories — Mockup v3", páginas "Recuerdos 4.0" (D50) |
+| Guía del frontend (estructura, archivos y cómo probar) | Context Proyecto para Claude / Guía del frontend: estructura y pruebas |
+| Guía del backend | Context Proyecto para Claude / Guía del backend: estructura y pruebas |
+| Lo que falta para lanzar (despliegue, dominio, correo, temas legales) | Context Proyecto para Claude / Pendientes para el lanzamiento |
 
 - **No copies esos documentos al repositorio.** Un spec cita los IDs (RF-01,
   RN-67, D57) y el nombre de la pantalla del mockup, sin repetir su contenido.
@@ -33,8 +37,23 @@ solo hay README técnico, este CLAUDE.md y `specs/`.
   dilo y pregunta.
 - Si una tarea contradice una decisión o una regla registrada, avisa antes de
   seguir.
-- Al empezar cada tarea, lee en Drive las decisiones del 01 que aplican y la
-  spec en `specs/`. Compara contra el 01, no contra un resumen.
+- **Lee antes de responder o de actuar, sin esperar a que te lo pidan.** Al
+  empezar cada tarea, lee en Drive el 01, la spec en `specs/` y lo que la tarea
+  necesite según esta tabla. Compara contra el documento, no contra un resumen
+  ni contra lo que recuerdes de otra sesión.
+
+  | Si la tarea toca… | Lee además |
+  |---|---|
+  | Requisitos, alcance o trazabilidad | Lista de requisitos y PRD |
+  | Cuentas, permisos, álbumes, recuerdos o fotos | 05-reglas-de-negocio |
+  | Pantallas, estilos o navegación | Mockup, página "Recuerdos 4.0" |
+  | Estructura, capas o pruebas | 04-arquitectura y Guía del frontend |
+  | Endpoints o el cliente generado | La spec de la feature en memories-backend y la Guía del backend |
+  | Despliegue, dominio, correo o temas legales | Pendientes para el lanzamiento |
+  | Una revisión del código o del proyecto | Todo lo anterior y los PR abiertos de los dos repos (`gh pr list`), no solo `main` |
+
+- Al responder, di qué documentos leíste. Si no pudiste leer uno que la
+  respuesta necesita, dilo y marca como **[HIPÓTESIS]** lo que dependa de él.
 
 ## 2. Qué es Memories
 
@@ -338,4 +357,7 @@ equipo avance ordenado y aprenda, no hacer el trabajo por él.
 Errores del agente que el equipo ya corrigió. Formato:
 `- AAAA-MM-DD · qué pasó → regla`.
 
-- (vacío)
+- 2026-12-07 · En una revisión del código contra los requisitos solo leyó la
+  Lista de requisitos y `main`: dio U3 por faltante (estaba en el PR #23) y
+  propuso como ideas nuevas cosas ya decididas (D64, D66, D71, D74, D78) →
+  seguir la tabla de lectura de §1 y decir qué documentos se leyeron.
