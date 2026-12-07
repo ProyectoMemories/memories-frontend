@@ -265,7 +265,9 @@ Future<void> _logIn(
 
 /// El login admite 5 intentos por minuto por IP (D77) y el recorrido entra
 /// más veces. Si la API lo frena, se espera la cuenta regresiva y se vuelve a
-/// tocar Entrar, como haría una persona.
+/// tocar Entrar, como haría una persona. Cuando se mira la pantalla, la
+/// respuesta ya llegó (`_tap` asienta los cuadros). La API manda
+/// `Retry-After`, así que el aviso tiene cuenta regresiva y se va solo.
 Future<void> _retryIfThrottled(WidgetTester tester) async {
   final throttled = find.textContaining(
     'Demasiados intentos',

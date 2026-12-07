@@ -15,7 +15,7 @@ Future<void> showDeleteAccountSheet(BuildContext context) {
         TextSpan(
           children: [
             const TextSpan(text: 'Tienes '),
-            bold('30 días'),
+            boldSpan('30 días'),
             const TextSpan(
               text: ' para arrepentirte: si inicias sesión antes, se cancela.',
             ),

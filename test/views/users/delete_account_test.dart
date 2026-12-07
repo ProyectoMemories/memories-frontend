@@ -113,7 +113,9 @@ void main() {
     );
   });
 
-  testWidgets('mientras elimina, atrás no cierra la hoja', (tester) async {
+  testWidgets('mientras elimina, Cancelar y atrás no cierran la hoja', (
+    tester,
+  ) async {
     final app = await openSheet(tester);
     final pending = Completer<void>();
     app.repository.onDeleteAccount = (_) => pending.future;
@@ -122,6 +124,7 @@ void main() {
     await tester.tap(sheetButton('Eliminar cuenta'));
     await tester.pump();
 
+    await tester.tap(sheetButton('Cancelar'), warnIfMissed: false);
     await tester.binding.handlePopRoute();
     await tester.pump();
     expect(find.text('¿Eliminar tu cuenta?'), findsOneWidget);

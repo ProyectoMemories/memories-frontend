@@ -140,7 +140,7 @@ class _Points extends StatelessWidget {
 }
 
 /// Tramo en negrita dentro de un punto.
-TextSpan bold(String text) => TextSpan(
+TextSpan boldSpan(String text) => TextSpan(
   text: text,
   style: const TextStyle(fontWeight: FontWeight.w800),
 );

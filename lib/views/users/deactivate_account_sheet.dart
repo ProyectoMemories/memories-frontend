@@ -18,7 +18,7 @@ Future<void> showDeactivateAccountSheet(BuildContext context) {
         TextSpan(
           children: [
             const TextSpan(text: 'Tus fotos, textos y recuerdos '),
-            bold('siguen visibles'),
+            boldSpan('siguen visibles'),
             const TextSpan(text: ' para los miembros de tus álbumes.'),
           ],
         ),
