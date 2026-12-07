@@ -43,6 +43,9 @@ ThemeData buildAppTheme() {
       focusedBorder: fieldBorder(AppColors.primary, 2),
       errorBorder: fieldBorder(AppColors.danger),
       focusedErrorBorder: fieldBorder(AppColors.danger, 2),
+      // Desactivado mientras se envía: el mismo borde redondo, para que el
+      // campo no cambie de forma (sin esto Flutter pone una línea abajo).
+      disabledBorder: fieldBorder(AppColors.border),
       errorStyle: _textTheme.labelSmall?.copyWith(color: AppColors.danger),
       helperStyle: _textTheme.labelSmall?.copyWith(
         color: AppColors.textSecondary,

@@ -206,6 +206,7 @@ Medido del mockup ("Perfil" y "Desactivar cuenta", Recuerdos 4.0 Movil) el 2026-
 
 - **Hojas inferiores:** una sola forma, `showAppSheet` en `widgets/app_sheet.dart`, con la medida del mockup: fondo `background` (#F4ECDF) y esquinas de 26 px en el tema; la barrita de 42 × 5 px en `#CBBBA4` (`AppColors.sheetHandle`) la dibuja `showAppSheet` (`SheetHandle`), con relleno 12/20/26 y 14 px hasta el contenido. La dibuja la app y no Flutter porque Flutter la esconde en las hojas que no se arrastran, y así las hojas no saldrían iguales. La hoja de la fecha de nacimiento pasa a usarla: antes tenía fondo `surface` y esquinas de 28 px, distinta del mockup.
 - La hoja de desactivar no se cierra arrastrándola nunca (`canDragToClose: false`); mientras desactiva, `PopScope` bloquea atrás y tocar fuera, y "Cancelar" queda desactivado.
+- **Campos que no se editan:** el correo de Editar perfil usaba el campo desactivado de Flutter, con borde cuadrado y una línea abajo, distinto de los demás. Ahora `AppTextField(readOnly: true)` tiene el mismo borde redondo, fondo `background`, texto `textSecondary` y un candado, y no recibe el foco. El tema define `disabledBorder` igual al normal, para que un campo desactivado mientras se envía no cambie de forma (pedido de Victor, 2026-12-07).
 - **Botones con ícono:** `PrimaryButton` y `SecondaryButton` suman un `icon` opcional (18 px, separado 8 px del texto), así no se arma un botón a mano.
 
 **Pruebas:**
