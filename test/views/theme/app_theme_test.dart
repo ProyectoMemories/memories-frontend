@@ -75,4 +75,19 @@ void main() {
       expect((await rootBundle.load(path)).lengthInBytes, greaterThan(0));
     }
   });
+
+  test('las hojas inferiores son iguales: fondo, esquinas y barrita', () {
+    final sheet = buildAppTheme().bottomSheetTheme;
+
+    expect(sheet.backgroundColor, AppColors.background);
+    expect(sheet.showDragHandle, isTrue);
+    expect(sheet.dragHandleColor, AppColors.sheetHandle);
+    expect(sheet.dragHandleSize, const Size(42, 5));
+    expect(
+      sheet.shape,
+      const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+    );
+  });
 }

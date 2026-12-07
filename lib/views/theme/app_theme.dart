@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_layout.dart';
 
 /// Tema de la app con los tokens y medidas del mockup (design.md §3).
 ThemeData buildAppTheme() {
@@ -105,6 +106,20 @@ ThemeData buildAppTheme() {
       color: AppColors.divider,
       thickness: 1,
       space: 1,
+    ),
+    // Todas las hojas inferiores iguales, con la medida del mockup
+    // ("Desactivar cuenta"): ver showAppSheet.
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.background,
+      modalBackgroundColor: AppColors.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      showDragHandle: true,
+      dragHandleColor: AppColors.sheetHandle,
+      dragHandleSize: Size(42, 5),
+      // Un solo diseño: en pantallas anchas, del ancho de la columna.
+      constraints: BoxConstraints(maxWidth: AppLayout.narrowWidth),
     ),
   );
 }

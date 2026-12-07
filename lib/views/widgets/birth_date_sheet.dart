@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_layout.dart';
 import 'app_buttons.dart';
+import 'app_sheet.dart';
 import 'birth_date_preview.dart';
 import 'date_wheels.dart';
 import 'spanish_dates.dart';
@@ -19,16 +18,8 @@ Future<DateTime?> showBirthDateSheet(
   required DateTime lastDate,
   required DateNote Function(DateTime date) describe,
 }) {
-  return showModalBottomSheet<DateTime>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: AppColors.surface,
-    // Un solo diseño: en pantallas anchas, del ancho de la columna de auth.
-    constraints: const BoxConstraints(maxWidth: AppLayout.narrowWidth),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
+  return showAppSheet<DateTime>(
+    context,
     builder: (context) => BirthDateSheet(
       initialDate: initialDate,
       firstDate: firstDate,
@@ -179,42 +170,35 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final note = widget.describe(_date);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                '¿Cuándo naciste?',
-                style: textTheme.titleLarge,
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 16),
-            BirthDatePreview(
-              text: _chosen ? longDate(_date) : null,
-              note: _chosen ? note : null,
-            ),
-            const SizedBox(height: 20),
-            _wheels(),
-            const SizedBox(height: 24),
-            PrimaryButton(
-              label: 'Usar esta fecha',
-              onPressed: _chosen
-                  ? () => Navigator.of(context).pop(_date)
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            SecondaryButton(
-              label: 'Cancelar',
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            '¿Cuándo naciste?',
+            style: textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
         ),
-      ),
+        const SizedBox(height: 16),
+        BirthDatePreview(
+          text: _chosen ? longDate(_date) : null,
+          note: _chosen ? note : null,
+        ),
+        const SizedBox(height: 20),
+        _wheels(),
+        const SizedBox(height: 24),
+        PrimaryButton(
+          label: 'Usar esta fecha',
+          onPressed: _chosen ? () => Navigator.of(context).pop(_date) : null,
+        ),
+        const SizedBox(height: 12),
+        SecondaryButton(
+          label: 'Cancelar',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
     );
   }
 }

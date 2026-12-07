@@ -14,6 +14,9 @@ abstract final class AppColors {
   static const border = Color(0xFFDCCDB8);
   static const divider = Color(0xFFE7DAC6);
   static const iconTile = Color(0xFFEADDC9);
+
+  /// Barrita para arrastrar las hojas inferiores.
+  static const sheetHandle = Color(0xFFCBBBA4);
   static const progressTrack = Color(0xFFE3D3BC);
   static const toast = Color(0xFF2B211B);
   static const toastIcon = Color(0xFFE2A93B);

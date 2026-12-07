@@ -18,6 +18,40 @@ Future<void> pumpInApp(WidgetTester tester, Widget child) {
 }
 
 void main() {
+  testWidgets('los dos botones ponen el ícono igual, antes del texto', (
+    tester,
+  ) async {
+    await pumpInApp(
+      tester,
+      Column(
+        children: [
+          PrimaryButton(
+            label: 'Desactivar cuenta',
+            icon: Icons.dark_mode_outlined,
+            onPressed: () {},
+          ),
+          SecondaryButton(
+            label: 'Cancelar',
+            icon: Icons.close,
+            onPressed: () {},
+          ),
+        ],
+      ),
+    );
+
+    for (final (icon, label) in [
+      (Icons.dark_mode_outlined, 'Desactivar cuenta'),
+      (Icons.close, 'Cancelar'),
+    ]) {
+      final iconBox = tester.getRect(find.byIcon(icon));
+      expect(iconBox.width, 18);
+      expect(
+        tester.getTopLeft(find.text(label)).dx - iconBox.right,
+        closeTo(8, 0.5),
+      );
+    }
+  });
+
   group('AppTextField', () {
     testWidgets('muestra la etiqueta en mayúsculas y la anuncia', (
       tester,
