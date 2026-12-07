@@ -6,47 +6,46 @@
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'deactivate_account_request.g.dart';
+part 'current_password_request.g.dart';
 
-/// DeactivateAccountRequest
+/// Solo la contraseña actual: desactivar (D87) y eliminar (D88) la cuenta.
 ///
 /// Properties:
 /// * [currentPassword]
 @BuiltValue()
-abstract class DeactivateAccountRequest
-    implements
-        Built<DeactivateAccountRequest, DeactivateAccountRequestBuilder> {
+abstract class CurrentPasswordRequest
+    implements Built<CurrentPasswordRequest, CurrentPasswordRequestBuilder> {
   @BuiltValueField(wireName: r'current_password')
   String get currentPassword;
 
-  DeactivateAccountRequest._();
+  CurrentPasswordRequest._();
 
-  factory DeactivateAccountRequest(
-          [void updates(DeactivateAccountRequestBuilder b)]) =
-      _$DeactivateAccountRequest;
+  factory CurrentPasswordRequest(
+          [void updates(CurrentPasswordRequestBuilder b)]) =
+      _$CurrentPasswordRequest;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(DeactivateAccountRequestBuilder b) => b;
+  static void _defaults(CurrentPasswordRequestBuilder b) => b;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<DeactivateAccountRequest> get serializer =>
-      _$DeactivateAccountRequestSerializer();
+  static Serializer<CurrentPasswordRequest> get serializer =>
+      _$CurrentPasswordRequestSerializer();
 }
 
-class _$DeactivateAccountRequestSerializer
-    implements PrimitiveSerializer<DeactivateAccountRequest> {
+class _$CurrentPasswordRequestSerializer
+    implements PrimitiveSerializer<CurrentPasswordRequest> {
   @override
   final Iterable<Type> types = const [
-    DeactivateAccountRequest,
-    _$DeactivateAccountRequest
+    CurrentPasswordRequest,
+    _$CurrentPasswordRequest
   ];
 
   @override
-  final String wireName = r'DeactivateAccountRequest';
+  final String wireName = r'CurrentPasswordRequest';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    DeactivateAccountRequest object, {
+    CurrentPasswordRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
     yield r'current_password';
@@ -59,7 +58,7 @@ class _$DeactivateAccountRequestSerializer
   @override
   Object serialize(
     Serializers serializers,
-    DeactivateAccountRequest object, {
+    CurrentPasswordRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object,
@@ -72,7 +71,7 @@ class _$DeactivateAccountRequestSerializer
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required DeactivateAccountRequestBuilder result,
+    required CurrentPasswordRequestBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
@@ -95,12 +94,12 @@ class _$DeactivateAccountRequestSerializer
   }
 
   @override
-  DeactivateAccountRequest deserialize(
+  CurrentPasswordRequest deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = DeactivateAccountRequestBuilder();
+    final result = CurrentPasswordRequestBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

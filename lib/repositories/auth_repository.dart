@@ -133,15 +133,32 @@ class AuthRepository {
     ),
   );
 
-  /// Desactiva la cuenta con la contraseña actual (HU-03 de users, D87). La
-  /// API cierra todas las sesiones, también esta, así que los tokens locales
-  /// se borran; en web la API borra la cookie.
-  Future<void> deactivateAccount(String currentPassword) async {
+  /// Desactiva la cuenta con la contraseña actual (HU-03 de users, D87).
+  Future<void> deactivateAccount(String currentPassword) => _closeAccount(
+    (body) => _api.deactivateAccountApiV1AuthAccountDeactivatePost(
+      currentPasswordRequest: body,
+    ),
+    currentPassword,
+  );
+
+  /// Pide eliminar la cuenta con la contraseña actual (HU-04 de users, D88).
+  /// Iniciar sesión antes de 30 días lo cancela (RN-14).
+  Future<void> deleteAccount(String currentPassword) => _closeAccount(
+    (body) => _api.deleteAccountApiV1AuthAccountDeletePost(
+      currentPasswordRequest: body,
+    ),
+    currentPassword,
+  );
+
+  /// Desactivar y eliminar: la API cierra todas las sesiones, también esta,
+  /// así que los tokens locales se borran; en web la API borra la cookie.
+  Future<void> _closeAccount(
+    Future<Response<void>> Function(CurrentPasswordRequest body) send,
+    String currentPassword,
+  ) async {
     await _call(
-      () => _api.deactivateAccountApiV1AuthAccountDeactivatePost(
-        deactivateAccountRequest: DeactivateAccountRequest(
-          (b) => b..currentPassword = currentPassword,
-        ),
+      () => send(
+        CurrentPasswordRequest((b) => b..currentPassword = currentPassword),
       ),
     );
     await _tokenStore.clear();

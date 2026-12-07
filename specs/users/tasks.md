@@ -32,3 +32,15 @@ el 2026-11-28.
 - [x] Fila "Desactivar cuenta" con subtítulo y hoja "¿Desactivar tu cuenta?" · widget tests
 - [x] `integration_test` con desactivar y volver a entrar; README y guía del frontend en Drive
 - [x] Prueba manual en Chrome (puerto 3000) y en el emulador
+
+## U4 · Eliminar mi cuenta (`feat/users-delete`, RF-26, RN-14, RN-15, D88) y dos ajustes
+
+- [x] Cliente regenerado con `POST /api/v1/auth/account/delete` (`CurrentPasswordRequest`) · `flutter analyze` pasa
+- [x] `AuthRepository.deleteAccount` y `SessionNotifier.deleteAccount` · tests
+- [x] `DeleteAccountViewModel` · tests
+- [x] `CloseAccountSheet` y `CloseAccountViewModel` compartidos; `isDanger` en `PrimaryButton` y en la fila · widget tests de desactivar en verde
+- [x] Fila "Eliminar cuenta" y hoja "¿Eliminar tu cuenta?" · widget tests
+- [x] Enlace "¿No te llegó el correo de verificación?" y texto de "Revisa tu correo" sin correo · widget tests
+- [x] Política a 720 px en PC · widget test
+- [x] `integration_test` con eliminar y cancelar; README y guía del frontend en Drive
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador

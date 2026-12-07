@@ -91,7 +91,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     );
   }
 
-  /// Correo o usuario, contraseña y "¿Olvidaste tu contraseña?".
+  /// Correo o usuario, contraseña y los dos enlaces de ayuda.
   List<Widget> _fields(LoginState state) => [
     AppTextField(
       label: 'Correo o nombre de usuario',
@@ -112,14 +112,24 @@ class _LoginViewState extends ConsumerState<LoginView> {
       errorText: state.errors[LoginField.password],
       enabled: !state.isSending,
     ),
-    Align(
-      alignment: Alignment.centerRight,
-      child: TextButton(
-        onPressed: state.isSending
-            ? null
-            : () => context.go(AppRoutes.forgotPassword),
-        child: const Text('¿Olvidaste tu contraseña?'),
-      ),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        TextButton(
+          onPressed: state.isSending
+              ? null
+              : () => context.go(AppRoutes.forgotPassword),
+          child: const Text('¿Olvidaste tu contraseña?'),
+        ),
+        // Sin correo verificado, entrar con la contraseña equivocada da el
+        // error general; desde aquí se pide otro enlace sin ella (HU-05).
+        TextButton(
+          onPressed: state.isSending
+              ? null
+              : () => context.go(AppRoutes.checkEmail),
+          child: const Text('¿No te llegó el correo de verificación?'),
+        ),
+      ],
     ),
   ];
 

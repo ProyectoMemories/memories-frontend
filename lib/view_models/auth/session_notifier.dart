@@ -57,6 +57,13 @@ class SessionNotifier extends Notifier<SessionStatus> {
     _set(SessionStatus.signedOut);
   }
 
+  /// Pide eliminar la cuenta (HU-04 de users, RN-14): igual que desactivar,
+  /// la app queda sin sesión.
+  Future<void> deleteAccount(String currentPassword) async {
+    await _repository.deleteAccount(currentPassword);
+    _set(SessionStatus.signedOut);
+  }
+
   /// La renovación falló porque la sesión ya no vale (la llama el
   /// interceptor). Los tokens ya están borrados.
   void sessionExpired() => _set(SessionStatus.signedOut);

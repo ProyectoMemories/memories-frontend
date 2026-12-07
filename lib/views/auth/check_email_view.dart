@@ -13,8 +13,9 @@ import '../widgets/form_error_text.dart';
 
 /// Revisa tu correo (HU-03): pantalla "Verifica tu correo" del mockup.
 ///
-/// Si no se sabe el correo (se entró con nombre de usuario o se recargó la
-/// página), lo pide para poder reenviar el enlace.
+/// Si no se sabe el correo (se entró con nombre de usuario, se recargó la
+/// página o se llegó desde el enlace del login), lo pide para poder reenviar
+/// el enlace.
 class CheckEmailView extends ConsumerStatefulWidget {
   const CheckEmailView({super.key, this.email});
 
@@ -50,9 +51,10 @@ class _CheckEmailViewState extends ConsumerState<CheckEmailView> {
       icon: Icons.mail_outline,
       title: 'Revisa tu correo',
       body: email == null
+          // Sin correo: ver el comentario de la clase.
           ? const Text(
-              'Te enviamos un enlace a tu correo. Ábrelo para activar tu '
-              'cuenta. El enlace vence en 24 horas.',
+              'Si el enlace de verificación venció o no te llegó, escribe tu '
+              'correo y te enviamos otro. Vence en 24 horas.',
             )
           : Text.rich(
               TextSpan(

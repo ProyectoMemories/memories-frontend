@@ -1,33 +1,33 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'deactivate_account_request.dart';
+part of 'current_password_request.dart';
 
 // **************************************************************************
 // BuiltValueGenerator
 // **************************************************************************
 
-class _$DeactivateAccountRequest extends DeactivateAccountRequest {
+class _$CurrentPasswordRequest extends CurrentPasswordRequest {
   @override
   final String currentPassword;
 
-  factory _$DeactivateAccountRequest(
-          [void Function(DeactivateAccountRequestBuilder)? updates]) =>
-      (DeactivateAccountRequestBuilder()..update(updates))._build();
+  factory _$CurrentPasswordRequest(
+          [void Function(CurrentPasswordRequestBuilder)? updates]) =>
+      (CurrentPasswordRequestBuilder()..update(updates))._build();
 
-  _$DeactivateAccountRequest._({required this.currentPassword}) : super._();
+  _$CurrentPasswordRequest._({required this.currentPassword}) : super._();
   @override
-  DeactivateAccountRequest rebuild(
-          void Function(DeactivateAccountRequestBuilder) updates) =>
+  CurrentPasswordRequest rebuild(
+          void Function(CurrentPasswordRequestBuilder) updates) =>
       (toBuilder()..update(updates)).build();
 
   @override
-  DeactivateAccountRequestBuilder toBuilder() =>
-      DeactivateAccountRequestBuilder()..replace(this);
+  CurrentPasswordRequestBuilder toBuilder() =>
+      CurrentPasswordRequestBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is DeactivateAccountRequest &&
+    return other is CurrentPasswordRequest &&
         currentPassword == other.currentPassword;
   }
 
@@ -41,27 +41,26 @@ class _$DeactivateAccountRequest extends DeactivateAccountRequest {
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'DeactivateAccountRequest')
+    return (newBuiltValueToStringHelper(r'CurrentPasswordRequest')
           ..add('currentPassword', currentPassword))
         .toString();
   }
 }
 
-class DeactivateAccountRequestBuilder
-    implements
-        Builder<DeactivateAccountRequest, DeactivateAccountRequestBuilder> {
-  _$DeactivateAccountRequest? _$v;
+class CurrentPasswordRequestBuilder
+    implements Builder<CurrentPasswordRequest, CurrentPasswordRequestBuilder> {
+  _$CurrentPasswordRequest? _$v;
 
   String? _currentPassword;
   String? get currentPassword => _$this._currentPassword;
   set currentPassword(String? currentPassword) =>
       _$this._currentPassword = currentPassword;
 
-  DeactivateAccountRequestBuilder() {
-    DeactivateAccountRequest._defaults(this);
+  CurrentPasswordRequestBuilder() {
+    CurrentPasswordRequest._defaults(this);
   }
 
-  DeactivateAccountRequestBuilder get _$this {
+  CurrentPasswordRequestBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _currentPassword = $v.currentPassword;
@@ -71,23 +70,23 @@ class DeactivateAccountRequestBuilder
   }
 
   @override
-  void replace(DeactivateAccountRequest other) {
-    _$v = other as _$DeactivateAccountRequest;
+  void replace(CurrentPasswordRequest other) {
+    _$v = other as _$CurrentPasswordRequest;
   }
 
   @override
-  void update(void Function(DeactivateAccountRequestBuilder)? updates) {
+  void update(void Function(CurrentPasswordRequestBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
   @override
-  DeactivateAccountRequest build() => _build();
+  CurrentPasswordRequest build() => _build();
 
-  _$DeactivateAccountRequest _build() {
+  _$CurrentPasswordRequest _build() {
     final _$result = _$v ??
-        _$DeactivateAccountRequest._(
+        _$CurrentPasswordRequest._(
           currentPassword: BuiltValueNullFieldError.checkNotNull(
-              currentPassword, r'DeactivateAccountRequest', 'currentPassword'),
+              currentPassword, r'CurrentPasswordRequest', 'currentPassword'),
         );
     replace(_$result);
     return _$result;

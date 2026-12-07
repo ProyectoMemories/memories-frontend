@@ -1,6 +1,6 @@
 # Users en la app — requisitos
 
-Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29) y entregada (PR #17). U3 **aprobada** con el backend (2026-12-07).
+Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29) y entregada (PR #17). U3 **aprobada** con el backend (2026-12-07) y entregada (PR #23). U4 **aprobada** con el backend (2026-12-07).
 
 - Fuente: Lista de requisitos (RF-04, RNF-02), 01-decisiones (D50, D57, D78,
   D79; por registrar: D81 "users es dueño del perfil" y D82 "el nombre va
@@ -14,8 +14,11 @@ Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026
   RN-07, RN-09, RN-10, RN-71.
 - Backend de U3: `memories-backend/specs/users` U3 (PR #32):
   `POST /api/v1/auth/account/deactivate` (RF-25, RN-68, D87).
+- Backend de U4: `memories-backend/specs/users` U4 (PR #35):
+  `POST /api/v1/auth/account/delete` y la purga automática (RF-26, RN-14,
+  RN-15, D88, D89).
 - Entregas: U1 mostrar quién inició sesión (hecha); U2 editar el perfil
-  (hecha); U3 desactivar la cuenta. Eliminar la cuenta (U4) llega después.
+  (hecha); U3 desactivar la cuenta (hecha); U4 eliminar la cuenta.
 
 ## HU-01 · Saber con qué cuenta entré (RF-04)
 
@@ -99,7 +102,56 @@ sin perderla.
 - **Dado** mi cuenta desactivada, **cuando** inicio sesión, **entonces** entro
   como siempre (la API la reactiva, RN-68).
 
+## HU-04 · Eliminar mi cuenta (RF-26, RN-14, RN-15, D88, U4)
+
+Como persona con sesión iniciada, quiero eliminar mi cuenta y todo lo mío,
+con tiempo para arrepentirme.
+
+- **Dado** Perfil, **cuando** lo abro, **entonces** bajo "Desactivar cuenta"
+  está "Eliminar cuenta" en rojo (ícono de tacho, debajo "Tienes 30 días para
+  arrepentirte"), como en el mockup.
+- **Dado** que toco "Eliminar cuenta", **cuando** se abre la hoja, **entonces**
+  veo "¿Eliminar tu cuenta?", lo que pasa (30 días para arrepentirme iniciando
+  sesión; después se borran mi cuenta y mis álbumes con todo su contenido; lo
+  que creé en álbumes de otros se queda como "usuario eliminado"), el campo
+  "Contraseña actual" (D88) y los botones "Eliminar cuenta" (en rojo) y
+  "Cancelar".
+- **Dado** mi contraseña correcta, **cuando** toco "Eliminar cuenta",
+  **entonces** la app queda sin sesión y voy a Iniciar sesión con el aviso
+  "Tu cuenta se eliminará en 30 días. Para cancelarlo, inicia sesión antes.".
+- **Dado** la contraseña vacía o incorrecta, demasiados intentos o sin
+  conexión, **cuando** pasa, **entonces** los mismos mensajes que al
+  desactivar.
+- **Dado** que mientras se elimina toco atrás, "Cancelar" o fuera de la hoja,
+  **cuando** pasa, **entonces** no hace nada hasta que responda.
+- **Dado** que inicio sesión antes de 30 días, **cuando** entro, **entonces**
+  la eliminación se cancela (lo hace la API, RN-14).
+
+## HU-05 · Pedir otro enlace de verificación sin la contraseña (RF-23)
+
+Pedido por Victor el 2026-12-07: si el enlace venció o no llegó, la persona
+debe poder pedir otro sin acordarse de la contraseña.
+
+- **Dado** Iniciar sesión, **cuando** lo abro, **entonces** veo el enlace
+  "¿No te llegó el correo de verificación?".
+- **Dado** que lo toco, **cuando** se abre "Revisa tu correo", **entonces**
+  dice que si el enlace venció o no llegó escriba su correo y pida otro, y
+  tiene el campo "Correo" y "Reenviar correo" (ya existe).
+- **Dado** el login con una cuenta sin verificar y la contraseña correcta,
+  **cuando** entro, **entonces** sigo yendo a "Revisa tu correo" (ya existe).
+  Con la contraseña incorrecta sigue el mensaje general: así nadie averigua
+  qué cuentas existen.
+
+## HU-06 · La política se lee cómoda en PC
+
+Pedido por Victor el 2026-12-07.
+
+- **Dado** la política de privacidad en una pantalla ancha, **cuando** la
+  abro, **entonces** el texto ocupa hasta 720 px de ancho (como Inicio y
+  Perfil) y no la columna de 420 px de auth. En el teléfono se ve igual que
+  antes.
+
 ## Fuera de esta entrega
 
-Cambiar el correo (D83), eliminar la cuenta (U4), "Administración"
+Cambiar el correo (D83), "Administración"
 del superusuario y la foto de perfil (el mockup solo muestra iniciales).

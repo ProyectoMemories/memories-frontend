@@ -11,6 +11,7 @@ class PrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.isLoading = false,
     this.icon,
+    this.isDanger = false,
   });
 
   final String label;
@@ -20,19 +21,26 @@ class PrimaryButton extends StatelessWidget {
   /// Ícono antes del texto, como en el mockup ("Desactivar cuenta").
   final IconData? icon;
 
+  /// Fondo rojo para lo que no tiene vuelta atrás ("Eliminar cuenta"), como
+  /// el `.danger` del mockup.
+  final bool isDanger;
+
   @override
   Widget build(BuildContext context) {
+    final background = isDanger ? AppColors.danger : AppColors.primary;
     return Semantics(
       label: isLoading ? '$label, cargando' : null,
       excludeSemantics: isLoading,
       button: true,
       child: FilledButton(
         onPressed: isLoading ? null : onPressed,
-        // Sin esto, el botón deshabilitado se vería gris mientras carga.
-        style: isLoading
+        // Lo demás (alto, forma, color al presionar) viene del tema. Mientras
+        // carga se deshabilita, pero no debe verse gris.
+        style: isLoading || isDanger
             ? FilledButton.styleFrom(
-                disabledBackgroundColor: AppColors.primary,
-                disabledForegroundColor: AppColors.onPrimary,
+                backgroundColor: isDanger ? AppColors.danger : null,
+                disabledBackgroundColor: isLoading ? background : null,
+                disabledForegroundColor: isLoading ? AppColors.onPrimary : null,
               )
             : null,
         child: isLoading
