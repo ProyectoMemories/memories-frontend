@@ -1,6 +1,6 @@
 # Users en la app — requisitos
 
-Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29).
+Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29) y entregada (PR #17). U3 **aprobada** con el backend (2026-12-07).
 
 - Fuente: Lista de requisitos (RF-04, RNF-02), 01-decisiones (D50, D57, D78,
   D79; por registrar: D81 "users es dueño del perfil" y D82 "el nombre va
@@ -12,8 +12,10 @@ Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026
 - Backend de U2: `memories-backend/specs/users` U2 (PR #28):
   `PATCH /api/v1/users/me` y `PATCH /api/v1/auth/username` (D83). Reglas:
   RN-07, RN-09, RN-10, RN-71.
-- Entregas: U1 mostrar quién inició sesión (hecha); U2 editar el perfil.
-  Desactivar y eliminar la cuenta llegan después, en esta misma spec.
+- Backend de U3: `memories-backend/specs/users` U3 (PR #32):
+  `POST /api/v1/auth/account/deactivate` (RF-25, RN-68, D87).
+- Entregas: U1 mostrar quién inició sesión (hecha); U2 editar el perfil
+  (hecha); U3 desactivar la cuenta. Eliminar la cuenta (U4) llega después.
 
 ## HU-01 · Saber con qué cuenta entré (RF-04)
 
@@ -70,7 +72,34 @@ mi nombre de usuario.
 - **Dado** que cambio de cuenta, **cuando** abro "Editar perfil", **entonces**
   veo los datos de la cuenta nueva (RNF-02).
 
+## HU-03 · Desactivar mi cuenta (RF-25, RN-68, D87, U3)
+
+Como persona con sesión iniciada, quiero desactivar mi cuenta por un tiempo,
+sin perderla.
+
+- **Dado** Perfil, **cuando** lo abro, **entonces** la segunda tarjeta tiene
+  "Cerrar sesión" y "Desactivar cuenta" (ícono de luna, debajo "Vuelve cuando
+  quieras"), como en el mockup.
+- **Dado** que toco "Desactivar cuenta", **cuando** se abre la hoja,
+  **entonces** veo "¿Desactivar tu cuenta?", lo que pasa (no podré usar la app
+  hasta volver a iniciar sesión; mis fotos, textos y recuerdos **siguen
+  visibles** para los miembros de mis álbumes; para reactivarla solo inicio
+  sesión), el campo "Contraseña actual" (D87) y los botones "Desactivar
+  cuenta" y "Cancelar".
+- **Dado** mi contraseña correcta, **cuando** toco "Desactivar cuenta",
+  **entonces** la app queda sin sesión y voy a Iniciar sesión con el aviso
+  "Tu cuenta está desactivada. Para volver, inicia sesión.".
+- **Dado** la contraseña vacía o incorrecta, **cuando** toco "Desactivar
+  cuenta", **entonces** el campo dice "Escribe tu contraseña actual." o "La
+  contraseña actual no es correcta." y sigo en la hoja.
+- **Dado** demasiados intentos o sin conexión, **cuando** pasa, **entonces**
+  veo el mismo mensaje general que en el resto de la app.
+- **Dado** que mientras se desactiva toco atrás, "Cancelar" o fuera de la
+  hoja, **cuando** pasa, **entonces** no hace nada hasta que responda.
+- **Dado** mi cuenta desactivada, **cuando** inicio sesión, **entonces** entro
+  como siempre (la API la reactiva, RN-68).
+
 ## Fuera de esta entrega
 
-Cambiar el correo (D83), desactivar y eliminar la cuenta, "Administración"
+Cambiar el correo (D83), eliminar la cuenta (U4), "Administración"
 del superusuario y la foto de perfil (el mockup solo muestra iniciales).
