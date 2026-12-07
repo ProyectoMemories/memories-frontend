@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
+
 /// Campo del mockup: etiqueta en mayúsculas arriba y ayuda o error abajo.
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -14,6 +16,7 @@ class AppTextField extends StatelessWidget {
     this.autofillHints,
     this.onSubmitted,
     this.enabled = true,
+    this.readOnly = false,
     this.obscureText = false,
     this.suffix,
   });
@@ -29,6 +32,11 @@ class AppTextField extends StatelessWidget {
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
   final bool enabled;
+
+  /// Se ve pero no se cambia nunca (el correo en Editar perfil, D83): fondo
+  /// apagado, texto más suave y un candado, con el mismo borde redondo. No
+  /// es lo mismo que [enabled] en false, que es "espera, se está enviando".
+  final bool readOnly;
   final bool obscureText;
   final Widget? suffix;
 
@@ -49,19 +57,32 @@ class AppTextField extends StatelessWidget {
           child: TextField(
             controller: controller,
             enabled: enabled,
+            readOnly: readOnly,
+            // Solo lectura: no recibe el foco ni abre el teclado.
+            canRequestFocus: !readOnly,
             obscureText: obscureText,
             keyboardType: keyboardType,
             textInputAction: textInputAction,
             autofillHints: autofillHints,
             onSubmitted: onSubmitted,
-            style: textTheme.bodyLarge,
+            style: readOnly
+                ? textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)
+                : textTheme.bodyLarge,
             decoration: InputDecoration(
+              fillColor: readOnly ? AppColors.background : null,
               hintText: hint,
               helperText: helperText,
               errorText: errorText,
               errorMaxLines: 3,
               helperMaxLines: 3,
-              suffixIcon: suffix,
+              suffixIcon: readOnly
+                  ? const Icon(
+                      Icons.lock_outline,
+                      size: 20,
+                      color: AppColors.textSecondary,
+                      semanticLabel: 'No se puede cambiar',
+                    )
+                  : suffix,
             ),
           ),
         ),

@@ -128,7 +128,7 @@ class _EditProfileViewState extends ConsumerState<EditProfileView> {
           label: 'Correo',
           controller: _email,
           helperText: 'El correo no se puede cambiar por ahora.',
-          enabled: false,
+          readOnly: true,
         ),
       ],
     );

@@ -19,6 +19,7 @@ export 'package:memories_api/src/model/account_status.dart';
 export 'package:memories_api/src/model/change_password_request.dart';
 export 'package:memories_api/src/model/change_username_request.dart';
 export 'package:memories_api/src/model/client_platform.dart';
+export 'package:memories_api/src/model/deactivate_account_request.dart';
 export 'package:memories_api/src/model/error_response.dart';
 export 'package:memories_api/src/model/field_error.dart';
 export 'package:memories_api/src/model/forgot_password_request.dart';

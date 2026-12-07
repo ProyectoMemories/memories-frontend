@@ -391,6 +391,35 @@ void main() {
     });
   });
 
+  group('deactivateAccount', () {
+    test('manda la contraseña y borra los tokens locales', () async {
+      store = InMemoryTokenStore(
+        const SessionTokens(accessToken: 'acceso', refreshToken: 'sesion.s'),
+      );
+
+      await buildRepository(ClientPlatform.android)
+          .deactivateAccount('actual-1');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/api/v1/auth/account/deactivate');
+      expect(request.data, {'current_password': 'actual-1'});
+      expect(store.tokens, isNull);
+    });
+
+    test('contraseña incorrecta: conserva la sesión', () async {
+      store = InMemoryTokenStore(const SessionTokens(accessToken: 'acceso'));
+      adapter.handler = (_) async =>
+          apiError(422, 'current_password_incorrect');
+
+      await expectLater(
+        buildRepository(ClientPlatform.web).deactivateAccount('otra'),
+        throwsApiError(ApiErrorCode.currentPasswordIncorrect),
+      );
+      expect(store.tokens?.accessToken, 'acceso');
+    });
+  });
+
   group('logout', () {
     test(
       'en Android revoca con el token guardado y borra los locales',

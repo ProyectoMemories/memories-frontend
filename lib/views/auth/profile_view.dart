@@ -8,6 +8,7 @@ import '../app_router.dart';
 import '../home_view.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_layout.dart';
+import '../users/deactivate_account_sheet.dart';
 import '../users/profile_header.dart';
 import '../widgets/app_bottom_bar.dart';
 import '../widgets/app_toast.dart';
@@ -50,8 +51,8 @@ class ProfileView extends ConsumerWidget {
                 const SizedBox(height: 16),
                 const ProfileHeader(),
                 const SizedBox(height: 14),
-                // En el mockup también lleva "Administración", que llega
-                // después.
+                // En el mockup también lleva "Administración" (U5) y "Eliminar
+                // cuenta" (U4), que llegan después.
                 _Card(
                   child: Column(
                     children: [
@@ -71,12 +72,24 @@ class ProfileView extends ConsumerWidget {
                 ),
                 const SizedBox(height: 14),
                 _Card(
-                  child: _ProfileRow(
-                    icon: Icons.logout,
-                    label: 'Cerrar sesión',
-                    isLoading: state.isLoggingOut,
-                    onTap: () =>
-                        ref.read(profileViewModelProvider.notifier).logOut(),
+                  child: Column(
+                    children: [
+                      _ProfileRow(
+                        icon: Icons.logout,
+                        label: 'Cerrar sesión',
+                        isLoading: state.isLoggingOut,
+                        onTap: () => ref
+                            .read(profileViewModelProvider.notifier)
+                            .logOut(),
+                      ),
+                      const Divider(height: 1, indent: 52),
+                      _ProfileRow(
+                        icon: Icons.dark_mode_outlined,
+                        label: 'Desactivar cuenta',
+                        subtitle: 'Vuelve cuando quieras',
+                        onTap: () => showDeactivateAccountSheet(context),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -108,17 +121,61 @@ class _Card extends StatelessWidget {
   }
 }
 
+/// Título de una fila (15 px, 800, igual en todas) y su subtítulo opcional
+/// (12 px, 700, `textSecondary`), medidos del mockup.
+class _RowText extends StatelessWidget {
+  const _RowText({required this.label, required this.subtitle});
+
+  final String label;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final subtitle = this.subtitle;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 1),
+            Text(
+              subtitle,
+              style: textTheme.labelSmall?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// Fila de las tarjetas de Perfil (58 px de alto en el mockup).
 class _ProfileRow extends StatelessWidget {
   const _ProfileRow({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.subtitle,
     this.isLoading = false,
   });
 
   final IconData icon;
   final String label;
+
+  /// Línea chica bajo el título ("Vuelve cuando quieras"), como en el mockup.
+  final String? subtitle;
   final VoidCallback onTap;
   final bool isLoading;
 
@@ -135,11 +192,7 @@ class _ProfileRow extends StatelessWidget {
               Icon(icon, color: AppColors.textPrimary),
               const SizedBox(width: 14),
               Expanded(
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.bodyLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
+                child: _RowText(label: label, subtitle: subtitle),
               ),
               if (isLoading)
                 const SizedBox.square(

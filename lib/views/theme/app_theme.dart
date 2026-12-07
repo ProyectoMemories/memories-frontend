@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_layout.dart';
 
 /// Tema de la app con los tokens y medidas del mockup (design.md §3).
 ThemeData buildAppTheme() {
@@ -42,6 +43,9 @@ ThemeData buildAppTheme() {
       focusedBorder: fieldBorder(AppColors.primary, 2),
       errorBorder: fieldBorder(AppColors.danger),
       focusedErrorBorder: fieldBorder(AppColors.danger, 2),
+      // Desactivado mientras se envía: el mismo borde redondo, para que el
+      // campo no cambie de forma (sin esto Flutter pone una línea abajo).
+      disabledBorder: fieldBorder(AppColors.border),
       errorStyle: _textTheme.labelSmall?.copyWith(color: AppColors.danger),
       helperStyle: _textTheme.labelSmall?.copyWith(
         color: AppColors.textSecondary,
@@ -105,6 +109,20 @@ ThemeData buildAppTheme() {
       color: AppColors.divider,
       thickness: 1,
       space: 1,
+    ),
+    // Todas las hojas inferiores iguales, con la medida del mockup
+    // ("Desactivar cuenta"): ver showAppSheet.
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: AppColors.background,
+      modalBackgroundColor: AppColors.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      // La barrita la dibuja showAppSheet: Flutter la esconde en las hojas
+      // que no se arrastran y así las hojas no saldrían iguales.
+      showDragHandle: false,
+      // Un solo diseño: en pantallas anchas, del ancho de la columna.
+      constraints: BoxConstraints(maxWidth: AppLayout.narrowWidth),
     ),
   );
 }
@@ -180,6 +198,13 @@ const _textTheme = TextTheme(
     color: AppColors.label,
   ),
   // Ayudas, errores y la barra inferior.
+  // Línea secundaria de las tarjetas ("@usuario · correo" en Perfil).
+  bodySmall: TextStyle(
+    fontFamily: AppFonts.text,
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textSecondary,
+  ),
   labelSmall: TextStyle(
     fontFamily: AppFonts.text,
     fontSize: 12,

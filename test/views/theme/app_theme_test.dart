@@ -41,6 +41,16 @@ void main() {
     expect(theme.inputDecorationTheme.fillColor, AppColors.surface);
   });
 
+  test('desactivado tiene el mismo borde redondo, no una línea abajo', () {
+    final enabled =
+        theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder;
+    final disabled =
+        theme.inputDecorationTheme.disabledBorder! as OutlineInputBorder;
+
+    expect(disabled.borderRadius, enabled.borderRadius);
+    expect(disabled.borderSide, enabled.borderSide);
+  });
+
   test('botón principal de 54 px de alto y radio 16', () {
     final style = theme.filledButtonTheme.style!;
 
@@ -74,5 +84,19 @@ void main() {
     ]) {
       expect((await rootBundle.load(path)).lengthInBytes, greaterThan(0));
     }
+  });
+
+  test('las hojas inferiores son iguales: fondo y esquinas', () {
+    final sheet = buildAppTheme().bottomSheetTheme;
+
+    expect(sheet.backgroundColor, AppColors.background);
+    // La barrita la dibuja showAppSheet en todas (ver app_sheet_test).
+    expect(sheet.showDragHandle, isFalse);
+    expect(
+      sheet.shape,
+      const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+    );
   });
 }

@@ -74,9 +74,7 @@ class _ProfileData extends StatelessWidget {
                     profile.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleLarge?.copyWith(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
+                    style: textTheme.titleMedium?.copyWith(
                       color: AppColors.textPrimary,
                     ),
                   ),
@@ -85,11 +83,7 @@ class _ProfileData extends StatelessWidget {
                     '@${profile.username} · ${profile.email}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
-                    ),
+                    style: textTheme.bodySmall,
                   ),
                 ],
               ),

@@ -21,5 +21,14 @@ el 2026-11-28.
 - [x] Pantalla "Editar perfil" y ruta `/profile/edit` · widget tests (incluye cambio de cuenta y atrás bloqueado mientras guarda)
 - [x] Fila "Editar perfil" en Perfil y aviso "Perfil actualizado" · widget tests
 - [x] `integration_test`: editar perfil en el recorrido; README y guía del frontend en Drive
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador
 
+## U3 · Desactivar mi cuenta (`feat/users-deactivate`, RF-25, RN-68, D87)
+
+- [x] Cliente regenerado con `POST /api/v1/auth/account/deactivate` (backend PR #32 en `main`) · `flutter analyze` pasa
+- [x] `AuthRepository.deactivateAccount` y `SessionNotifier.deactivateAccount` · tests con un dio falso y del notifier
+- [x] `DeactivateAccountViewModel` · tests del ViewModel
+- [x] `showAppSheet` (hoja única) y `icon` en los botones; la hoja de la fecha la usa · widget tests existentes en verde
+- [x] Fila "Desactivar cuenta" con subtítulo y hoja "¿Desactivar tu cuenta?" · widget tests
+- [x] `integration_test` con desactivar y volver a entrar; README y guía del frontend en Drive
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador

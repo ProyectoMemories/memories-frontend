@@ -27,6 +27,15 @@ class FakeAuthRepository implements AuthRepository {
     _,
   ) async {};
   Future<void> Function(String) onChangeUsername = (_) async {};
+  Future<void> Function(String) onDeactivateAccount = (_) async {};
+  final List<String> deactivations = [];
+
+  @override
+  Future<void> deactivateAccount(String currentPassword) {
+    deactivations.add(currentPassword);
+    return onDeactivateAccount(currentPassword);
+  }
+
   final List<String> usernameChanges = [];
   int refreshCalls = 0;
 
@@ -222,6 +231,33 @@ void main() {
       container
           .read(sessionProvider.notifier)
           .changePassword(currentPassword: 'otra', newPassword: 'nueva-1234'),
+      throwsA(isA<ApiError>()),
+    );
+    expect(container.read(sessionProvider), SessionStatus.signedIn);
+  });
+
+  test('deactivateAccount correcto deja sin sesión (RN-68)', () async {
+    store.tokens = const SessionTokens(accessToken: 'acceso');
+    final container = buildContainer();
+    await restoredStatus(container);
+
+    await container
+        .read(sessionProvider.notifier)
+        .deactivateAccount('actual-1');
+
+    expect(repository.deactivations, ['actual-1']);
+    expect(container.read(sessionProvider), SessionStatus.signedOut);
+  });
+
+  test('deactivateAccount con error sigue con sesión', () async {
+    store.tokens = const SessionTokens(accessToken: 'acceso');
+    repository.onDeactivateAccount = (_) async =>
+        throw const ApiError(ApiErrorCode.currentPasswordIncorrect);
+    final container = buildContainer();
+    await restoredStatus(container);
+
+    await expectLater(
+      container.read(sessionProvider.notifier).deactivateAccount('otra'),
       throwsA(isA<ApiError>()),
     );
     expect(container.read(sessionProvider), SessionStatus.signedIn);

@@ -10,11 +10,15 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.isLoading = false,
+    this.icon,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
+
+  /// Ícono antes del texto, como en el mockup ("Desactivar cuenta").
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +43,7 @@ class PrimaryButton extends StatelessWidget {
                   color: AppColors.onPrimary,
                 ),
               )
-            : Text(label),
+            : _ButtonLabel(label: label, icon: icon),
       ),
     );
   }
@@ -51,13 +55,43 @@ class SecondaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.icon,
   });
 
   final String label;
   final VoidCallback? onPressed;
 
+  /// Ícono antes del texto, igual que en [PrimaryButton].
+  final IconData? icon;
+
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(onPressed: onPressed, child: Text(label));
+    return OutlinedButton(
+      onPressed: onPressed,
+      child: _ButtonLabel(label: label, icon: icon),
+    );
+  }
+}
+
+/// Texto del botón con su ícono opcional: los dos botones lo arman igual
+/// (ícono de 18 px, 8 px antes del texto, mockup).
+class _ButtonLabel extends StatelessWidget {
+  const _ButtonLabel({required this.label, required this.icon});
+
+  final String label;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = this.icon;
+    if (icon == null) return Text(label);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18),
+        const SizedBox(width: 8),
+        Flexible(child: Text(label)),
+      ],
+    );
   }
 }

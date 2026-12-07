@@ -78,7 +78,11 @@ void main() {
     expect(field('Nombre de usuario').controller!.text, 'ana.paz');
     expect(find.text('Puedes cambiarlo; debe ser único.'), findsOneWidget);
     expect(field('Correo').controller!.text, 'ana@ejemplo.pe');
-    expect(field('Correo').enabled, isFalse);
+    // Solo lectura: se ve con el mismo borde que los demás, con un candado,
+    // y no recibe el foco.
+    expect(field('Correo').readOnly, isTrue);
+    expect(field('Correo').canRequestFocus, isFalse);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     expect(
       find.text('El correo no se puede cambiar por ahora.'),
       findsOneWidget,

@@ -168,3 +168,55 @@ sesión" va la tarjeta nueva `ProfileHeader`
 - Manual en Chrome y en el emulador. El recorrido de `integration_test` suma
   "editar perfil" después del login.
 
+## 9. U3 · Desactivar mi cuenta (RF-25, RN-68, D87)
+
+Medido del mockup ("Perfil" y "Desactivar cuenta", Recuerdos 4.0 Movil) el 2026-12-07, para no volver a abrirlo.
+
+**Datos.**
+
+- Cliente regenerado con `POST /api/v1/auth/account/deactivate` (backend PR #32).
+- `AuthRepository.deactivateAccount(currentPassword)`: llama al endpoint y borra los tokens locales, como el logout (en web la API borra la cookie).
+- `SessionNotifier.deactivateAccount(currentPassword)`: llama al repositorio y pasa a "sin sesión"; el router lleva a Iniciar sesión.
+
+**ViewModel** `lib/view_models/users/deactivate_account_view_model.dart` (`autoDispose`, `FormStatus<DeactivateAccountField>`, `callApi`, `SetIfMounted`):
+
+- Vacía → "Escribe tu contraseña actual." en el campo, sin llamar a la API.
+- `current_password_incorrect` → "La contraseña actual no es correcta." en el campo.
+- 429 y sin conexión → mensaje general (`AuthMessages.general`).
+- Bien → deja en `loginNotice` "Tu cuenta está desactivada. Para volver, inicia sesión." y la sesión se cierra.
+
+**Perfil:**
+
+- La cabecera usa estilos del tema: el nombre con `titleMedium` (19 px, 700) y "@usuario · correo" con `bodySmall` (13 px, 700, `textSecondary`), un estilo nuevo para la línea secundaria de las tarjetas. Antes tenían los tamaños escritos a mano.
+- La segunda tarjeta queda como en el mockup: "Cerrar sesión" y "Desactivar cuenta" (ícono de luna, subtítulo "Vuelve cuando quieras"). "Eliminar cuenta" llega con U4.
+- `_ProfileRow` suma un `subtitle` opcional: 12 px, peso 700, color `textSecondary`. El título de todas las filas sigue igual (15 px, 800).
+
+**Hoja "¿Desactivar tu cuenta?"** `lib/views/users/deactivate_account_sheet.dart`:
+
+- Título en Fraunces con `titleLarge`, el mismo de la hoja de la fecha ("¿Cuándo naciste?"): las dos hojas iguales.
+- Tres puntos con `bodyMedium` (15 px, interlineado 1.45, separados 6 px):
+  - "No podrás usar la app hasta que vuelvas a iniciar sesión.";
+  - "Tus fotos, textos y recuerdos **siguen visibles** para los miembros de tus álbumes.";
+  - "Para reactivarla, solo inicia sesión.".
+- Campo "Contraseña actual" (`AppPasswordField`). Este campo no está en el mockup: lo agrega D87.
+- Botón principal "Desactivar cuenta" con el ícono de luna y botón con borde "Cancelar". Los dos con la misma letra, el mismo alto y en minúsculas como el resto de la app.
+- Mientras desactiva: el campo, "Cancelar", atrás y tocar fuera no hacen nada (ver Coherencia).
+
+**Coherencia (pedido de Victor, 2026-12-07):**
+
+- **Hojas inferiores:** una sola forma, `showAppSheet` en `widgets/app_sheet.dart`, con la medida del mockup: fondo `background` (#F4ECDF) y esquinas de 26 px en el tema; la barrita de 42 × 5 px en `#CBBBA4` (`AppColors.sheetHandle`) la dibuja `showAppSheet` (`SheetHandle`), con relleno 12/20/26 y 14 px hasta el contenido. La dibuja la app y no Flutter porque Flutter la esconde en las hojas que no se arrastran, y así las hojas no saldrían iguales. La hoja de la fecha de nacimiento pasa a usarla: antes tenía fondo `surface` y esquinas de 28 px, distinta del mockup.
+- La hoja de desactivar no se cierra arrastrándola nunca (`canDragToClose: false`); mientras desactiva, `PopScope` bloquea atrás y tocar fuera, y "Cancelar" queda desactivado.
+- **Campos que no se editan:** el correo de Editar perfil usaba el campo desactivado de Flutter, con borde cuadrado y una línea abajo, distinto de los demás. Ahora `AppTextField(readOnly: true)` tiene el mismo borde redondo, fondo `background`, texto `textSecondary` y un candado, y no recibe el foco. El tema define `disabledBorder` igual al normal, para que un campo desactivado mientras se envía no cambie de forma (pedido de Victor, 2026-12-07).
+- **Botones con ícono:** `PrimaryButton` y `SecondaryButton` suman un `icon` opcional (18 px, separado 8 px del texto), así no se arma un botón a mano.
+
+**Pruebas:**
+
+- Repositorio: llama al endpoint y borra los tokens; con contraseña incorrecta no los borra.
+- ViewModel: vacía, incorrecta, 429, sin conexión, bien (aviso y sin sesión) y doble toque.
+- Widget tests:
+  - la fila con su subtítulo;
+  - la hoja con sus textos y botones;
+  - el error en el campo;
+  - al desactivar, ir a Iniciar sesión con el aviso;
+  - mientras desactiva, "Cancelar" y atrás quietos.
+- `integration_test`: desactivar, ver el aviso y volver a entrar con la misma cuenta, en Chrome y en el emulador.
