@@ -66,6 +66,7 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*AuthApi*](doc/AuthApi.md) | [**changePasswordApiV1AuthPasswordChangePost**](doc/AuthApi.md#changepasswordapiv1authpasswordchangepost) | **POST** /api/v1/auth/password/change | Change Password
 [*AuthApi*](doc/AuthApi.md) | [**changeUsernameApiV1AuthUsernamePatch**](doc/AuthApi.md#changeusernameapiv1authusernamepatch) | **PATCH** /api/v1/auth/username | Change Username
+[*AuthApi*](doc/AuthApi.md) | [**deactivateAccountApiV1AuthAccountDeactivatePost**](doc/AuthApi.md#deactivateaccountapiv1authaccountdeactivatepost) | **POST** /api/v1/auth/account/deactivate | Deactivate Account
 [*AuthApi*](doc/AuthApi.md) | [**forgotPasswordApiV1AuthPasswordForgotPost**](doc/AuthApi.md#forgotpasswordapiv1authpasswordforgotpost) | **POST** /api/v1/auth/password/forgot | Forgot Password
 [*AuthApi*](doc/AuthApi.md) | [**loginApiV1AuthLoginPost**](doc/AuthApi.md#loginapiv1authloginpost) | **POST** /api/v1/auth/login | Login
 [*AuthApi*](doc/AuthApi.md) | [**logoutApiV1AuthLogoutPost**](doc/AuthApi.md#logoutapiv1authlogoutpost) | **POST** /api/v1/auth/logout | Logout
@@ -86,6 +87,7 @@ Class | Method | HTTP request | Description
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ChangeUsernameRequest](doc/ChangeUsernameRequest.md)
  - [ClientPlatform](doc/ClientPlatform.md)
+ - [DeactivateAccountRequest](doc/DeactivateAccountRequest.md)
  - [ErrorResponse](doc/ErrorResponse.md)
  - [FieldError](doc/FieldError.md)
  - [ForgotPasswordRequest](doc/ForgotPasswordRequest.md)

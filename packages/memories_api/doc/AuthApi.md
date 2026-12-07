@@ -11,6 +11,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**changePasswordApiV1AuthPasswordChangePost**](AuthApi.md#changepasswordapiv1authpasswordchangepost) | **POST** /api/v1/auth/password/change | Change Password
 [**changeUsernameApiV1AuthUsernamePatch**](AuthApi.md#changeusernameapiv1authusernamepatch) | **PATCH** /api/v1/auth/username | Change Username
+[**deactivateAccountApiV1AuthAccountDeactivatePost**](AuthApi.md#deactivateaccountapiv1authaccountdeactivatepost) | **POST** /api/v1/auth/account/deactivate | Deactivate Account
 [**forgotPasswordApiV1AuthPasswordForgotPost**](AuthApi.md#forgotpasswordapiv1authpasswordforgotpost) | **POST** /api/v1/auth/password/forgot | Forgot Password
 [**loginApiV1AuthLoginPost**](AuthApi.md#loginapiv1authloginpost) | **POST** /api/v1/auth/login | Login
 [**logoutApiV1AuthLogoutPost**](AuthApi.md#logoutapiv1authlogoutpost) | **POST** /api/v1/auth/logout | Logout
@@ -89,6 +90,48 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **changeUsernameRequest** | [**ChangeUsernameRequest**](ChangeUsernameRequest.md)|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deactivateAccountApiV1AuthAccountDeactivatePost**
+> deactivateAccountApiV1AuthAccountDeactivatePost(deactivateAccountRequest)
+
+Deactivate Account
+
+Desactiva la cuenta y cierra todas las sesiones, también esta (RN-68).  Iniciar sesión la reactiva. En web borra la cookie de renovación.
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAuthApi();
+final DeactivateAccountRequest deactivateAccountRequest = ; // DeactivateAccountRequest | 
+
+try {
+    api.deactivateAccountApiV1AuthAccountDeactivatePost(deactivateAccountRequest);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->deactivateAccountApiV1AuthAccountDeactivatePost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **deactivateAccountRequest** | [**DeactivateAccountRequest**](DeactivateAccountRequest.md)|  | 
 
 ### Return type
 
