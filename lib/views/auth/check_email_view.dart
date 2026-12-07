@@ -50,9 +50,10 @@ class _CheckEmailViewState extends ConsumerState<CheckEmailView> {
       icon: Icons.mail_outline,
       title: 'Revisa tu correo',
       body: email == null
+          // Sin correo: llegó desde el login o recargó la página.
           ? const Text(
-              'Te enviamos un enlace a tu correo. Ábrelo para activar tu '
-              'cuenta. El enlace vence en 24 horas.',
+              'Si el enlace de verificación venció o no te llegó, escribe tu '
+              'correo y te enviamos otro. Vence en 24 horas.',
             )
           : Text.rich(
               TextSpan(

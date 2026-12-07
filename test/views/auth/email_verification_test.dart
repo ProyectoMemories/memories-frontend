@@ -53,6 +53,18 @@ void main() {
       expect(resent, ['ana@ejemplo.pe']);
     });
 
+    testWidgets('desde el login, "¿No te llegó el correo de verificación?" '
+        'lleva aquí y pide el correo (HU-05)', (tester) async {
+      final app = await SignedOutApp.pump(tester);
+
+      await tester.tap(find.text('¿No te llegó el correo de verificación?'));
+      await tester.pumpAndSettle();
+
+      expect(app.location, AppRoutes.checkEmail);
+      expect(find.textContaining('venció o no te llegó'), findsOneWidget);
+      expect(textFieldLabeled('Correo'), findsOneWidget);
+    });
+
     testWidgets('el botón atrás de Android lleva al login', (tester) async {
       final app = await SignedOutApp.pump(tester);
       app.router.go(AppRoutes.checkEmail);
