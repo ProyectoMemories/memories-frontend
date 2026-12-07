@@ -228,9 +228,9 @@ Medido del mockup ("Perfil" y "Desactivar cuenta", Recuerdos 4.0 Movil) el 2026-
 - Cliente regenerado con `POST /api/v1/auth/account/delete` (backend PR #35). El cuerpo de desactivar y eliminar ahora se llama `CurrentPasswordRequest` (antes `DeactivateAccountRequest`).
 - `AuthRepository.deleteAccount(currentPassword)` y `SessionNotifier.deleteAccount`, iguales a los de desactivar.
 
-**ViewModel** `delete_account_view_model.dart`: igual que el de desactivar, con su propio aviso. Comparten los mensajes de la contraseña actual (`AuthMessages`).
+**ViewModel** `delete_account_view_model.dart`. Desactivar y eliminar comparten la lógica en `CloseAccountViewModel` (`close_account_view_model.dart`). Cada uno solo dice su aviso y a qué llamada de la sesión va.
 
-**Hoja compartida:** desactivar y eliminar tienen la misma forma (título, puntos, "Contraseña actual", botón principal y "Cancelar"). Esa forma vive en un solo widget, `AccountClosureSheet` (`views/users/account_closure_sheet.dart`). Cada hoja le pasa sus textos, su ícono y si el botón es de peligro.
+**Hoja compartida:** desactivar y eliminar tienen la misma forma (título, puntos, "Contraseña actual", botón principal y "Cancelar"). Esa forma vive en un solo widget, `CloseAccountSheet` (`views/users/close_account_sheet.dart`). Cada hoja le pasa sus textos, su ícono y si el botón es de peligro.
 
 **Perfil:** la fila "Eliminar cuenta" va en rojo (`AppColors.danger`), con el ícono de tacho y el subtítulo "Tienes 30 días para arrepentirte", que sigue en `textSecondary`, como en el mockup. `_ProfileRow` suma `isDanger`.
 

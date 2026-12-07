@@ -52,7 +52,8 @@ flutter test                          # pruebas
 
 **Recorrido completo** (registro leyendo la política → verificación → login
 → editar perfil → cambiar contraseña → salir → recuperar la contraseña con el
-enlace del correo → reusar el enlace → desactivar y volver a entrar)
+enlace del correo → reusar el enlace → desactivar y volver a entrar →
+eliminar y cancelar entrando)
 contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
 `it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. No toca
 la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
@@ -187,6 +188,18 @@ Mailpit, http://localhost:8025):
 | Tu contraseña y "Desactivar cuenta" | Vuelves a Iniciar sesión con "Tu cuenta está desactivada. Para volver, inicia sesión."; la otra plataforma también pierde la sesión |
 | Inicias sesión otra vez | Entras como siempre: la cuenta se reactiva |
 | Abres "Fecha de nacimiento" en Crear cuenta | La hoja tiene el mismo fondo, esquinas y barrita que la de desactivar |
+
+**8. Revisa Eliminar cuenta y los dos ajustes, en Chrome y en el emulador:**
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Abres Perfil | Bajo "Desactivar cuenta" está "Eliminar cuenta" en rojo, con el tacho y "Tienes 30 días para arrepentirte" |
+| Tocas "Eliminar cuenta" | Sube "¿Eliminar tu cuenta?" con los 30 días, qué se borra y qué se queda, "Contraseña actual" y el botón rojo "Eliminar cuenta" |
+| Contraseña vacía o incorrecta | El mismo aviso en el campo que al desactivar |
+| Tu contraseña y "Eliminar cuenta" | Vuelves a Iniciar sesión con "Tu cuenta se eliminará en 30 días. Para cancelarlo, inicia sesión antes." |
+| Inicias sesión otra vez | Entras como siempre: la eliminación se cancela |
+| Iniciar sesión → "¿No te llegó el correo de verificación?" | "Revisa tu correo" te pide el correo; "Reenviar correo" manda otro enlace (míralo en Mailpit) |
+| Solo web: abres la política en una ventana ancha | El texto ocupa hasta 720 px, centrado; en el teléfono se ve igual que antes |
 
 ## Cliente de la API
 
