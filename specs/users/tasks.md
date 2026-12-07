@@ -27,7 +27,7 @@ el 2026-11-28.
 
 - [x] Cliente regenerado con `POST /api/v1/auth/account/deactivate` (backend PR #32 en `main`) · `flutter analyze` pasa
 - [x] `AuthRepository.deactivateAccount` y `SessionNotifier.deactivateAccount` · tests con un dio falso y del notifier
-- [ ] `DeactivateAccountViewModel` · tests del ViewModel
+- [x] `DeactivateAccountViewModel` · tests del ViewModel
 - [ ] `showAppSheet` (hoja única) y `icon` en los botones; la hoja de la fecha la usa · widget tests existentes en verde
 - [ ] Fila "Desactivar cuenta" con subtítulo y hoja "¿Desactivar tu cuenta?" · widget tests
 - [ ] `integration_test` con desactivar y volver a entrar; README y guía del frontend en Drive
