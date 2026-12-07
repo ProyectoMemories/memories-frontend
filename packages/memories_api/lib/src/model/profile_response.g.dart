@@ -19,6 +19,8 @@ class _$ProfileResponse extends ProfileResponse {
   final String paternalSurname;
   @override
   final String? maternalSurname;
+  @override
+  final bool isSuperuser;
 
   factory _$ProfileResponse([void Function(ProfileResponseBuilder)? updates]) =>
       (ProfileResponseBuilder()..update(updates))._build();
@@ -29,7 +31,8 @@ class _$ProfileResponse extends ProfileResponse {
       required this.email,
       required this.firstName,
       required this.paternalSurname,
-      this.maternalSurname})
+      this.maternalSurname,
+      required this.isSuperuser})
       : super._();
   @override
   ProfileResponse rebuild(void Function(ProfileResponseBuilder) updates) =>
@@ -47,7 +50,8 @@ class _$ProfileResponse extends ProfileResponse {
         email == other.email &&
         firstName == other.firstName &&
         paternalSurname == other.paternalSurname &&
-        maternalSurname == other.maternalSurname;
+        maternalSurname == other.maternalSurname &&
+        isSuperuser == other.isSuperuser;
   }
 
   @override
@@ -59,6 +63,7 @@ class _$ProfileResponse extends ProfileResponse {
     _$hash = $jc(_$hash, firstName.hashCode);
     _$hash = $jc(_$hash, paternalSurname.hashCode);
     _$hash = $jc(_$hash, maternalSurname.hashCode);
+    _$hash = $jc(_$hash, isSuperuser.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -71,7 +76,8 @@ class _$ProfileResponse extends ProfileResponse {
           ..add('email', email)
           ..add('firstName', firstName)
           ..add('paternalSurname', paternalSurname)
-          ..add('maternalSurname', maternalSurname))
+          ..add('maternalSurname', maternalSurname)
+          ..add('isSuperuser', isSuperuser))
         .toString();
   }
 }
@@ -106,6 +112,10 @@ class ProfileResponseBuilder
   set maternalSurname(String? maternalSurname) =>
       _$this._maternalSurname = maternalSurname;
 
+  bool? _isSuperuser;
+  bool? get isSuperuser => _$this._isSuperuser;
+  set isSuperuser(bool? isSuperuser) => _$this._isSuperuser = isSuperuser;
+
   ProfileResponseBuilder() {
     ProfileResponse._defaults(this);
   }
@@ -119,6 +129,7 @@ class ProfileResponseBuilder
       _firstName = $v.firstName;
       _paternalSurname = $v.paternalSurname;
       _maternalSurname = $v.maternalSurname;
+      _isSuperuser = $v.isSuperuser;
       _$v = null;
     }
     return this;
@@ -151,6 +162,8 @@ class ProfileResponseBuilder
           paternalSurname: BuiltValueNullFieldError.checkNotNull(
               paternalSurname, r'ProfileResponse', 'paternalSurname'),
           maternalSurname: maternalSurname,
+          isSuperuser: BuiltValueNullFieldError.checkNotNull(
+              isSuperuser, r'ProfileResponse', 'isSuperuser'),
         );
     replace(_$result);
     return _$result;
