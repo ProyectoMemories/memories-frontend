@@ -220,3 +220,46 @@ Medido del mockup ("Perfil" y "Desactivar cuenta", Recuerdos 4.0 Movil) el 2026-
   - al desactivar, ir a Iniciar sesión con el aviso;
   - mientras desactiva, "Cancelar" y atrás quietos.
 - `integration_test`: desactivar, ver el aviso y volver a entrar con la misma cuenta, en Chrome y en el emulador.
+
+## 10. U4 · Eliminar mi cuenta (RF-26, RN-14, RN-15, D88) y dos ajustes
+
+**Datos.**
+
+- Cliente regenerado con `POST /api/v1/auth/account/delete` (backend PR #35). El cuerpo de desactivar y eliminar ahora se llama `CurrentPasswordRequest` (antes `DeactivateAccountRequest`).
+- `AuthRepository.deleteAccount(currentPassword)` y `SessionNotifier.deleteAccount`, iguales a los de desactivar.
+
+**ViewModel** `delete_account_view_model.dart`: igual que el de desactivar, con su propio aviso. Comparten los mensajes de la contraseña actual (`AuthMessages`).
+
+**Hoja compartida:** desactivar y eliminar tienen la misma forma (título, puntos, "Contraseña actual", botón principal y "Cancelar"). Esa forma vive en un solo widget, `AccountClosureSheet` (`views/users/account_closure_sheet.dart`). Cada hoja le pasa sus textos, su ícono y si el botón es de peligro.
+
+**Perfil:** la fila "Eliminar cuenta" va en rojo (`AppColors.danger`), con el ícono de tacho y el subtítulo "Tienes 30 días para arrepentirte", que sigue en `textSecondary`, como en el mockup. `_ProfileRow` suma `isDanger`.
+
+**Hoja "¿Eliminar tu cuenta?":**
+
+- Puntos:
+  - "Tienes **30 días** para arrepentirte: si inicias sesión antes, se cancela.";
+  - "Después se borran tu cuenta y los álbumes de los que eres dueño, con todo su contenido.";
+  - "Lo que creaste en álbumes de otras personas se queda, como \"usuario eliminado\".".
+- Botón "Eliminar cuenta" con el ícono de tacho y fondo `danger`. `PrimaryButton` suma `isDanger`, como el `.danger` del mockup.
+- Aviso al terminar: "Tu cuenta se eliminará en 30 días. Para cancelarlo, inicia sesión antes.".
+
+**Reenviar la verificación (HU-05):**
+
+- En Iniciar sesión, debajo de "¿Olvidaste tu contraseña?", el enlace "¿No te llegó el correo de verificación?", con el mismo estilo de `TextButton`.
+- Lleva a `/check-email` sin correo.
+- Sin correo, el texto de "Revisa tu correo" dice: "Si el enlace de verificación venció o no te llegó, escribe tu correo y te enviamos otro. Vence en 24 horas.".
+
+**Política más ancha (HU-06):** el contenido y la barra de `/privacy` usan `AppLayout.wideWidth` (720 px). En el teléfono no cambia nada, porque es más angosto.
+
+**Pruebas:**
+
+- Repositorio y notifier de eliminar.
+- ViewModel: vacía, incorrecta, bien (aviso y sin sesión), doble toque.
+- Widget tests:
+  - la fila en rojo con su subtítulo;
+  - la hoja con sus textos y el botón de peligro;
+  - el aviso en el login;
+  - atrás quieto mientras elimina;
+  - el enlace del login lleva a "Revisa tu correo" con el campo;
+  - la política más ancha en PC.
+- `integration_test`: al final, eliminar la cuenta, ver el aviso y entrar otra vez, lo que cancela la eliminación.
