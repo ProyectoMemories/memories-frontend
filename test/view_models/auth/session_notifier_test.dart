@@ -29,11 +29,19 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> Function(String) onChangeUsername = (_) async {};
   Future<void> Function(String) onDeactivateAccount = (_) async {};
   final List<String> deactivations = [];
+  Future<void> Function(String) onDeleteAccount = (_) async {};
+  final List<String> deletions = [];
 
   @override
   Future<void> deactivateAccount(String currentPassword) {
     deactivations.add(currentPassword);
     return onDeactivateAccount(currentPassword);
+  }
+
+  @override
+  Future<void> deleteAccount(String currentPassword) {
+    deletions.add(currentPassword);
+    return onDeleteAccount(currentPassword);
   }
 
   final List<String> usernameChanges = [];
@@ -258,6 +266,31 @@ void main() {
 
     await expectLater(
       container.read(sessionProvider.notifier).deactivateAccount('otra'),
+      throwsA(isA<ApiError>()),
+    );
+    expect(container.read(sessionProvider), SessionStatus.signedIn);
+  });
+
+  test('deleteAccount correcto deja sin sesión (RN-14)', () async {
+    store.tokens = const SessionTokens(accessToken: 'acceso');
+    final container = buildContainer();
+    await restoredStatus(container);
+
+    await container.read(sessionProvider.notifier).deleteAccount('actual-1');
+
+    expect(repository.deletions, ['actual-1']);
+    expect(container.read(sessionProvider), SessionStatus.signedOut);
+  });
+
+  test('deleteAccount con error sigue con sesión', () async {
+    store.tokens = const SessionTokens(accessToken: 'acceso');
+    repository.onDeleteAccount = (_) async =>
+        throw const ApiError(ApiErrorCode.currentPasswordIncorrect);
+    final container = buildContainer();
+    await restoredStatus(container);
+
+    await expectLater(
+      container.read(sessionProvider.notifier).deleteAccount('otra'),
       throwsA(isA<ApiError>()),
     );
     expect(container.read(sessionProvider), SessionStatus.signedIn);

@@ -7,7 +7,7 @@ doc/AuthApi.md
 doc/ChangePasswordRequest.md
 doc/ChangeUsernameRequest.md
 doc/ClientPlatform.md
-doc/DeactivateAccountRequest.md
+doc/CurrentPasswordRequest.md
 doc/ErrorResponse.md
 doc/FieldError.md
 doc/ForgotPasswordRequest.md
@@ -47,8 +47,8 @@ lib/src/model/account_status.dart
 lib/src/model/change_password_request.dart
 lib/src/model/change_username_request.dart
 lib/src/model/client_platform.dart
+lib/src/model/current_password_request.dart
 lib/src/model/date.dart
-lib/src/model/deactivate_account_request.dart
 lib/src/model/error_response.dart
 lib/src/model/field_error.dart
 lib/src/model/forgot_password_request.dart

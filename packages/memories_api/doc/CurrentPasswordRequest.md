@@ -1,4 +1,4 @@
-# memories_api.model.DeactivateAccountRequest
+# memories_api.model.CurrentPasswordRequest
 
 ## Load the model package
 ```dart

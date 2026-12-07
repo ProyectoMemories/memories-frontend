@@ -18,7 +18,7 @@ import 'package:memories_api/src/model/account_status.dart';
 import 'package:memories_api/src/model/change_password_request.dart';
 import 'package:memories_api/src/model/change_username_request.dart';
 import 'package:memories_api/src/model/client_platform.dart';
-import 'package:memories_api/src/model/deactivate_account_request.dart';
+import 'package:memories_api/src/model/current_password_request.dart';
 import 'package:memories_api/src/model/error_response.dart';
 import 'package:memories_api/src/model/field_error.dart';
 import 'package:memories_api/src/model/forgot_password_request.dart';
@@ -46,7 +46,7 @@ part 'serializers.g.dart';
   ChangePasswordRequest,
   ChangeUsernameRequest,
   ClientPlatform,
-  DeactivateAccountRequest,
+  CurrentPasswordRequest,
   ErrorResponse,
   FieldError,
   ForgotPasswordRequest,
