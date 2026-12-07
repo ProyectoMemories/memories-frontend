@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/legal_repository.dart';
 import 'package:memories/views/app_router.dart';
+import 'package:memories/views/legal/policy_markdown.dart';
 
 import '../../view_models/legal/legal_fakes.dart';
 import '../signed_in_app.dart';
@@ -24,6 +25,16 @@ void main() {
     expect(find.text('Versión 2026-11-borrador'), findsOneWidget);
     expect(find.text('Política de privacidad de Memories'), findsOneWidget);
     expect(find.text('1. Quién es responsable'), findsOneWidget);
+  });
+
+  testWidgets('en PC el texto llega a 720 px (HU-06)', (tester) async {
+    final app = await SignedOutApp.pump(tester);
+    tester.view.physicalSize = const Size(1280, 800) * 3;
+
+    app.router.go(AppRoutes.privacy);
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byType(PolicyMarkdown)).width, 720);
   });
 
   testWidgets('con sesión se ve igual', (tester) async {

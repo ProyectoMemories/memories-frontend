@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../view_models/legal/privacy_policy_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/auth_layouts.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
@@ -33,7 +34,10 @@ class PrivacyPolicyView extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
+            // Un texto largo se lee mejor más ancho en PC (HU-06); en el
+            // teléfono no cambia, porque la pantalla es más angosta.
             MaxWidthBox(
+              maxWidth: AppLayout.wideWidth,
               child: AuthTopBar(
                 title: 'Política de privacidad',
                 onBack: () => _goBack(context),
@@ -44,6 +48,7 @@ class PrivacyPolicyView extends ConsumerWidget {
                 AsyncData(:final value) => SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
                   child: MaxWidthBox(
+                    maxWidth: AppLayout.wideWidth,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
