@@ -1,7 +1,8 @@
 // Recorrido completo de auth contra el backend local (specs/auth, design
 // §1): registro (leyendo la política) → verificación → login → editar perfil
 // (users, HU-02) → cambiar contraseña → logout → recuperar la contraseña con
-// el enlace del correo → reusar el enlace ya no sirve.
+// el enlace del correo → reusar el enlace ya no sirve → desactivar la cuenta
+// y volver a entrar (users, HU-03).
 //
 // Corre en el emulador y en Chrome con el Docker del backend levantado. Los
 // comandos de los dos están en el README ("Recorrido completo"):
@@ -180,6 +181,26 @@ void main() {
     await _tap(tester, find.text('Iniciar sesión'));
 
     // La contraseña sigue siendo la del primer uso del enlace.
+    await _logIn(tester, newUsername, thirdPassword);
+    await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
+
+    // Desactivar la cuenta (users, HU-03): vuelve a Iniciar sesión con el
+    // aviso, y entrar otra vez la reactiva (RN-68).
+    await _tap(tester, find.text('Perfil'));
+    await _tap(tester, find.text('Desactivar cuenta'));
+    await _waitFor(tester, find.text('¿Desactivar tu cuenta?'));
+    await _type(tester, 'Contraseña actual', thirdPassword);
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.text('Desactivar cuenta'),
+      ),
+    );
+    await _waitFor(
+      tester,
+      find.text('Tu cuenta está desactivada. Para volver, inicia sesión.'),
+    );
     await _logIn(tester, newUsername, thirdPassword);
     await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
   });
