@@ -50,6 +50,32 @@ void main() {
   Finder inSheet(String text) =>
       find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
 
+  /// Escribe el usuario para habilitar "Suspender cuenta" (U5c).
+  Future<void> confirm(WidgetTester tester, String username) async {
+    await tester.enterText(
+      textFieldLabeled('Escribe $username para confirmar'),
+      username,
+    );
+    await tester.pump();
+  }
+
+  /// La fila de filtros se desliza de lado: primero se trae a la vista.
+  Future<void> tapFilter(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, label));
+    await tester.pumpAndSettle();
+  }
+
+  bool suspendEnabled(WidgetTester tester) => tester
+      .widget<FilledButton>(
+        find.ancestor(
+          of: inSheet('Suspender cuenta'),
+          matching: find.byType(FilledButton),
+        ),
+      )
+      .enabled;
+
   group('Perfil', () {
     testWidgets('el superusuario ve Administración bajo Cambiar contraseña', (
       tester,
@@ -150,6 +176,45 @@ void main() {
       );
     });
 
+    testWidgets('los filtros piden la lista desde el principio', (
+      tester,
+    ) async {
+      final app = await openAdmin(
+        tester,
+        admin: FakeAdminRepository(
+          accounts: [
+            account('ana'),
+            account('luis', state: AccountState.suspended),
+            account('vic', isSuperuser: true),
+          ],
+        ),
+      );
+      expect(app.admin.filterCalls.last, (state: null, superuser: null));
+
+      await tapFilter(tester, 'Suspendidas');
+      expect(app.admin.filterCalls.last, (
+        state: AccountState.suspended,
+        superuser: null,
+      ));
+      expect(find.text('Nombre luis'), findsOneWidget);
+      expect(find.text('Nombre ana'), findsNothing);
+
+      await tapFilter(tester, 'Superusuarios');
+      expect(app.admin.filterCalls.last, (state: null, superuser: true));
+      expect(find.text('Nombre vic'), findsOneWidget);
+
+      await tapFilter(tester, 'Todas');
+      expect(find.text('Nombre ana'), findsOneWidget);
+    });
+
+    testWidgets('un filtro sin cuentas lo dice', (tester) async {
+      await openAdmin(tester);
+
+      await tapFilter(tester, 'Desactivadas');
+
+      expect(find.text('No hay cuentas en este filtro.'), findsOneWidget);
+    });
+
     testWidgets('si falla, Reintentar vuelve a pedir', (tester) async {
       final admin = FakeAdminRepository()
         ..onList = (_, _) async => throw const ApiError(ApiErrorCode.network);
@@ -232,6 +297,7 @@ void main() {
       expect(find.text('Le avisamos por correo.'), findsOneWidget);
       expect(inSheet('Cancelar'), findsOneWidget);
 
+      await confirm(tester, 'ana');
       await tester.tap(inSheet('Suspender cuenta'));
       await tester.pumpAndSettle();
 
@@ -239,6 +305,61 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Cuenta suspendida'), findsOneWidget);
       expect(app.admin.listCalls, hasLength(2));
+    });
+
+    testWidgets('Suspender se habilita solo al escribir el usuario', (
+      tester,
+    ) async {
+      final app = await openAdmin(tester);
+      await tester.tap(find.text('Nombre ana'));
+      await tester.pumpAndSettle();
+      final field = textFieldLabeled('Escribe ana para confirmar');
+
+      expect(suspendEnabled(tester), isFalse);
+      await tester.enterText(field, 'an');
+      await tester.pump();
+      expect(suspendEnabled(tester), isFalse);
+      await tester.enterText(field, ' @ANA ');
+      await tester.pump();
+      expect(suspendEnabled(tester), isTrue);
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(app.admin.actions, ['suspend id-ana']);
+    });
+
+    testWidgets('sin verificar: se suspende sin correo', (tester) async {
+      await openAdmin(
+        tester,
+        admin: FakeAdminRepository(
+          accounts: [account('eva', state: AccountState.unverified)],
+        ),
+      );
+
+      await tester.tap(find.text('Nombre eva'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('No le enviamos correo: el suyo no está verificado.'),
+        findsOneWidget,
+      );
+      expect(find.text('Le avisamos por correo.'), findsNothing);
+    });
+
+    testWidgets('levantar la suspensión no pide escribir el usuario', (
+      tester,
+    ) async {
+      await openAdmin(
+        tester,
+        admin: FakeAdminRepository(
+          accounts: [account('luis', state: AccountState.suspended)],
+        ),
+      );
+
+      await tester.tap(find.text('Nombre luis'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('para confirmar'), findsNothing);
     });
 
     testWidgets('suspendida: levantar la suspensión', (tester) async {
@@ -295,6 +416,7 @@ void main() {
 
       await tester.tap(find.text('Nombre ana'));
       await tester.pumpAndSettle();
+      await confirm(tester, 'ana');
       await tester.tap(inSheet('Suspender cuenta'));
       await tester.pumpAndSettle();
 
@@ -310,6 +432,7 @@ void main() {
       await openAdmin(tester, admin: admin);
       await tester.tap(find.text('Nombre ana'));
       await tester.pumpAndSettle();
+      await confirm(tester, 'ana');
 
       await tester.tap(inSheet('Suspender cuenta'));
       await tester.pump();

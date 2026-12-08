@@ -6,6 +6,7 @@ import '../../view_models/users/account_action_view_model.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/app_text_field.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/form_error_text.dart';
 import '../widgets/sheet_points.dart';
@@ -26,12 +27,35 @@ Future<void> showAccountActionSheet(
   if (notice != null && context.mounted) showAppToast(context, notice);
 }
 
-class AccountActionSheet extends ConsumerWidget {
+class AccountActionSheet extends ConsumerStatefulWidget {
   const AccountActionSheet({super.key, required this.account});
 
   final Account account;
 
-  Future<void> _submit(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<AccountActionSheet> createState() => _AccountActionSheetState();
+}
+
+/// Lo escrito confirma la suspensión si es el usuario, con o sin "@", sin
+/// importar mayúsculas ni espacios a los lados.
+bool confirmsUsername(String typed, String username) {
+  var text = typed.trim().toLowerCase();
+  if (text.startsWith('@')) text = text.substring(1);
+  return text == username.toLowerCase();
+}
+
+class _AccountActionSheetState extends ConsumerState<AccountActionSheet> {
+  final _confirmation = TextEditingController();
+
+  Account get account => widget.account;
+
+  @override
+  void dispose() {
+    _confirmation.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
     final navigator = Navigator.of(context);
     final notice = await ref
         .read(accountActionViewModelProvider.notifier)
@@ -40,10 +64,15 @@ class AccountActionSheet extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final state = ref.watch(accountActionViewModelProvider);
     final busy = state.isSending;
     final content = _contentFor(account);
+    // Suspender es delicado: se escribe el usuario para confirmar (U5c).
+    final needsConfirmation = content.action?.isDanger ?? false;
+    final confirmed =
+        !needsConfirmation ||
+        confirmsUsername(_confirmation.text, account.username);
     final textTheme = Theme.of(context).textTheme;
     // Mientras espera, ni atrás ni tocar fuera cierran la hoja: no se sabría
     // si la API alcanzó a hacerlo.
@@ -67,13 +96,26 @@ class AccountActionSheet extends ConsumerWidget {
           SheetPoints([
             for (final point in content.points) TextSpan(text: point),
           ]),
+          if (needsConfirmation) ...[
+            const SizedBox(height: 14),
+            AppTextField(
+              label: 'Escribe ${account.username} para confirmar',
+              controller: _confirmation,
+              enabled: !busy,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => setState(() {}),
+              onSubmitted: (_) {
+                if (confirmed && !busy) _submit();
+              },
+            ),
+          ],
           FormMessage(state.errorMessage),
           const SizedBox(height: 18),
           if (content.action case final action?) ...[
             PrimaryButton(
               label: action.label,
               icon: action.icon,
-              onPressed: () => _submit(context, ref),
+              onPressed: confirmed ? _submit : null,
               isLoading: busy,
               isDanger: action.isDanger,
             ),
@@ -115,10 +157,14 @@ class AccountActionSheet extends ConsumerWidget {
       ),
       _ => _SheetContent(
         title: '¿Suspender a $name?',
-        points: const [
+        points: [
           'No podrá iniciar sesión mientras dure.',
           'Se cierran todas sus sesiones.',
-          'Le avisamos por correo.',
+          // Un correo sin verificar puede ser de otra persona (D92).
+          if (account.state == AccountState.unverified)
+            'No le enviamos correo: el suyo no está verificado.'
+          else
+            'Le avisamos por correo.',
         ],
         action: (label: 'Suspender cuenta', icon: Icons.block, isDanger: true),
       ),

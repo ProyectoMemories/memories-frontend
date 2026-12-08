@@ -55,6 +55,36 @@ class AccountsSearch extends Notifier<String> {
 final accountsSearchProvider =
     NotifierProvider.autoDispose<AccountsSearch, String>(AccountsSearch.new);
 
+/// Filtros de la lista, de a uno (U5c). Se combinan con la búsqueda.
+enum AccountsFilter {
+  all('Todas'),
+  active('Activas', state: AccountState.active),
+  unverified('Sin verificar', state: AccountState.unverified),
+  deactivated('Desactivadas', state: AccountState.deactivated),
+  suspended('Suspendidas', state: AccountState.suspended),
+  pendingDeletion('Se eliminarán', state: AccountState.pendingDeletion),
+  superusers('Superusuarios', superuser: true);
+
+  const AccountsFilter(this.label, {this.state, this.superuser});
+
+  final String label;
+  final AccountState? state;
+  final bool? superuser;
+}
+
+/// Filtro elegido. Cambiarlo pide la lista desde el principio, sin esperar.
+class AccountsFilterNotifier extends Notifier<AccountsFilter> {
+  @override
+  AccountsFilter build() => AccountsFilter.all;
+
+  void set(AccountsFilter filter) => state = filter;
+}
+
+final accountsFilterProvider =
+    NotifierProvider.autoDispose<AccountsFilterNotifier, AccountsFilter>(
+      AccountsFilterNotifier.new,
+    );
+
 class AccountsViewModel extends AsyncNotifier<AccountsList> {
   Timer? _searchDelay;
 
@@ -74,9 +104,14 @@ class AccountsViewModel extends AsyncNotifier<AccountsList> {
     // Una búsqueda nueva vuelve a construir: Riverpod descarta la respuesta
     // de la anterior si llega tarde.
     final search = ref.watch(accountsSearchProvider);
+    final filter = ref.watch(accountsFilterProvider);
     final page = await ref
         .read(adminRepositoryProvider)
-        .listAccounts(search: search);
+        .listAccounts(
+          search: search,
+          state: filter.state,
+          superuser: filter.superuser,
+        );
     return AccountsList(items: page.items, nextCursor: page.nextCursor);
   }
 
@@ -88,6 +123,10 @@ class AccountsViewModel extends AsyncNotifier<AccountsList> {
       ref.read(accountsSearchProvider.notifier).set(text.trim());
     });
   }
+
+  /// Cambia el filtro: la lista se vuelve a pedir con la búsqueda actual.
+  void filter(AccountsFilter filter) =>
+      ref.read(accountsFilterProvider.notifier).set(filter);
 
   /// Agrega la página siguiente. Un segundo toque mientras carga no hace nada.
   Future<void> loadMore() async {
@@ -106,10 +145,13 @@ class AccountsViewModel extends AsyncNotifier<AccountsList> {
     state = AsyncData(loading);
     final repository = ref.read(adminRepositoryProvider);
     final search = ref.read(accountsSearchProvider);
+    final filter = ref.read(accountsFilterProvider);
     AccountPage? page;
     final error = await callApi(() async {
       page = await repository.listAccounts(
         search: search,
+        state: filter.state,
+        superuser: filter.superuser,
         cursor: current.nextCursor,
       );
     }, 'al cargar más cuentas');

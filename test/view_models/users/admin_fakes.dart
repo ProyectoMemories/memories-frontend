@@ -23,6 +23,7 @@ class FakeAdminRepository implements AdminRepository {
 
   final List<Account> accounts;
   final List<({String? search, String? cursor})> listCalls = [];
+  final List<({AccountState? state, bool? superuser})> filterCalls = [];
   final List<String> actions = [];
 
   /// Si no es null, la lista responde con esto (para errores o esperas).
@@ -35,13 +36,23 @@ class FakeAdminRepository implements AdminRepository {
   Completer<void>? actionGate;
 
   @override
-  Future<AccountPage> listAccounts({String? search, String? cursor}) {
+  Future<AccountPage> listAccounts({
+    String? search,
+    AccountState? state,
+    bool? superuser,
+    String? cursor,
+  }) {
     listCalls.add((search: search, cursor: cursor));
+    filterCalls.add((state: state, superuser: superuser));
     final custom = onList;
     if (custom != null) return custom(search, cursor);
     final found = [
       for (final a in accounts)
-        if (search == null || search.isEmpty || a.username.startsWith(search))
+        if ((search == null ||
+                search.isEmpty ||
+                a.username.startsWith(search)) &&
+            (state == null || a.state == state) &&
+            (superuser == null || a.isSuperuser == superuser))
           a,
     ];
     return Future.value(AccountPage(items: found, nextCursor: null));

@@ -91,6 +91,37 @@ void main() {
     expect(list.items.map((a) => a.username), ['ana']);
   });
 
+  test('cambiar el filtro pide desde el principio con la búsqueda', () async {
+    final container = buildContainer();
+    await loaded(container);
+    viewModel(container).search('lu');
+    await waitSearch();
+    await loaded(container);
+
+    viewModel(container).filter(AccountsFilter.suspended);
+    await loaded(container);
+
+    expect(repository.filterCalls.last, (
+      state: AccountState.suspended,
+      superuser: null,
+    ));
+    expect(repository.listCalls.last, (search: 'lu', cursor: null));
+  });
+
+  test('cargar más sigue con el filtro elegido', () async {
+    repository.onList = (_, cursor) async => cursor == null
+        ? AccountPage(items: [account('ana')], nextCursor: 'c1')
+        : AccountPage(items: [account('luis')], nextCursor: null);
+    final container = buildContainer();
+    viewModel(container).filter(AccountsFilter.superusers);
+    await loaded(container);
+
+    await viewModel(container).loadMore();
+
+    expect(repository.filterCalls.last, (state: null, superuser: true));
+    expect(repository.listCalls.last.cursor, 'c1');
+  });
+
   test('cargar más agrega la página siguiente sin repetir', () async {
     repository.onList = (_, cursor) async => cursor == null
         ? AccountPage(items: [account('ana')], nextCursor: 'c1')

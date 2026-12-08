@@ -14,6 +14,7 @@ import '../widgets/auth_top_bar.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
 import 'account_card.dart';
+import 'accounts_filter_bar.dart';
 
 /// "Administración" del superusuario (HU-08 de users, RF-15, design.md §11):
 /// buscar cuentas y abrir la hoja para suspender o levantar la suspensión.
@@ -79,10 +80,11 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
   Widget build(BuildContext context) {
     final accounts = ref.watch(accountsViewModelProvider);
     final viewModel = ref.read(accountsViewModelProvider.notifier);
+    final filter = ref.watch(accountsFilterProvider);
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
           sliver: SliverToBoxAdapter(
             child: AppTextField(
               label: 'Buscar por usuario o correo',
@@ -91,6 +93,15 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
               textInputAction: TextInputAction.search,
               onChanged: viewModel.search,
               prefix: const Icon(Icons.search, color: AppColors.textSecondary),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.only(bottom: 10),
+          sliver: SliverToBoxAdapter(
+            child: AccountsFilterBar(
+              selected: filter,
+              onSelected: viewModel.filter,
             ),
           ),
         ),
@@ -121,13 +132,21 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
 
   List<Widget> _list(AccountsList list, AccountsViewModel viewModel) {
     if (list.items.isEmpty) {
+      final searching = _search.text.trim().isNotEmpty;
+      final filtered = ref.read(accountsFilterProvider) != AccountsFilter.all;
       return [
         SliverFillRemaining(
           hasScrollBody: false,
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              'No hay cuentas con ese usuario o correo.',
+              switch ((searching, filtered)) {
+                (true, true) =>
+                  'No hay cuentas con ese usuario o correo en este filtro.',
+                (true, false) => 'No hay cuentas con ese usuario o correo.',
+                (false, true) => 'No hay cuentas en este filtro.',
+                (false, false) => 'Todavía no hay cuentas.',
+              },
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),

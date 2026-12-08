@@ -83,6 +83,20 @@ void main() {
       expect(page.nextCursor, isNull);
     });
 
+    test('manda los filtros de estado y de superusuario', () async {
+      adapter.handler = (_) async =>
+          jsonReply(200, {'items': <Object>[], 'next_cursor': null});
+
+      await buildRepository().listAccounts(
+        state: AccountState.pendingDeletion,
+        superuser: false,
+      );
+
+      final query = adapter.requests.single.queryParameters;
+      expect(query['status'], 'pending_deletion');
+      expect('${query['superuser']}', 'false');
+    });
+
     test('quien no es superusuario: notFound', () async {
       adapter.handler = (_) async => apiError(404, 'not_found');
 

@@ -18,11 +18,21 @@ class AdminRepository {
   final AdminApi _api;
 
   /// Una página de cuentas, de la más nueva a la más antigua (HU-08).
-  Future<AccountPage> listAccounts({String? search, String? cursor}) async {
+  ///
+  /// [state] deja solo las cuentas en ese estado y [superuser] solo los
+  /// superusuarios (true) o solo las cuentas normales (false).
+  Future<AccountPage> listAccounts({
+    String? search,
+    AccountState? state,
+    bool? superuser,
+    String? cursor,
+  }) async {
     final Response<AccountPageResponse> response;
     try {
       response = await _api.listAccountsApiV1AdminAccountsGet(
         q: (search == null || search.isEmpty) ? null : search,
+        status: state == null ? null : _toStatus(state),
+        superuser: superuser,
         cursor: cursor,
       );
     } on DioException catch (error) {
@@ -75,6 +85,14 @@ class AdminRepository {
     AccountStatus.pendingDeletion => AccountState.pendingDeletion,
     // Un estado que esta versión de la app no conoce.
     _ => throw const ApiError(ApiErrorCode.unknown),
+  };
+
+  static AccountStatus _toStatus(AccountState state) => switch (state) {
+    AccountState.unverified => AccountStatus.unverified,
+    AccountState.active => AccountStatus.active,
+    AccountState.deactivated => AccountStatus.deactivated,
+    AccountState.suspended => AccountStatus.suspended,
+    AccountState.pendingDeletion => AccountStatus.pendingDeletion,
   };
 }
 
