@@ -211,8 +211,11 @@ ten a mano una cuenta normal de prueba.
 | Abres Perfil con la cuenta normal | No aparece "Administración"; si escribes `/profile/admin` en Chrome sale "No encontramos esta página." |
 | Tocas "Administración" | Las cuentas, de la más nueva a la más antigua, con nombre, `@usuario · correo` y su estado; la tuya con "Superusuario" |
 | Escribes en "Buscar por usuario o correo" | Al dejar de escribir quedan solo las que empiezan con eso; si no hay, "No hay cuentas con ese usuario o correo." |
-| Tocas la cuenta de prueba → "Suspender cuenta" | "Cuenta suspendida", la tarjeta dice "Suspendida" y en Mailpit llega el correo; esa cuenta pierde la sesión y su login dice que está suspendida |
+| Tocas los filtros ("Suspendidas", "Superusuarios"…) | Queda marcado uno a la vez y solo salen esas cuentas, junto con la búsqueda; si no hay, "No hay cuentas en este filtro." En el teléfono la fila se desliza de lado |
+| Tocas la cuenta de prueba | "Suspender cuenta" está gris hasta que escribes su usuario en "Escribe … para confirmar" (con o sin @) |
+| Escribes el usuario → "Suspender cuenta" | "Cuenta suspendida", la tarjeta dice "Suspendida" y en Mailpit llega el correo; esa cuenta pierde la sesión y su login dice que está suspendida |
 | La tocas otra vez → "Levantar suspensión" | "Suspensión levantada", vuelve a "Activa", sin correo; la cuenta entra de nuevo |
+| Suspendes una cuenta que nunca verificó su correo | La hoja dice "No le enviamos correo: el suyo no está verificado."; se suspende y en Mailpit no llega nada. Al levantarla vuelve a "Sin verificar" |
 | Tocas tu propia cuenta | La hoja dice que no se puede suspender a un superusuario y solo tiene "Cerrar" |
 
 ## Cliente de la API

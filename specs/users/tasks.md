@@ -55,5 +55,7 @@ el 2026-11-28.
 - [x] Pantalla "Administración" y ruta `/profile/admin` · widget tests (lista, vacía, error, "Cargar más", sin ser superusuario)
 - [x] Hoja de la cuenta (suspender, levantar, superusuario, se eliminará) · widget tests
 - [x] README y guía del frontend en Drive
+- [x] U5c: cliente regenerado con `status` y `superuser` (backend PR #39) · fila de filtros · `AccountsFilter` en el ViewModel · tests del repositorio, del ViewModel y de la pantalla
+- [x] U5c: confirmar la suspensión escribiendo el usuario (`confirmsUsername`) y sin "Le avisamos por correo" para una cuenta sin verificar (D92) · tests
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una cuenta de `superusers.json`
 

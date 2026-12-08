@@ -17,9 +17,10 @@ Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026
 - Backend de U4: `memories-backend/specs/users` U4 (PR #35):
   `POST /api/v1/auth/account/delete` y la purga automática (RF-26, RN-14,
   RN-15, D88, D89).
-- Backend de U5: `memories-backend/specs/users` U5a y U5b (PR #37 y #38):
-  `GET /api/v1/admin/accounts`, `POST …/{id}/suspend`, `POST …/{id}/unsuspend`
-  e `is_superuser` en `/users/me` (RF-15, RN-02, RN-16, RN-17, D90, D91).
+- Backend de U5: `memories-backend/specs/users` U5a, U5b y U5c (PR #37, #38
+  y #39): `GET /api/v1/admin/accounts` (con los filtros `status` y
+  `superuser`), `POST …/{id}/suspend`, `POST …/{id}/unsuspend` e
+  `is_superuser` en `/users/me` (RF-15, RN-02, RN-16, RN-17, D90, D91, D92).
 - Entregas: U1 mostrar quién inició sesión (hecha); U2 editar el perfil
   (hecha); U3 desactivar la cuenta (hecha); U4 eliminar la cuenta (hecha);
   U5 administración del superusuario.
@@ -179,6 +180,13 @@ Como superusuario, quiero llegar a la lista de cuentas desde Perfil.
   escribir, **entonces** la lista muestra solo las cuentas cuyo usuario o
   correo empieza con eso. Si no hay ninguna: "No hay cuentas con ese usuario
   o correo.".
+- **Dado** la fila de filtros bajo la búsqueda ("Todas", "Activas", "Sin
+  verificar", "Desactivadas", "Suspendidas", "Se eliminarán",
+  "Superusuarios"), **cuando** toco uno, **entonces** queda marcado (uno a la
+  vez) y la lista se vuelve a pedir desde el principio, junto con lo que haya
+  en la búsqueda. Si no hay ninguna: "No hay cuentas en este filtro." (o "…con
+  ese usuario o correo en este filtro." si además busqué). "Cargar más" sigue
+  con el mismo filtro.
 - **Dado** que hay más de 20 cuentas, **cuando** llego al final, **entonces**
   veo "Cargar más" y al tocarlo se agregan las siguientes, sin repetir.
 - **Dado** que no hay conexión o la API falla, **cuando** carga, **entonces**
@@ -189,7 +197,13 @@ Como superusuario, quiero llegar a la lista de cuentas desde Perfil.
 - **Dado** una cuenta "Activa", "Sin verificar" o "Desactivada", **cuando** la
   toco, **entonces** se abre una hoja con sus datos, lo que pasa al suspender
   (no podrá iniciar sesión, se cierran sus sesiones, le avisamos por correo) y
-  los botones "Suspender cuenta" (en rojo) y "Cancelar".
+  los botones "Suspender cuenta" (en rojo) y "Cancelar". Si está "Sin
+  verificar", en vez del correo dice "No le enviamos correo: el suyo no está
+  verificado." (D92).
+- **Dado** la hoja para suspender, **cuando** la abro, **entonces** veo el campo
+  "Escribe {usuario} para confirmar" y "Suspender cuenta" está deshabilitado
+  hasta que escribo el usuario (con o sin "@", sin importar mayúsculas ni
+  espacios a los lados). Levantar la suspensión no lo pide.
 - **Dado** una cuenta "Suspendida", **cuando** la toco, **entonces** la hoja
   dice que podrá volver a iniciar sesión y que no le enviamos correo, con
   "Levantar suspensión" y "Cancelar".

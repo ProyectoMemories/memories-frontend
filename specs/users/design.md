@@ -277,7 +277,7 @@ que se vea igual que el resto.
   `ProfileResponse` (backend PR #38).
 - `Profile` suma `isSuperuser`.
 - `AdminRepository` (`lib/repositories/admin_repository.dart`):
-  - `Future<AccountPage> listAccounts({String? search, String? cursor})`, de a 20;
+  - `Future<AccountPage> listAccounts({String? search, AccountState? state, bool? superuser, String? cursor})`, de a 20 (los filtros, backend PR #39);
   - `Future<void> suspend(String id)` y `Future<void> liftSuspension(String id)`.
   - `Account` (id, nombre para mostrar, usuario, correo, `AccountState`,
     `isSuperuser`) y `AccountPage` (items, `nextCursor`) viven en el mismo
@@ -291,6 +291,9 @@ que se vea igual que el resto.
     descarta la respuesta de una búsqueda vieja.
   - `loadMore()`: pide con `nextCursor` y agrega; ignora un segundo toque.
   - `reload()`: vuelve a pedir con la misma búsqueda.
+  - `filter(AccountsFilter)`: guarda el filtro en `accountsFilterProvider` y
+    pide desde el principio, sin esperar. `AccountsFilter` es un enum con su
+    texto y lo que manda a la API (`state` o `superuser`).
   - `autoDispose`: al salir de la pantalla se olvida; mira `sessionProvider`
     como `myProfileProvider`, para no mostrar datos de otra sesión.
 - `account_action_view_model.dart`: la hoja (suspender o levantar), con el
@@ -308,6 +311,10 @@ ruta `/profile/admin`, hija de Perfil como Editar perfil):
 - Barra de arriba con "Atrás" y el título "Administración", como Editar perfil.
   Ancho máximo de 720 px en PC.
 - Campo "Buscar por usuario o correo" con ícono de lupa.
+- Debajo, la fila de filtros (`accounts_filter_bar.dart`, U5c): `ChoiceChip`
+  en forma de píldora, uno a la vez, que se desliza de lado si no cabe. El
+  marcado va en `primary` con texto `onPrimary`; los demás en `surface` con
+  borde `border`. Texto de 12 px, 700, igual que las etiquetas de la tarjeta.
 - Una tarjeta por cuenta (`surface`, radio 16, alto mínimo 58 px):
   - nombre en Nunito Sans 800, 15 px;
   - `@usuario · correo` en 12 px, 700, `textSecondary`, cortado con "…";
@@ -316,7 +323,8 @@ ruta `/profile/admin`, hija de Perfil como Editar perfil):
     el escudo.
 - "Cargar más" (`TextButton`, 44 px) al final si hay `nextCursor`.
 - Cargando: un indicador centrado. Error: `RetryMessage` con "No pudimos cargar
-  las cuentas.". Vacía: "No hay cuentas con ese usuario o correo.".
+  las cuentas.". Vacía: "No hay cuentas con ese usuario o correo.", "No hay
+  cuentas en este filtro.", las dos juntas, o "Todavía no hay cuentas.".
 - Si `myProfileProvider` dice que no soy superusuario, la ruta muestra el mismo
   contenido de `NotFoundView`. Quien decide sigue siendo la API (404 en todo,
   D91).
@@ -325,12 +333,19 @@ ruta `/profile/admin`, hija de Perfil como Editar perfil):
 
 | Cuenta | Título | Puntos | Botón |
 |---|---|---|---|
-| Activa, sin verificar o desactivada | "¿Suspender a @usuario?" | "No podrá iniciar sesión mientras dure." · "Se cierran todas sus sesiones." · "Le avisamos por correo." | "Suspender cuenta", rojo |
+| Activa o desactivada | "¿Suspender a @usuario?" | "No podrá iniciar sesión mientras dure." · "Se cierran todas sus sesiones." · "Le avisamos por correo." | "Suspender cuenta", rojo |
+| Sin verificar (D92) | "¿Suspender a @usuario?" | Los dos primeros · "No le enviamos correo: el suyo no está verificado." | "Suspender cuenta", rojo |
 | Suspendida | "¿Levantar la suspensión de @usuario?" | "Podrá volver a iniciar sesión con su contraseña." · "No le enviamos correo." | "Levantar suspensión" |
 | Superusuario | "@usuario es superusuario" | "No se puede suspender a un superusuario." | "Cerrar" |
 | Se eliminará | "La cuenta de @usuario se eliminará" | "Se eliminará sola: no se puede suspender." | "Cerrar" |
 
 - Debajo del título, el nombre y el correo de la cuenta.
+- **Confirmar la suspensión (U5c):** antes del botón, `AppTextField` "Escribe
+  {usuario} para confirmar". "Suspender cuenta" queda deshabilitado hasta que
+  lo escrito sea el usuario (`confirmsUsername`: quita espacios a los lados y
+  un "@" al inicio, y no distingue mayúsculas). "Listo" en el teclado también
+  suspende si coincide. No se pide la contraseña: ya entró como superusuario y
+  la acción se puede deshacer.
 - Mientras guarda, el botón muestra que carga y la hoja no se cierra (atrás,
   "Cancelar" y tocar fuera no hacen nada), como en desactivar.
 - Toasts: "Cuenta suspendida" y "Suspensión levantada". La hoja se cierra
