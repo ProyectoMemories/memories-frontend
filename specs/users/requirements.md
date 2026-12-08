@@ -201,7 +201,7 @@ Como superusuario, quiero llegar a la lista de cuentas desde Perfil.
   verificar", en vez del correo dice "No le enviamos correo: el suyo no está
   verificado." (D92).
 - **Dado** la hoja para suspender, **cuando** la abro, **entonces** veo el campo
-  "Escribe {usuario} para confirmar" y "Suspender cuenta" está deshabilitado
+  "Confirmar" con la ayuda "Escribe @usuario para confirmar" y "Suspender cuenta" está deshabilitado
   hasta que escribo el usuario (con o sin "@", sin importar mayúsculas ni
   espacios a los lados). Levantar la suspensión no lo pide.
 - **Dado** una cuenta "Suspendida", **cuando** la toco, **entonces** la hoja

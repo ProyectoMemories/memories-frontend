@@ -36,14 +36,6 @@ class AccountActionSheet extends ConsumerStatefulWidget {
   ConsumerState<AccountActionSheet> createState() => _AccountActionSheetState();
 }
 
-/// Lo escrito confirma la suspensión si es el usuario, con o sin "@", sin
-/// importar mayúsculas ni espacios a los lados.
-bool confirmsUsername(String typed, String username) {
-  var text = typed.trim().toLowerCase();
-  if (text.startsWith('@')) text = text.substring(1);
-  return text == username.toLowerCase();
-}
-
 class _AccountActionSheetState extends ConsumerState<AccountActionSheet> {
   final _confirmation = TextEditingController();
 
@@ -99,9 +91,14 @@ class _AccountActionSheetState extends ConsumerState<AccountActionSheet> {
           if (needsConfirmation) ...[
             const SizedBox(height: 14),
             AppTextField(
-              label: 'Escribe ${account.username} para confirmar',
+              label: 'Confirmar',
+              // La etiqueta va en mayúsculas: el usuario se muestra aquí, tal
+              // como se ve en el resto de la app.
+              helperText: 'Escribe @${account.username} para confirmar',
               controller: _confirmation,
               enabled: !busy,
+              // Sin autocorrección: el teclado no cambia el usuario.
+              keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:memories/views/users/account_action_sheet.dart';
+import 'package:memories/view_models/users/account_action_view_model.dart';
 
 void main() {
   test(

@@ -52,10 +52,7 @@ void main() {
 
   /// Escribe el usuario para habilitar "Suspender cuenta" (U5c).
   Future<void> confirm(WidgetTester tester, String username) async {
-    await tester.enterText(
-      textFieldLabeled('Escribe $username para confirmar'),
-      username,
-    );
+    await tester.enterText(textFieldLabeled('Confirmar'), username);
     await tester.pump();
   }
 
@@ -207,6 +204,40 @@ void main() {
       expect(find.text('Nombre ana'), findsOneWidget);
     });
 
+    testWidgets('el filtro marcado se anuncia y se toca con comodidad', (
+      tester,
+    ) async {
+      await openAdmin(tester);
+
+      final semantics = tester.getSemantics(
+        find.widgetWithText(ChoiceChip, 'Todas'),
+      );
+      expect(semantics, isSemantics(isSelected: true));
+      expect(
+        tester.getSize(find.widgetWithText(ChoiceChip, 'Todas')).height,
+        greaterThanOrEqualTo(48),
+      );
+    });
+
+    testWidgets('búsqueda y filtro sin cuentas lo dicen juntos', (
+      tester,
+    ) async {
+      await openAdmin(tester);
+
+      await tester.enterText(
+        textFieldLabeled('Buscar por usuario o correo'),
+        'an',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tapFilter(tester, 'Suspendidas');
+
+      expect(
+        find.text('No hay cuentas con ese usuario o correo en este filtro.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('un filtro sin cuentas lo dice', (tester) async {
       await openAdmin(tester);
 
@@ -313,7 +344,9 @@ void main() {
       final app = await openAdmin(tester);
       await tester.tap(find.text('Nombre ana'));
       await tester.pumpAndSettle();
-      final field = textFieldLabeled('Escribe ana para confirmar');
+      final field = textFieldLabeled('Confirmar');
+      // El usuario se lee tal cual, no en mayúsculas como la etiqueta.
+      expect(find.text('Escribe @ana para confirmar'), findsOneWidget);
 
       expect(suspendEnabled(tester), isFalse);
       await tester.enterText(field, 'an');

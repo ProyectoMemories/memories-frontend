@@ -312,9 +312,11 @@ ruta `/profile/admin`, hija de Perfil como Editar perfil):
   Ancho máximo de 720 px en PC.
 - Campo "Buscar por usuario o correo" con ícono de lupa.
 - Debajo, la fila de filtros (`accounts_filter_bar.dart`, U5c): `ChoiceChip`
-  en forma de píldora, uno a la vez, que se desliza de lado si no cabe. El
-  marcado va en `primary` con texto `onPrimary`; los demás en `surface` con
-  borde `border`. Texto de 12 px, 700, igual que las etiquetas de la tarjeta.
+  en forma de píldora, uno a la vez. Desde 600 px de ancho pasan a otra línea
+  si no caben (`Wrap`); en el teléfono la fila se desliza de lado, también
+  arrastrando con el mouse. El marcado va en `primary` con texto `onPrimary`;
+  los demás en `surface` con borde `border`. Texto `labelSmall` (12 px, 700),
+  igual que las etiquetas de la tarjeta. Área de toque de 48 px.
 - Una tarjeta por cuenta (`surface`, radio 16, alto mínimo 58 px):
   - nombre en Nunito Sans 800, 15 px;
   - `@usuario · correo` en 12 px, 700, `textSecondary`, cortado con "…";
@@ -340,10 +342,12 @@ ruta `/profile/admin`, hija de Perfil como Editar perfil):
 | Se eliminará | "La cuenta de @usuario se eliminará" | "Se eliminará sola: no se puede suspender." | "Cerrar" |
 
 - Debajo del título, el nombre y el correo de la cuenta.
-- **Confirmar la suspensión (U5c):** antes del botón, `AppTextField` "Escribe
-  {usuario} para confirmar". "Suspender cuenta" queda deshabilitado hasta que
-  lo escrito sea el usuario (`confirmsUsername`: quita espacios a los lados y
-  un "@" al inicio, y no distingue mayúsculas). "Listo" en el teclado también
+- **Confirmar la suspensión (U5c):** antes del botón, `AppTextField` "Confirmar"
+  con la ayuda "Escribe @usuario para confirmar" (la etiqueta va en mayúsculas;
+  la ayuda muestra el usuario tal cual). Teclado de correo, sin autocorrección.
+  "Suspender cuenta" queda deshabilitado hasta que lo escrito sea el usuario
+  (`confirmsUsername`, en `account_action_view_model.dart`: quita espacios a
+  los lados y un "@" al inicio, y no distingue mayúsculas). "Listo" en el teclado también
   suspende si coincide. No se pide la contraseña: ya entró como superusuario y
   la acción se puede deshacer.
 - Mientras guarda, el botón muestra que carga y la hoja no se cierra (atrás,

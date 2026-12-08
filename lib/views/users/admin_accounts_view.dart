@@ -132,21 +132,21 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
 
   List<Widget> _list(AccountsList list, AccountsViewModel viewModel) {
     if (list.items.isEmpty) {
-      final searching = _search.text.trim().isNotEmpty;
       final filtered = ref.read(accountsFilterProvider) != AccountsFilter.all;
+      // Lo ya buscado, no lo que se está escribiendo. Sin búsqueda ni filtro
+      // la lista nunca está vacía: el superusuario siempre aparece.
+      final searching = ref.read(accountsSearchProvider).isNotEmpty;
       return [
         SliverFillRemaining(
           hasScrollBody: false,
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              switch ((searching, filtered)) {
-                (true, true) =>
-                  'No hay cuentas con ese usuario o correo en este filtro.',
-                (true, false) => 'No hay cuentas con ese usuario o correo.',
-                (false, true) => 'No hay cuentas en este filtro.',
-                (false, false) => 'Todavía no hay cuentas.',
-              },
+              searching
+                  ? (filtered
+                        ? 'No hay cuentas con ese usuario o correo en este filtro.'
+                        : 'No hay cuentas con ese usuario o correo.')
+                  : 'No hay cuentas en este filtro.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),

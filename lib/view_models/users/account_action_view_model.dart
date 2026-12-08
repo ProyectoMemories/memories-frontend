@@ -6,6 +6,14 @@ import '../auth/auth_messages.dart';
 import '../form_status.dart';
 import 'accounts_view_model.dart';
 
+/// Lo escrito confirma la suspensión si es el usuario, con o sin "@", sin
+/// importar mayúsculas ni espacios a los lados.
+bool confirmsUsername(String typed, String username) {
+  var text = typed.trim().toLowerCase();
+  if (text.startsWith('@')) text = text.substring(1);
+  return text == username.toLowerCase();
+}
+
 /// La hoja no tiene campos: solo el botón y su mensaje de error.
 enum AccountActionField { account }
 

@@ -216,6 +216,26 @@ void main() {
     },
   );
 
+  test('una página de Cargar más que llega después de cambiar el filtro se descarta', () async {
+    final page2 = Completer<AccountPage>();
+    repository.onList = (_, cursor) => cursor != null
+        ? page2.future
+        : Future.value(AccountPage(items: [account('ana')], nextCursor: 'c1'));
+    final container = buildContainer();
+    await loaded(container);
+
+    final more = viewModel(container).loadMore();
+    viewModel(container).filter(AccountsFilter.suspended);
+    final list = await loaded(container);
+    page2.complete(AccountPage(items: [account('eva')], nextCursor: null));
+    await more;
+
+    expect(list.items.map((a) => a.username), ['ana']);
+    final now = container.read(accountsViewModelProvider).value!;
+    expect(now.items.map((a) => a.username), ['ana']);
+    expect(now.isLoadingMore, isFalse);
+  });
+
   test('mientras recarga, Cargar más no pide nada', () async {
     final reloadGate = Completer<AccountPage>();
     var firstLoad = true;
