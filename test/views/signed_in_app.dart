@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:memories/repositories/admin_repository.dart';
 import 'package:memories/repositories/auth_repository.dart';
 import 'package:memories/repositories/legal_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
@@ -11,29 +12,34 @@ import 'package:memories/views/theme/app_theme.dart';
 import '../repositories/fake_http_adapter.dart';
 import '../view_models/auth/session_notifier_test.dart' show FakeAuthRepository;
 import '../view_models/legal/legal_fakes.dart' show FakeLegalRepository;
+import '../view_models/users/admin_fakes.dart' show FakeAdminRepository;
 import '../view_models/users/users_fakes.dart' show FakeUsersRepository;
 
 /// La app completa con una sesión ya guardada, un repositorio de auth falso
 /// que cuenta los logout y uno de users que responde con [users] (por
 /// defecto, el perfil de Ana).
 class SignedInApp {
-  SignedInApp._(this.container, this.repository, this.users);
+  SignedInApp._(this.container, this.repository, this.users, this.admin);
 
   final ProviderContainer container;
   final FakeAuthRepository repository;
   final FakeUsersRepository users;
+  final FakeAdminRepository admin;
   int logouts = 0;
 
   static Future<SignedInApp> pump(
     WidgetTester tester, {
     FakeUsersRepository? users,
+    FakeAdminRepository? admin,
   }) async {
     final repository = FakeAuthRepository();
     final usersRepository = users ?? FakeUsersRepository();
+    final adminRepository = admin ?? FakeAdminRepository();
     final container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
         usersRepositoryProvider.overrideWithValue(usersRepository),
+        adminRepositoryProvider.overrideWithValue(adminRepository),
         legalRepositoryProvider.overrideWithValue(FakeLegalRepository()),
         tokenStoreProvider.overrideWithValue(
           InMemoryTokenStore(const SessionTokens(accessToken: 'acceso')),
@@ -41,7 +47,12 @@ class SignedInApp {
       ],
     );
     addTearDown(container.dispose);
-    final app = SignedInApp._(container, repository, usersRepository);
+    final app = SignedInApp._(
+      container,
+      repository,
+      usersRepository,
+      adminRepository,
+    );
     repository.onLogout = () async => app.logouts++;
     await tester.pumpWidget(
       UncontrolledProviderScope(

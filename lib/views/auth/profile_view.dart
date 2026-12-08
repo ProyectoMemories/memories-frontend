@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../view_models/auth/profile_view_model.dart';
+import '../../view_models/users/my_profile_view_model.dart';
 import '../../view_models/users/profile_notice.dart';
 import '../app_router.dart';
 import '../home_view.dart';
@@ -15,9 +16,9 @@ import '../widgets/app_bottom_bar.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/max_width_box.dart';
 
-/// Perfil provisional (HU-07): la cabecera de `users`, Editar perfil (HU-02
-/// de users), Cambiar contraseña y Cerrar sesión. Las demás filas del mockup
-/// llegan con sus pantallas.
+/// Perfil (HU-07): la cabecera de `users`, Editar perfil, Cambiar
+/// contraseña, Administración (solo el superusuario, U5), Cerrar sesión,
+/// Desactivar y Eliminar cuenta.
 class ProfileView extends ConsumerWidget {
   const ProfileView({super.key});
 
@@ -35,13 +36,20 @@ class ProfileView extends ConsumerWidget {
       });
     });
     final state = ref.watch(profileViewModelProvider);
+    // Solo con el perfil ya cargado: mientras carga o si falló, no se ve.
+    final isSuperuser = switch (ref.watch(myProfileProvider)) {
+      AsyncData(:final value?) => value.isSuperuser,
+      _ => false,
+    };
     return Scaffold(
       body: SafeArea(
         child: MaxWidthBox(
           maxWidth: AppLayout.wideWidth,
           alignment: Alignment.topCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+          // Con desplazamiento: con "Administración" (U5) las filas no caben
+          // en un teléfono bajo o con la letra grande.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -52,8 +60,6 @@ class ProfileView extends ConsumerWidget {
                 const SizedBox(height: 16),
                 const ProfileHeader(),
                 const SizedBox(height: 14),
-                // En el mockup también lleva "Administración" (U5) y "Eliminar
-                // cuenta" (U4), que llegan después.
                 _Card(
                   child: Column(
                     children: [
@@ -68,6 +74,15 @@ class ProfileView extends ConsumerWidget {
                         label: 'Cambiar contraseña',
                         onTap: () => context.go(AppRoutes.changePassword),
                       ),
+                      if (isSuperuser) ...[
+                        const Divider(height: 1, indent: 52),
+                        _ProfileRow(
+                          icon: Icons.shield_outlined,
+                          label: 'Administración',
+                          subtitle: 'Solo lo ve el superusuario',
+                          onTap: () => context.go(AppRoutes.adminAccounts),
+                        ),
+                      ],
                     ],
                   ),
                 ),

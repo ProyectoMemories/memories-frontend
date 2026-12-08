@@ -17,6 +17,7 @@ import 'auth/verify_email_view.dart';
 import 'home_view.dart';
 import 'legal/privacy_policy_view.dart';
 import 'not_found_view.dart';
+import 'users/admin_accounts_view.dart';
 import 'users/edit_profile_view.dart';
 
 /// Rutas de la app (design.md §4). En inglés; las que abre el correo las fija
@@ -36,6 +37,7 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const changePassword = '/profile/password';
   static const editProfile = '/profile/edit';
+  static const adminAccounts = '/profile/admin';
 }
 
 /// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
@@ -195,6 +197,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'edit',
             builder: (context, state) => const EditProfileView(),
+          ),
+          GoRoute(
+            path: 'admin',
+            builder: (context, state) => const AdminAccountsView(),
           ),
         ],
       ),
