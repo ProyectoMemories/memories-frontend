@@ -57,7 +57,7 @@ void (empty response body)
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **listAccountsApiV1AdminAccountsGet**
-> AccountPageResponse listAccountsApiV1AdminAccountsGet(q, limit, cursor)
+> AccountPageResponse listAccountsApiV1AdminAccountsGet(q, limit, cursor, status, superuser)
 
 List Accounts
 
@@ -71,9 +71,11 @@ final api = MemoriesApi().getAdminApi();
 final String q = q_example; // String | Comienzo del usuario o del correo.
 final int limit = 56; // int | 
 final String cursor = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | next_cursor de la página anterior.
+final AccountStatus status = ; // AccountStatus | Solo las cuentas en este estado.
+final bool superuser = true; // bool | true: solo superusuarios; false: solo cuentas normales.
 
 try {
-    final response = api.listAccountsApiV1AdminAccountsGet(q, limit, cursor);
+    final response = api.listAccountsApiV1AdminAccountsGet(q, limit, cursor, status, superuser);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling AdminApi->listAccountsApiV1AdminAccountsGet: $e\n');
@@ -87,6 +89,8 @@ Name | Type | Description  | Notes
  **q** | **String**| Comienzo del usuario o del correo. | [optional] 
  **limit** | **int**|  | [optional] [default to 20]
  **cursor** | **String**| next_cursor de la página anterior. | [optional] 
+ **status** | [**AccountStatus**](.md)| Solo las cuentas en este estado. | [optional] 
+ **superuser** | **bool**| true: solo superusuarios; false: solo cuentas normales. | [optional] 
 
 ### Return type
 

@@ -10,6 +10,7 @@ import 'package:dio/dio.dart';
 
 import 'package:memories_api/src/api_util.dart';
 import 'package:memories_api/src/model/account_page_response.dart';
+import 'package:memories_api/src/model/account_status.dart';
 import 'package:memories_api/src/model/error_response.dart';
 import 'package:memories_api/src/model/http_validation_error.dart';
 
@@ -84,6 +85,8 @@ class AdminApi {
   /// * [q] - Comienzo del usuario o del correo.
   /// * [limit]
   /// * [cursor] - next_cursor de la página anterior.
+  /// * [status] - Solo las cuentas en este estado.
+  /// * [superuser] - true: solo superusuarios; false: solo cuentas normales.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -97,6 +100,8 @@ class AdminApi {
     String? q,
     int? limit = 20,
     String? cursor,
+    AccountStatus? status,
+    bool? superuser,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -132,6 +137,12 @@ class AdminApi {
       if (cursor != null)
         r'cursor':
             encodeQueryParameter(_serializers, cursor, const FullType(String)),
+      if (status != null)
+        r'status': encodeQueryParameter(
+            _serializers, status, const FullType(AccountStatus)),
+      if (superuser != null)
+        r'superuser':
+            encodeQueryParameter(_serializers, superuser, const FullType(bool)),
     };
 
     final _response = await _dio.request<Object>(
