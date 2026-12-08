@@ -327,7 +327,7 @@ ruta `/profile/admin`, hija de Perfil como Editar perfil):
 |---|---|---|---|
 | Activa, sin verificar o desactivada | "¿Suspender a @usuario?" | "No podrá iniciar sesión mientras dure." · "Se cierran todas sus sesiones." · "Le avisamos por correo." | "Suspender cuenta", rojo |
 | Suspendida | "¿Levantar la suspensión de @usuario?" | "Podrá volver a iniciar sesión con su contraseña." · "No le enviamos correo." | "Levantar suspensión" |
-| Superusuario | "@usuario es superusuario" | "El rol de superusuario se quita en superusers.json." | "Cerrar" |
+| Superusuario | "@usuario es superusuario" | "No se puede suspender a un superusuario." | "Cerrar" |
 | Se eliminará | "La cuenta de @usuario se eliminará" | "Se eliminará sola: no se puede suspender." | "Cerrar" |
 
 - Debajo del título, el nombre y el correo de la cuenta.

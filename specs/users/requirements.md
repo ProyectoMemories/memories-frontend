@@ -194,9 +194,9 @@ Como superusuario, quiero llegar a la lista de cuentas desde Perfil.
   dice que podrá volver a iniciar sesión y que no le enviamos correo, con
   "Levantar suspensión" y "Cancelar".
 - **Dado** un superusuario o una cuenta que "Se eliminará", **cuando** la toco,
-  **entonces** la hoja solo explica por qué no se puede suspender ("El rol de
-  superusuario se quita en superusers.json." / "Se eliminará sola: no se puede
-  suspender.") y tiene "Cerrar".
+  **entonces** la hoja solo explica por qué no se puede suspender ("No se puede
+  suspender a un superusuario." / "Se eliminará sola: no se puede suspender.").
+  La app no explica cómo se quita el rol: eso es del equipo (D90) y tiene "Cerrar".
 - **Dado** que confirmo, **cuando** la API responde, **entonces** se cierra la
   hoja, veo "Cuenta suspendida" o "Suspensión levantada" y la lista se vuelve
   a cargar con el estado nuevo.

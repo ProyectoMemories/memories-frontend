@@ -93,7 +93,7 @@ class AccountActionSheet extends ConsumerWidget {
     if (account.isSuperuser) {
       return _SheetContent(
         title: '$name es superusuario',
-        points: const ['El rol de superusuario se quita en superusers.json.'],
+        points: const ['No se puede suspender a un superusuario.'],
       );
     }
     return switch (account.state) {

@@ -263,7 +263,7 @@ void main() {
       (
         account('vic', isSuperuser: true),
         '@vic es superusuario',
-        'El rol de superusuario se quita en superusers.json.',
+        'No se puede suspender a un superusuario.',
       ),
       (
         account('eva', state: AccountState.pendingDeletion),

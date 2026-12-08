@@ -213,7 +213,7 @@ ten a mano una cuenta normal de prueba.
 | Escribes en "Buscar por usuario o correo" | Al dejar de escribir quedan solo las que empiezan con eso; si no hay, "No hay cuentas con ese usuario o correo." |
 | Tocas la cuenta de prueba → "Suspender cuenta" | "Cuenta suspendida", la tarjeta dice "Suspendida" y en Mailpit llega el correo; esa cuenta pierde la sesión y su login dice que está suspendida |
 | La tocas otra vez → "Levantar suspensión" | "Suspensión levantada", vuelve a "Activa", sin correo; la cuenta entra de nuevo |
-| Tocas tu propia cuenta | La hoja dice que el rol se quita en `superusers.json` y solo tiene "Cerrar" |
+| Tocas tu propia cuenta | La hoja dice que no se puede suspender a un superusuario y solo tiene "Cerrar" |
 
 ## Cliente de la API
 
