@@ -333,7 +333,10 @@ ruta `/profile/admin`, hija de Perfil como Editar perfil):
 - Debajo del título, el nombre y el correo de la cuenta.
 - Mientras guarda, el botón muestra que carga y la hoja no se cierra (atrás,
   "Cancelar" y tocar fuera no hacen nada), como en desactivar.
-- Toasts: "Cuenta suspendida" y "Suspensión levantada".
+- Toasts: "Cuenta suspendida" y "Suspensión levantada". La hoja se cierra
+  devolviendo el texto y lo muestra la pantalla de abajo.
+- **Perfil ahora se desplaza:** con la fila nueva las tarjetas no caben en un
+  teléfono bajo o con la letra grande.
 
 **Errores** (por su `code`, en `auth_messages.dart` o junto al ViewModel):
 

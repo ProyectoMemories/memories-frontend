@@ -47,13 +47,13 @@ el 2026-11-28.
 
 ## U5 · Administración del superusuario (`feat/users-admin`, RF-15, RN-02, RN-16, RN-17, D91)
 
-- [ ] Cliente regenerado con `/api/v1/admin/accounts` e `is_superuser` (backend PR #38 en `main`) · `flutter analyze` pasa
-- [ ] `Profile.isSuperuser` y `AdminRepository` (`Account`, `AccountPage`) · tests con un dio falso
-- [ ] `AccountsViewModel` (búsqueda con espera, `loadMore`, `reload`) · tests
-- [ ] `AccountActionViewModel` y mensajes de error · tests
-- [ ] Fila "Administración" en Perfil, solo para el superusuario · widget tests
-- [ ] Pantalla "Administración" y ruta `/profile/admin` · widget tests (lista, vacía, error, "Cargar más", sin ser superusuario)
-- [ ] Hoja de la cuenta (suspender, levantar, superusuario, se eliminará) · widget tests
-- [ ] README y guía del frontend en Drive
+- [x] Cliente regenerado con `/api/v1/admin/accounts` e `is_superuser` (backend PR #38 en `main`) · `flutter analyze` pasa
+- [x] `Profile.isSuperuser` y `AdminRepository` (`Account`, `AccountPage`) · tests con un dio falso
+- [x] `AccountsViewModel` (búsqueda con espera, `loadMore`, `reload`) · tests
+- [x] `AccountActionViewModel` y mensajes de error · tests
+- [x] Fila "Administración" en Perfil, solo para el superusuario · widget tests
+- [x] Pantalla "Administración" y ruta `/profile/admin` · widget tests (lista, vacía, error, "Cargar más", sin ser superusuario)
+- [x] Hoja de la cuenta (suspender, levantar, superusuario, se eliminará) · widget tests
+- [x] README y guía del frontend en Drive
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una cuenta de `superusers.json`
 

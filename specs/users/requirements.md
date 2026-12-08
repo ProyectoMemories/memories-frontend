@@ -1,6 +1,6 @@
 # Users en la app — requisitos
 
-Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29) y entregada (PR #17). U3 **aprobada** con el backend (2026-12-07) y entregada (PR #23). U4 **aprobada** con el backend (2026-12-07). U5 **en revisión** (2026-12-07).
+Estado: U1 **aprobada** (2026-11-28) y entregada (PR #13). U2 **aprobada** (2026-11-29) y entregada (PR #17). U3 **aprobada** con el backend (2026-12-07) y entregada (PR #23). U4 **aprobada** con el backend (2026-12-07). U5 **aprobada** (2026-12-07).
 
 - Fuente: Lista de requisitos (RF-04, RNF-02), 01-decisiones (D50, D57, D78,
   D79; por registrar: D81 "users es dueño del perfil" y D82 "el nombre va
