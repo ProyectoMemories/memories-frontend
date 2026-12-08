@@ -133,6 +133,9 @@ class _CreateAlbumButton extends StatelessWidget {
                 : 'Crear álbum, todavía no disponible',
             button: true,
             enabled: enabled,
+            // excludeSemantics borra la acción del InkWell: se repite aquí
+            // para que el lector de pantalla pueda tocarlo.
+            onTap: onPressed,
             excludeSemantics: true,
             child: Material(
               color: AppColors.primary,

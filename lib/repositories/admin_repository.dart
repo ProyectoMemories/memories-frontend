@@ -108,12 +108,6 @@ class Account {
   final String email;
   final AccountState state;
   final bool isSuperuser;
-
-  /// Se puede suspender: ni superusuario, ni suspendida, ni por eliminarse.
-  bool get canSuspend =>
-      !isSuperuser &&
-      state != AccountState.suspended &&
-      state != AccountState.pendingDeletion;
 }
 
 class AccountPage {

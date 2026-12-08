@@ -67,7 +67,6 @@ void main() {
       expect(ana.displayName, 'Ana Paz');
       expect(ana.email, 'ana.paz@correo.com');
       expect(ana.state, AccountState.suspended);
-      expect(ana.canSuspend, isFalse);
       expect(vic.state, AccountState.pendingDeletion);
       expect(vic.isSuperuser, isTrue);
     });
@@ -82,7 +81,6 @@ void main() {
 
       expect(adapter.requests.single.queryParameters, {'limit': 20});
       expect(page.nextCursor, isNull);
-      expect(page.items.single.canSuspend, isTrue);
     });
 
     test('quien no es superusuario: notFound', () async {

@@ -8,6 +8,7 @@ import '../widgets/app_buttons.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/form_error_text.dart';
+import '../widgets/sheet_points.dart';
 
 /// Abre la hoja de una cuenta de Administración (HU-09 de users,
 /// design.md §11). Si sale bien, se cierra y muestra el aviso.
@@ -63,17 +64,9 @@ class AccountActionSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 14),
-          for (final point in content.points)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const ExcludeSemantics(child: Text('•  ')),
-                  Expanded(child: Text(point, style: textTheme.bodyMedium)),
-                ],
-              ),
-            ),
+          SheetPoints([
+            for (final point in content.points) TextSpan(text: point),
+          ]),
           FormMessage(state.errorMessage),
           const SizedBox(height: 18),
           if (content.action case final action?) ...[

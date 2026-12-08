@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../repositories/admin_repository.dart';
+import '../../repositories/api_error.dart';
 import '../../view_models/users/accounts_view_model.dart';
 import '../../view_models/users/my_profile_view_model.dart';
 import '../app_router.dart';
@@ -13,7 +13,7 @@ import '../widgets/app_text_field.dart';
 import '../widgets/auth_top_bar.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
-import 'account_action_sheet.dart';
+import 'account_card.dart';
 
 /// "Administración" del superusuario (HU-08 de users, RF-15, design.md §11):
 /// buscar cuentas y abrir la hoja para suspender o levantar la suspensión.
@@ -23,9 +23,14 @@ class AdminAccountsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(myProfileProvider);
-    // Quien no es superusuario ve lo mismo que en una ruta que no existe; la
-    // API igual le respondería 404 (D91).
-    if (profile case AsyncData(:final value) when value?.isSuperuser != true) {
+    // Quien no es superusuario ve lo mismo que en una ruta que no existe
+    // (D91). Si el perfil no cargó, o el rol se quitó con la sesión abierta,
+    // lo dice el 404 de la API.
+    final notSuperuser = switch (profile) {
+      AsyncData(:final value) => value?.isSuperuser != true,
+      _ => false,
+    };
+    if (notSuperuser || _isNotFound(ref.watch(accountsViewModelProvider))) {
       return const NotFoundView();
     }
     return Scaffold(
@@ -48,6 +53,11 @@ class AdminAccountsView extends ConsumerWidget {
     );
   }
 }
+
+bool _isNotFound(AsyncValue<AccountsList> accounts) => switch (accounts.error) {
+  ApiError(code: ApiErrorCode.notFound) => true,
+  _ => false,
+};
 
 class _AccountsBody extends ConsumerStatefulWidget {
   const _AccountsBody();
@@ -86,7 +96,8 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
         ),
         ...switch (accounts) {
           AsyncData(:final value) => _list(value, viewModel),
-          AsyncError() => [
+          // Al reintentar después de un error: que se vea que está cargando.
+          AsyncError() when !accounts.isLoading => [
             SliverFillRemaining(
               hasScrollBody: false,
               child: RetryMessage(
@@ -130,7 +141,7 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
         sliver: SliverList.separated(
           itemCount: list.items.length,
           separatorBuilder: (_, _) => const SizedBox(height: 10),
-          itemBuilder: (context, index) => _AccountCard(list.items[index]),
+          itemBuilder: (context, index) => AccountCard(list.items[index]),
         ),
       ),
       SliverPadding(
@@ -174,124 +185,6 @@ class _LoadMore extends StatelessWidget {
       message: 'No pudimos cargar más cuentas.',
       onRetry: viewModel.loadMore,
       inline: true,
-    );
-  }
-}
-
-/// Tarjeta de una cuenta: nombre, `@usuario · correo` y su estado.
-class _AccountCard extends StatelessWidget {
-  const _AccountCard(this.account);
-
-  final Account account;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final tags = [if (account.isSuperuser) 'Superusuario', account.state.label];
-    return Semantics(
-      button: true,
-      label:
-          '${account.displayName}, @${account.username}, ${account.email}, '
-          '${tags.join(', ')}',
-      excludeSemantics: true,
-      child: Material(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => showAccountActionSheet(context, account),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 58),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          account.displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          '@${account.username} · ${account.email}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    spacing: 4,
-                    children: [
-                      if (account.isSuperuser)
-                        const _Tag(
-                          'Superusuario',
-                          color: AppColors.primary,
-                          icon: Icons.shield_outlined,
-                        ),
-                      _Tag(account.state.label, color: _colorOf(account.state)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  static Color _colorOf(AccountState state) => switch (state) {
-    AccountState.suspended => AppColors.danger,
-    AccountState.pendingDeletion => AppColors.textSecondary,
-    _ => AppColors.primary,
-  };
-}
-
-/// Etiqueta de estado: texto de 12 px en el color dado, sobre ese color suave.
-class _Tag extends StatelessWidget {
-  const _Tag(this.label, {required this.color, this.icon});
-
-  final String label;
-  final Color color;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = this.icon;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 4,
-          children: [
-            if (icon != null) Icon(icon, size: 14, color: color),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: color),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

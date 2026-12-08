@@ -58,9 +58,15 @@ final accountsSearchProvider =
 class AccountsViewModel extends AsyncNotifier<AccountsList> {
   Timer? _searchDelay;
 
+  /// Sube en cada build (búsqueda nueva o recarga): una página de "Cargar
+  /// más" pedida antes ya no corresponde y se descarta.
+  int _generation = 0;
+
   @override
   Future<AccountsList> build() async {
-    ref.onDispose(() => _searchDelay?.cancel());
+    _generation++;
+    // El timer no se cancela aquí: build corre también al buscar y al
+    // recargar. Si la pantalla se cerró, el timer revisa ref.mounted.
     // Sin sesión no pide nada: al salir no quedan datos de esta cuenta.
     if (ref.watch(sessionProvider) != SessionStatus.signedIn) {
       return const AccountsList();
@@ -86,7 +92,13 @@ class AccountsViewModel extends AsyncNotifier<AccountsList> {
   /// Agrega la página siguiente. Un segundo toque mientras carga no hace nada.
   Future<void> loadMore() async {
     final current = state.value;
-    if (current == null || !current.hasMore || current.isLoadingMore) return;
+    if (current == null ||
+        state.isLoading ||
+        !current.hasMore ||
+        current.isLoadingMore) {
+      return;
+    }
+    final generation = _generation;
     final loading = current.copyWith(
       isLoadingMore: true,
       loadMoreFailed: false,
@@ -102,7 +114,7 @@ class AccountsViewModel extends AsyncNotifier<AccountsList> {
       );
     }, 'al cargar más cuentas');
     // Si mientras tanto se buscó otra cosa o se recargó, esta página ya no va.
-    if (!ref.mounted || !identical(state.value, loading)) return;
+    if (!ref.mounted || generation != _generation || state.isLoading) return;
     final next = page;
     state = AsyncData(
       error != null || next == null

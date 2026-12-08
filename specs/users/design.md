@@ -373,6 +373,11 @@ ruta `/profile/admin`, hija de Perfil como Editar perfil):
   todo (D91).
 - **La lista queda vieja** si otro superusuario cambia algo: se recarga al
   entrar, al buscar y después de cada acción. No hay actualización en vivo.
-- **Búsquedas que llegan desordenadas:** se descarta la respuesta vieja (tiene
-  su test).
+- **Búsquedas que llegan desordenadas:** se descarta la respuesta vieja, también
+  la de "Cargar más" pedida antes de buscar o recargar (tienen su test).
+- **Perder el rol con la sesión abierta:** la API responde 404 y la pantalla
+  muestra "No encontramos esta página." en vez de "Reintentar".
+- **Un estado de cuenta que la app no conoce** hace fallar la página entera
+  ("No pudimos cargar las cuentas."): pasaría solo si el backend agrega uno
+  nuevo antes de actualizar la app.
 

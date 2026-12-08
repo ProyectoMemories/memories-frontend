@@ -158,4 +158,53 @@ void main() {
       expect((await loaded(container)).items, hasLength(2));
     },
   );
+
+  test(
+    'una página de Cargar más que llega después de buscar se descarta',
+    () async {
+      final page2 = Completer<AccountPage>();
+      repository.onList = (search, cursor) {
+        if (cursor != null) return page2.future;
+        return Future.value(
+          search == 'lu'
+              ? AccountPage(items: [account('luis')], nextCursor: null)
+              : AccountPage(items: [account('ana')], nextCursor: 'c1'),
+        );
+      };
+      final container = buildContainer();
+      await loaded(container);
+
+      final more = viewModel(container).loadMore();
+      viewModel(container).search('lu');
+      await waitSearch();
+      page2.complete(AccountPage(items: [account('eva')], nextCursor: null));
+      await more;
+      final list = await loaded(container);
+
+      expect(list.items.map((a) => a.username), ['luis']);
+    },
+  );
+
+  test('mientras recarga, Cargar más no pide nada', () async {
+    final reloadGate = Completer<AccountPage>();
+    var firstLoad = true;
+    repository.onList = (_, cursor) {
+      if (firstLoad) {
+        firstLoad = false;
+        return Future.value(
+          AccountPage(items: [account('ana')], nextCursor: 'c1'),
+        );
+      }
+      return reloadGate.future;
+    };
+    final container = buildContainer();
+    await loaded(container);
+
+    viewModel(container).reload();
+    await Future<void>.delayed(Duration.zero);
+    await viewModel(container).loadMore();
+
+    expect(repository.listCalls.where((c) => c.cursor != null), isEmpty);
+    reloadGate.complete(AccountPage(items: [account('ana')], nextCursor: null));
+  });
 }

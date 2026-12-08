@@ -163,6 +163,38 @@ void main() {
       expect(find.text('Nombre ana'), findsOneWidget);
     });
 
+    testWidgets('si la API responde 404 (perdió el rol), no encontrado', (
+      tester,
+    ) async {
+      final admin = FakeAdminRepository()
+        ..onList = (_, _) async => throw const ApiError(ApiErrorCode.notFound);
+      await openAdmin(tester, admin: admin);
+
+      expect(find.text('No encontramos esta página.'), findsOneWidget);
+      expect(find.text('Reintentar'), findsNothing);
+    });
+
+    testWidgets('el lector de pantalla puede abrir la hoja de una cuenta', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await openAdmin(tester);
+
+      final card = find.bySemanticsLabel(
+        'Nombre ana, @ana, ana@correo.com, Activa',
+      );
+      expect(
+        tester.getSemantics(card),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      tester.semantics.tap(
+        find.semantics.byLabel('Nombre ana, @ana, ana@correo.com, Activa'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('¿Suspender a @ana?'), findsOneWidget);
+      semantics.dispose();
+    });
+
     testWidgets('Cargar más agrega la página siguiente', (tester) async {
       final admin = FakeAdminRepository()
         ..onList = (_, cursor) async => cursor == null
