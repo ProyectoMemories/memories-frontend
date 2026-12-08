@@ -80,7 +80,7 @@ decisiones de `design.md` §2.
 ## F9 · Fecha de nacimiento con ruedas (design §4, Registro)
 
 Pedido por Joey el 2026-12-02 (el calendario de Material no se veía
-interactivo ni amigable). Falta que el equipo lo revise en el PR.
+interactivo ni amigable). Revisado y fusionado en el PR #20.
 
 - [x] Hoja `showBirthDateSheet` con ruedas Día, Mes y Año, fecha en grande y
       edad · widget tests: arranca sin fecha y "Usar esta fecha" desactivado;
@@ -93,5 +93,5 @@ interactivo ni amigable). Falta que el equipo lo revise en el PR.
       ViewModel · tests: recorte de mes y bisiestos con hoy = 17/05/2026,
       teclado, mouse, centro, `ageFor` y `ageNote`
 - [x] `integration_test` en Chrome y en el emulador (2026-12-06)
-- [ ] Captura en Chrome a 390 × 844 (hecha) y prueba manual en el emulador
+- [x] Captura en Chrome a 390 × 844 y prueba manual en el emulador (2026-12-07)
 
