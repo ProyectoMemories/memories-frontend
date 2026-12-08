@@ -8,4 +8,4 @@ Rama: `feat/privacy-page`. Una tarea por commit; `/check` en verde.
 - [x] `privacyPolicyProvider` y pantalla `/privacy` (pública) · tests del ViewModel, widget tests y ruta
 - [x] Enlace en la casilla de Registro 2 · widget tests: abre la política y al volver lo escrito sigue
 - [x] README, `specs/auth` (quita el [PENDIENTE] de la casilla) y guía del frontend en Drive
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador (2026-12-07)

@@ -43,7 +43,7 @@ el 2026-11-28.
 - [x] Enlace "¿No te llegó el correo de verificación?" y texto de "Revisa tu correo" sin correo · widget tests
 - [x] Política a 720 px en PC · widget test
 - [x] `integration_test` con eliminar y cancelar; README y guía del frontend en Drive
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador (2026-12-07)
 
 ## U5 · Administración del superusuario (`feat/users-admin`, RF-15, RN-02, RN-16, RN-17, D91)
 
@@ -57,5 +57,5 @@ el 2026-11-28.
 - [x] README y guía del frontend en Drive
 - [x] U5c: cliente regenerado con `status` y `superuser` (backend PR #39) · fila de filtros · `AccountsFilter` en el ViewModel · tests del repositorio, del ViewModel y de la pantalla
 - [x] U5c: confirmar la suspensión escribiendo el usuario (`confirmsUsername`) y sin "Le avisamos por correo" para una cuenta sin verificar (D92) · tests
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una cuenta de `superusers.json`
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador, con una cuenta de `superusers.json` (2026-12-07)
 
