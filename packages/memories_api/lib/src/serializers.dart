@@ -14,6 +14,8 @@ import 'package:built_value/iso_8601_date_time_serializer.dart';
 import 'package:memories_api/src/date_serializer.dart';
 import 'package:memories_api/src/model/date.dart';
 
+import 'package:memories_api/src/model/account_page_response.dart';
+import 'package:memories_api/src/model/account_response.dart';
 import 'package:memories_api/src/model/account_status.dart';
 import 'package:memories_api/src/model/change_password_request.dart';
 import 'package:memories_api/src/model/change_username_request.dart';
@@ -42,6 +44,8 @@ import 'package:memories_api/src/model/verify_email_request.dart';
 part 'serializers.g.dart';
 
 @SerializersFor([
+  AccountPageResponse,
+  AccountResponse,
   AccountStatus,
   ChangePasswordRequest,
   ChangeUsernameRequest,
@@ -68,6 +72,10 @@ part 'serializers.g.dart';
   VerifyEmailRequest,
 ])
 Serializers serializers = (_$serializers.toBuilder()
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AccountResponse)]),
+        () => ListBuilder<AccountResponse>(),
+      )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(FieldError)]),
         () => ListBuilder<FieldError>(),

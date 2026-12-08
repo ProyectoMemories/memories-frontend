@@ -99,6 +99,7 @@ class UsersRepository {
     maternalSurname: body.maternalSurname,
     username: body.username,
     email: body.email,
+    isSuperuser: body.isSuperuser,
   );
 }
 
@@ -129,6 +130,7 @@ class Profile {
     required this.maternalSurname,
     required this.username,
     required this.email,
+    this.isSuperuser = false,
   });
 
   final String firstName;
@@ -136,6 +138,10 @@ class Profile {
   final String? maternalSurname;
   final String username;
   final String email;
+
+  /// Solo para mostrar "Administración" en Perfil; quien decide es la API
+  /// (D91).
+  final bool isSuperuser;
 
   /// Nombre y apellido paterno, como en el mockup ("Victor Vergara").
   String get displayName => '$firstName $paternalSurname';

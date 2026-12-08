@@ -47,13 +47,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:memories_api/memories_api.dart';
 
 
-final api = MemoriesApi().getAuthApi();
-final ChangePasswordRequest changePasswordRequest = ; // ChangePasswordRequest | 
+final api = MemoriesApi().getAdminApi();
+final String accountId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 
 try {
-    api.changePasswordApiV1AuthPasswordChangePost(changePasswordRequest);
+    api.liftSuspensionApiV1AdminAccountsAccountIdUnsuspendPost(accountId);
 } on DioException catch (e) {
-    print("Exception when calling AuthApi->changePasswordApiV1AuthPasswordChangePost: $e\n");
+    print("Exception when calling AdminApi->liftSuspensionApiV1AdminAccountsAccountIdUnsuspendPost: $e\n");
 }
 
 ```
@@ -64,6 +64,9 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminApi*](doc/AdminApi.md) | [**liftSuspensionApiV1AdminAccountsAccountIdUnsuspendPost**](doc/AdminApi.md#liftsuspensionapiv1adminaccountsaccountidunsuspendpost) | **POST** /api/v1/admin/accounts/{account_id}/unsuspend | Lift Suspension
+[*AdminApi*](doc/AdminApi.md) | [**listAccountsApiV1AdminAccountsGet**](doc/AdminApi.md#listaccountsapiv1adminaccountsget) | **GET** /api/v1/admin/accounts | List Accounts
+[*AdminApi*](doc/AdminApi.md) | [**suspendAccountApiV1AdminAccountsAccountIdSuspendPost**](doc/AdminApi.md#suspendaccountapiv1adminaccountsaccountidsuspendpost) | **POST** /api/v1/admin/accounts/{account_id}/suspend | Suspend Account
 [*AuthApi*](doc/AuthApi.md) | [**changePasswordApiV1AuthPasswordChangePost**](doc/AuthApi.md#changepasswordapiv1authpasswordchangepost) | **POST** /api/v1/auth/password/change | Change Password
 [*AuthApi*](doc/AuthApi.md) | [**changeUsernameApiV1AuthUsernamePatch**](doc/AuthApi.md#changeusernameapiv1authusernamepatch) | **PATCH** /api/v1/auth/username | Change Username
 [*AuthApi*](doc/AuthApi.md) | [**deactivateAccountApiV1AuthAccountDeactivatePost**](doc/AuthApi.md#deactivateaccountapiv1authaccountdeactivatepost) | **POST** /api/v1/auth/account/deactivate | Deactivate Account
@@ -84,6 +87,8 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AccountPageResponse](doc/AccountPageResponse.md)
+ - [AccountResponse](doc/AccountResponse.md)
  - [AccountStatus](doc/AccountStatus.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ChangeUsernameRequest](doc/ChangeUsernameRequest.md)

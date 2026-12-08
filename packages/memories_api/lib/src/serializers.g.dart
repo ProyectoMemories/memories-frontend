@@ -7,6 +7,8 @@ part of 'serializers.dart';
 // **************************************************************************
 
 Serializers _$serializers = (Serializers().toBuilder()
+      ..add(AccountPageResponse.serializer)
+      ..add(AccountResponse.serializer)
       ..add(AccountStatus.serializer)
       ..add(ChangePasswordRequest.serializer)
       ..add(ChangeUsernameRequest.serializer)
@@ -33,6 +35,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ValidationError.serializer)
       ..add(ValidationErrorResponse.serializer)
       ..add(VerifyEmailRequest.serializer)
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(AccountResponse)]),
+          () => ListBuilder<AccountResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldError)]),
           () => ListBuilder<FieldError>())

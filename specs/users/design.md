@@ -263,3 +263,140 @@ Medido del mockup ("Perfil" y "Desactivar cuenta", Recuerdos 4.0 Movil) el 2026-
   - el enlace del login lleva a "Revisa tu correo" con el campo;
   - la política más ancha en PC.
 - `integration_test`: al final, eliminar la cuenta, ver el aviso y entrar otra vez, lo que cancela la eliminación.
+
+## 11. U5 · Administración del superusuario (RF-15, RN-02, RN-16, RN-17, D91)
+
+El mockup solo trae la fila "Administración" de Perfil. La pantalla de cuentas
+y su hoja se arman con las piezas que ya existen (tarjetas, `AppTextField`,
+`showAppSheet`, `PrimaryButton.isDanger`, `RetryMessage`, `showAppToast`), para
+que se vea igual que el resto.
+
+**Datos.**
+
+- Cliente regenerado con `/api/v1/admin/accounts` e `is_superuser` en
+  `ProfileResponse` (backend PR #38).
+- `Profile` suma `isSuperuser`.
+- `AdminRepository` (`lib/repositories/admin_repository.dart`):
+  - `Future<AccountPage> listAccounts({String? search, AccountState? state, bool? superuser, String? cursor})`, de a 20 (los filtros, backend PR #39);
+  - `Future<void> suspend(String id)` y `Future<void> liftSuspension(String id)`.
+  - `Account` (id, nombre para mostrar, usuario, correo, `AccountState`,
+    `isSuperuser`) y `AccountPage` (items, `nextCursor`) viven en el mismo
+    archivo; las vistas nunca ven los tipos generados.
+
+**ViewModels** (`lib/view_models/users/`):
+
+- `accounts_view_model.dart`: `AsyncNotifier` con la lista, la búsqueda y la
+  página siguiente.
+  - `search(text)`: espera 400 ms sin cambios y pide desde el principio. Se
+    descarta la respuesta de una búsqueda vieja.
+  - `loadMore()`: pide con `nextCursor` y agrega; ignora un segundo toque.
+  - `reload()`: vuelve a pedir con la misma búsqueda.
+  - `filter(AccountsFilter)`: guarda el filtro en `accountsFilterProvider` y
+    pide desde el principio, sin esperar. `AccountsFilter` es un enum con su
+    texto y lo que manda a la API (`state` o `superuser`).
+  - `autoDispose`: al salir de la pantalla se olvida; mira `sessionProvider`
+    como `myProfileProvider`, para no mostrar datos de otra sesión.
+- `account_action_view_model.dart`: la hoja (suspender o levantar), con el
+  mismo `FormStatus` de desactivar. Al terminar avisa con el texto del toast y
+  llama a `reload()` de la lista.
+
+**Perfil:** la fila "Administración" va en la primera tarjeta, después de
+"Cambiar contraseña": ícono de escudo (`Icons.shield_outlined`) y subtítulo
+"Solo lo ve el superusuario". Solo aparece si `myProfileProvider` trae
+`isSuperuser: true`.
+
+**Pantalla "Administración"** (`lib/views/users/admin_accounts_view.dart`,
+ruta `/profile/admin`, hija de Perfil como Editar perfil):
+
+- Barra de arriba con "Atrás" y el título "Administración", como Editar perfil.
+  Ancho máximo de 720 px en PC.
+- Campo "Buscar por usuario o correo" con ícono de lupa.
+- Debajo, la fila de filtros (`accounts_filter_bar.dart`, U5c): `ChoiceChip`
+  en forma de píldora, uno a la vez. Desde 600 px de ancho pasan a otra línea
+  si no caben (`Wrap`); en el teléfono la fila se desliza de lado, también
+  arrastrando con el mouse. El marcado va en `primary` con texto `onPrimary`;
+  los demás en `surface` con borde `border`. Texto `labelSmall` (12 px, 700),
+  igual que las etiquetas de la tarjeta. Área de toque de 48 px.
+- Una tarjeta por cuenta (`surface`, radio 16, alto mínimo 58 px):
+  - nombre en Nunito Sans 800, 15 px;
+  - `@usuario · correo` en 12 px, 700, `textSecondary`, cortado con "…";
+  - a la derecha, el estado en una etiqueta: "Suspendida" en `danger`, "Se
+    eliminará" en `textSecondary` y las demás en `primary`; "Superusuario" con
+    el escudo.
+- "Cargar más" (`TextButton`, 44 px) al final si hay `nextCursor`.
+- Cargando: un indicador centrado. Error: `RetryMessage` con "No pudimos cargar
+  las cuentas.". Vacía: "No hay cuentas con ese usuario o correo.", "No hay
+  cuentas en este filtro.", las dos juntas, o "Todavía no hay cuentas.".
+- Si `myProfileProvider` dice que no soy superusuario, la ruta muestra el mismo
+  contenido de `NotFoundView`. Quien decide sigue siendo la API (404 en todo,
+  D91).
+
+**Hoja de la cuenta** (`account_action_sheet.dart`, con `showAppSheet`):
+
+| Cuenta | Título | Puntos | Botón |
+|---|---|---|---|
+| Activa o desactivada | "¿Suspender a @usuario?" | "No podrá iniciar sesión mientras dure." · "Se cierran todas sus sesiones." · "Le avisamos por correo." | "Suspender cuenta", rojo |
+| Sin verificar (D92) | "¿Suspender a @usuario?" | Los dos primeros · "No le enviamos correo: el suyo no está verificado." | "Suspender cuenta", rojo |
+| Suspendida | "¿Levantar la suspensión de @usuario?" | "Podrá volver a iniciar sesión con su contraseña." · "No le enviamos correo." | "Levantar suspensión" |
+| Superusuario | "@usuario es superusuario" | "No se puede suspender a un superusuario." | "Cerrar" |
+| Se eliminará | "La cuenta de @usuario se eliminará" | "Se eliminará sola: no se puede suspender." | "Cerrar" |
+
+- Debajo del título, el nombre y el correo de la cuenta.
+- **Confirmar la suspensión (U5c):** antes del botón, `AppTextField` "Confirmar"
+  con la ayuda "Escribe @usuario para confirmar" (la etiqueta va en mayúsculas;
+  la ayuda muestra el usuario tal cual). Teclado de correo, sin autocorrección.
+  "Suspender cuenta" queda deshabilitado hasta que lo escrito sea el usuario
+  (`confirmsUsername`, en `account_action_view_model.dart`: quita espacios a
+  los lados y un "@" al inicio, y no distingue mayúsculas). "Listo" en el teclado también
+  suspende si coincide. No se pide la contraseña: ya entró como superusuario y
+  la acción se puede deshacer.
+- Mientras guarda, el botón muestra que carga y la hoja no se cierra (atrás,
+  "Cancelar" y tocar fuera no hacen nada), como en desactivar.
+- Toasts: "Cuenta suspendida" y "Suspensión levantada". La hoja se cierra
+  devolviendo el texto y lo muestra la pantalla de abajo.
+- **Perfil ahora se desplaza:** con la fila nueva las tarjetas no caben en un
+  teléfono bajo o con la letra grande.
+
+**Errores** (por su `code`, en `auth_messages.dart` o junto al ViewModel):
+
+| Código | Mensaje |
+|---|---|
+| `not_found` | "Esa cuenta ya no existe." (y la lista se recarga) |
+| `cannot_suspend_superuser` | "No se puede suspender a un superusuario." |
+| `account_pending_deletion` | "Esa cuenta se eliminará: no se puede suspender." |
+| 429, sin conexión, 5xx | Los mensajes de siempre |
+
+**Pruebas:**
+
+- `AdminRepository` con un dio falso: traduce la página, el cursor y los dos
+  POST; un error a `ApiError`.
+- `Profile.isSuperuser` desde `ProfileResponse`.
+- `AccountsViewModel`: primera página, búsqueda con espera (una sola petición
+  al escribir rápido), descarta la respuesta vieja, `loadMore` agrega sin
+  repetir, doble toque, error y `reload`.
+- `AccountActionViewModel`: suspender y levantar (toast y recarga), cada
+  error, doble toque.
+- Widget tests:
+  - la fila de Perfil se ve solo con `isSuperuser`;
+  - la lista con estados y etiquetas, vacía, error con "Reintentar" y "Cargar
+    más";
+  - las cuatro hojas y atrás quieto mientras guarda;
+  - `/profile/admin` sin ser superusuario muestra "No encontramos esta página.".
+- Sin `integration_test` nuevo: necesita la contraseña de un superusuario y
+  Claude no la escribe. La prueba manual la hace quien tiene un
+  `superusers.json` (Chrome en el puerto 3000 y emulador).
+
+**Riesgos:**
+
+- **Ver la fila sin ser superusuario:** solo es una fila; la API responde 404 a
+  todo (D91).
+- **La lista queda vieja** si otro superusuario cambia algo: se recarga al
+  entrar, al buscar y después de cada acción. No hay actualización en vivo.
+- **Búsquedas que llegan desordenadas:** se descarta la respuesta vieja, también
+  la de "Cargar más" pedida antes de buscar o recargar (tienen su test).
+- **Perder el rol con la sesión abierta:** la API responde 404 y la pantalla
+  muestra "No encontramos esta página." en vez de "Reintentar".
+- **Un estado de cuenta que la app no conoce** hace fallar la página entera
+  ("No pudimos cargar las cuentas."): pasaría solo si el backend agrega uno
+  nuevo antes de actualizar la app.
+

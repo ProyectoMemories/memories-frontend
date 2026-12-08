@@ -10,11 +10,14 @@ export 'package:memories_api/src/auth/oauth.dart';
 export 'package:memories_api/src/serializers.dart';
 export 'package:memories_api/src/model/date.dart';
 
+export 'package:memories_api/src/api/admin_api.dart';
 export 'package:memories_api/src/api/auth_api.dart';
 export 'package:memories_api/src/api/health_api.dart';
 export 'package:memories_api/src/api/legal_api.dart';
 export 'package:memories_api/src/api/users_api.dart';
 
+export 'package:memories_api/src/model/account_page_response.dart';
+export 'package:memories_api/src/model/account_response.dart';
 export 'package:memories_api/src/model/account_status.dart';
 export 'package:memories_api/src/model/change_password_request.dart';
 export 'package:memories_api/src/model/change_username_request.dart';

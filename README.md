@@ -201,6 +201,23 @@ Mailpit, http://localhost:8025):
 | Iniciar sesión → "¿No te llegó el correo de verificación?" | "Revisa tu correo" te pide el correo; "Reenviar correo" manda otro enlace (míralo en Mailpit) |
 | Solo web: abres la política en una ventana ancha | El texto ocupa hasta 720 px, centrado; en el teléfono se ve igual que antes |
 
+**9. Revisa Administración (solo el superusuario), en Chrome y en el emulador.**
+Entra con una cuenta de tu `superusers.json` (ver el README del backend) y
+ten a mano una cuenta normal de prueba.
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Abres Perfil con tu cuenta de superusuario | Bajo "Cambiar contraseña" está "Administración", con el escudo y "Solo lo ve el superusuario" |
+| Abres Perfil con la cuenta normal | No aparece "Administración"; si escribes `/profile/admin` en Chrome sale "No encontramos esta página." |
+| Tocas "Administración" | Las cuentas, de la más nueva a la más antigua, con nombre, `@usuario · correo` y su estado; la tuya con "Superusuario" |
+| Escribes en "Buscar por usuario o correo" | Al dejar de escribir quedan solo las que empiezan con eso; si no hay, "No hay cuentas con ese usuario o correo." |
+| Tocas los filtros ("Suspendidas", "Superusuarios"…) | Queda marcado uno a la vez y solo salen esas cuentas, junto con la búsqueda; si no hay, "No hay cuentas en este filtro." En el teléfono la fila se desliza de lado; en PC pasan a otra línea si no caben |
+| Tocas la cuenta de prueba | "Suspender cuenta" está gris hasta que escribes su usuario en "Confirmar" (con o sin @) |
+| Escribes el usuario → "Suspender cuenta" | "Cuenta suspendida", la tarjeta dice "Suspendida" y en Mailpit llega el correo; esa cuenta pierde la sesión y su login dice que está suspendida |
+| La tocas otra vez → "Levantar suspensión" | "Suspensión levantada", vuelve a "Activa", sin correo; la cuenta entra de nuevo |
+| Suspendes una cuenta que nunca verificó su correo | La hoja dice "No le enviamos correo: el suyo no está verificado."; se suspende y en Mailpit no llega nada. Al levantarla vuelve a "Sin verificar" |
+| Tocas tu propia cuenta | La hoja dice que no se puede suspender a un superusuario y solo tiene "Cerrar" |
+
 ## Cliente de la API
 
 El cliente vive en `packages/memories_api`. Se genera desde el OpenAPI del

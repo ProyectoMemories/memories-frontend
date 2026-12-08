@@ -17,6 +17,7 @@ part 'profile_response.g.dart';
 /// * [firstName]
 /// * [paternalSurname]
 /// * [maternalSurname] - null si la persona no lo escribió al registrarse.
+/// * [isSuperuser] - La app lo usa para mostrar Cuentas; la API decide quién entra.
 @BuiltValue()
 abstract class ProfileResponse
     implements Built<ProfileResponse, ProfileResponseBuilder> {
@@ -38,6 +39,10 @@ abstract class ProfileResponse
   /// null si la persona no lo escribió al registrarse.
   @BuiltValueField(wireName: r'maternal_surname')
   String? get maternalSurname;
+
+  /// La app lo usa para mostrar Cuentas; la API decide quién entra.
+  @BuiltValueField(wireName: r'is_superuser')
+  bool get isSuperuser;
 
   ProfileResponse._();
 
@@ -97,6 +102,11 @@ class _$ProfileResponseSerializer
             object.maternalSurname,
             specifiedType: const FullType.nullable(String),
           );
+    yield r'is_superuser';
+    yield serializers.serialize(
+      object.isSuperuser,
+      specifiedType: const FullType(bool),
+    );
   }
 
   @override
@@ -164,6 +174,13 @@ class _$ProfileResponseSerializer
           ) as String?;
           if (valueDes == null) continue;
           result.maternalSurname = valueDes;
+          break;
+        case r'is_superuser':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.isSuperuser = valueDes;
           break;
         default:
           unhandled.add(key);

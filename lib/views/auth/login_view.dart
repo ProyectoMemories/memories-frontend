@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,26 +64,35 @@ class _LoginViewState extends ConsumerState<LoginView> {
     });
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
+        // El área que se desplaza ocupa toda la ventana: así, en PC, la barra
+        // de desplazamiento va pegada al borde derecho, como en las demás
+        // pantallas, y no al lado de la columna. Si el contenido cabe, queda
+        // centrado en alto.
+        child: LayoutBuilder(
+          builder: (context, viewport) => SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 26),
             child: ConstrainedBox(
-              // Un solo diseño: en pantallas anchas, una columna centrada. Va
-              // sin MaxWidthBox: dentro del scroll centrado basta limitar el
-              // ancho, y un Align cambiaría cómo se mide la columna.
-              constraints: const BoxConstraints(
-                maxWidth: AppLayout.narrowWidth,
+              constraints: BoxConstraints(
+                minHeight: math.max(0, viewport.maxHeight - 26),
               ),
-              child: AutofillGroup(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const PolaroidHeader(),
-                    const _LoginTitle(),
-                    const SizedBox(height: 18),
-                    ..._fields(state),
-                    ..._actions(state),
-                  ],
+              child: Center(
+                child: ConstrainedBox(
+                  // Un solo diseño: en pantallas anchas, una columna centrada.
+                  constraints: const BoxConstraints(
+                    maxWidth: AppLayout.narrowWidth,
+                  ),
+                  child: AutofillGroup(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const PolaroidHeader(),
+                        const _LoginTitle(),
+                        const SizedBox(height: 18),
+                        ..._fields(state),
+                        ..._actions(state),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -6,6 +6,7 @@ import '../widgets/app_buttons.dart';
 import '../widgets/app_password_field.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/form_error_text.dart';
+import '../widgets/sheet_points.dart';
 
 /// Abre una hoja que cierra la cuenta con la contraseña actual (desactivar o
 /// eliminar). Si sale bien, la app queda sin sesión y el router lleva a
@@ -82,7 +83,7 @@ class _CloseAccountSheetState extends ConsumerState<CloseAccountSheet> {
             ),
           ),
           const SizedBox(height: 14),
-          _Points(widget.points),
+          SheetPoints(widget.points),
           const SizedBox(height: 14),
           AppPasswordField(
             label: 'Contraseña actual',
@@ -106,33 +107,6 @@ class _CloseAccountSheetState extends ConsumerState<CloseAccountSheet> {
             label: 'Cancelar',
             onPressed: busy ? null : () => Navigator.of(context).pop(),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Points extends StatelessWidget {
-  const _Points(this.points);
-
-  final List<TextSpan> points;
-
-  @override
-  Widget build(BuildContext context) {
-    return DefaultTextStyle.merge(
-      style: Theme.of(context).textTheme.bodyMedium,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          for (final point in points)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const ExcludeSemantics(child: Text('•  ')),
-                Expanded(child: Text.rich(point)),
-              ],
-            ),
         ],
       ),
     );

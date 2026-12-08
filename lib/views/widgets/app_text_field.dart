@@ -15,10 +15,12 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.autofillHints,
     this.onSubmitted,
+    this.onChanged,
     this.enabled = true,
     this.readOnly = false,
     this.obscureText = false,
     this.suffix,
+    this.prefix,
   });
 
   /// Texto de la etiqueta tal como se lee; se muestra en mayúsculas.
@@ -31,6 +33,7 @@ class AppTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final bool enabled;
 
   /// Se ve pero no se cambia nunca (el correo en Editar perfil, D83): fondo
@@ -39,6 +42,9 @@ class AppTextField extends StatelessWidget {
   final bool readOnly;
   final bool obscureText;
   final Widget? suffix;
+
+  /// Ícono al inicio del campo (la lupa de Administración).
+  final Widget? prefix;
 
   @override
   Widget build(BuildContext context) {
@@ -65,12 +71,14 @@ class AppTextField extends StatelessWidget {
             textInputAction: textInputAction,
             autofillHints: autofillHints,
             onSubmitted: onSubmitted,
+            onChanged: onChanged,
             style: readOnly
                 ? textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)
                 : textTheme.bodyLarge,
             decoration: InputDecoration(
               fillColor: readOnly ? AppColors.background : null,
               hintText: hint,
+              prefixIcon: prefix,
               helperText: helperText,
               errorText: errorText,
               errorMaxLines: 3,
