@@ -48,7 +48,10 @@ class InvitationCard extends StatelessWidget {
                       children: [
                         const Center(child: _OpenedChip()),
                         const SizedBox(height: 20),
-                        _Photos(albumName: albumName),
+                        Semantics(
+                          label: albumName == null ? null : 'Álbum $albumName',
+                          child: _Photos(albumName: albumName),
+                        ),
                         const SizedBox(height: 20),
                         Semantics(
                           header: true,

@@ -81,6 +81,9 @@ class _PendingInvitationCardState extends ConsumerState<PendingInvitationCard> {
           Semantics(
             button: true,
             label: 'Anular la invitación a ${invitation.email}',
+            enabled: !_revoking,
+            // excludeSemantics borra la acción del chip: se repite aquí.
+            onTap: _revoking ? null : _revoke,
             excludeSemantics: true,
             child: ActionChip(
               label: const Text('Anular'),

@@ -463,13 +463,15 @@ rol o sacar", como el mockup) entre "Editar" y "Borrar".
 - `expiresInText`: 18 h, 59 min, vencida.
 - `redirectFor`: `/invitations` sin sesión se queda; `/login?from=…` con
   sesión va al `from`; un `from` de otro sitio o de auth va a Inicio.
-- VMs: invitar (correo inválido no llama; 409, 422 ×2 y 429 al campo;
-  reinvitar reemplaza la fila), anular, y todos los estados de
+- VMs: invitar (correo inválido no llama; 409 y 422 ×2 al campo, 429
+  como error general; reinvitar reemplaza la fila), anular, y todos los estados de
   `InvitationViewModel`.
 - Widgets: Miembros (con y sin pendientes, anular), Invitar (enviar y
   errores), Aceptar invitación (con sesión, sin sesión y cada error).
-- `integration_test`: con dos cuentas, invitar, leer el enlace en Mailpit,
-  entrar con la otra cuenta y aceptar.
+- `integration_test`: invitar, leer el enlace en Mailpit, abrirlo con la
+  cuenta equivocada ("es para otro correo") y anular. Aceptar con una
+  segunda cuenta queda en la prueba manual (crear otra cuenta en el
+  recorrido lo alargaría mucho).
 - Acceso entre cuentas (RNF-02): lo cubre la API; en la app, con otra
   cuenta se ve el 403 y no el álbum.
 

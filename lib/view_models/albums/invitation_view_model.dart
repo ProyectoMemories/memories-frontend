@@ -132,10 +132,13 @@ final invitationViewModelProvider = AsyncNotifierProvider.autoDispose
 
 /// true si la persona fue a crear su cuenta desde una invitación: "Revisa tu
 /// correo" le recuerda volver a abrir el enlace (P2 de A3). Vive en memoria:
-/// el enlace sigue en su correo.
+/// el enlace sigue en su correo. Se borra al cambiar la sesión (al entrar).
 class InvitationSignup extends Notifier<bool> {
   @override
-  bool build() => false;
+  bool build() {
+    ref.watch(sessionProvider);
+    return false;
+  }
 
   void start() => state = true;
 }

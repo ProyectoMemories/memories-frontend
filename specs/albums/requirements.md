@@ -254,13 +254,16 @@ Estado: **aprobada** por Victor el 2026-12-11, con las cuatro propuestas.
   **entonces** vuelvo a "Miembros", aparece la invitación en la lista y un
   aviso dice "Invitación enviada · vence en 24 h".
 - **Dado** un correo vacío o mal escrito, **entonces** el campo lo dice sin
-  llamar a la API ("Escribe un correo válido.").
+  llamar a la API ("Escribe el correo de la persona." o "Escribe un correo
+  válido.").
 - **Dado** la respuesta de la API, **entonces** cada error se muestra en el
   campo del correo:
   - 409 `already_member`: "Esta persona ya es miembro del álbum."
   - 422 `cannot_invite_yourself`: "Ese es tu correo: ya eres el dueño."
   - 422 `album_full`: "Un álbum puede tener hasta 10 personas."
-  - 429: el aviso de siempre con los segundos que faltan.
+- **Dado** un 429, **entonces** el aviso de siempre con los segundos que
+  faltan, como error general (no es de un campo, igual que en el resto de
+  la app).
 - **Dado** un correo que ya tiene una invitación pendiente, **cuando** lo
   invito otra vez, **entonces** la lista muestra solo la nueva (RN-77).
 
@@ -285,15 +288,16 @@ Estado: **aprobada** por Victor el 2026-12-11, con las cuatro propuestas.
 - **Cuando** acepto, **entonces** voy al álbum con mi rol y un aviso dice
   "Ya eres parte de Viaje a Cusco". El álbum aparece en "COMPARTIDOS
   CONMIGO".
-- **Dado** el enlace sin sesión, **entonces** veo "Abriste una invitación" y
-  "Entra con la cuenta de ese correo para verla", con "Iniciar sesión" y "No
+- **Dado** el enlace sin sesión, **entonces** veo el chip "Abriste una
+  invitación", el título "Te invitaron a un álbum" y "Entra con la cuenta de
+  ese correo para verla", con "Iniciar sesión" y "No
   tengo cuenta: crearla". Al iniciar sesión vuelvo a la invitación.
 - **Dado** un enlace vencido (400 `invitation_expired`), **entonces** veo
-  "Esta invitación venció. Pídele a quien te invitó que te envíe otra." y
+  "La invitación venció", "Pídele a quien te invitó que te envíe otra." e
   "Ir a Inicio".
 - **Dado** un enlace usado, anulado o que no existe (404
   `invitation_not_found`), **entonces** veo "Esta invitación ya no sirve."
-  y "Ir a Inicio".
+  e "Ir a Inicio".
 - **Dado** que entré con otra cuenta (403
   `invitation_for_another_account`), **entonces** veo "Esta invitación es
   para otro correo. Entra con la cuenta a la que llegó." y "Cerrar sesión";

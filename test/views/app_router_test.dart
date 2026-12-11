@@ -74,7 +74,13 @@ void main() {
       expect(go(SessionStatus.signedOut, login), isNull);
       expect(go(SessionStatus.signedIn, login), link);
       // Otro sitio o una ruta de auth: Inicio, como siempre.
-      for (final from in ['https://otro.sitio/x', '/register', '/']) {
+      for (final from in [
+        'https://otro.sitio/x',
+        '//otro.sitio/x',
+        '/register',
+        '/',
+        '/login?from=%2Finvitations%3Ftoken%3Dabc',
+      ]) {
         final other = '/login?from=${Uri.encodeComponent(from)}';
         expect(go(SessionStatus.signedIn, other), AppRoutes.home);
       }

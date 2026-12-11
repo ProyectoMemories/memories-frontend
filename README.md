@@ -263,7 +263,7 @@ Android"), con `$enlace = "http://localhost:3000/invitations?token=…"`.
 | Invitas otra vez al mismo correo | Sigue una sola fila, la nueva |
 | Invitas a tu propio correo | "Ese es tu correo: ya eres el dueño." |
 | Con la sesión de A, abres el enlace del correo | "Esta invitación es para otro correo" con "Cerrar sesión" |
-| Cierras sesión y abres el enlace | "Abriste una invitación" con "Iniciar sesión" y "No tengo cuenta: crearla" |
+| Cierras sesión y abres el enlace | "Te invitaron a un álbum" con "Iniciar sesión" y "No tengo cuenta: crearla" |
 | "Iniciar sesión" con B | Vuelves a la invitación: "A … te invitó a su álbum", el nombre del álbum y "Entrarás como Lector" |
 | "Aceptar invitación" | Llegas al álbum con "Ya eres parte de …" y "Eres lector"; en Inicio aparece bajo "COMPARTIDOS CONMIGO" |
 | Abres el mismo enlace otra vez | "Esta invitación ya no sirve" |

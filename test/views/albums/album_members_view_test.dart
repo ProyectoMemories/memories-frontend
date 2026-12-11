@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/album.dart';
 import 'package:memories/repositories/api_error.dart';
@@ -50,6 +51,28 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Invitar al álbum'), findsOneWidget);
+  });
+
+  testWidgets('"Anular" también funciona con el lector de pantalla', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final app = await openMembers(tester);
+
+    final anular = find.semantics.byLabel(
+      'Anular la invitación a ana@correo.com',
+    );
+    expect(
+      anular.evaluate().single.getSemanticsData().hasAction(
+        SemanticsAction.tap,
+      ),
+      isTrue,
+    );
+    tester.semantics.tap(anular);
+    await tester.pumpAndSettle();
+
+    expect(app.invitations.revoked, ['inv-ana@correo.com']);
+    handle.dispose();
   });
 
   testWidgets('sin pendientes no aparece la sección', (tester) async {

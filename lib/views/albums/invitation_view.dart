@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../repositories/album.dart';
 import '../../view_models/albums/invitation_text.dart';
 import '../../view_models/albums/invitation_view_model.dart';
+import '../../view_models/auth/profile_view_model.dart';
 import '../../view_models/auth/register_view_model.dart' show todayProvider;
-import '../../view_models/auth/session_notifier.dart';
 import '../app_router.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/auth_layouts.dart';
@@ -24,7 +24,8 @@ class InvitationView extends ConsumerWidget {
     final provider = invitationViewModelProvider(token);
     void goHome() => context.go(AppRoutes.home);
 
-    ref.listen(provider, (_, next) {
+    ref.listen(provider, (previous, next) {
+      if (previous?.value is InvitationAccepted) return;
       if (next.value case InvitationAccepted(:final joined)) {
         context.go(AppRoutes.album(joined.albumId));
       }
@@ -49,7 +50,8 @@ class InvitationView extends ConsumerWidget {
             Text(
               'La invitación '
               '${expiresInText(preview.expiresAt, ref.watch(todayProvider)()).toLowerCase()}',
-              style: Theme.of(context).textTheme.labelMedium,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
           ],
           errorMessage: errorMessage,
@@ -63,7 +65,7 @@ class InvitationView extends ConsumerWidget {
         ),
       AsyncData(value: InvitationSignedOut()) => InvitationCard(
         onBack: () => context.go(AppRoutes.login),
-        title: 'Abriste una invitación',
+        title: 'Te invitaron a un álbum',
         details: const [Text('Entra con la cuenta de ese correo para verla.')],
         actions: [
           PrimaryButton(
@@ -161,7 +163,9 @@ class _Problem extends ConsumerWidget {
         if (isOther)
           PrimaryButton(
             label: 'Cerrar sesión',
-            onPressed: () => ref.read(sessionProvider.notifier).logOut(),
+            // El mismo cierre que Perfil: sale aunque la API falle.
+            onPressed: () =>
+                ref.read(profileViewModelProvider.notifier).logOut(),
           ),
         if (isOther)
           SecondaryButton(label: 'Ir a Inicio', onPressed: goHome)

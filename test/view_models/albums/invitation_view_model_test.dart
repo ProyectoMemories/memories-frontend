@@ -96,6 +96,18 @@ void main() {
     );
   });
 
+  test('aceptar dos veces seguidas llama una sola vez', () async {
+    final container = build();
+    await load(container);
+    final viewModel = container.read(
+      invitationViewModelProvider('tok').notifier,
+    );
+
+    await Future.wait([viewModel.accept(), viewModel.accept()]);
+
+    expect(repository.accepted, ['tok']);
+  });
+
   test('aceptar cuando ya venció pasa a ese mensaje', () async {
     repository.onAccept = (_) async =>
         throw const ApiError(ApiErrorCode.invitationExpired);

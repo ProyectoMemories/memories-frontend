@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/api_error.dart';
+import 'package:memories/repositories/auth_repository.dart';
 import 'package:memories/repositories/invitations_repository.dart';
 import 'package:memories/repositories/users_repository.dart';
 import 'package:memories/view_models/albums/invitation_view_model.dart';
@@ -12,6 +13,8 @@ import 'package:memories/views/theme/app_theme.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
 import '../../view_models/albums/invitations_fakes.dart';
+import '../../view_models/auth/session_notifier_test.dart'
+    show FakeAuthRepository;
 import '../../view_models/users/users_fakes.dart' show FakeUsersRepository;
 import '../app_router_test.dart' show FakeSessionNotifier;
 import 'album_test_helpers.dart';
@@ -31,6 +34,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         sessionProvider.overrideWith(() => session),
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
         invitationsRepositoryProvider.overrideWithValue(invitations),
         usersRepositoryProvider.overrideWithValue(FakeUsersRepository()),
         albumsRepositoryProvider.overrideWithValue(
@@ -139,6 +143,30 @@ void main() {
       expect(find.text('Viaje a Cusco'), findsNothing);
     });
   }
+
+  testWidgets('otra cuenta: "Cerrar sesión" deja la invitación abierta', (
+    tester,
+  ) async {
+    invitations.onPreview = (_) async =>
+        throw const ApiError(ApiErrorCode.invitationForAnotherAccount);
+    await open(tester);
+
+    await tapVisible(tester, find.text('Cerrar sesión'));
+
+    expect(location(), link);
+    expect(
+      find.text('Entra con la cuenta de ese correo para verla.'),
+      findsOne,
+    );
+  });
+
+  testWidgets('el lector de pantalla oye el nombre del álbum', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+
+    expect(find.bySemanticsLabel('Álbum Viaje a Cusco'), findsOneWidget);
+    handle.dispose();
+  });
 
   testWidgets('sin token: "ya no sirve"', (tester) async {
     await open(tester, location: '/invitations');

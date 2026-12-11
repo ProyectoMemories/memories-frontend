@@ -40,7 +40,7 @@ const albumFullMessage = 'Un álbum puede tener hasta 10 personas.';
 const albumGoneMessage = 'Este álbum ya no está disponible.';
 
 /// "Invitar al álbum" (HU-10, design.md §10.2).
-class InviteViewModel extends Notifier<InviteState> with SetIfMounted {
+class InviteViewModel extends Notifier<InviteState> {
   InviteViewModel(this._albumId);
 
   final String _albumId;
@@ -76,14 +76,15 @@ class InviteViewModel extends Notifier<InviteState> with SetIfMounted {
       () async => sent = await repository.invite(_albumId, email, state.role),
       'al invitar',
     );
-    if (error != null) {
-      setIfMounted(_failed(error));
-      return false;
+    if (error == null) {
+      invitations.addSent(sent);
+      notice.show(invitationSentNotice, AlbumNoticePlace.members);
     }
-    invitations.addSent(sent);
-    notice.show(invitationSentNotice, AlbumNoticePlace.members);
-    setIfMounted(state.copyWith());
-    return true;
+    // Leer `state` con el ViewModel ya desechado lanza: si la persona salió
+    // a mitad del envío, no hay nada que mostrar.
+    if (!ref.mounted) return error == null;
+    state = error == null ? state.copyWith() : _failed(error);
+    return error == null;
   }
 
   InviteState _failed(ApiError error) {
