@@ -217,7 +217,8 @@ tarjetas de Inicio (la lista no las trae) y sugerir etiquetas ya usadas.
 ## HU-09 · No pasar de 10 etiquetas
 
 - **Dado** un álbum con 10 etiquetas, **cuando** abro la hoja "Etiquetas",
-  **entonces** el campo "Nueva etiqueta" y "Agregar" están desactivados y la
+  **entonces** el campo "Nueva etiqueta" se ve bloqueado (fondo apagado y
+  candado, como el correo en Editar perfil), "Agregar" está desactivado y la
   ayuda dice "Ya tiene 10 etiquetas, el máximo. Quita una para poner otra.".
 - **Dado** un álbum con menos de 10, **entonces** la ayuda es la de siempre
   ("Letras, números y _, sin espacios. Hasta 50.").

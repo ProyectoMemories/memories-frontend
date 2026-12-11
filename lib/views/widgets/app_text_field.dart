@@ -40,9 +40,11 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final bool enabled;
 
-  /// Se ve pero no se cambia nunca (el correo en Editar perfil, D83): fondo
-  /// apagado, texto más suave y un candado, con el mismo borde redondo. No
-  /// es lo mismo que [enabled] en false, que es "espera, se está enviando".
+  /// Se ve pero no se puede cambiar: por ahora (el correo en Editar perfil,
+  /// D83) o por una regla (la hoja "Etiquetas" con 10, RN-75). Fondo
+  /// apagado, texto más suave y un candado, con el mismo borde redondo. Es
+  /// el aspecto de todo lo bloqueado por una condición. No es lo mismo que
+  /// [enabled] en false, que es "espera, se está enviando".
   final bool readOnly;
   final bool obscureText;
   final Widget? suffix;

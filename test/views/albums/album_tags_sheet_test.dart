@@ -223,9 +223,13 @@ void main() {
     final ten = [for (var i = 0; i < 10; i++) AlbumTag('t$i', removable: true)];
     const fullHelp =
         'Ya tiene 10 etiquetas, el máximo. Quita una para poner otra.';
-    bool fieldEnabled(WidgetTester tester) =>
-        tester.widget<TextField>(fieldLabeled('Nueva etiqueta')).enabled ??
-        true;
+
+    /// Se puede escribir: ni bloqueado por el tope ni esperando.
+    bool fieldEnabled(WidgetTester tester) {
+      final field = tester.widget<TextField>(fieldLabeled('Nueva etiqueta'));
+      return (field.enabled ?? true) && !field.readOnly;
+    }
+
     bool addEnabled(WidgetTester tester) =>
         tester.widget<PrimaryButton>(find.byType(PrimaryButton)).onPressed !=
         null;
@@ -238,6 +242,8 @@ void main() {
       expect(fieldEnabled(tester), isFalse);
       expect(addEnabled(tester), isFalse);
       expect(find.text(fullHelp), findsOneWidget);
+      // El mismo aspecto bloqueado que el correo en Editar perfil.
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     });
 
     testWidgets('quitar una los vuelve a activar', (tester) async {

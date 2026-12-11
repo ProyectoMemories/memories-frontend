@@ -121,7 +121,10 @@ class _AlbumTagsSheetState extends ConsumerState<AlbumTagsSheet> {
                     'Quita una para poner otra.'
               : 'Letras, números y _, sin espacios. Hasta $maxTagLength.',
           errorText: state.errors[AlbumTagsField.name],
-          enabled: !state.isSending && !full,
+          enabled: !state.isSending,
+          // Bloqueado como el correo en Editar perfil: se nota que es una
+          // regla, no que la app no responde.
+          readOnly: full,
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) {

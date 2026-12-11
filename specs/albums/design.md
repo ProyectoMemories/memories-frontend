@@ -328,8 +328,10 @@ como en A1; aprobado por Victor en la prueba manual del 2026-12-11):
     posible si el campo estaba activo un instante antes).
   - 422 `too_many_tags` → error en el campo "Un álbum puede tener hasta 10
     etiquetas." y `reload()` del álbum (otra persona agregó a la vez).
-- **Hoja:** con 10 etiquetas, `AppTextField(enabled: false)` y "Agregar"
-  desactivado; la ayuda cambia a "Ya tiene 10 etiquetas, el máximo. Quita
+- **Hoja:** con 10 etiquetas, el campo queda bloqueado con el estilo del
+  correo en Editar perfil (`AppTextField(readOnly: true)`: fondo apagado,
+  texto suave y candado; pedido de Victor: lo bloqueado por una regla se ve
+  así) y "Agregar" desactivado; la ayuda cambia a "Ya tiene 10 etiquetas, el máximo. Quita
   una para poner otra.". El resto igual.
 - **Pruebas:** `isTagLimitReached` (9 y 10); VM con 10 no llama a la API;
   422 `too_many_tags` va al campo y recarga; widget: con 10, campo y botón
