@@ -240,8 +240,8 @@ que `:id` para no leerse como un id.
 
 ### 8.2 ViewModel
 
-- **`AlbumViewModel`** gana `setTags(List<AlbumTag>)`: cambia solo las
-  etiquetas del álbum ya cargado, sin volver a pedirlo.
+- **`AlbumViewModel`** gana `setTags(List<AlbumTag>)` y `removeTag(name)`:
+  cambian solo las etiquetas del álbum ya cargado, sin volver a pedirlo.
 - **`AlbumTagsViewModel(albumId)`** (`Notifier.autoDispose.family`), la
   hoja "Etiquetas". Estado: `FormStatus`, error del campo, error general y
   el nombre que se está quitando (para desactivar su ×).
@@ -250,7 +250,7 @@ que `:id` para no leerse como un id.
     aviso "Etiqueta agregada".
   - `remove(name)`: `removeTag`, y `setTags` sin esa etiqueta; aviso
     "Etiqueta quitada".
-  - 404 → invalida `albumProvider(id)` (queda "no disponible") y la hoja se
+  - 404 → `reload()` del álbum (queda "no disponible") y la hoja se
     cierra. 403 → error general y `reload()` del álbum. 422
     (`validation_error` o `invalid_tag`) → error del campo. Red → mensaje
     general.

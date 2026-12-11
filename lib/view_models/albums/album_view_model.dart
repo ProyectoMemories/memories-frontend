@@ -23,6 +23,22 @@ class AlbumViewModel extends AsyncNotifier<Album?> {
   }
 
   void reload() => ref.invalidateSelf();
+
+  /// Cambia solo las etiquetas del álbum ya cargado, sin volver a pedirlo
+  /// (design.md §8.2).
+  void setTags(List<AlbumTag> tags) {
+    final album = state.value;
+    if (album != null) state = AsyncData(album.withTags(tags));
+  }
+
+  void removeTag(String name) {
+    final album = state.value;
+    if (album == null) return;
+    setTags([
+      for (final tag in album.tags)
+        if (tag.name != name) tag,
+    ]);
+  }
 }
 
 final albumProvider = AsyncNotifierProvider.autoDispose
