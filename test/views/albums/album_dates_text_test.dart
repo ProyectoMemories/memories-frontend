@@ -20,11 +20,11 @@ void main() {
       '28 dic 2025 – 2 ene 2026',
       'del 28 de diciembre de 2025 al 2 de enero de 2026',
     ),
-    (AlbumDates(DateTime(2026, 9, 1)), '1 sep 2026', '1 de septiembre de 2026'),
+    (AlbumDates(DateTime(2026, 9, 2)), '2 sep 2026', '2 de septiembre de 2026'),
   ];
 
   for (final (dates, text, spoken) in cases) {
-    test('$text', () {
+    test(text, () {
       expect(albumDatesText(dates), text);
       expect(albumDatesSpoken(dates), spoken);
     });

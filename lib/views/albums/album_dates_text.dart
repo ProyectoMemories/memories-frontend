@@ -20,8 +20,9 @@ String albumDatesSpoken(AlbumDates dates) {
   final start = dates.start;
   final end = dates.end;
   if (end == null) return longDate(start);
-  if (start.year != end.year)
+  if (start.year != end.year) {
     return 'del ${longDate(start)} al ${longDate(end)}';
+  }
   if (start.month != end.month) {
     return 'del ${start.day} de ${spanishMonths[start.month - 1]} '
         'al ${longDate(end)}';
