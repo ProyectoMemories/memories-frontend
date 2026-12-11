@@ -27,12 +27,14 @@ Sin dependencias nuevas.
   - `Future<Album> update(String id, AlbumChanges changes)` →
     `PATCH /albums/{id}`. Como en U2 (design de users §8), el cliente
     generado omite los `null`, y aquí hacen falta para borrar la descripción,
-    la fecha o la otra categoría. El repositorio arma el cuerpo con el
-    serializador generado, agrega los `null` necesarios y lo envía con el
-    mismo `dio`; la respuesta se lee con el serializador de `AlbumResponse`.
+    la fecha o la otra categoría. Lo resuelve `patchWithNulls`
+    (`lib/repositories/patch_with_nulls.dart`), que ahora usan users y
+    albums: cuerpo del serializador generado, los `null` necesarios y el
+    mismo `dio`.
   - `Future<void> delete(String id)` → `DELETE /albums/{id}`. Un 404 cuenta
     como borrado (HU-05).
-- **Modelos** (en el mismo archivo; las vistas nunca ven `AlbumResponse`):
+- **Modelos** (`lib/repositories/album.dart`, que el repositorio exporta;
+  las vistas nunca ven `AlbumResponse`):
   - `Album`: `id`, `name`, `category` (`AlbumCategory`), `description`,
     `dates` (`AlbumDates?`), `role` (`AlbumRole`: owner, editor, viewer),
     `createdAt`.

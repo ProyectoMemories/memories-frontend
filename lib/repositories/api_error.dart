@@ -23,6 +23,8 @@ enum ApiErrorCode {
   notFound('not_found'),
   cannotSuspendSuperuser('cannot_suspend_superuser'),
   accountPendingDeletion('account_pending_deletion'),
+  albumNameTaken('album_name_taken'),
+  albumPermissionDenied('album_permission_denied'),
 
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),

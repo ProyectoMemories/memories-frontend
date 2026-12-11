@@ -1,0 +1,257 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:memories/repositories/albums_repository.dart';
+import 'package:memories/repositories/api_error.dart';
+import 'package:memories_api/memories_api.dart' show MemoriesApi;
+
+import 'auth_repository_test.dart' show throwsApiError;
+import 'fake_http_adapter.dart';
+
+const albumId = '0193a7e2-0000-7000-8000-0000000000a1';
+
+Map<String, Object?> albumBody({
+  String id = albumId,
+  String name = 'Viaje de promoción',
+  String? baseCategory = 'travel',
+  String? customCategory,
+  String? description,
+  String? dateStart,
+  String? dateEnd,
+  String role = 'owner',
+}) => {
+  'id': id,
+  'name': name,
+  'base_category': baseCategory,
+  'custom_category': customCategory,
+  'description': description,
+  'date_start': dateStart,
+  'date_end': dateEnd,
+  'role': role,
+  'created_at': '2026-12-10T15:04:05Z',
+  'updated_at': '2026-12-10T15:04:05Z',
+};
+
+void main() {
+  late FakeHttpAdapter adapter;
+
+  AlbumsRepository buildRepository() {
+    final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))
+      ..httpClientAdapter = adapter;
+    return AlbumsRepository(client: MemoriesApi(dio: dio));
+  }
+
+  setUp(
+    () => adapter = FakeHttpAdapter((_) async => jsonReply(200, albumBody())),
+  );
+
+  group('myAlbums', () {
+    test('pide la página y traduce cada álbum', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        'items': [
+          albumBody(dateStart: '2026-03-12', dateEnd: '2026-03-16'),
+          albumBody(
+            name: 'Los del cole',
+            baseCategory: null,
+            customCategory: 'Colegio',
+            role: 'viewer',
+          ),
+        ],
+        'next_cursor': 'cursor-1',
+      });
+
+      final page = await buildRepository().myAlbums(cursor: 'cursor-0');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'GET');
+      expect(request.path, '/api/v1/albums');
+      expect(request.queryParameters, {'limit': 20, 'cursor': 'cursor-0'});
+      expect(page.nextCursor, 'cursor-1');
+      final [travel, school] = page.items;
+      expect(
+        travel.category,
+        const AlbumCategory.base(AlbumBaseCategory.travel),
+      );
+      expect(travel.category.label, 'Viajes');
+      expect(
+        travel.dates,
+        AlbumDates(DateTime(2026, 3, 12), DateTime(2026, 3, 16)),
+      );
+      expect(travel.isOwner, isTrue);
+      expect(school.category, const AlbumCategory.custom('Colegio'));
+      expect(school.dates, isNull);
+      expect(school.role, AlbumRole.viewer);
+    });
+
+    test('un rol que la app no conoce es ApiError', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        'items': [albumBody(role: 'admin')],
+        'next_cursor': null,
+      });
+
+      await expectLater(
+        buildRepository().myAlbums(),
+        throwsApiError(ApiErrorCode.unknown),
+      );
+    });
+  });
+
+  test('album pide el álbum por id; 404 llega como notFound', () async {
+    final album = await buildRepository().album(albumId);
+    expect(adapter.requests.single.path, '/api/v1/albums/$albumId');
+    expect(album.name, 'Viaje de promoción');
+
+    adapter.handler = (_) async => apiError(404, 'not_found');
+    await expectLater(
+      buildRepository().album(albumId),
+      throwsApiError(ApiErrorCode.notFound),
+    );
+  });
+
+  group('create', () {
+    test('manda la categoría base y un solo día', () async {
+      await buildRepository().create(
+        AlbumDraft(
+          name: 'Viaje de promoción',
+          category: const AlbumCategory.base(AlbumBaseCategory.travel),
+          dates: AlbumDates(DateTime(2026, 3, 12)),
+        ),
+      );
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/api/v1/albums');
+      expect(request.data, {
+        'name': 'Viaje de promoción',
+        'base_category': 'travel',
+        'date_start': '2026-03-12',
+      });
+    });
+
+    test('manda la personalizada, el rango y la descripción', () async {
+      await buildRepository().create(
+        AlbumDraft(
+          name: 'Cole',
+          category: const AlbumCategory.custom('Colegio'),
+          description: 'Los de siempre',
+          dates: AlbumDates(DateTime(2026, 3, 12), DateTime(2026, 3, 16)),
+        ),
+      );
+
+      expect(adapter.requests.single.data, {
+        'name': 'Cole',
+        'custom_category': 'Colegio',
+        'description': 'Los de siempre',
+        'date_start': '2026-03-12',
+        'date_end': '2026-03-16',
+      });
+    });
+
+    test('409 album_name_taken llega con su código', () async {
+      adapter.handler = (_) async => apiError(409, 'album_name_taken');
+
+      await expectLater(
+        buildRepository().create(
+          const AlbumDraft(
+            name: 'Familia',
+            category: AlbumCategory.base(AlbumBaseCategory.family),
+          ),
+        ),
+        throwsApiError(ApiErrorCode.albumNameTaken),
+      );
+    });
+  });
+
+  group('update', () {
+    Future<Object?> sent(AlbumChanges changes) async {
+      await buildRepository().update(albumId, changes);
+      final request = adapter.requests.last;
+      expect(request.method, 'PATCH');
+      expect(request.path, '/api/v1/albums/$albumId');
+      return request.data;
+    }
+
+    test('solo lo que cambió', () async {
+      expect(await sent(const AlbumChanges(name: 'Promo')), {'name': 'Promo'});
+    });
+
+    test('va marcado como endpoint con token', () async {
+      await sent(const AlbumChanges(name: 'Promo'));
+      expect(adapter.requests.single.extra['secure'], isNotEmpty);
+    });
+
+    test('una categoría base borra la personalizada, y al revés', () async {
+      expect(
+        await sent(
+          const AlbumChanges(
+            category: AlbumCategory.base(AlbumBaseCategory.family),
+          ),
+        ),
+        {'base_category': 'family', 'custom_category': null},
+      );
+      expect(
+        await sent(const AlbumChanges(category: AlbumCategory.custom('Cole'))),
+        {'custom_category': 'Cole', 'base_category': null},
+      );
+    });
+
+    test('quitar la descripción y la fecha manda null', () async {
+      expect(
+        await sent(
+          const AlbumChanges(description: (value: null), dates: (value: null)),
+        ),
+        {'description': null, 'date_start': null, 'date_end': null},
+      );
+    });
+
+    test('un solo día borra el fin guardado', () async {
+      expect(
+        await sent(
+          AlbumChanges(dates: (value: AlbumDates(DateTime(2026, 3, 12)))),
+        ),
+        {'date_start': '2026-03-12', 'date_end': null},
+      );
+    });
+
+    test('403 album_permission_denied llega con su código', () async {
+      adapter.handler = (_) async => apiError(403, 'album_permission_denied');
+
+      await expectLater(
+        buildRepository().update(albumId, const AlbumChanges(name: 'X')),
+        throwsApiError(ApiErrorCode.albumPermissionDenied),
+      );
+    });
+  });
+
+  group('delete', () {
+    test('manda DELETE', () async {
+      adapter.handler = (_) async => jsonReply(204);
+
+      await buildRepository().delete(albumId);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'DELETE');
+      expect(request.path, '/api/v1/albums/$albumId');
+    });
+
+    test('404 cuenta como borrado', () async {
+      adapter.handler = (_) async => apiError(404, 'not_found');
+
+      await buildRepository().delete(albumId);
+    });
+
+    test('otro error sí falla', () async {
+      adapter.handler = (_) async => jsonReply(503);
+
+      await expectLater(
+        buildRepository().delete(albumId),
+        throwsApiError(ApiErrorCode.network),
+      );
+    });
+  });
+
+  test('AlbumDates: mismo día de inicio y fin es un solo día', () {
+    final dates = AlbumDates(DateTime(2026, 3, 12, 18), DateTime(2026, 3, 12));
+    expect(dates.start, DateTime(2026, 3, 12));
+    expect(dates.end, isNull);
+  });
+}
