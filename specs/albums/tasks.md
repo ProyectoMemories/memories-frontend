@@ -31,4 +31,4 @@ Spec aprobada por Victor el 2026-12-11. Backend: PR #41.
 - [x] Etiquetas y "+ Etiqueta" en la pantalla del álbum · widget tests (dueño, lector)
 - [x] Hoja "Etiquetas" (agregar, quitar, errores) · widget tests
 - [x] `integration_test`: poner y quitar una etiqueta; README y guía del frontend en Drive; Lista de requisitos
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
