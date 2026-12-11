@@ -102,6 +102,31 @@ class AlbumsRepository {
     }
   }
 
+  /// Pone una etiqueta (HU-07). La API la normaliza y devuelve todas las del
+  /// álbum; si ya estaba, la respuesta es la misma.
+  Future<List<AlbumTag>> addTag(String albumId, String name) async {
+    final body = await _call(
+      () => _api.addAlbumTagApiV1AlbumsAlbumIdTagsPost(
+        albumId: albumId,
+        addTagRequest: api.AddTagRequest((b) => b..name = name),
+      ),
+    );
+    return _toTags(body.tags);
+  }
+
+  /// Quita una etiqueta (HU-08). Si ya no estaba, la API responde igual.
+  Future<void> removeTag(String albumId, String name) async {
+    try {
+      await _api.removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete(
+        albumId: albumId,
+        // El cliente generado pone el nombre tal cual en la ruta.
+        name: Uri.encodeComponent(name),
+      );
+    } on DioException catch (error) {
+      throw ApiError.fromDio(error);
+    }
+  }
+
   static Future<T> _call<T>(Future<Response<T>> Function() request) async {
     final Response<T> response;
     try {
@@ -122,7 +147,11 @@ class AlbumsRepository {
     start: body.dateStart,
     end: body.dateEnd,
     role: body.role,
-  );
+  ).withTags(_toTags(body.tags));
+
+  static List<AlbumTag> _toTags(Iterable<api.TagResponse> tags) => [
+    for (final tag in tags) AlbumTag(tag.name, removable: tag.removable),
+  ];
 
   /// La lista no trae etiquetas (design.md §8.1).
   static Album _fromSummary(api.AlbumSummaryResponse body) => _album(

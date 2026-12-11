@@ -229,8 +229,8 @@ que `:id` para no leerse como un id.
   - `Future<List<AlbumTag>> addTag(String albumId, String name)` →
     `POST /albums/{id}/tags`; devuelve todas las del álbum.
   - `Future<void> removeTag(String albumId, String name)` →
-    `DELETE /albums/{id}/tags/{name}` (el nombre va codificado en la ruta;
-    el cliente generado lo hace).
+    `DELETE /albums/{id}/tags/{name}` (el repositorio codifica el nombre
+    con `Uri.encodeComponent`: el cliente generado lo pone tal cual).
 - **Nombre de la etiqueta** (`lib/view_models/albums/tag_name.dart`):
   `normalizeTag(text)` quita espacios a los lados y un `#` al inicio y pasa a
   minúsculas; `isValidTag` revisa 1 a 50 caracteres de letras, dígitos o `_`

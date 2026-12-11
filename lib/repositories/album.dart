@@ -67,6 +67,22 @@ enum AlbumRole {
   final String label;
 }
 
+/// Etiqueta de un álbum (RF-29). [removable] lo decide la API: el dueño
+/// quita cualquiera; el editor, solo las que puso (RN-72).
+class AlbumTag {
+  const AlbumTag(this.name, {required this.removable});
+
+  final String name;
+  final bool removable;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AlbumTag && other.name == name && other.removable == removable;
+
+  @override
+  int get hashCode => Object.hash(name, removable);
+}
+
 class Album {
   const Album({
     required this.id,
@@ -75,6 +91,7 @@ class Album {
     required this.description,
     required this.dates,
     required this.role,
+    this.tags = const [],
   });
 
   final String id;
@@ -84,7 +101,23 @@ class Album {
   final AlbumDates? dates;
   final AlbumRole role;
 
+  /// En orden alfabético. Vacía en los álbumes de la lista, que no la traen.
+  final List<AlbumTag> tags;
+
   bool get isOwner => role == AlbumRole.owner;
+
+  /// Dueño o editor (RN-05). Solo decide si se ve el botón: decide la API.
+  bool get canTag => role != AlbumRole.viewer;
+
+  Album withTags(List<AlbumTag> tags) => Album(
+    id: id,
+    name: name,
+    category: category,
+    description: description,
+    dates: dates,
+    role: role,
+    tags: tags,
+  );
 }
 
 class AlbumPage {
