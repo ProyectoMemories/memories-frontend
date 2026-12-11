@@ -1,0 +1,188 @@
+# Álbumes en la app — diseño
+
+Cómo se construye lo de `requirements.md`. Fase: UX/UI y Arquitectura. MVVM con
+Riverpod (D13, D57) y la estructura del CLAUDE.md §5. Usa el tema de
+`specs/auth/design.md` §3.
+
+## 1. Pasos
+
+| Paso | Rama | Qué entrega | Se prueba |
+|---|---|---|---|
+| A1 | `feat/albums-crud` | Cliente regenerado, repositorio, lista en Inicio, crear, ver, editar y borrar | Tests del repositorio, de los ViewModels y widget tests; contra el backend local (PR #40) en Chrome y el emulador |
+
+Sin dependencias nuevas.
+
+## 2. Datos
+
+- **Cliente** regenerado desde el backend local en la rama del PR #40
+  (`packages/generate_memories_api.ps1`). Si el contrato cambia antes de
+  fusionar el backend, se vuelve a generar.
+- **Repositorio** `lib/repositories/albums_repository.dart`
+  (`AlbumsRepository`), con el `AlbumsApi` generado y el mismo `dio`
+  (interceptor de sesión). Errores por `ApiError`, como en users.
+  - `Future<AlbumPage> myAlbums({String? cursor})` → `GET /albums` (20 por
+    página).
+  - `Future<Album> album(String id)` → `GET /albums/{id}`.
+  - `Future<Album> create(AlbumDraft draft)` → `POST /albums`.
+  - `Future<Album> update(String id, AlbumChanges changes)` →
+    `PATCH /albums/{id}`. Como en U2 (design de users §8), el cliente
+    generado omite los `null`, y aquí hacen falta para borrar la descripción,
+    la fecha o la otra categoría. El repositorio arma el cuerpo con el
+    serializador generado, agrega los `null` necesarios y lo envía con el
+    mismo `dio`; la respuesta se lee con el serializador de `AlbumResponse`.
+  - `Future<void> delete(String id)` → `DELETE /albums/{id}`. Un 404 cuenta
+    como borrado (HU-05).
+- **Modelos** (en el mismo archivo; las vistas nunca ven `AlbumResponse`):
+  - `Album`: `id`, `name`, `category` (`AlbumCategory`), `description`,
+    `dates` (`AlbumDates?`), `role` (`AlbumRole`: owner, editor, viewer),
+    `createdAt`.
+  - `AlbumCategory`: una base (`BaseCategory`, enum con las 8 de RN-22 y su
+    texto en español) **o** un texto personalizado. `label` da lo que se
+    muestra.
+  - `AlbumDates`: `start` y `end?` (sin `end` es un solo día).
+  - `AlbumPage(items, nextCursor)`, `AlbumDraft` (lo del formulario) y
+    `AlbumChanges` (solo lo que cambió, con "quitar" explícito para
+    descripción y fecha).
+- **Fechas en texto** (`spanish_dates.dart`, que ya existe): "12 mar 2026",
+  "12–16 mar 2026", "28 feb – 3 mar 2026" y "28 dic 2025 – 2 ene 2026". Para el
+  lector de pantalla, la forma larga: "del 12 al 16 de marzo de 2026".
+
+## 3. ViewModels (`lib/view_models/albums/`)
+
+- **`myAlbumsProvider`** (`AsyncNotifier<AlbumList>`): la lista de Inicio.
+  - Mira `sessionProvider`, como `myProfileProvider`: sin sesión vale vacío y
+    al entrar con otra cuenta vuelve a pedir (RNF-02).
+  - `loadMore()` con el cursor (falla sin perder lo ya cargado, como
+    `AccountsViewModel`) y `reload()`.
+  - `owned` y `shared` separan por rol (HU-01).
+  - Sin `autoDispose`: volver a Inicio no vuelve a pedir.
+- **`albumProvider(id)`** (`AsyncNotifier.family`, `autoDispose`): el álbum
+  abierto. Un `ApiError` 404 queda como estado "no disponible".
+- **`AlbumFormViewModel`** (`autoDispose`), compartido por crear y editar:
+  - Estado: nombre, categoría base o personalizada, modo de fecha (sin fecha,
+    un día, rango), fechas, descripción, `FormStatus` y errores por campo.
+  - Valida antes de enviar (nombre, categoría, rango) con los textos de
+    HU-02.
+  - Crear: `create` y devuelve el `Album`. Editar: arma `AlbumChanges` contra
+    el álbum original; sin cambios no llama a la API.
+  - 409 `album_name_taken` → error en el nombre; 403 → error general (HU-04).
+  - Al terminar, invalida `myAlbumsProvider` y `albumProvider(id)`.
+- **`DeleteAlbumViewModel`** (`autoDispose`): `confirms(typed)` compara sin
+  mayúsculas ni espacios a los lados (como `confirmsUsername`); `delete()`
+  invalida la lista.
+- Avisos ("Álbum creado", "Álbum actualizado", "Álbum borrado") con un
+  `albumNoticeProvider`, como `profileNoticeProvider`.
+
+## 4. Pantallas (medido en el mockup "Recuerdos 4.0 Movil")
+
+Colores del mockup que faltan en el tema (`AppColors`):
+
+| Uso | Color |
+|---|---|
+| Fondo de la tarjeta por categoría (donde irá la portada) | Viajes `#8B6446`, Familia `#6E5A48`, Amigos `#A0785A`, Celebraciones `#7C5850`, Estudios `#857A55`, Trabajo `#5F6B5A`, Pareja `#7C5850`, Personal `#6E5A48`, personalizada `#8B6446` (aprobado: el mockup solo da cuatro; los demás salen de sus otras fotos de relleno) |
+| Chip de la categoría en el álbum | fondo `toastIcon` (`#E2A93B`), texto `textPrimary` |
+| Chip elegido en el formulario | fondo `textPrimary`, texto `onPrimary` |
+| Chip sin elegir | fondo `iconTile`, texto `#3E3128`; "Personalizada" con borde punteado `#B9A88F` y fondo transparente |
+| Selector de dos o tres partes | fondo `iconTile`, radio 14, padding 4; parte elegida `surface` con sombra suave, radio 11, 42 px de alto, Nunito Sans 800 14 px |
+
+**Inicio** (`lib/views/home_view.dart`, se queda donde está):
+
+- Bajo el título: etiqueta "MIS ÁLBUMES" (Nunito Sans 800, 12 px,
+  espaciado .05em, `label`) y la cuadrícula; luego "COMPARTIDOS CONMIGO" si
+  hay.
+- **`AlbumCard`** (`lib/views/albums/album_card.dart`): polaroid como
+  `PolaroidHeader` (fondo `surface`, padding 8/8/0, radio 4, sombra
+  `polaroidShadow`), giro alterno −2°, 1.5°, 1°, −1.5°. Bloque de 104 px del
+  color de la categoría con su nombre abajo a la izquierda (Nunito Sans 800,
+  11 px, `onPrimary`). Nombre en Fraunces 700, 15 px, hasta 2 líneas; fecha o
+  rol en Nunito Sans 700, 12 px, `textSecondary`.
+- Cuadrícula: 2 columnas, separación 16 vertical y 14 horizontal. En PC (más
+  de 600 px de ancho) 3 columnas y bloque de 150 px, como W4Inicio.
+- Sin álbumes: texto centrado y `PrimaryButton` "Crear mi primer álbum".
+- La barra inferior ya existe: su botón "Álbum" deja de estar desactivado.
+- El mockup de PC (W4Inicio) tiene una barra lateral; aquí se mantiene la
+  barra inferior de hoy en las dos plataformas (como Perfil). Cambiarla sería
+  otra decisión.
+
+**Nuevo álbum / Editar álbum** (`lib/views/albums/album_form_view.dart`,
+rutas `/albums/new` y `/albums/:id/edit`):
+
+- Barra con cerrar (X) a la izquierda y el título al centro (Nunito Sans 800,
+  15 px), como `AuthTopBar`.
+- Campos con `AppTextField`; categorías en `Wrap` de chips (38 px de alto,
+  separación 7; se suben a 44 px para cumplir el tamaño mínimo); fecha con el
+  selector y `AppDateField`. La hoja de ruedas de la fecha de nacimiento pasa
+  a ser genérica (`showDateWheelSheet(title: …)`): "¿Qué día fue?", "¿Desde
+  cuándo?" y "¿Hasta cuándo?". Fechas entre 1900 y el 31 de diciembre del año
+  siguiente (aprobado: Drive no fija límites; así se puede crear el álbum
+  de un viaje que viene).
+- Descripción de varias líneas (4 líneas visibles), con contador.
+- Botón fijo abajo sobre `surface` con borde superior `divider`: "Crear
+  álbum" o "Guardar cambios" (ícono ✓).
+- Ancho máximo `AppLayout.narrowWidth`.
+
+**Álbum** (`lib/views/albums/album_view.dart`, ruta `/albums/:id`):
+
+- Barra: volver a la izquierda; "⋯" a la derecha solo si `role == owner`.
+- Chip de la categoría (28 px, 12 px); nombre en Fraunces 700, 30 px;
+  "Eres dueño · 12–16 mar 2026" en 13 px, `textSecondary`.
+- Descripción en una `card` (radio 16) con Fraunces cursiva 15 px.
+- Lugar de las fotos: texto `textSecondary` "Pronto podrás subir fotos aquí."
+- Cargando: indicador; error: `RetryMessage`; 404: "Este álbum ya no está
+  disponible." y "Volver a Inicio".
+- Ancho máximo `AppLayout.wideWidth`.
+
+**Hojas** (con `showAppSheet`):
+
+- **Opciones** (`album_options_sheet.dart`): título Fraunces 700, 22 px, y
+  filas de 58 px con ícono, título 800 15 px, subtítulo 700 12 px y flecha.
+  Es la misma fila de Perfil: se reutiliza.
+- **Borrar** (`delete_album_sheet.dart`): título Fraunces 700, 24 px;
+  puntos con `SheetPoints`; campo de confirmación; `PrimaryButton(isDanger)`
+  y botón secundario "Cancelar".
+
+**Rutas** (`app_router.dart`): `/albums/new`, `/albums/:id` y
+`/albums/:id/edit`. `new` va antes que `:id` para no leerse como un id.
+
+## 5. Errores
+
+| Caso | Qué pasa |
+|---|---|
+| 401 | El interceptor renueva; si no puede, a Iniciar sesión |
+| 404 al abrir | "Este álbum ya no está disponible." |
+| 404 al borrar | Como borrado (HU-05) |
+| 404 al editar | Vuelve al álbum, que muestra "no disponible" |
+| 403 `album_permission_denied` | "Solo el dueño puede cambiar este álbum." |
+| 409 `album_name_taken` | En el campo del nombre |
+| 422 | No debería llegar (se valida antes); si llega, el mensaje general de los formularios |
+| Sin conexión o 5xx | Lista y álbum: `RetryMessage`. Formularios y hojas: mensaje general, se puede volver a intentar |
+
+## 6. Pruebas (con `engineering:testing-strategy`)
+
+- Repositorio con un dio falso: traduce `AlbumResponse` (base y
+  personalizada, con y sin fechas); `update` manda los `null` correctos;
+  `delete` con 404 no falla; cursor de la página.
+- Fechas en texto: un día, mismo mes, otro mes, otro año, y la forma larga.
+- `myAlbumsProvider`: sin sesión no pide; **cambiar de cuenta muestra solo la
+  cuenta nueva** (RNF-02); `loadMore` agrega y su error no borra lo cargado;
+  `owned`/`shared`.
+- `AlbumFormViewModel`: validaciones, 409 en el nombre, 403, editar sin
+  cambios no llama, cambiar a personalizada y quitar la fecha arman bien
+  `AlbumChanges`.
+- `DeleteAlbumViewModel`: comparación del nombre; 404 como éxito.
+- Widget tests: Inicio (lista, vacía, cargando, error, "Cargar más",
+  compartidos); formulario (crear, editar, errores, bloqueado mientras
+  guarda); álbum (dueño con "⋯", lector sin "⋯", 404); hoja de borrar (botón
+  desactivado hasta escribir el nombre).
+- `integration_test`: crear, editar y borrar un álbum en el recorrido.
+- Manual: Chrome (puerto 3000) y emulador, con las dos cuentas de prueba (una
+  no ve los álbumes de la otra).
+
+## 7. Riesgos
+
+- **Contrato del backend sin fusionar** (PR #40): si cambia, se regenera el
+  cliente antes de fusionar este PR.
+- **`null` en el PATCH**: lo resuelve el repositorio (§2) y tiene test.
+- **Lista vieja tras crear, editar o borrar**: se invalidan los providers
+  (§3), con test.
+- **Nombres largos** en las tarjetas: 2 líneas y "…".

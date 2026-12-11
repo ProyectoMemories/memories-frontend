@@ -1,0 +1,135 @@
+# Álbumes en la app — requisitos
+
+Estado: A1 **aprobada** por Victor el 2026-12-10, con las cuatro propuestas (Inicio vacío, "Sin fecha", límites de la fecha y colores de las categorías).
+
+- Fuente: Lista de requisitos (RF-06; RNF-02), 01-decisiones (D60, D78, D93).
+- Mockup: "Memories — Mockup v3", página "Recuerdos 4.0 Movil" (D50).
+  Pantallas: "Inicio" (V4Inicio), "Nuevo álbum" (V4CrearAlbum), "Álbum:
+  contenido" (V4Album), "Opciones del álbum" (V4OpcionesAlbum), "Editar
+  álbum" (V4EditarAlbum), "Borrar álbum" (V4BorrarAlbum) y "Álbum borrado"
+  (V4AlbumBorrado). En PC: "Web: inicio" (W4Inicio).
+- Backend: `memories-backend/specs/albums` A1 (PR #40): `POST`, `GET`,
+  `GET /{id}`, `PATCH /{id}` y `DELETE /{id}` en `/api/v1/albums`. Reglas:
+  RN-03, RN-05, RN-20, RN-21, RN-22, RN-25, RN-26, RN-36, RN-63, RN-66.
+- Entregas: las mismas del backend (A1 a A5). Esta spec detalla **A1 · Mis
+  álbumes**; las demás se agregan cuando su backend esté listo.
+
+Lo que el mockup muestra y **no** llega en A1 (se ve cuando llegue su
+entrega): etiquetas (A2), miembros, "Compartidos conmigo" con dueño y el
+ícono de miembros (A3), portada, fotos y contadores (A4), textos (A5), buscar
+(RF-19), "Recuerdos" y "Generar recuerdo" (módulo `memories`) y el aviso anual
+por correo (RF-14).
+
+## HU-01 · Ver mis álbumes en Inicio (RF-06)
+
+Como persona con sesión iniciada, quiero ver mis álbumes al entrar.
+
+- **Dado** que tengo álbumes, **cuando** abro Inicio, **entonces** bajo el
+  saludo y "Tus álbumes" veo "MIS ÁLBUMES" con una tarjeta tipo polaroid por
+  álbum, del más nuevo al más antiguo: el color de la categoría con su nombre
+  donde irá la portada, el nombre del álbum y, si tiene, su fecha ("12–16 mar
+  2026" o "12 mar 2026").
+- **Dado** álbumes de los que soy editor o lector (desde A3), **cuando** abro
+  Inicio, **entonces** aparecen aparte, en "COMPARTIDOS CONMIGO", con mi rol
+  ("Editor" o "Lector"). Sin ninguno, esa sección no se muestra.
+- **Dado** más de 20 álbumes, **cuando** llego al final, **entonces** un
+  botón "Cargar más" trae los siguientes, como en Administración.
+- **Dado** que no tengo álbumes, **cuando** abro Inicio, **entonces** veo
+  "Todavía no tienes álbumes." y un botón "Crear mi primer álbum".
+  (aprobado: el mockup no tiene este caso)
+- **Dado** que la lista está cargando, **cuando** abro Inicio, **entonces**
+  veo un indicador de carga; **dado** que falla, "No pudimos cargar tus
+  álbumes." con "Reintentar".
+- **Dado** que cierro sesión y entro con otra cuenta, **cuando** veo Inicio,
+  **entonces** solo veo los álbumes de la cuenta nueva (RNF-02).
+- **Dado** PC (ancho de 720 px, como hoy), **cuando** abro Inicio,
+  **entonces** las tarjetas van en 3 columnas en vez de 2.
+
+## HU-02 · Crear un álbum (RF-06, RN-20, RN-22, RN-25)
+
+- **Dado** el botón redondo "Álbum" de la barra inferior (o "Crear mi primer
+  álbum"), **cuando** lo toco, **entonces** se abre "Nuevo álbum" (botón de
+  cerrar arriba a la izquierda).
+- **Dado** "Nuevo álbum", **cuando** lo veo, **entonces** tiene:
+  - "NOMBRE DEL ÁLBUM";
+  - "CATEGORÍA": chips Familia, Amigos, Pareja, Viajes, Celebraciones,
+    Estudios, Trabajo, Personal y "+ Personalizada". Esta última muestra un
+    campo "Nombre de la categoría" (hasta 50 caracteres, RN-63);
+  - "FECHA · opcional": selector "Sin fecha · Un día · Rango"
+    (aprobado: el mockup tiene solo "Un día · Rango"; "Sin fecha" deja
+    claro que es opcional y permite quitarla al editar). "Un día" muestra un
+    campo de fecha; "Rango", dos ("Desde" y "Hasta");
+  - "DESCRIPCIÓN · opcional, máx. 500", de varias líneas;
+  - el botón fijo abajo "Crear álbum".
+- **Dado** datos válidos, **cuando** toco "Crear álbum", **entonces** entro al
+  álbum nuevo y veo el aviso "Álbum creado".
+- **Dado** el nombre vacío, ninguna categoría elegida, una personalizada vacía
+  o un "Hasta" anterior al "Desde", **cuando** toco "Crear álbum",
+  **entonces** el campo dice qué falta y no se envía nada. Los largos máximos
+  (100, 50, 500) no dejan escribir más.
+- **Dado** un nombre que ya usé (sin importar mayúsculas), **cuando** creo el
+  álbum, **entonces** el campo del nombre dice "Ya tienes un álbum con ese
+  nombre." (RN-21).
+- **Dado** que se está guardando, **cuando** toco cerrar o "Crear álbum",
+  **entonces** no hace nada hasta que responda.
+
+## HU-03 · Ver un álbum (RF-06)
+
+- **Dado** una tarjeta de Inicio, **cuando** la toco, **entonces** veo el
+  álbum: botón de volver; chip de la categoría; el nombre (Fraunces, 30 px);
+  "Eres dueño · 12–16 mar 2026" (o "Editor"/"Lector", y sin fecha si no
+  tiene); y la descripción, si tiene.
+- **Dado** A1, **cuando** veo el álbum, **entonces** donde irán las fotos dice
+  "Pronto podrás subir fotos aquí." (llegan con A4).
+- **Dado** un álbum que ya no existe o al que ya no tengo acceso (D60),
+  **cuando** lo abro, **entonces** veo "Este álbum ya no está disponible." con
+  "Volver a Inicio".
+
+## HU-04 · Editar un álbum (RF-06, RN-05, D93)
+
+- **Dado** que soy el dueño, **cuando** toco "⋯" (más opciones), **entonces**
+  se abre la hoja "Opciones del álbum" con el nombre y dos filas: "Editar
+  álbum" (subtítulo "Nombre, categoría, fecha y descripción") y "Borrar álbum"
+  (en rojo, "Se borra todo su contenido"). "Miembros" llega con A3.
+- **Dado** que soy editor o lector, **cuando** veo el álbum, **entonces** no
+  aparece "⋯" (las opciones de A1 son solo del dueño, RN-05).
+- **Dado** "Editar álbum", **cuando** lo abro, **entonces** veo el mismo
+  formulario de "Nuevo álbum" con los datos del álbum y el botón "Guardar
+  cambios".
+- **Dado** cambios válidos, **cuando** guardo, **entonces** vuelvo al álbum
+  con el aviso "Álbum actualizado", y Inicio también muestra lo nuevo. Se
+  mandan solo los campos que cambiaron; quitar la descripción o la fecha las
+  borra.
+- **Dado** que no cambié nada, **cuando** guardo, **entonces** vuelvo sin
+  llamar a la API.
+- **Dado** las mismas reglas que al crear, **cuando** guardo, **entonces** se
+  muestran los mismos mensajes.
+- **Dado** que la API responde 403 `album_permission_denied` (me quitaron el
+  rol de dueño en otro lado, cosa que hoy no pasa), **cuando** guardo,
+  **entonces** veo "Solo el dueño puede cambiar este álbum."
+
+## HU-05 · Borrar un álbum (RF-06, RN-26, D93)
+
+- **Dado** "Borrar álbum", **cuando** lo toco, **entonces** se abre la hoja
+  "¿Borrar “Nombre”?" con:
+  - "Se borra todo lo que tiene." (en A1 el álbum todavía no tiene fotos;
+    desde A4 dirá cuántas fotos, textos y recuerdos);
+  - "No se puede deshacer.";
+  - el campo "ESCRIBE EL NOMBRE DEL ÁLBUM PARA CONFIRMAR";
+  - "Borrar álbum" (rojo) y "Cancelar".
+- **Dado** el campo, **cuando** el nombre no coincide (sin importar
+  mayúsculas ni espacios a los lados), **entonces** "Borrar álbum" está
+  desactivado.
+- **Dado** el nombre correcto, **cuando** toco "Borrar álbum", **entonces**
+  vuelvo a Inicio, ya sin ese álbum, con el aviso "Álbum borrado".
+- **Dado** que el álbum ya no existe (404), **cuando** lo borro, **entonces**
+  también vuelvo a Inicio con "Álbum borrado": el resultado es el mismo.
+- **Dado** sin conexión o un error, **cuando** lo borro, **entonces** la hoja
+  sigue abierta con "No pudimos borrar el álbum. Intenta de nuevo."
+
+## Accesibilidad (RNF de accesibilidad, como en auth y users)
+
+- Cada tarjeta se lee como un solo botón: "Viaje de promoción, Viajes, 12 al
+  16 de marzo de 2026".
+- Los chips de categoría y el selector de fecha anuncian si están elegidos.
+- Todo lo que se toca mide al menos 44 px.
