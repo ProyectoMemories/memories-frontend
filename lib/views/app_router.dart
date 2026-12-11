@@ -35,6 +35,7 @@ abstract final class AppRoutes {
   static const forgotPassword = '/forgot-password';
   static const resetPassword = '/reset-password';
   static const privacy = '/privacy';
+  static const invitation = '/invitations';
   static const home = '/home';
   static const profile = '/profile';
   static const changePassword = '/profile/password';
@@ -56,12 +57,17 @@ const _authPaths = {
   AppRoutes.verifyEmail,
   AppRoutes.forgotPassword,
   AppRoutes.resetPassword,
+  AppRoutes.invitation,
 };
 
 /// Las abre el enlace de un correo: se ven con o sin sesión, para que el
 /// enlace nunca se pierda (D80). Verificar no toca la sesión abierta, aunque
 /// el enlace sea de otra cuenta; la contraseña nueva primero la cierra.
-const _linkPaths = {AppRoutes.verifyEmail, AppRoutes.resetPassword};
+const _linkPaths = {
+  AppRoutes.verifyEmail,
+  AppRoutes.resetPassword,
+  AppRoutes.invitation,
+};
 
 /// Se ven igual con o sin sesión y no redirigen nunca (HU-01 de
 /// privacy-policy).
@@ -112,11 +118,29 @@ String? redirectFor(SessionStatus status, Uri location) {
   if (_isPublicPath(path)) return null;
   final isAuth = _isAuthPath(path);
   if (status == SessionStatus.signedIn && isAuth && !_isLinkPath(path)) {
-    return AppRoutes.home;
+    return _returnAfterLogin(location) ?? AppRoutes.home;
   }
   if (status == SessionStatus.signedOut && !isAuth) return AppRoutes.login;
   return null;
 }
+
+/// Al entrar desde `/login?from=…` se vuelve a donde se iba (una
+/// invitación, design.md §10.4). Solo una ruta de esta app que no sea de
+/// auth, salvo las que abre un correo.
+String? _returnAfterLogin(Uri location) {
+  if (location.path != AppRoutes.login) return null;
+  final from = _sameSiteLocation(location.queryParameters['from']);
+  if (from == null || (_isAuthPath(from.path) && !_isLinkPath(from.path))) {
+    return null;
+  }
+  return from.toString();
+}
+
+/// La ruta de login que vuelve a [location] después de entrar.
+String loginReturningTo(Uri location) => Uri(
+  path: AppRoutes.login,
+  queryParameters: {'from': location.toString()},
+).toString();
 
 /// Solo rutas de esta app: un `from` con otro sitio no se sigue, y uno que
 /// vuelve a la carga tampoco (encadenarlos agotaría las redirecciones).
