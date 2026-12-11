@@ -221,7 +221,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('categoría, etiquetas y "+ Etiqueta" van en una fila', (
+    testWidgets('varias etiquetas comparten línea, bajo la categoría', (
       tester,
     ) async {
       await openAlbum(
@@ -229,24 +229,21 @@ void main() {
         album: fakeAlbum(
           'Viaje',
           id: 'a1',
-          tags: const [AlbumTag('yupi', removable: true)],
+          tags: const [
+            AlbumTag('cusco', removable: true),
+            AlbumTag('yupi', removable: true),
+          ],
         ),
       );
 
       final category = tester.getRect(find.text('Viajes'));
-      final tag = tester.getRect(find.text('#yupi'));
+      final cusco = tester.getRect(find.text('#cusco'));
+      final yupi = tester.getRect(find.text('#yupi'));
       final add = tester.getRect(find.text('Etiqueta'));
-      expect(tag.center.dy, moreOrLessEquals(category.center.dy, epsilon: 1));
-      expect(add.center.dy, moreOrLessEquals(category.center.dy, epsilon: 1));
-      expect(category.right, lessThan(tag.left));
-      expect(tag.right, lessThan(add.left));
-      // La categoría mide lo que su texto, no todo el ancho.
-      final chip = tester.getSize(
-        find
-            .ancestor(of: find.text('Viajes'), matching: find.byType(Container))
-            .first,
-      );
-      expect(chip.width, lessThan(200));
+      expect(cusco.center.dy, moreOrLessEquals(yupi.center.dy, epsilon: 1));
+      expect(cusco.right, lessThan(yupi.left));
+      expect(category.bottom, lessThan(cusco.top));
+      expect(cusco.bottom, lessThan(add.top));
     });
 
     testWidgets('el dueño ve "+ Etiqueta" y abre la hoja', (tester) async {

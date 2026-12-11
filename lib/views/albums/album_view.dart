@@ -172,25 +172,34 @@ class _CategoryAndTags extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tags = album.tags;
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    // La categoría a lo ancho (como en A1); debajo, centradas, las etiquetas
+    // en una sola línea (que salta si no caben) y "+ Etiqueta".
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _CategoryChip(album.category.label),
-        if (tags.isNotEmpty)
+        if (tags.isNotEmpty) ...[
+          const SizedBox(height: 6),
           Semantics(
             container: true,
             label: 'Etiquetas: ${tags.map((tag) => tag.name).join(', ')}',
             excludeSemantics: true,
             child: Wrap(
+              alignment: WrapAlignment.center,
               spacing: 6,
               runSpacing: 6,
               children: [for (final tag in tags) _TagText(tag.name)],
             ),
           ),
-        if (album.canTag)
-          _AddTagButton(onPressed: () => showAlbumTagsSheet(context, album.id)),
+        ],
+        if (album.canTag) ...[
+          const SizedBox(height: 6),
+          Center(
+            child: _AddTagButton(
+              onPressed: () => showAlbumTagsSheet(context, album.id),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -203,12 +212,16 @@ class _TagText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Pill(
+    return Container(
+      height: 28,
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Text(
-        '#$name',
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          '#$name',
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary),
+        ),
       ),
     );
   }
@@ -232,12 +245,17 @@ class _AddTagButton extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         customBorder: const StadiumBorder(),
-        // 44 de alto para tocar; la pastilla de 28 va centrada.
-        child: _Pill(
-          minHeight: 44,
-          child: _Pill(
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: Alignment.center,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 28),
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            border: const BorderSide(color: AppColors.chipDashed, width: 1.5),
+            decoration: ShapeDecoration(
+              shape: const StadiumBorder(
+                side: BorderSide(color: AppColors.chipDashed, width: 1.5),
+              ),
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -266,9 +284,14 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Pill(
+    return Container(
+      constraints: const BoxConstraints(minHeight: 28),
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      color: AppColors.toastIcon,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.toastIcon,
+        borderRadius: BorderRadius.circular(999),
+      ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -276,41 +299,6 @@ class _CategoryChip extends StatelessWidget {
           color: AppColors.textPrimary,
         ),
       ),
-    );
-  }
-}
-
-/// Una pastilla del ancho de su contenido, centrada a lo alto. Un
-/// `Container` con `alignment` se estiraría a todo el ancho dentro del
-/// `Wrap` (y cada pastilla quedaría en su propia línea).
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.child,
-    this.minHeight = 28,
-    this.padding = EdgeInsets.zero,
-    this.color,
-    this.border,
-  });
-
-  final Widget child;
-  final double minHeight;
-  final EdgeInsets padding;
-  final Color? color;
-  final BorderSide? border;
-
-  @override
-  Widget build(BuildContext context) {
-    final border = this.border;
-    return Container(
-      constraints: BoxConstraints(minHeight: minHeight),
-      padding: padding,
-      decoration: color == null && border == null
-          ? null
-          : ShapeDecoration(
-              color: color,
-              shape: StadiumBorder(side: border ?? BorderSide.none),
-            ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [child]),
     );
   }
 }

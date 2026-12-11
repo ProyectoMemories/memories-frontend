@@ -259,16 +259,16 @@ que `:id` para no leerse como un id.
 
 ### 8.3 Pantallas
 
-**Álbum** (`album_view.dart`): la fila del chip de categoría (`Wrap`,
-separación 6) suma:
+**Álbum** (`album_view.dart`), bajo el chip de la categoría (a lo ancho,
+como en A1; aprobado por Victor en la prueba manual del 2026-12-11):
 
-- cada etiqueta como texto `#cusco`, Nunito Sans 700, 12 px, color
-  `primary` (`#7A2E2A`), sin fondo, padding horizontal 4, alto 28 (igual que
-  el chip de la categoría);
-- si `album.canTag`, una pastilla "+ Etiqueta" con borde `chipDashed` (el
-  de "+ Personalizada"), del alto de la categoría (28) y área táctil de 44,
+- las etiquetas centradas, en una línea que salta si no caben (`Wrap`,
+  separación 6), cada una como texto `#cusco`, Nunito Sans 700, 12 px, color
+  `primary` (`#7A2E2A`), sin fondo, padding horizontal 4, alto 28;
+- si `album.canTag`, debajo y centrada, una pastilla "+ Etiqueta" con borde
+  `chipDashed` (el de "+ Personalizada"), de alto 28 y área táctil de 44,
   que abre la hoja. El lector de pantalla la lee "Agregar etiqueta".
-  (`AppChoiceChip` mide 38: al lado de la categoría se veía desparejo.)
+  (`AppChoiceChip` mide 38: se veía desparejo junto a la categoría.)
 
 **Hoja "Etiquetas"** (`album_tags_sheet.dart`, con `showAppSheet`):
 
