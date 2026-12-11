@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../view_models/auth/session_notifier.dart';
 import 'albums/album_form_view.dart';
+import 'albums/album_members_view.dart';
 import 'albums/album_view.dart';
+import 'albums/invitation_view.dart';
+import 'albums/invite_view.dart';
 import 'auth/change_password_view.dart';
 import 'auth/check_email_view.dart';
 import 'auth/forgot_password_view.dart';
@@ -44,6 +47,8 @@ abstract final class AppRoutes {
   static const newAlbum = '/albums/new';
   static String album(String id) => '/albums/$id';
   static String editAlbum(String id) => '/albums/$id/edit';
+  static String albumMembers(String id) => '/albums/$id/members';
+  static String inviteToAlbum(String id) => '/albums/$id/members/invite';
 }
 
 /// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
@@ -208,6 +213,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ResetPasswordView(token: state.uri.queryParameters['token']),
       ),
       GoRoute(
+        path: AppRoutes.invitation,
+        builder: (context, state) =>
+            InvitationView(token: state.uri.queryParameters['token']),
+      ),
+      GoRoute(
         path: AppRoutes.privacy,
         builder: (context, state) => const PrivacyPolicyView(),
       ),
@@ -229,6 +239,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'edit',
             builder: (context, state) =>
                 AlbumFormView(albumId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: 'members',
+            builder: (context, state) =>
+                AlbumMembersView(albumId: state.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'invite',
+                builder: (context, state) =>
+                    InviteView(albumId: state.pathParameters['id']!),
+              ),
+            ],
           ),
         ],
       ),

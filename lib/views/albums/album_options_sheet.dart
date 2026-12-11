@@ -7,8 +7,8 @@ import '../widgets/app_sheet.dart';
 import '../widgets/option_row.dart';
 import 'delete_album_sheet.dart';
 
-/// "Opciones del álbum" del dueño (HU-04): editar y borrar. "Miembros" llega
-/// con A3.
+/// "Opciones del álbum" del dueño (HU-04, HU-10): editar, miembros y
+/// borrar.
 Future<void> showAlbumOptionsSheet(BuildContext context, Album album) async {
   final choice = await showAppSheet<_Option>(
     context,
@@ -18,6 +18,8 @@ Future<void> showAlbumOptionsSheet(BuildContext context, Album album) async {
   switch (choice) {
     case _Option.edit:
       await context.push(AppRoutes.editAlbum(album.id));
+    case _Option.members:
+      await context.push(AppRoutes.albumMembers(album.id));
     case _Option.delete:
       await showDeleteAlbumSheet(context, album);
     case null:
@@ -25,7 +27,7 @@ Future<void> showAlbumOptionsSheet(BuildContext context, Album album) async {
   }
 }
 
-enum _Option { edit, delete }
+enum _Option { edit, members, delete }
 
 class _AlbumOptions extends StatelessWidget {
   const _AlbumOptions(this.album);
@@ -51,6 +53,13 @@ class _AlbumOptions extends StatelessWidget {
           label: 'Editar álbum',
           subtitle: 'Nombre, categoría, fecha y descripción',
           onTap: () => choose(_Option.edit),
+        ),
+        const Divider(height: 1, indent: 52),
+        OptionRow(
+          icon: Icons.group_outlined,
+          label: 'Miembros',
+          subtitle: 'Invitar y ver invitaciones',
+          onTap: () => choose(_Option.members),
         ),
         const Divider(height: 1, indent: 52),
         OptionRow(

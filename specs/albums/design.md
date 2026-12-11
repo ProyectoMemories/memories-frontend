@@ -451,8 +451,9 @@ rol o sacar", como el mockup) entre "Editar" y "Borrar".
   `/login`, sigue el `from` si es de esta app (`_sameSiteLocation`) y no es
   una ruta de auth; si no, Inicio como hoy. Solo se cambia eso.
 - "No tengo cuenta: crearla" lleva a `/register` (P2). "Revisa tu correo"
-  agrega la línea de P2 solo si se llegó desde una invitación
-  (`/check-email?from=invitation`).
+  agrega la línea de P2 solo si se llegó desde una invitación: lo marca
+  `invitationSignupProvider`, en memoria (llevar un parámetro por las tres
+  pantallas del registro sería más frágil; el enlace sigue en el correo).
 - `/albums/:id/members` y `/albums/:id/members/invite` son subrutas del
   álbum, como `edit`.
 

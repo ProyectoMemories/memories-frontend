@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/api_error.dart';
+import 'package:memories/view_models/albums/invitation_view_model.dart';
 import 'package:memories/views/app_router.dart';
 
 import '../signed_in_app.dart';
@@ -33,6 +34,22 @@ void main() {
 
       expect(resent, ['ana@ejemplo.pe']);
       expect(find.text('Correo reenviado'), findsOneWidget);
+    });
+
+    testWidgets('desde una invitación recuerda volver a abrir el enlace', (
+      tester,
+    ) async {
+      final app = await SignedOutApp.pump(tester);
+      const reminder =
+          'Después de verificar, abre otra vez el enlace de la invitación.';
+      app.router.go(AppRoutes.checkEmail, extra: 'ana@ejemplo.pe');
+      await tester.pumpAndSettle();
+      expect(find.text(reminder), findsNothing);
+
+      app.container.read(invitationSignupProvider.notifier).start();
+      await tester.pumpAndSettle();
+
+      expect(find.text(reminder), findsOneWidget);
     });
 
     testWidgets('sin el correo, lo pide para reenviar', (tester) async {

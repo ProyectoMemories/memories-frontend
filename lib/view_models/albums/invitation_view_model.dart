@@ -129,3 +129,17 @@ final invitationViewModelProvider = AsyncNotifierProvider.autoDispose
       InvitationViewModel.new,
       retry: (_, _) => null,
     );
+
+/// true si la persona fue a crear su cuenta desde una invitación: "Revisa tu
+/// correo" le recuerda volver a abrir el enlace (P2 de A3). Vive en memoria:
+/// el enlace sigue en su correo.
+class InvitationSignup extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void start() => state = true;
+}
+
+final invitationSignupProvider = NotifierProvider<InvitationSignup, bool>(
+  InvitationSignup.new,
+);
