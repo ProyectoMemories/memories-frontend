@@ -26,6 +26,9 @@ enum ApiErrorCode {
   albumNameTaken('album_name_taken'),
   albumPermissionDenied('album_permission_denied'),
 
+  /// La base rechazó el nombre de la etiqueta (RN-73): va al campo.
+  invalidTag('invalid_tag'),
+
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),
 

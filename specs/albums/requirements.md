@@ -1,6 +1,6 @@
 # Álbumes en la app — requisitos
 
-Estado: A1 **aprobada** por Victor el 2026-12-10, con las cuatro propuestas (Inicio vacío, "Sin fecha", límites de la fecha y colores de las categorías).
+Estado: A1 **aprobada** por Victor el 2026-12-10, con las cuatro propuestas (Inicio vacío, "Sin fecha", límites de la fecha y colores de las categorías). A2 (etiquetas) **aprobada** por Victor el 2026-12-11.
 
 - Fuente: Lista de requisitos (RF-06; RNF-02), 01-decisiones (D60, D78, D93).
 - Mockup: "Memories — Mockup v3", página "Recuerdos 4.0 Movil" (D50).
@@ -134,3 +134,75 @@ Como persona con sesión iniciada, quiero ver mis álbumes al entrar.
   al 16 de marzo de 2026".
 - Los chips de categoría y el selector de fecha anuncian si están elegidos.
 - Todo lo que se toca mide al menos 44 px.
+
+---
+
+# A2 · Etiquetas (RF-29)
+
+- Fuente: Lista de requisitos (RF-29; RNF-02), 01-decisiones (D60, D93,
+  D94), 05 (RN-05, RN-41, RN-72, RN-73, RN-74).
+- Mockup: "Álbum: contenido" (V4Album) muestra `#promo2026 #cusco` junto al
+  chip de la categoría; "Editar álbum" (V4EditarAlbum) tiene un campo de
+  texto "ETIQUETAS · opcional".
+- Backend: `memories-backend/specs/albums` A2 (PR #41):
+  `POST /albums/{id}/tags`, `DELETE /albums/{id}/tags/{name}` y `tags`
+  (`name`, `removable`) en el detalle del álbum.
+- **Decidido por Victor (2026-12-11): las etiquetas se ponen y se quitan desde
+  el álbum, no en el formulario.** El formulario de editar es solo del dueño
+  (RN-05) y las etiquetas también las ponen los editores (RN-72); así hay un
+  solo camino para todos y cada etiqueta se guarda al instante. Se aparta del
+  mockup, que las pone en "Editar álbum".
+
+Fuera de A2: buscar o filtrar por etiqueta (RF-19), etiquetas en las
+tarjetas de Inicio (la lista no las trae) y sugerir etiquetas ya usadas.
+
+## HU-06 · Ver las etiquetas de un álbum (RF-29)
+
+- **Dado** un álbum con etiquetas, **cuando** lo abro, **entonces** veo cada
+  una como `#cusco` junto al chip de la categoría, en orden alfabético.
+- **Dado** un álbum sin etiquetas, **cuando** lo abro como lector,
+  **entonces** solo veo la categoría.
+
+## HU-07 · Poner una etiqueta (RF-29, RN-05, RN-41, RN-73)
+
+- **Dado** que soy dueño o editor, **cuando** abro el álbum, **entonces**
+  junto a las etiquetas veo "+ Etiqueta". Como lector no lo veo.
+- **Dado** "+ Etiqueta", **cuando** lo toco, **entonces** se abre la hoja
+  "Etiquetas" con un campo "Nueva etiqueta", el botón "Agregar", la ayuda
+  "Letras, números y _, sin espacios. Hasta 50." y las etiquetas que ya
+  tiene.
+- **Dado** que escribo `#Cusco` y toco "Agregar" (o Enter), **entonces** se
+  guarda como `cusco`, aparece en la hoja y en el álbum, el campo se vacía y
+  la hoja sigue abierta para poner otra.
+- **Dado** una etiqueta que el álbum ya tiene, **cuando** la agrego, **entonces**
+  no se repite y no hay error.
+- **Dado** un texto con espacios, guiones u otros signos, o de más de 50,
+  **cuando** toco "Agregar", **entonces** el campo dice "Usa solo letras,
+  números y _, sin espacios (hasta 50)." y no se guarda. Vacío: "Agregar"
+  está desactivado.
+
+## HU-08 · Quitar una etiqueta (RF-29, RN-72, RN-74)
+
+- **Dado** la hoja "Etiquetas", **cuando** veo una etiqueta que puedo quitar
+  (dueño: todas; editor: las que puso él; `removable` de la API),
+  **entonces** tiene una × con la etiqueta "Quitar #cusco". Las demás no la
+  tienen.
+- **Dado** la ×, **cuando** la toco, **entonces** la etiqueta desaparece de la
+  hoja y del álbum, sin pedir confirmación (se vuelve a poner en un paso).
+
+## Errores de A2
+
+- **Dado** que el álbum ya no existe o perdí el acceso (404, D60), **cuando**
+  pongo o quito una etiqueta, **entonces** la hoja se cierra y el álbum
+  muestra "Este álbum ya no está disponible.".
+- **Dado** un 403 (mi rol cambió, D93), **entonces** la hoja dice "Tu rol en
+  este álbum ya no permite cambiar esta etiqueta." y recargo el álbum.
+- **Dado** que falla la conexión, **entonces** la hoja dice el mensaje de
+  conexión de siempre y puedo volver a intentar; la etiqueta no cambia.
+
+## Accesibilidad de A2
+
+- Las etiquetas del álbum se leen juntas: "Etiquetas: cusco, promo2026".
+- "+ Etiqueta" y cada × miden al menos 44 px.
+- Al agregar o quitar, el lector de pantalla anuncia "Etiqueta agregada" o
+  "Etiqueta quitada".

@@ -8,7 +8,7 @@ part of 'album_page_response.dart';
 
 class _$AlbumPageResponse extends AlbumPageResponse {
   @override
-  final BuiltList<AlbumResponse> items;
+  final BuiltList<AlbumSummaryResponse> items;
   @override
   final String? nextCursor;
 
@@ -55,10 +55,10 @@ class AlbumPageResponseBuilder
     implements Builder<AlbumPageResponse, AlbumPageResponseBuilder> {
   _$AlbumPageResponse? _$v;
 
-  ListBuilder<AlbumResponse>? _items;
-  ListBuilder<AlbumResponse> get items =>
-      _$this._items ??= ListBuilder<AlbumResponse>();
-  set items(ListBuilder<AlbumResponse>? items) => _$this._items = items;
+  ListBuilder<AlbumSummaryResponse>? _items;
+  ListBuilder<AlbumSummaryResponse> get items =>
+      _$this._items ??= ListBuilder<AlbumSummaryResponse>();
+  set items(ListBuilder<AlbumSummaryResponse>? items) => _$this._items = items;
 
   String? _nextCursor;
   String? get nextCursor => _$this._nextCursor;

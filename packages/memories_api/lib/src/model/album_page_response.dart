@@ -4,7 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:built_collection/built_collection.dart';
-import 'package:memories_api/src/model/album_response.dart';
+import 'package:memories_api/src/model/album_summary_response.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -19,7 +19,7 @@ part 'album_page_response.g.dart';
 abstract class AlbumPageResponse
     implements Built<AlbumPageResponse, AlbumPageResponseBuilder> {
   @BuiltValueField(wireName: r'items')
-  BuiltList<AlbumResponse> get items;
+  BuiltList<AlbumSummaryResponse> get items;
 
   /// Para pedir la página siguiente; null en la última.
   @BuiltValueField(wireName: r'next_cursor')
@@ -54,7 +54,8 @@ class _$AlbumPageResponseSerializer
     yield r'items';
     yield serializers.serialize(
       object.items,
-      specifiedType: const FullType(BuiltList, [FullType(AlbumResponse)]),
+      specifiedType:
+          const FullType(BuiltList, [FullType(AlbumSummaryResponse)]),
     );
     yield r'next_cursor';
     yield object.nextCursor == null
@@ -91,8 +92,9 @@ class _$AlbumPageResponseSerializer
         case r'items':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(BuiltList, [FullType(AlbumResponse)]),
-          ) as BuiltList<AlbumResponse>;
+            specifiedType:
+                const FullType(BuiltList, [FullType(AlbumSummaryResponse)]),
+          ) as BuiltList<AlbumSummaryResponse>;
           result.items.replace(valueDes);
           break;
         case r'next_cursor':

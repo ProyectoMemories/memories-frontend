@@ -9,6 +9,7 @@ Album fakeAlbum(
   AlbumCategory category = const AlbumCategory.base(AlbumBaseCategory.travel),
   String? description,
   AlbumDates? dates,
+  List<AlbumTag> tags = const [],
 }) => Album(
   id: id ?? 'id-$name',
   name: name,
@@ -16,6 +17,7 @@ Album fakeAlbum(
   description: description,
   dates: dates,
   role: role,
+  tags: tags,
 );
 
 /// Doble del repositorio: responde lo que el test indique y guarda los
@@ -34,12 +36,19 @@ class FakeAlbumsRepository implements AlbumsRepository {
     changes,
   ) async => fakeAlbum(changes.name ?? 'Viaje', id: id);
   Future<void> Function(String id) onDelete = (_) async {};
+  Future<List<AlbumTag>> Function(String id, String name) onAddTag = (
+    _,
+    name,
+  ) async => [AlbumTag(name, removable: true)];
+  Future<void> Function(String id, String name) onRemoveTag = (_, _) async {};
 
   final List<String?> listCalls = [];
   final List<String> albumCalls = [];
   final List<AlbumDraft> creates = [];
   final List<(String, AlbumChanges)> updates = [];
   final List<String> deletes = [];
+  final List<(String, String)> addedTags = [];
+  final List<(String, String)> removedTags = [];
 
   @override
   Future<AlbumPage> myAlbums({String? cursor}) {
@@ -69,5 +78,17 @@ class FakeAlbumsRepository implements AlbumsRepository {
   Future<void> delete(String id) {
     deletes.add(id);
     return onDelete(id);
+  }
+
+  @override
+  Future<List<AlbumTag>> addTag(String albumId, String name) {
+    addedTags.add((albumId, name));
+    return onAddTag(albumId, name);
+  }
+
+  @override
+  Future<void> removeTag(String albumId, String name) {
+    removedTags.add((albumId, name));
+    return onRemoveTag(albumId, name);
   }
 }

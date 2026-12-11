@@ -9,12 +9,59 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**addAlbumTagApiV1AlbumsAlbumIdTagsPost**](AlbumsApi.md#addalbumtagapiv1albumsalbumidtagspost) | **POST** /api/v1/albums/{album_id}/tags | Add Album Tag
 [**createAlbumApiV1AlbumsPost**](AlbumsApi.md#createalbumapiv1albumspost) | **POST** /api/v1/albums | Create Album
 [**deleteAlbumApiV1AlbumsAlbumIdDelete**](AlbumsApi.md#deletealbumapiv1albumsalbumiddelete) | **DELETE** /api/v1/albums/{album_id} | Delete Album
 [**getAlbumApiV1AlbumsAlbumIdGet**](AlbumsApi.md#getalbumapiv1albumsalbumidget) | **GET** /api/v1/albums/{album_id} | Get Album
 [**listMyAlbumsApiV1AlbumsGet**](AlbumsApi.md#listmyalbumsapiv1albumsget) | **GET** /api/v1/albums | List My Albums
+[**removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete**](AlbumsApi.md#removealbumtagapiv1albumsalbumidtagsnamedelete) | **DELETE** /api/v1/albums/{album_id}/tags/{name} | Remove Album Tag
 [**updateAlbumApiV1AlbumsAlbumIdPatch**](AlbumsApi.md#updatealbumapiv1albumsalbumidpatch) | **PATCH** /api/v1/albums/{album_id} | Update Album
 
+
+# **addAlbumTagApiV1AlbumsAlbumIdTagsPost**
+> AlbumTagsResponse addAlbumTagApiV1AlbumsAlbumIdTagsPost(albumId, addTagRequest)
+
+Add Album Tag
+
+Pone una etiqueta; el dueño y los editores (HU-06, RN-05). Si ya estaba, no cambia nada. Devuelve las etiquetas del álbum.
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAlbumsApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final AddTagRequest addTagRequest = ; // AddTagRequest | 
+
+try {
+    final response = api.addAlbumTagApiV1AlbumsAlbumIdTagsPost(albumId, addTagRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AlbumsApi->addAlbumTagApiV1AlbumsAlbumIdTagsPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **addTagRequest** | [**AddTagRequest**](AddTagRequest.md)|  | 
+
+### Return type
+
+[**AlbumTagsResponse**](AlbumTagsResponse.md)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **createAlbumApiV1AlbumsPost**
 > AlbumResponse createAlbumApiV1AlbumsPost(createAlbumRequest)
@@ -177,6 +224,50 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**AlbumPageResponse**](AlbumPageResponse.md)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete**
+> removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete(albumId, name)
+
+Remove Album Tag
+
+Quita una etiqueta: el dueño, cualquiera; el editor, las suyas (HU-08, RN-72). Si el álbum no la tenía, 204 igual.
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAlbumsApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String name = name_example; // String | 
+
+try {
+    api.removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete(albumId, name);
+} on DioException catch (e) {
+    print('Exception when calling AlbumsApi->removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **name** | **String**|  | 
+
+### Return type
+
+void (empty response body)
 
 ### Authorization
 

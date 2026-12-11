@@ -28,7 +28,7 @@ class AlbumsRepository {
       () => _api.listMyAlbumsApiV1AlbumsGet(cursor: cursor),
     );
     return AlbumPage(
-      items: [for (final item in body.items) _toAlbum(item)],
+      items: [for (final item in body.items) _fromSummary(item)],
       nextCursor: body.nextCursor,
     );
   }
@@ -102,6 +102,31 @@ class AlbumsRepository {
     }
   }
 
+  /// Pone una etiqueta (HU-07). La API la normaliza y devuelve todas las del
+  /// álbum; si ya estaba, la respuesta es la misma.
+  Future<List<AlbumTag>> addTag(String albumId, String name) async {
+    final body = await _call(
+      () => _api.addAlbumTagApiV1AlbumsAlbumIdTagsPost(
+        albumId: albumId,
+        addTagRequest: api.AddTagRequest((b) => b..name = name),
+      ),
+    );
+    return _toTags(body.tags);
+  }
+
+  /// Quita una etiqueta (HU-08). Si ya no estaba, la API responde igual.
+  Future<void> removeTag(String albumId, String name) async {
+    try {
+      await _api.removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete(
+        albumId: albumId,
+        // El cliente generado pone el nombre tal cual en la ruta.
+        name: Uri.encodeComponent(name),
+      );
+    } on DioException catch (error) {
+      throw ApiError.fromDio(error);
+    }
+  }
+
   static Future<T> _call<T>(Future<Response<T>> Function() request) async {
     final Response<T> response;
     try {
@@ -113,23 +138,56 @@ class AlbumsRepository {
     return response.data ?? (throw const ApiError(ApiErrorCode.unknown));
   }
 
-  static Album _toAlbum(api.AlbumResponse body) {
-    final base = body.baseCategory;
-    final start = body.dateStart;
-    final end = body.dateEnd;
-    return Album(
-      id: body.id,
-      name: body.name,
-      category: base != null
-          ? AlbumCategory.base(_byName(AlbumBaseCategory.values, base.name))
-          : AlbumCategory.custom(body.customCategory ?? ''),
-      description: body.description,
-      dates: start == null
-          ? null
-          : AlbumDates(start.toDateTime(), end?.toDateTime()),
-      role: _byName(AlbumRole.values, body.role.name),
-    );
-  }
+  static Album _toAlbum(api.AlbumResponse body) => _album(
+    id: body.id,
+    name: body.name,
+    base: body.baseCategory,
+    custom: body.customCategory,
+    description: body.description,
+    start: body.dateStart,
+    end: body.dateEnd,
+    role: body.role,
+  ).withTags(_toTags(body.tags));
+
+  static List<AlbumTag> _toTags(Iterable<api.TagResponse> tags) => [
+    for (final tag in tags) AlbumTag(tag.name, removable: tag.removable),
+  ];
+
+  /// La lista no trae etiquetas (design.md §8.1).
+  static Album _fromSummary(api.AlbumSummaryResponse body) => _album(
+    id: body.id,
+    name: body.name,
+    base: body.baseCategory,
+    custom: body.customCategory,
+    description: body.description,
+    start: body.dateStart,
+    end: body.dateEnd,
+    role: body.role,
+  );
+
+  // El detalle y el resumen son tipos distintos del cliente generado, con los
+  // mismos campos.
+  static Album _album({
+    required String id,
+    required String name,
+    required api.BaseCategory? base,
+    required String? custom,
+    required String? description,
+    required api.Date? start,
+    required api.Date? end,
+    required api.AlbumRole role,
+  }) => Album(
+    id: id,
+    name: name,
+    category: base != null
+        ? AlbumCategory.base(_byName(AlbumBaseCategory.values, base.name))
+        : AlbumCategory.custom(custom ?? ''),
+    description: description,
+    dates: start == null
+        ? null
+        : AlbumDates(start.toDateTime(), end?.toDateTime()),
+    role: _byName(AlbumRole.values, role.name),
+  );
 
   // Un valor que esta versión de la app no conoce es un error de la API.
   static T _byName<T extends Enum>(List<T> values, String name) =>

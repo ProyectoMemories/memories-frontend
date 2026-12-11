@@ -1,6 +1,7 @@
 // Recorrido completo de auth contra el backend local (specs/auth, design
 // §1): registro (leyendo la política) → verificación → login → editar perfil
-// (users, HU-02) → crear, editar y borrar un álbum (albums A1) → cambiar
+// (users, HU-02) → crear, editar, etiquetar y borrar un álbum (albums A1 y
+// A2) → cambiar
 // contraseña → logout → recuperar la contraseña con
 // el enlace del correo → reusar el enlace ya no sirve → desactivar la cuenta
 // y volver a entrar (users, HU-03) → eliminarla y cancelar entrando (HU-04).
@@ -215,8 +216,9 @@ void main() {
   });
 }
 
-/// Desde Perfil: Inicio sin álbumes → crear uno → editarlo → borrarlo
-/// escribiendo su nombre → Inicio vacío otra vez (albums, HU-01 a HU-05).
+/// Desde Perfil: Inicio sin álbumes → crear uno → editarlo → ponerle y
+/// quitarle etiquetas → borrarlo escribiendo su nombre → Inicio vacío otra
+/// vez (albums, HU-01 a HU-08).
 Future<void> _albums(WidgetTester tester) async {
   await _tap(tester, find.text('Inicio'));
   await _tap(tester, find.text('Crear mi primer álbum'));
@@ -234,6 +236,8 @@ Future<void> _albums(WidgetTester tester) async {
   await _waitFor(tester, find.text('Viaje editado'));
   await _waitFor(tester, find.text('Álbum actualizado'), gone: true);
 
+  await _tags(tester);
+
   await _tap(tester, find.byTooltip('Más opciones del álbum'));
   await _tap(tester, find.text('Borrar álbum'));
   await _type(
@@ -244,6 +248,24 @@ Future<void> _albums(WidgetTester tester) async {
   await _tap(tester, find.widgetWithText(FilledButton, 'Borrar álbum'));
   await _waitFor(tester, find.text('Todavía no tienes álbumes.'));
   await _waitFor(tester, find.text('Álbum borrado'), gone: true);
+}
+
+/// En el álbum abierto: pone `#Cusco` y `lima`, quita `lima`, cierra la hoja
+/// y el álbum muestra solo `#cusco` (albums A2, HU-06 a HU-08).
+Future<void> _tags(WidgetTester tester) async {
+  await _tap(tester, find.text('Etiqueta'));
+  for (final name in ['#Cusco', 'lima']) {
+    await _type(tester, 'Nueva etiqueta', name);
+    await _tap(tester, find.text('Agregar'));
+  }
+  await _waitFor(tester, find.text('#lima'));
+  await _waitFor(tester, find.text('#cusco'));
+  await _tap(tester, find.byTooltip('Quitar #lima'));
+  await _waitFor(tester, find.text('#lima'), gone: true);
+  // Tocar fuera cierra la hoja.
+  await tester.tapAt(const Offset(10, 10));
+  await _waitFor(tester, find.text('Nueva etiqueta'), gone: true);
+  await _waitFor(tester, find.text('#cusco'));
 }
 
 /// Desde Inicio: Perfil → la fila → la hoja con la contraseña → el aviso del

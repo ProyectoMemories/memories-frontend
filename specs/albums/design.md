@@ -213,3 +213,102 @@ que `:id` para no leerse como un id.
 - **Largos con emojis compuestos**: el contador de Flutter cuenta grafemas y
   la API, code points. Un texto al límite con esos emojis puede volver con
   422 ("Revisa los datos del álbum."). Es raro; se acepta.
+
+---
+
+## 8. A2 · Etiquetas
+
+### 8.1 Datos
+
+- **Cliente** regenerado desde el backend local en la rama del PR #41. Cambia
+  `AlbumResponse` (ahora con `tags`) y la lista usa `AlbumSummaryResponse`.
+- **Modelo** (`album.dart`): `AlbumTag(name, removable)`; `Album.tags`
+  (`List<AlbumTag>`, vacía en los álbumes de la lista) y `Album.canTag`
+  (dueño o editor, RN-05: solo para mostrar el botón; decide la API).
+- **Repositorio** (`AlbumsRepository`):
+  - `Future<List<AlbumTag>> addTag(String albumId, String name)` →
+    `POST /albums/{id}/tags`; devuelve todas las del álbum.
+  - `Future<void> removeTag(String albumId, String name)` →
+    `DELETE /albums/{id}/tags/{name}` (el repositorio codifica el nombre
+    con `Uri.encodeComponent`: el cliente generado lo pone tal cual).
+- **Nombre de la etiqueta** (`lib/view_models/albums/tag_name.dart`):
+  `normalizeTag(text)` quita espacios a los lados y un `#` al inicio y pasa a
+  minúsculas; `isValidTag` revisa 1 a 50 caracteres de letras, dígitos o `_`
+  (`RegExp(r'^[\p{L}\p{Nd}_]+$', unicode: true)`). Es una guía para
+  responder rápido: la regla la decide la API (RN-41, RN-73), que además
+  normaliza a NFC.
+
+### 8.2 ViewModel
+
+- **`AlbumViewModel`** gana `setTags(List<AlbumTag>)` y `removeTag(name)`:
+  cambian solo las etiquetas del álbum ya cargado, sin volver a pedirlo.
+- **`AlbumTagsViewModel(albumId)`** (`Notifier.autoDispose.family`), la
+  hoja "Etiquetas". Estado: `FormStatus`, error del campo, error general y
+  el nombre que se está quitando (para desactivar su ×).
+  - `add(text)`: normaliza y valida; si no es válida, error en el campo y no
+    llama. Si es válida, `addTag` y `setTags` con lo que devuelve la API;
+    aviso "Etiqueta agregada".
+  - `remove(name)`: `removeTag`, y `setTags` sin esa etiqueta; aviso
+    "Etiqueta quitada".
+  - 404 → `reload()` del álbum (queda "no disponible"); la hoja se cierra
+    cuando el álbum pasa a no disponible (también si eso pasa tras un 403). 403 → error general y `reload()` del álbum. 422
+    (`validation_error` o `invalid_tag`) → error del campo. Red → mensaje
+    general.
+  - Las etiquetas que muestra la hoja salen de `albumProvider(id)`: un solo
+    lugar con la verdad.
+
+### 8.3 Pantallas
+
+**Álbum** (`album_view.dart`), bajo el chip de la categoría (a lo ancho,
+como en A1; aprobado por Victor en la prueba manual del 2026-12-11):
+
+- las etiquetas centradas, en una línea que salta si no caben (`Wrap`,
+  separación 6), cada una como texto `#cusco`, Nunito Sans 700, 12 px, color
+  `primary` (`#7A2E2A`), sin fondo, padding horizontal 4, alto 28;
+- si `album.canTag`, debajo y centrada, una pastilla "+ Etiqueta" con borde
+  `chipDashed` (el de "+ Personalizada"), de alto 28 y área táctil de 44,
+  que abre la hoja. El lector de pantalla la lee "Agregar etiqueta".
+  (`AppChoiceChip` mide 38: se veía desparejo junto a la categoría.)
+
+**Hoja "Etiquetas"** (`album_tags_sheet.dart`, con `showAppSheet`):
+
+- Título "Etiquetas" (`titleLarge`, como las demás hojas).
+- Las etiquetas del álbum en `Wrap` de pastillas `#cusco` (fondo
+  `iconTile`, 14 px 700, alto 44), con × de 44 px si `removable`. Sin
+  etiquetas: "Todavía no tiene etiquetas.". Mientras se guarda un cambio,
+  ninguna × responde.
+- Debajo, `AppTextField` "Nueva etiqueta" (prefijo `#`, ayuda "Letras,
+  números y _, sin espacios. Hasta 50.", `textInputAction` "hecho" que
+  agrega) y `PrimaryButton` "Agregar" a lo ancho, como en las demás hojas
+  (desactivado con el campo vacío o mientras guarda).
+- `FormMessage` para el error general.
+
+**Ajuste para que todo sea uniforme:** el mockup muestra la hoja de editar con
+"ETIQUETAS · opcional"; no se agrega (decisión de Victor, requirements A2).
+
+### 8.4 Pruebas
+
+- `tag_name.dart`: `#Cusco` → `cusco`; espacios, guion, 51 letras y vacío
+  no valen; tildes, ñ, dígitos y `_` sí.
+- Repositorio con dio falso: `tags` del detalle (con `removable`), la lista
+  sin etiquetas, `addTag` devuelve la lista, `removeTag` arma la ruta.
+- `AlbumTagsViewModel`: agregar actualiza `albumProvider` sin volver a pedir;
+  inválida no llama; quitar; 404 deja el álbum "no disponible"; 403 recarga;
+  422 va al campo; error de red no cambia las etiquetas.
+- Widget: dueño ve "+ Etiqueta" y lector no; etiquetas como `#nombre`; la hoja
+  agrega (Enter y botón), muestra × solo en `removable` y quita; errores.
+- `integration_test`: poner y quitar una etiqueta en el recorrido de álbumes.
+- Manual: Chrome y emulador, con dos cuentas que usan la misma etiqueta.
+
+### 8.5 Riesgos
+
+- **Contrato sin fusionar** (backend PR #41): si cambia, se regenera el
+  cliente antes de fusionar.
+- **La regla de la app y la de la API difieren** en letras raras (la app no
+  normaliza a NFC): la API responde 422 y se muestra en el campo.
+- **La respuesta llega con el álbum ya cerrado** (la persona cerró la hoja
+  y volvió a Inicio): `setTags`, `removeTag` y `reload` no hacen nada si el
+  álbum ya se liberó (`ref.mounted`). Tiene test.
+- **Dos personas cambian etiquetas a la vez:** la hoja muestra lo que devolvió
+  la última llamada; una etiqueta puesta por otro se ve al reabrir el álbum.
+  Se acepta (no hay tiempo real en el MVP).

@@ -67,10 +67,12 @@ Class | Method | HTTP request | Description
 [*AdminApi*](doc/AdminApi.md) | [**liftSuspensionApiV1AdminAccountsAccountIdUnsuspendPost**](doc/AdminApi.md#liftsuspensionapiv1adminaccountsaccountidunsuspendpost) | **POST** /api/v1/admin/accounts/{account_id}/unsuspend | Lift Suspension
 [*AdminApi*](doc/AdminApi.md) | [**listAccountsApiV1AdminAccountsGet**](doc/AdminApi.md#listaccountsapiv1adminaccountsget) | **GET** /api/v1/admin/accounts | List Accounts
 [*AdminApi*](doc/AdminApi.md) | [**suspendAccountApiV1AdminAccountsAccountIdSuspendPost**](doc/AdminApi.md#suspendaccountapiv1adminaccountsaccountidsuspendpost) | **POST** /api/v1/admin/accounts/{account_id}/suspend | Suspend Account
+[*AlbumsApi*](doc/AlbumsApi.md) | [**addAlbumTagApiV1AlbumsAlbumIdTagsPost**](doc/AlbumsApi.md#addalbumtagapiv1albumsalbumidtagspost) | **POST** /api/v1/albums/{album_id}/tags | Add Album Tag
 [*AlbumsApi*](doc/AlbumsApi.md) | [**createAlbumApiV1AlbumsPost**](doc/AlbumsApi.md#createalbumapiv1albumspost) | **POST** /api/v1/albums | Create Album
 [*AlbumsApi*](doc/AlbumsApi.md) | [**deleteAlbumApiV1AlbumsAlbumIdDelete**](doc/AlbumsApi.md#deletealbumapiv1albumsalbumiddelete) | **DELETE** /api/v1/albums/{album_id} | Delete Album
 [*AlbumsApi*](doc/AlbumsApi.md) | [**getAlbumApiV1AlbumsAlbumIdGet**](doc/AlbumsApi.md#getalbumapiv1albumsalbumidget) | **GET** /api/v1/albums/{album_id} | Get Album
 [*AlbumsApi*](doc/AlbumsApi.md) | [**listMyAlbumsApiV1AlbumsGet**](doc/AlbumsApi.md#listmyalbumsapiv1albumsget) | **GET** /api/v1/albums | List My Albums
+[*AlbumsApi*](doc/AlbumsApi.md) | [**removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete**](doc/AlbumsApi.md#removealbumtagapiv1albumsalbumidtagsnamedelete) | **DELETE** /api/v1/albums/{album_id}/tags/{name} | Remove Album Tag
 [*AlbumsApi*](doc/AlbumsApi.md) | [**updateAlbumApiV1AlbumsAlbumIdPatch**](doc/AlbumsApi.md#updatealbumapiv1albumsalbumidpatch) | **PATCH** /api/v1/albums/{album_id} | Update Album
 [*AuthApi*](doc/AuthApi.md) | [**changePasswordApiV1AuthPasswordChangePost**](doc/AuthApi.md#changepasswordapiv1authpasswordchangepost) | **POST** /api/v1/auth/password/change | Change Password
 [*AuthApi*](doc/AuthApi.md) | [**changeUsernameApiV1AuthUsernamePatch**](doc/AuthApi.md#changeusernameapiv1authusernamepatch) | **PATCH** /api/v1/auth/username | Change Username
@@ -95,9 +97,12 @@ Class | Method | HTTP request | Description
  - [AccountPageResponse](doc/AccountPageResponse.md)
  - [AccountResponse](doc/AccountResponse.md)
  - [AccountStatus](doc/AccountStatus.md)
+ - [AddTagRequest](doc/AddTagRequest.md)
  - [AlbumPageResponse](doc/AlbumPageResponse.md)
  - [AlbumResponse](doc/AlbumResponse.md)
  - [AlbumRole](doc/AlbumRole.md)
+ - [AlbumSummaryResponse](doc/AlbumSummaryResponse.md)
+ - [AlbumTagsResponse](doc/AlbumTagsResponse.md)
  - [BaseCategory](doc/BaseCategory.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ChangeUsernameRequest](doc/ChangeUsernameRequest.md)
@@ -117,8 +122,11 @@ Class | Method | HTTP request | Description
  - [RegisterRequest](doc/RegisterRequest.md)
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [ResetPasswordRequest](doc/ResetPasswordRequest.md)
+ - [Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost](doc/Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.md)
  - [Response422CreateAlbumApiV1AlbumsPost](doc/Response422CreateAlbumApiV1AlbumsPost.md)
+ - [Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete](doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md)
  - [Response422UpdateAlbumApiV1AlbumsAlbumIdPatch](doc/Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.md)
+ - [TagResponse](doc/TagResponse.md)
  - [TokenResponse](doc/TokenResponse.md)
  - [UpdateAlbumRequest](doc/UpdateAlbumRequest.md)
  - [UpdateProfileRequest](doc/UpdateProfileRequest.md)

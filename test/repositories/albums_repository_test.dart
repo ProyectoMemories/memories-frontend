@@ -18,6 +18,7 @@ Map<String, Object?> albumBody({
   String? dateStart,
   String? dateEnd,
   String role = 'owner',
+  List<Map<String, Object?>>? tags,
 }) => {
   'id': id,
   'name': name,
@@ -29,6 +30,7 @@ Map<String, Object?> albumBody({
   'role': role,
   'created_at': '2026-12-10T15:04:05Z',
   'updated_at': '2026-12-10T15:04:05Z',
+  'tags': ?tags,
 };
 
 void main() {
@@ -105,6 +107,82 @@ void main() {
       buildRepository().album(albumId),
       throwsApiError(ApiErrorCode.notFound),
     );
+  });
+
+  test('album trae las etiquetas con removable; la lista no trae', () async {
+    adapter.handler = (_) async => jsonReply(
+      200,
+      albumBody(
+        tags: [
+          {'name': 'cusco', 'removable': true},
+          {'name': 'promo2026', 'removable': false},
+        ],
+      ),
+    );
+
+    final album = await buildRepository().album(albumId);
+
+    expect(album.tags, const [
+      AlbumTag('cusco', removable: true),
+      AlbumTag('promo2026', removable: false),
+    ]);
+    expect(album.canTag, isTrue);
+
+    adapter.handler = (_) async => jsonReply(200, {
+      'items': [albumBody(role: 'viewer')],
+      'next_cursor': null,
+    });
+    final [listed] = (await buildRepository().myAlbums()).items;
+    expect(listed.tags, isEmpty);
+    expect(listed.canTag, isFalse);
+  });
+
+  group('etiquetas', () {
+    test('addTag manda el nombre y devuelve todas las del álbum', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        'tags': [
+          {'name': 'cusco', 'removable': true},
+          {'name': 'lima', 'removable': false},
+        ],
+      });
+
+      final tags = await buildRepository().addTag(albumId, '#Cusco');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/api/v1/albums/$albumId/tags');
+      expect(request.data, {'name': '#Cusco'});
+      expect(tags, const [
+        AlbumTag('cusco', removable: true),
+        AlbumTag('lima', removable: false),
+      ]);
+    });
+
+    test('addTag: 422 invalid_tag llega como invalidTag', () async {
+      adapter.handler = (_) async => apiError(422, 'invalid_tag');
+      await expectLater(
+        buildRepository().addTag(albumId, 'a b'),
+        throwsApiError(ApiErrorCode.invalidTag),
+      );
+    });
+
+    test('removeTag codifica el nombre en la ruta', () async {
+      adapter.handler = (_) async => ResponseBody.fromString('', 204);
+
+      await buildRepository().removeTag(albumId, 'año');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'DELETE');
+      expect(request.uri.path, '/api/v1/albums/$albumId/tags/a%C3%B1o');
+    });
+
+    test('removeTag: 403 llega como albumPermissionDenied', () async {
+      adapter.handler = (_) async => apiError(403, 'album_permission_denied');
+      await expectLater(
+        buildRepository().removeTag(albumId, 'cusco'),
+        throwsApiError(ApiErrorCode.albumPermissionDenied),
+      );
+    });
   });
 
   group('create', () {
