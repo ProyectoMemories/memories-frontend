@@ -39,7 +39,7 @@ Spec aprobada por Victor (2026-12-11). Backend: PR #42, fusionado.
 
 - [x] Cliente regenerado y `ApiErrorCode.tooManyTags` · `flutter analyze` pasa
 - [x] `maxTagsPerAlbum` e `isTagLimitReached` · tests
-- [ ] `AlbumTagsViewModel`: tope antes de llamar y 422 `too_many_tags` · tests
+- [x] `AlbumTagsViewModel`: tope antes de llamar y 422 `too_many_tags` · tests
 - [ ] Hoja: campo y "Agregar" desactivados con 10, ayuda nueva · widget tests
 - [ ] README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome y en el emulador

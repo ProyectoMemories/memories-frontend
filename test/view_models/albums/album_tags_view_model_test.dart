@@ -76,6 +76,38 @@ void main() {
       expect(state().errors, {AlbumTagsField.name: invalidTagMessage});
     });
 
+    group('con 10 etiquetas (RN-75)', () {
+      final ten = [
+        for (var i = 0; i < 10; i++) AlbumTag('t$i', removable: true),
+      ];
+      setUp(() => container.read(albumProvider('a1').notifier).setTags(ten));
+
+      test('una nueva no llama a la API y avisa el tope', () async {
+        expect(await viewModel().add('otra'), TagChange.failed);
+
+        expect(repository.addedTags, isEmpty);
+        expect(state().errors, {AlbumTagsField.name: tooManyTagsMessage});
+      });
+
+      test('una que ya tiene sí se manda', () async {
+        repository.onAddTag = (_, _) async => ten;
+
+        expect(await viewModel().add('#T3'), TagChange.done);
+        expect(repository.addedTags, [('a1', 't3')]);
+      });
+    });
+
+    test('422 too_many_tags: va al campo y recarga el álbum', () async {
+      repository.onAddTag = (_, _) async =>
+          throw const ApiError(ApiErrorCode.tooManyTags);
+
+      expect(await viewModel().add('otra'), TagChange.failed);
+      await container.read(albumProvider('a1').future);
+
+      expect(state().errors, {AlbumTagsField.name: tooManyTagsMessage});
+      expect(repository.albumCalls, ['a1', 'a1']);
+    });
+
     test('sin conexión: mensaje general y las etiquetas no cambian', () async {
       repository.onAddTag = (_, _) async =>
           throw const ApiError(ApiErrorCode.network);
