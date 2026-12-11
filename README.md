@@ -53,7 +53,8 @@ flutter test                          # pruebas
 **Recorrido completo** (registro leyendo la política → verificación → login
 → editar perfil → cambiar contraseña → salir → recuperar la contraseña con el
 enlace del correo → reusar el enlace → desactivar y volver a entrar →
-eliminar y cancelar entrando)
+eliminar y cancelar entrando, con un álbum creado, editado y borrado en
+medio)
 contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
 `it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. No toca
 la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
@@ -217,6 +218,31 @@ ten a mano una cuenta normal de prueba.
 | La tocas otra vez → "Levantar suspensión" | "Suspensión levantada", vuelve a "Activa", sin correo; la cuenta entra de nuevo |
 | Suspendes una cuenta que nunca verificó su correo | La hoja dice "No le enviamos correo: el suyo no está verificado."; se suspende y en Mailpit no llega nada. Al levantarla vuelve a "Sin verificar" |
 | Tocas tu propia cuenta | La hoja dice que no se puede suspender a un superusuario y solo tiene "Cerrar" |
+
+## Probar álbumes contra el backend local
+
+Necesita el backend con el módulo de álbumes (`memories-backend`, rama
+`feat/albums-crud` hasta que se fusione) y dos cuentas de prueba. En el
+teléfono la lista va en dos columnas; en una ventana ancha de Chrome, en tres.
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Entras con una cuenta sin álbumes | Inicio dice "Todavía no tienes álbumes." con "Crear mi primer álbum" |
+| "Crear mi primer álbum" o el botón "Álbum" de la barra | Se abre "Nuevo álbum" con la X de "Cerrar" |
+| "Crear álbum" sin llenar nada | "Escribe el nombre del álbum." y "Elige una categoría." |
+| Eliges "Personalizada" sin escribirla | "Escribe el nombre de la categoría." |
+| Fecha: "Un día" o "Rango" | Se abre la ruedita con "¿Qué día fue?", o "¿Desde cuándo?" y "¿Hasta cuándo?"; un fin antes del inicio dice "No puede ser antes de la fecha de inicio." |
+| Llenas nombre y categoría y "Crear álbum" | Llegas al álbum con "Álbum creado", la categoría, el nombre y "Eres dueño" con la fecha |
+| Creas otro con el mismo nombre (sin importar mayúsculas) | "Ya tienes un álbum con ese nombre." en el campo |
+| Vuelves a Inicio | Bajo "MIS ÁLBUMES", tus álbumes del más nuevo al más antiguo, como polaroids con el color de su categoría |
+| En el álbum: los tres puntos → "Editar álbum" | Los datos ya escritos; cambias algo y "Guardar cambios" vuelve al álbum con "Álbum actualizado" |
+| Quitas la descripción o pones "Sin fecha" y guardas | Desaparecen del álbum (en Swagger, `GET /albums/{id}` los da en `null`) |
+| Tres puntos → "Borrar álbum" | "Borrar álbum" está gris hasta que escribes el nombre (sin importar mayúsculas); al borrar vuelves a Inicio con "Álbum borrado" |
+| Con la otra cuenta, abres en Chrome `/albums/<id>` de un álbum de la primera | "Este álbum ya no está disponible." con "Volver a Inicio" (RNF-02) |
+| Apagas la API (`docker compose stop api`) y recargas Inicio | "No pudimos cargar tus álbumes." con "Reintentar" |
+
+"COMPARTIDOS CONMIGO" y los permisos de editor y lector se prueban cuando
+exista compartir álbumes (A2).
 
 ## Cliente de la API
 
