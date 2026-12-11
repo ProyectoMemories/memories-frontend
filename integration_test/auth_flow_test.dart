@@ -1,6 +1,7 @@
 // Recorrido completo de auth contra el backend local (specs/auth, design
 // §1): registro (leyendo la política) → verificación → login → editar perfil
-// (users, HU-02) → cambiar contraseña → logout → recuperar la contraseña con
+// (users, HU-02) → crear, editar y borrar un álbum (albums A1) → cambiar
+// contraseña → logout → recuperar la contraseña con
 // el enlace del correo → reusar el enlace ya no sirve → desactivar la cuenta
 // y volver a entrar (users, HU-03) → eliminarla y cancelar entrando (HU-04).
 //
@@ -122,6 +123,11 @@ void main() {
     // El aviso taparía el botón de guardar de la pantalla siguiente.
     await _waitFor(tester, find.text('Perfil actualizado'), gone: true);
 
+    // Álbumes (albums A1): crear, editar y borrar uno; después, de vuelta a
+    // Perfil para seguir.
+    await _albums(tester);
+    await _tap(tester, find.text('Perfil'));
+
     // Cambiar contraseña: cierra la sesión y vuelve al login con el aviso.
     await _tap(tester, find.text('Cambiar contraseña'));
     await _type(tester, 'Contraseña actual', firstPassword);
@@ -207,6 +213,37 @@ void main() {
     await _logIn(tester, newUsername, thirdPassword);
     await _waitFor(tester, find.textContaining(RegExp(r', Prueba$')));
   });
+}
+
+/// Desde Perfil: Inicio sin álbumes → crear uno → editarlo → borrarlo
+/// escribiendo su nombre → Inicio vacío otra vez (albums, HU-01 a HU-05).
+Future<void> _albums(WidgetTester tester) async {
+  await _tap(tester, find.text('Inicio'));
+  await _tap(tester, find.text('Crear mi primer álbum'));
+  await _type(tester, 'Nombre del álbum', 'Viaje de prueba');
+  await _tap(tester, find.text('Viajes'));
+  await _type(tester, 'Descripción · opcional', 'Creado por el recorrido.');
+  await _tap(tester, find.text('Crear álbum'));
+  await _waitFor(tester, find.text('Eres dueño'));
+  await _waitFor(tester, find.text('Álbum creado'), gone: true);
+
+  await _tap(tester, find.byTooltip('Más opciones del álbum'));
+  await _tap(tester, find.text('Editar álbum'));
+  await _type(tester, 'Nombre del álbum', 'Viaje editado');
+  await _tap(tester, find.text('Guardar cambios'));
+  await _waitFor(tester, find.text('Viaje editado'));
+  await _waitFor(tester, find.text('Álbum actualizado'), gone: true);
+
+  await _tap(tester, find.byTooltip('Más opciones del álbum'));
+  await _tap(tester, find.text('Borrar álbum'));
+  await _type(
+    tester,
+    'Escribe el nombre del álbum para confirmar',
+    'viaje editado',
+  );
+  await _tap(tester, find.widgetWithText(FilledButton, 'Borrar álbum'));
+  await _waitFor(tester, find.text('Todavía no tienes álbumes.'));
+  await _waitFor(tester, find.text('Álbum borrado'), gone: true);
 }
 
 /// Desde Inicio: Perfil → la fila → la hoja con la contraseña → el aviso del
