@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../view_models/albums/album_notice.dart';
 import '../view_models/users/my_profile_view_model.dart';
+import 'albums/album_notice_listener.dart';
+import 'albums/my_albums_section.dart';
 import 'app_router.dart';
 import 'theme/app_layout.dart';
 import 'widgets/app_bottom_bar.dart';
@@ -16,35 +19,46 @@ String greetingFor(DateTime now) {
   return 'Buenas noches';
 }
 
-/// Inicio provisional (HU-07): la estructura de "Inicio: álbumes" sin
-/// álbumes, que llegan con su módulo (D78).
+/// Inicio: saludo, "Tus álbumes" y la lista de álbumes (HU-07 de auth, HU-01
+/// de albums).
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    return Scaffold(
-      body: SafeArea(
-        child: MaxWidthBox(
-          maxWidth: AppLayout.wideWidth,
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const _Greeting(),
-                const SizedBox(height: 2),
-                Text('Tus álbumes', style: textTheme.headlineMedium),
+    return AlbumNoticeListener(
+      place: AlbumNoticePlace.home,
+      child: Scaffold(
+        body: SafeArea(
+          child: MaxWidthBox(
+            maxWidth: AppLayout.wideWidth,
+            alignment: Alignment.topCenter,
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const _Greeting(),
+                        const SizedBox(height: 2),
+                        Text('Tus álbumes', style: textTheme.headlineMedium),
+                      ],
+                    ),
+                  ),
+                ),
+                const MyAlbumsSection(),
               ],
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: AppBottomBar(
-        current: AppTab.home,
-        onSelect: (tab) => goToTab(context, tab),
+        bottomNavigationBar: AppBottomBar(
+          current: AppTab.home,
+          onSelect: (tab) => goToTab(context, tab),
+          onCreateAlbum: () => openNewAlbum(context),
+        ),
       ),
     );
   }
@@ -77,3 +91,6 @@ void goToTab(BuildContext context, AppTab tab) {
     AppTab.profile => AppRoutes.profile,
   });
 }
+
+/// El botón "Álbum" de la barra inferior y "Crear mi primer álbum".
+void openNewAlbum(BuildContext context) => context.push(AppRoutes.newAlbum);

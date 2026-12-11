@@ -1,33 +1,39 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
-import 'birth_date_sheet.dart';
+import 'date_wheel_sheet.dart';
 
 /// Campo de fecha con el estilo de los campos del mockup ("Fecha de
 /// nacimiento"): muestra DD/MM/AAAA y abre la hoja de ruedas
-/// ([showBirthDateSheet], design de auth §4).
+/// ([showDateWheelSheet], design de auth §4).
 class AppDateField extends StatelessWidget {
   const AppDateField({
     super.key,
     required this.label,
+    required this.sheetTitle,
     required this.value,
     required this.onChanged,
     required this.firstDate,
     required this.lastDate,
-    required this.describe,
+    required this.startAt,
+    this.describe,
     this.helperText,
     this.errorText,
     this.enabled = true,
   });
 
   final String label;
+  final String sheetTitle;
   final DateTime? value;
   final ValueChanged<DateTime> onChanged;
   final DateTime firstDate;
   final DateTime lastDate;
 
+  /// Dónde empiezan las ruedas mientras no hay fecha.
+  final DateTime startAt;
+
   /// Línea bajo la fecha elegida en la hoja (por ejemplo, la edad).
-  final DateNote Function(DateTime date) describe;
+  final DateNote Function(DateTime date)? describe;
   final String? helperText;
   final String? errorText;
   final bool enabled;
@@ -38,9 +44,11 @@ class AppDateField extends StatelessWidget {
   static String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
   Future<void> _pick(BuildContext context) async {
-    final picked = await showBirthDateSheet(
+    final picked = await showDateWheelSheet(
       context,
+      title: sheetTitle,
       initialDate: value,
+      startAt: startAt,
       firstDate: firstDate,
       lastDate: lastDate,
       describe: describe,

@@ -17,7 +17,8 @@ class AuthFormScaffold extends StatelessWidget {
     required this.onBack,
     this.isBusy = false,
     this.progress,
-    required this.title,
+    this.title,
+    this.isClose = false,
     required this.children,
     this.errorMessage,
     required this.footer,
@@ -33,7 +34,12 @@ class AuthFormScaffold extends StatelessWidget {
   /// cambio se guardó.
   final bool isBusy;
   final Widget? progress;
-  final String title;
+
+  /// Título grande sobre los campos; "Nuevo álbum" no lo tiene.
+  final String? title;
+
+  /// X en vez de flecha (ver [AuthTopBar.isClose]).
+  final bool isClose;
   final List<Widget> children;
 
   /// Error general del formulario, bajo los campos (ver [FormMessage]).
@@ -53,7 +59,7 @@ class AuthFormScaffold extends StatelessWidget {
               MaxWidthBox(
                 child: Column(
                   children: [
-                    AuthTopBar(title: barTitle, onBack: back),
+                    AuthTopBar(title: barTitle, onBack: back, isClose: isClose),
                     ?progress,
                   ],
                 ),
@@ -65,11 +71,13 @@ class AuthFormScaffold extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 12),
+                        if (title case final title?) ...[
+                          Text(
+                            title,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         ...children,
                         FormMessage(errorMessage),
                       ],

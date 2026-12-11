@@ -11,6 +11,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_layout.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/auth_top_bar.dart';
+import '../widgets/load_more.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
 import 'account_card.dart';
@@ -165,45 +166,17 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
       ),
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-        sliver: SliverToBoxAdapter(child: _LoadMore(list, viewModel)),
-      ),
-    ];
-  }
-}
-
-class _LoadMore extends StatelessWidget {
-  const _LoadMore(this.list, this.viewModel);
-
-  final AccountsList list;
-  final AccountsViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!list.hasMore) return const SizedBox.shrink();
-    if (list.isLoadingMore) {
-      return const Center(
-        child: SizedBox.square(
-          dimension: 44,
-          child: Padding(
-            padding: EdgeInsets.all(10),
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              semanticsLabel: 'Cargando más cuentas',
-            ),
+        sliver: SliverToBoxAdapter(
+          child: LoadMore(
+            hasMore: list.hasMore,
+            isLoading: list.isLoadingMore,
+            failed: list.loadMoreFailed,
+            onLoadMore: viewModel.loadMore,
+            loadingLabel: 'Cargando más cuentas',
+            failedMessage: 'No pudimos cargar más cuentas.',
           ),
         ),
-      );
-    }
-    final button = TextButton(
-      onPressed: viewModel.loadMore,
-      style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-      child: const Text('Cargar más'),
-    );
-    if (!list.loadMoreFailed) return Center(child: button);
-    return RetryMessage(
-      message: 'No pudimos cargar más cuentas.',
-      onRetry: viewModel.loadMore,
-      inline: true,
-    );
+      ),
+    ];
   }
 }

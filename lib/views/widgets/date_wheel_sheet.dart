@@ -8,20 +8,26 @@ import 'spanish_dates.dart';
 
 export 'birth_date_preview.dart' show DateNote;
 
-/// Hoja inferior para elegir la fecha de nacimiento con tres ruedas (design
-/// de auth §4). Devuelve la fecha o null si se cancela. [describe] da la línea
+/// Hoja inferior para elegir una fecha con tres ruedas (design de auth §4):
+/// la de nacimiento y las del álbum (design de albums §4). Devuelve la fecha o
+/// null si se cancela. [title] va arriba ("¿Cuándo naciste?"). Sin
+/// [initialDate], las ruedas empiezan en [startAt]. [describe] da la línea
 /// bajo la fecha, por ejemplo la edad. [firstDate] es un 1 de enero.
-Future<DateTime?> showBirthDateSheet(
+Future<DateTime?> showDateWheelSheet(
   BuildContext context, {
+  required String title,
   required DateTime? initialDate,
+  required DateTime startAt,
   required DateTime firstDate,
   required DateTime lastDate,
-  required DateNote Function(DateTime date) describe,
+  DateNote Function(DateTime date)? describe,
 }) {
   return showAppSheet<DateTime>(
     context,
-    builder: (context) => BirthDateSheet(
+    builder: (context) => DateWheelSheet(
+      title: title,
       initialDate: initialDate,
+      startAt: startAt,
       firstDate: firstDate,
       lastDate: lastDate,
       describe: describe,
@@ -29,36 +35,41 @@ Future<DateTime?> showBirthDateSheet(
   );
 }
 
-class BirthDateSheet extends StatefulWidget {
-  const BirthDateSheet({
+class DateWheelSheet extends StatefulWidget {
+  const DateWheelSheet({
     super.key,
+    required this.title,
     required this.initialDate,
+    required this.startAt,
     required this.firstDate,
     required this.lastDate,
-    required this.describe,
+    this.describe,
   });
 
+  final String title;
   final DateTime? initialDate;
+  final DateTime startAt;
   final DateTime firstDate;
   final DateTime lastDate;
-  final DateNote Function(DateTime date) describe;
+  final DateNote Function(DateTime date)? describe;
 
   /// Claves de las ruedas, para las pruebas.
-  static const dayKey = ValueKey('birth-date-day');
-  static const monthKey = ValueKey('birth-date-month');
-  static const yearKey = ValueKey('birth-date-year');
+  static const dayKey = ValueKey('date-wheel-day');
+  static const monthKey = ValueKey('date-wheel-month');
+  static const yearKey = ValueKey('date-wheel-year');
 
   @override
-  State<BirthDateSheet> createState() => _BirthDateSheetState();
+  State<DateWheelSheet> createState() => _DateWheelSheetState();
 }
 
-class _BirthDateSheetState extends State<BirthDateSheet> {
+class _DateWheelSheetState extends State<DateWheelSheet> {
   late int _year;
   late int _month;
   late int _day;
 
-  /// La fecha no se cambia después (RN-71): solo se confirma una que la
-  /// persona eligió, ya sea moviendo una rueda o porque ya la tenía.
+  /// Solo se confirma una fecha que la persona eligió, ya sea moviendo una
+  /// rueda o porque ya la tenía (la de nacimiento no se cambia después,
+  /// RN-71).
   late bool _chosen;
 
   late final FixedExtentScrollController _days;
@@ -68,7 +79,7 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
   @override
   void initState() {
     super.initState();
-    final start = widget.initialDate ?? DateTime(widget.lastDate.year - 18);
+    final start = widget.initialDate ?? widget.startAt;
     _year = start.year;
     _month = start.month;
     _day = start.day;
@@ -90,11 +101,12 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
 
   DateTime get _date => DateTime(_year, _month, _day);
 
-  /// Último mes que se puede elegir en [year]: no se pasa de hoy.
+  /// Último mes que se puede elegir en [year]: no se pasa de `lastDate`.
   int _lastMonth(int year) =>
       year == widget.lastDate.year ? widget.lastDate.month : 12;
 
-  /// Último día que se puede elegir: el del mes y, este mes, el de hoy.
+  /// Último día que se puede elegir: el del mes y, en el mes de `lastDate`,
+  /// ese día.
   int _lastDay(int year, int month) {
     final daysInMonth = DateTime(year, month + 1, 0).day;
     final isCurrentMonth =
@@ -103,7 +115,7 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
   }
 
   /// Aplica un cambio y ajusta mes y día si ya no caben (31 de febrero pasa
-  /// a 28 o 29; no se pasa de hoy).
+  /// a 28 o 29; no se pasa de `lastDate`).
   void _update({int? year, int? month, int? day}) {
     setState(() {
       _chosen = true;
@@ -128,12 +140,12 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
   }
 
   /// Día, mes y año. Los días y los meses que se pueden elegir dependen de
-  /// lo ya elegido (no se pasa de hoy).
+  /// lo ya elegido (no se pasa de `lastDate`).
   DateWheels _wheels() {
     return DateWheels(
       children: [
         DateWheel(
-          key: BirthDateSheet.dayKey,
+          key: DateWheelSheet.dayKey,
           label: 'Día',
           flex: 2,
           controller: _days,
@@ -143,7 +155,7 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
           onSelected: (index) => _update(day: index + 1),
         ),
         DateWheel(
-          key: BirthDateSheet.monthKey,
+          key: DateWheelSheet.monthKey,
           label: 'Mes',
           flex: 4,
           controller: _monthsWheel,
@@ -153,7 +165,7 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
           onSelected: (index) => _update(month: index + 1),
         ),
         DateWheel(
-          key: BirthDateSheet.yearKey,
+          key: DateWheelSheet.yearKey,
           label: 'Año',
           flex: 3,
           controller: _years,
@@ -169,14 +181,14 @@ class _BirthDateSheetState extends State<BirthDateSheet> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final note = widget.describe(_date);
+    final note = widget.describe?.call(_date);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
           header: true,
           child: Text(
-            '¿Cuándo naciste?',
+            widget.title,
             style: textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),

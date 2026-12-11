@@ -15,6 +15,7 @@ import '../users/profile_header.dart';
 import '../widgets/app_bottom_bar.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/max_width_box.dart';
+import '../widgets/option_row.dart';
 
 /// Perfil (HU-07): la cabecera de `users`, Editar perfil, Cambiar
 /// contraseña, Administración (solo el superusuario, U5), Cerrar sesión,
@@ -63,20 +64,20 @@ class ProfileView extends ConsumerWidget {
                 _Card(
                   child: Column(
                     children: [
-                      _ProfileRow(
+                      OptionRow(
                         icon: Icons.edit_outlined,
                         label: 'Editar perfil',
                         onTap: () => context.go(AppRoutes.editProfile),
                       ),
                       const Divider(height: 1, indent: 52),
-                      _ProfileRow(
+                      OptionRow(
                         icon: Icons.lock_outline,
                         label: 'Cambiar contraseña',
                         onTap: () => context.go(AppRoutes.changePassword),
                       ),
                       if (isSuperuser) ...[
                         const Divider(height: 1, indent: 52),
-                        _ProfileRow(
+                        OptionRow(
                           icon: Icons.shield_outlined,
                           label: 'Administración',
                           subtitle: 'Solo lo ve el superusuario',
@@ -90,23 +91,24 @@ class ProfileView extends ConsumerWidget {
                 _Card(
                   child: Column(
                     children: [
-                      _ProfileRow(
+                      OptionRow(
                         icon: Icons.logout,
                         label: 'Cerrar sesión',
                         isLoading: state.isLoggingOut,
+                        loadingLabel: 'Cerrando sesión',
                         onTap: () => ref
                             .read(profileViewModelProvider.notifier)
                             .logOut(),
                       ),
                       const Divider(height: 1, indent: 52),
-                      _ProfileRow(
+                      OptionRow(
                         icon: Icons.dark_mode_outlined,
                         label: 'Desactivar cuenta',
                         subtitle: 'Vuelve cuando quieras',
                         onTap: () => showDeactivateAccountSheet(context),
                       ),
                       const Divider(height: 1, indent: 52),
-                      _ProfileRow(
+                      OptionRow(
                         icon: Icons.delete_outline,
                         label: 'Eliminar cuenta',
                         subtitle: 'Tienes 30 días para arrepentirte',
@@ -124,6 +126,7 @@ class ProfileView extends ConsumerWidget {
       bottomNavigationBar: AppBottomBar(
         current: AppTab.profile,
         onSelect: (tab) => goToTab(context, tab),
+        onCreateAlbum: () => openNewAlbum(context),
       ),
     );
   }
@@ -141,107 +144,6 @@ class _Card extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: child,
-    );
-  }
-}
-
-/// Título de una fila (15 px, 800, igual en todas) y su subtítulo opcional
-/// (12 px, 700, `textSecondary`), medidos del mockup.
-class _RowText extends StatelessWidget {
-  const _RowText({
-    required this.label,
-    required this.subtitle,
-    required this.color,
-  });
-
-  final String label;
-  final String? subtitle;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final subtitle = this.subtitle;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: color,
-            ),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 1),
-            Text(
-              subtitle,
-              style: textTheme.labelSmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Fila de las tarjetas de Perfil (58 px de alto en el mockup).
-class _ProfileRow extends StatelessWidget {
-  const _ProfileRow({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.subtitle,
-    this.isLoading = false,
-    this.isDanger = false,
-  });
-
-  final IconData icon;
-  final String label;
-
-  /// Línea chica bajo el título ("Vuelve cuando quieras"), como en el mockup.
-  final String? subtitle;
-  final VoidCallback onTap;
-  final bool isLoading;
-
-  /// Ícono y título en rojo ("Eliminar cuenta"); el subtítulo no cambia.
-  final bool isDanger;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isDanger ? AppColors.danger : AppColors.textPrimary;
-    return InkWell(
-      onTap: isLoading ? null : onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 58),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            children: [
-              Icon(icon, color: color),
-              const SizedBox(width: 14),
-              Expanded(
-                child: _RowText(label: label, subtitle: subtitle, color: color),
-              ),
-              if (isLoading)
-                const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    semanticsLabel: 'Cerrando sesión',
-                  ),
-                )
-              else
-                const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

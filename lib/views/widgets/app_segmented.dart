@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+
+/// Selector de partes del mockup (".seg": "Un día · Rango", "Álbumes ·
+/// Recuerdos"): fondo `iconTile` y la parte elegida en `surface`.
+class AppSegmented<T> extends StatelessWidget {
+  const AppSegmented({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onSelected,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T value) labelOf;
+
+  /// null mientras algo se envía.
+  final ValueChanged<T>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.iconTile,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        spacing: 4,
+        children: [
+          for (final value in values)
+            Expanded(child: _part(context, value, value == selected)),
+        ],
+      ),
+    );
+  }
+
+  Widget _part(BuildContext context, T value, bool isSelected) {
+    final onSelected = this.onSelected;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: Material(
+        color: isSelected ? AppColors.surface : Colors.transparent,
+        borderRadius: BorderRadius.circular(11),
+        elevation: isSelected ? 1 : 0,
+        shadowColor: AppColors.polaroidShadow,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(11),
+          onTap: onSelected == null ? null : () => onSelected(value),
+          child: Container(
+            // 42 px del mockup, subido a 44 para el toque.
+            constraints: const BoxConstraints(minHeight: 44),
+            alignment: Alignment.center,
+            child: Text(
+              labelOf(value),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: isSelected ? AppColors.textPrimary : AppColors.label,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

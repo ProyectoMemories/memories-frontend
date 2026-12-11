@@ -15,4 +15,7 @@ abstract final class AppSpacing {
 
   /// Antes del error general de un formulario o de un aviso.
   static const beforeMessage = 14.0;
+
+  /// Entre dos bloques con etiqueta de un formulario (CATEGORÍA, FECHA).
+  static const betweenSections = 16.0;
 }

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../view_models/auth/session_notifier.dart';
+import 'albums/album_form_view.dart';
+import 'albums/album_view.dart';
 import 'auth/change_password_view.dart';
 import 'auth/check_email_view.dart';
 import 'auth/forgot_password_view.dart';
@@ -38,6 +40,9 @@ abstract final class AppRoutes {
   static const changePassword = '/profile/password';
   static const editProfile = '/profile/edit';
   static const adminAccounts = '/profile/admin';
+  static const newAlbum = '/albums/new';
+  static String album(String id) => '/albums/$id';
+  static String editAlbum(String id) => '/albums/$id/edit';
 }
 
 /// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
@@ -185,6 +190,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomeView(),
+      ),
+      // "new" antes que ":id", para no leerse como el id de un álbum.
+      GoRoute(
+        path: AppRoutes.newAlbum,
+        builder: (context, state) => const AlbumFormView(),
+      ),
+      GoRoute(
+        path: '/albums/:id',
+        builder: (context, state) =>
+            AlbumView(albumId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (context, state) =>
+                AlbumFormView(albumId: state.pathParameters['id']),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.profile,

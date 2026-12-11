@@ -4,6 +4,7 @@ import 'package:memories_api/memories_api.dart';
 
 import 'api_client.dart';
 import 'api_error.dart';
+import 'patch_with_nulls.dart';
 
 /// Único punto de la app que usa los endpoints de users (design.md §2).
 ///
@@ -15,14 +16,6 @@ class UsersRepository {
       _api = api.getUsersApi();
 
   static const _myProfilePath = '/api/v1/users/me';
-
-  // La misma marca que pone el cliente generado en los endpoints con token:
-  // sin ella SessionInterceptor no agrega el token y la API responde 401.
-  static const _bearerAuth = <String, Object>{
-    'secure': [
-      {'type': 'http', 'scheme': 'bearer', 'name': 'HTTPBearer'},
-    ],
-  };
 
   final MemoriesApi _client;
   final UsersApi _api;
@@ -42,54 +35,27 @@ class UsersRepository {
   }
 
   /// Cambia nombres y apellidos (`PATCH /users/me`, HU-02). Solo manda lo
-  /// que [changes] trae.
-  ///
-  /// No usa el método generado: `dart-dio` omite los campos null y así no se
-  /// podría quitar el apellido materno (design.md §8). El cuerpo sale del
-  /// serializador generado y va por el mismo dio, con su interceptor.
+  /// que [changes] trae; para quitar el apellido materno manda `null`
+  /// ([patchWithNulls], design.md §8).
   Future<Profile> updateMyProfile(ProfileChanges changes) async {
-    final request = UpdateProfileRequest(
-      (b) => b
-        ..firstName = changes.firstName
-        ..paternalSurname = changes.paternalSurname
-        ..maternalSurname = changes.maternalSurname?.value,
-    );
-    final body = Map<String, Object?>.of(
-      _client.serializers.serializeWith(
+    final profile = await patchWithNulls(
+      _client,
+      path: _myProfilePath,
+      request: _client.serializers.serializeWith(
         UpdateProfileRequest.serializer,
-        request,
-      ) as Map<String, Object?>,
-    );
-    if (changes.maternalSurname case (value: null)) {
-      body['maternal_surname'] = null;
-    }
-    final Response<Object> response;
-    try {
-      response = await _client.dio.patch<Object>(
-        _myProfilePath,
-        data: body,
-        options: Options(
-          extra: _bearerAuth,
-          contentType: Headers.jsonContentType,
+        UpdateProfileRequest(
+          (b) => b
+            ..firstName = changes.firstName
+            ..paternalSurname = changes.paternalSurname
+            ..maternalSurname = changes.maternalSurname?.value,
         ),
-      );
-    } on DioException catch (error) {
-      throw ApiError.fromDio(error);
-    }
-    final data = response.data;
-    if (data == null) throw const ApiError(ApiErrorCode.unknown);
-    final ProfileResponse? profile;
-    try {
-      profile = _client.serializers.deserializeWith(
-        ProfileResponse.serializer,
-        data,
-      );
-    } catch (_) {
-      // Una respuesta con otra forma es un error de la API, como en el
-      // método generado: hacia arriba solo sale ApiError.
-      throw const ApiError(ApiErrorCode.unknown);
-    }
-    if (profile == null) throw const ApiError(ApiErrorCode.unknown);
+      ),
+      nulls: [
+        if (changes.maternalSurname case (value: null)) 'maternal_surname',
+      ],
+      decode: (data) =>
+          _client.serializers.deserializeWith(ProfileResponse.serializer, data),
+    );
     return _toProfile(profile);
   }
 
