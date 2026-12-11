@@ -1,6 +1,6 @@
 # Álbumes en la app — requisitos
 
-Estado: A1 **aprobada** por Victor el 2026-12-10, con las cuatro propuestas (Inicio vacío, "Sin fecha", límites de la fecha y colores de las categorías). A2 (etiquetas) **aprobada** por Victor el 2026-12-11. A2b (tope de 10) **para revisar**.
+Estado: A1 **aprobada** por Victor el 2026-12-10, con las cuatro propuestas (Inicio vacío, "Sin fecha", límites de la fecha y colores de las categorías). A2 (etiquetas) **aprobada** por Victor el 2026-12-11. A2b (tope de 10) **aprobada** por Victor el 2026-12-11.
 
 - Fuente: Lista de requisitos (RF-06; RNF-02), 01-decisiones (D60, D78, D93).
 - Mockup: "Memories — Mockup v3", página "Recuerdos 4.0 Movil" (D50).

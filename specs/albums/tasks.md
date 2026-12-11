@@ -35,7 +35,7 @@ Spec aprobada por Victor el 2026-12-11. Backend: PR #41.
 
 ## A2b · Tope de 10 etiquetas (`feat/albums-tag-limit`, RN-75)
 
-Spec para revisar. Backend: PR de `feat/albums-tag-limit`.
+Spec aprobada por Victor (2026-12-11). Backend: PR #42, fusionado.
 
 - [ ] Cliente regenerado y `ApiErrorCode.tooManyTags` · `flutter analyze` pasa
 - [ ] `maxTagsPerAlbum` e `isTagLimitReached` · tests
