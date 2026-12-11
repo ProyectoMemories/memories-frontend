@@ -188,4 +188,80 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+
+  group('etiquetas', () {
+    testWidgets('se ven como #nombre y se leen juntas', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openAlbum(
+        tester,
+        album: fakeAlbum(
+          'Viaje',
+          id: 'a1',
+          tags: const [
+            AlbumTag('cusco', removable: true),
+            AlbumTag('promo2026', removable: false),
+          ],
+        ),
+      );
+
+      expect(find.text('#cusco'), findsOneWidget);
+      expect(find.text('#promo2026'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Etiquetas: cusco, promo2026'),
+        findsOneWidget,
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Agregar etiqueta')),
+        matchesSemantics(
+          label: 'Agregar etiqueta',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('el dueño ve "+ Etiqueta" y abre la hoja', (tester) async {
+      await openAlbum(tester);
+
+      await tester.tap(find.text('Etiqueta'));
+      await tester.pumpAndSettle();
+
+      expect(fieldLabeled('Nueva etiqueta'), findsOneWidget);
+      expect(find.text('Todavía no tiene etiquetas.'), findsOneWidget);
+    });
+
+    testWidgets('el editor también la ve', (tester) async {
+      await openAlbum(
+        tester,
+        album: fakeAlbum('Cole', id: 'a2', role: AlbumRole.editor),
+      );
+      expect(find.text('Etiqueta'), findsOneWidget);
+    });
+
+    testWidgets('el lector no ve "+ Etiqueta"', (tester) async {
+      await openAlbum(
+        tester,
+        album: fakeAlbum('Cole', id: 'a2', role: AlbumRole.viewer),
+      );
+      expect(find.text('Etiqueta'), findsNothing);
+    });
+
+    testWidgets('lo que se agrega en la hoja aparece en el álbum', (
+      tester,
+    ) async {
+      final albums = FakeAlbumsRepository();
+      await openAlbum(tester, albums: albums);
+
+      await tester.tap(find.text('Etiqueta'));
+      await tester.pumpAndSettle();
+      await tester.enterText(fieldLabeled('Nueva etiqueta'), 'Cusco');
+      await tapVisible(tester, find.text('Agregar'));
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      expect(find.text('#cusco'), findsOneWidget);
+      expect(albums.albumCalls, ['a1']);
+    });
+  });
 }

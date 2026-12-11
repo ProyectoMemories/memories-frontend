@@ -265,8 +265,10 @@ separación 6) suma:
 - cada etiqueta como texto `#cusco`, Nunito Sans 700, 12 px, color
   `primary` (`#7A2E2A`), sin fondo, padding horizontal 4, alto 28 (igual que
   el chip de la categoría);
-- si `album.canTag`, un chip "+ Etiqueta" (`AppChoiceChip` sin elegir, con
-  ícono +, alto 28 a la vista y área táctil de 44) que abre la hoja.
+- si `album.canTag`, una pastilla "+ Etiqueta" con borde `chipDashed` (el
+  de "+ Personalizada"), del alto de la categoría (28) y área táctil de 44,
+  que abre la hoja. El lector de pantalla la lee "Agregar etiqueta".
+  (`AppChoiceChip` mide 38: al lado de la categoría se veía desparejo.)
 
 **Hoja "Etiquetas"** (`album_tags_sheet.dart`, con `showAppSheet`):
 
