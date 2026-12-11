@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/albums_repository.dart';
@@ -13,6 +15,7 @@ import 'albums_fakes.dart';
 void main() {
   late FakeAlbumsRepository repository;
   late ProviderContainer container;
+  late ProviderSubscription<AsyncValue<Album?>> albumOpen;
   const lima = AlbumTag('lima', removable: true);
   const promo = AlbumTag('promo2026', removable: false);
 
@@ -32,9 +35,8 @@ void main() {
         ),
       ],
     );
-    container
-      ..listen(albumProvider('a1'), (_, _) {})
-      ..listen(albumTagsViewModelProvider('a1'), (_, _) {});
+    albumOpen = container.listen(albumProvider('a1'), (_, _) {});
+    container.listen(albumTagsViewModelProvider('a1'), (_, _) {});
     await container.read(albumProvider('a1').future);
   });
 
@@ -114,6 +116,20 @@ void main() {
       expect(await viewModel().remove('lima'), TagChange.gone);
       expect(await container.read(albumProvider('a1').future), isNull);
     });
+  });
+
+  test('si el álbum se cierra a mitad, la respuesta no rompe nada', () async {
+    final pending = Completer<List<AlbumTag>>();
+    repository.onAddTag = (_, _) => pending.future;
+    final adding = viewModel().add('cusco');
+
+    // La persona vuelve a Inicio: el álbum se libera (autoDispose).
+    albumOpen.close();
+    await container.pump();
+    expect(container.exists(albumProvider('a1')), isFalse);
+    pending.complete([const AlbumTag('cusco', removable: true)]);
+
+    expect(await adding, TagChange.done);
   });
 
   test('no manda otra mientras una está en curso', () async {

@@ -63,7 +63,8 @@ class AlbumTagsViewModel extends Notifier<AlbumTagsState> with SetIfMounted {
     state = const AlbumTagsState(isSending: true);
     final repository = ref.read(albumsRepositoryProvider);
     // Se toma antes del await: si la hoja se cierra a mitad, este ViewModel
-    // ya no puede leer providers, pero el álbum sigue abierto.
+    // ya no puede leer providers. Si el álbum también se cerró, sus métodos
+    // no hacen nada.
     final album = ref.read(albumProvider(_albumId).notifier);
     late List<AlbumTag> tags;
     final error = await callApi(

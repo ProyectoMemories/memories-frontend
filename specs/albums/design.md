@@ -250,8 +250,8 @@ que `:id` para no leerse como un id.
     aviso "Etiqueta agregada".
   - `remove(name)`: `removeTag`, y `setTags` sin esa etiqueta; aviso
     "Etiqueta quitada".
-  - 404 → `reload()` del álbum (queda "no disponible") y la hoja se
-    cierra. 403 → error general y `reload()` del álbum. 422
+  - 404 → `reload()` del álbum (queda "no disponible"); la hoja se cierra
+    cuando el álbum pasa a no disponible (también si eso pasa tras un 403). 403 → error general y `reload()` del álbum. 422
     (`validation_error` o `invalid_tag`) → error del campo. Red → mensaje
     general.
   - Las etiquetas que muestra la hoja salen de `albumProvider(id)`: un solo
@@ -306,6 +306,9 @@ separación 6) suma:
   cliente antes de fusionar.
 - **La regla de la app y la de la API difieren** en letras raras (la app no
   normaliza a NFC): la API responde 422 y se muestra en el campo.
+- **La respuesta llega con el álbum ya cerrado** (la persona cerró la hoja
+  y volvió a Inicio): `setTags`, `removeTag` y `reload` no hacen nada si el
+  álbum ya se liberó (`ref.mounted`). Tiene test.
 - **Dos personas cambian etiquetas a la vez:** la hoja muestra lo que devolvió
   la última llamada; una etiqueta puesta por otro se ve al reabrir el álbum.
   Se acepta (no hay tiempo real en el MVP).

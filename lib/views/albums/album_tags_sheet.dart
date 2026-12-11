@@ -59,7 +59,8 @@ class _AlbumTagsSheetState extends ConsumerState<AlbumTagsSheet> {
           Directionality.of(context),
         );
       case TagChange.gone:
-        Navigator.of(context).pop();
+        // La cierra el listener de build cuando el álbum queda no disponible.
+        break;
       case TagChange.failed:
         announceIfFieldErrors(
           context,
@@ -70,6 +71,12 @@ class _AlbumTagsSheetState extends ConsumerState<AlbumTagsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // Si al recargar el álbum ya no está disponible (un 404, o un 403 y
+    // además se perdió el acceso), la hoja se cierra y queda el aviso del
+    // álbum. Es el único lugar que la cierra por eso.
+    ref.listen(albumProvider(widget.albumId), (_, next) {
+      if (next case AsyncData(value: null)) Navigator.of(context).pop();
+    });
     final state = ref.watch(albumTagsViewModelProvider(widget.albumId));
     final tags =
         ref.watch(albumProvider(widget.albumId)).value?.tags ?? const [];

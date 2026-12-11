@@ -177,14 +177,44 @@ void main() {
     expect(find.text(tagRoleChangedMessage), findsOneWidget);
   });
 
+  testWidgets('403 y además sin acceso: la hoja se cierra', (tester) async {
+    await openSheet(tester);
+    repository.onRemoveTag = (_, _) async =>
+        throw const ApiError(ApiErrorCode.albumPermissionDenied);
+    repository.onAlbum = (_) async =>
+        throw const ApiError(ApiErrorCode.notFound);
+
+    await tester.tap(find.byTooltip('Quitar #lima'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Etiquetas'), findsNothing);
+    expect(find.text('Abrir'), findsOneWidget);
+  });
+
+  testWidgets('agregar una que ya tiene no la repite ni da error', (
+    tester,
+  ) async {
+    repository.onAddTag = (_, _) async => [lima, promo];
+    await openSheet(tester);
+
+    await tester.enterText(fieldLabeled('Nueva etiqueta'), 'Lima');
+    await tapVisible(tester, find.text('Agregar'));
+
+    expect(find.text('#lima'), findsOneWidget);
+    expect(find.text(invalidTagMessage), findsNothing);
+  });
+
   testWidgets('404: la hoja se cierra', (tester) async {
     repository.onAddTag = (_, _) async =>
         throw const ApiError(ApiErrorCode.notFound);
     await openSheet(tester);
+    repository.onAlbum = (_) async =>
+        throw const ApiError(ApiErrorCode.notFound);
 
     await tester.enterText(fieldLabeled('Nueva etiqueta'), 'cusco');
     await tapVisible(tester, find.text('Agregar'));
 
     expect(find.text('Etiquetas'), findsNothing);
+    expect(find.text('Abrir'), findsOneWidget);
   });
 }

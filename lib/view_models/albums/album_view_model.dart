@@ -22,16 +22,22 @@ class AlbumViewModel extends AsyncNotifier<Album?> {
     }
   }
 
-  void reload() => ref.invalidateSelf();
+  // Las tres pueden llegar después de un await de la hoja de etiquetas: si
+  // el álbum ya se cerró (o se recargó), no hay nada que cambiar.
+  void reload() {
+    if (ref.mounted) ref.invalidateSelf();
+  }
 
   /// Cambia solo las etiquetas del álbum ya cargado, sin volver a pedirlo
   /// (design.md §8.2).
   void setTags(List<AlbumTag> tags) {
+    if (!ref.mounted) return;
     final album = state.value;
     if (album != null) state = AsyncData(album.withTags(tags));
   }
 
   void removeTag(String name) {
+    if (!ref.mounted) return;
     final album = state.value;
     if (album == null) return;
     setTags([
