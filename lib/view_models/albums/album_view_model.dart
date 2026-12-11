@@ -1,0 +1,33 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../repositories/albums_repository.dart';
+import '../../repositories/api_error.dart';
+
+/// El álbum abierto (HU-03, design.md §3).
+///
+/// `null` es "no disponible": no existe o ya no tengo acceso (404, D60). Un
+/// fallo de conexión queda como `AsyncError` y se reintenta con [reload].
+class AlbumViewModel extends AsyncNotifier<Album?> {
+  AlbumViewModel(this._id);
+
+  final String _id;
+
+  @override
+  Future<Album?> build() async {
+    try {
+      return await ref.read(albumsRepositoryProvider).album(_id);
+    } on ApiError catch (error) {
+      if (error.code == ApiErrorCode.notFound) return null;
+      rethrow;
+    }
+  }
+
+  void reload() => ref.invalidateSelf();
+}
+
+final albumProvider = AsyncNotifierProvider.autoDispose
+    .family<AlbumViewModel, Album?, String>(
+      AlbumViewModel.new,
+      // Sin reintentos solos: "Reintentar" lo decide la persona.
+      retry: (_, _) => null,
+    );

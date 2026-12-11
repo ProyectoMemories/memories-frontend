@@ -9,7 +9,7 @@ el 2026-12-10.
 - [x] `AlbumsRepository` y modelos (`Album`, `AlbumCategory`, `AlbumDates`, `AlbumPage`, `AlbumDraft`, `AlbumChanges`) · tests con un dio falso (incluye los `null` del PATCH y el 404 al borrar); `patchWithNulls` compartido con users
 - [x] Fechas del álbum en texto (corta y larga) · tests
 - [x] `myAlbumsProvider` (sesión, `loadMore`, `reload`, `owned`/`shared`) · tests (incluye el cambio de cuenta)
-- [ ] `albumProvider(id)` y `albumNoticeProvider` · tests
+- [x] `albumProvider(id)` y `albumNoticeProvider` · tests
 - [ ] `AlbumFormViewModel` (crear y editar) · tests
 - [ ] `DeleteAlbumViewModel` · tests
 - [ ] Hoja de fecha genérica (`showDateWheelSheet`) usada por la fecha de nacimiento · widget tests existentes en verde
