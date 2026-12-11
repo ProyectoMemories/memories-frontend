@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:memories/repositories/album.dart';
 import 'package:memories/view_models/albums/tag_name.dart';
 
 void main() {
@@ -20,5 +21,13 @@ void main() {
       expect(isValidTag(name), isFalse, reason: name);
     }
     expect(isValidTag('a' * 51), isFalse);
+  });
+
+  test('isTagLimitReached: con 9 queda lugar, con 10 no (RN-75)', () {
+    List<AlbumTag> tags(int count) => [
+      for (var i = 0; i < count; i++) AlbumTag('t$i', removable: true),
+    ];
+    expect(isTagLimitReached(tags(9)), isFalse);
+    expect(isTagLimitReached(tags(10)), isTrue);
   });
 }
