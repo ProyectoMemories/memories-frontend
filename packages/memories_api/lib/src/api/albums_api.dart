@@ -30,7 +30,7 @@ class AlbumsApi {
   const AlbumsApi(this._dio, this._serializers);
 
   /// Add Album Tag
-  /// Pone una etiqueta; el dueño y los editores (HU-06, RN-05). Si ya estaba, no cambia nada. Devuelve las etiquetas del álbum.
+  /// Pone una etiqueta; el dueño y los editores (HU-06, RN-05). Si ya estaba, no cambia nada. Hasta 10 por álbum (HU-09, RN-75). Devuelve las etiquetas del álbum.
   ///
   /// Parameters:
   /// * [albumId]

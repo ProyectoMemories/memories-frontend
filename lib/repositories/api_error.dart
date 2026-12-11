@@ -29,6 +29,9 @@ enum ApiErrorCode {
   /// La base rechazó el nombre de la etiqueta (RN-73): va al campo.
   invalidTag('invalid_tag'),
 
+  /// El álbum ya tiene 10 etiquetas (RN-75, D95): va al campo.
+  tooManyTags('too_many_tags'),
+
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),
 

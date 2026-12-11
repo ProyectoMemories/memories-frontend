@@ -166,6 +166,14 @@ void main() {
       );
     });
 
+    test('addTag: 422 too_many_tags llega como tooManyTags', () async {
+      adapter.handler = (_) async => apiError(422, 'too_many_tags');
+      await expectLater(
+        buildRepository().addTag(albumId, 'otra'),
+        throwsApiError(ApiErrorCode.tooManyTags),
+      );
+    });
+
     test('removeTag codifica el nombre en la ruta', () async {
       adapter.handler = (_) async => ResponseBody.fromString('', 204);
 
