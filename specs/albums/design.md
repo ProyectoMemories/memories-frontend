@@ -144,7 +144,21 @@ rutas `/albums/new` y `/albums/:id/edit`):
   y botón secundario "Cancelar".
 
 **Rutas** (`app_router.dart`): `/albums/new`, `/albums/:id` y
-`/albums/:id/edit`. `new` va antes que `:id` para no leerse como un id.
+`/albums/:id/edit` (subruta del álbum: guardar vuelve a él). `new` va antes
+que `:id` para no leerse como un id.
+
+**Ajustes para que todo sea uniforme** (hechos en A1):
+
+- Las etiquetas "MIS ÁLBUMES", "CATEGORÍA" y "FECHA" usan el mismo estilo que
+  las de los campos (`labelMedium`, 13 px), no 12 px como el mockup.
+- Los títulos de las hojas ("Opciones", "¿Borrar …?") usan `titleLarge`,
+  como las hojas de Perfil, no 22 o 24 px.
+- "+ Personalizada" lleva borde continuo, no punteado (Flutter no lo dibuja
+  sin una dependencia).
+- Componentes compartidos nuevos: `AppChoiceChip` (también lo usan ahora los
+  filtros de Administración, que pasan al estilo del mockup), `AppSegmented`,
+  `OptionRow` (la fila de Perfil) y `LoadMore` ("Cargar más", también en
+  Administración).
 
 ## 5. Errores
 

@@ -21,6 +21,10 @@ class AppTextField extends StatelessWidget {
     this.obscureText = false,
     this.suffix,
     this.prefix,
+    this.maxLength,
+    this.showCounter = false,
+    this.maxLines = 1,
+    this.minLines,
   });
 
   /// Texto de la etiqueta tal como se lee; se muestra en mayúsculas.
@@ -45,6 +49,16 @@ class AppTextField extends StatelessWidget {
 
   /// Ícono al inicio del campo (la lupa de Administración).
   final Widget? prefix;
+
+  /// Largo máximo: no deja escribir más (RN-36 en álbumes).
+  final int? maxLength;
+
+  /// Muestra "12/500" bajo el campo; si no, el límite no se ve.
+  final bool showCounter;
+
+  /// Más de 1 para textos largos (la descripción del álbum).
+  final int maxLines;
+  final int? minLines;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +86,9 @@ class AppTextField extends StatelessWidget {
             autofillHints: autofillHints,
             onSubmitted: onSubmitted,
             onChanged: onChanged,
+            maxLength: maxLength,
+            maxLines: maxLines,
+            minLines: minLines,
             style: readOnly
                 ? textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)
                 : textTheme.bodyLarge,
@@ -83,6 +100,7 @@ class AppTextField extends StatelessWidget {
               errorText: errorText,
               errorMaxLines: 3,
               helperMaxLines: 3,
+              counterText: showCounter ? null : '',
               suffixIcon: readOnly
                   ? const Icon(
                       Icons.lock_outline,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/users_repository.dart';
@@ -91,16 +92,16 @@ void main() {
     expect(find.textContaining(RegExp(r', Luis$')), findsOneWidget);
   });
 
-  testWidgets('crear álbum todavía no está disponible', (tester) async {
+  testWidgets('el botón "Álbum" abre "Nuevo álbum"', (tester) async {
     final handle = tester.ensureSemantics();
-    await SignedInApp.pump(tester);
+    final app = await SignedInApp.pump(tester);
 
-    final button = find.bySemanticsLabel(RegExp('^Crear álbum'));
-    expect(button, findsOneWidget);
-    expect(
-      tester.getSemantics(button),
-      isSemantics(isButton: true, isEnabled: false),
-    );
+    final button = find.bySemanticsLabel('Crear álbum');
+    expect(tester.getSemantics(button), isSemantics(isButton: true));
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+
+    expect(app.location, AppRoutes.newAlbum);
     handle.dispose();
   });
 

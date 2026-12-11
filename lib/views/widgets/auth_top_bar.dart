@@ -2,11 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Barra superior del registro: flecha atrás, título al centro.
+/// Barra superior del registro: flecha atrás, título al centro. Con
+/// [isClose], una X ("Cerrar"), como "Nuevo álbum" del mockup.
 class AuthTopBar extends StatelessWidget {
-  const AuthTopBar({super.key, required this.title, required this.onBack});
+  const AuthTopBar({
+    super.key,
+    required this.title,
+    required this.onBack,
+    this.isClose = false,
+  });
 
   final String title;
+  final bool isClose;
 
   /// null mientras algo se envía: volver dejaría el envío sin respuesta.
   final VoidCallback? onBack;
@@ -18,10 +25,13 @@ class AuthTopBar extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Volver',
+            tooltip: isClose ? 'Cerrar' : 'Volver',
             iconSize: 22,
             constraints: const BoxConstraints.tightFor(width: 46, height: 46),
-            icon: const Icon(Icons.chevron_left, color: AppColors.textPrimary),
+            icon: Icon(
+              isClose ? Icons.close : Icons.chevron_left,
+              color: AppColors.textPrimary,
+            ),
             onPressed: onBack,
           ),
           Expanded(

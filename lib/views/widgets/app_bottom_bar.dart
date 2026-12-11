@@ -12,15 +12,14 @@ class AppBottomBar extends StatelessWidget {
     super.key,
     required this.current,
     required this.onSelect,
-    this.onCreateAlbum,
+    required this.onCreateAlbum,
   });
 
   final AppTab current;
   final ValueChanged<AppTab> onSelect;
 
-  /// Null mientras no exista el módulo de álbumes: el botón se ve pero no
-  /// responde.
-  final VoidCallback? onCreateAlbum;
+  /// Abre "Nuevo álbum" (HU-02 de albums).
+  final VoidCallback onCreateAlbum;
 
   @override
   Widget build(BuildContext context) {
@@ -116,11 +115,10 @@ class _TabButton extends StatelessWidget {
 class _CreateAlbumButton extends StatelessWidget {
   const _CreateAlbumButton({required this.onPressed});
 
-  final VoidCallback? onPressed;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onPressed != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -128,11 +126,8 @@ class _CreateAlbumButton extends StatelessWidget {
         Transform.translate(
           offset: const Offset(0, -26),
           child: Semantics(
-            label: enabled
-                ? 'Crear álbum'
-                : 'Crear álbum, todavía no disponible',
+            label: 'Crear álbum',
             button: true,
-            enabled: enabled,
             // excludeSemantics borra la acción del InkWell: se repite aquí
             // para que el lector de pantalla pueda tocarlo.
             onTap: onPressed,
@@ -149,12 +144,10 @@ class _CreateAlbumButton extends StatelessWidget {
                 onTap: onPressed,
                 child: SizedBox.square(
                   dimension: 64,
-                  child: Icon(
+                  child: const Icon(
                     Icons.add,
                     size: 30,
-                    color: enabled
-                        ? AppColors.onPrimary
-                        : AppColors.onPrimary.withValues(alpha: 0.6),
+                    color: AppColors.onPrimary,
                   ),
                 ),
               ),

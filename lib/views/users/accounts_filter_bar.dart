@@ -2,7 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../view_models/users/accounts_view_model.dart';
-import '../theme/app_colors.dart';
+import '../widgets/app_choice_chip.dart';
 
 /// Filtros de Administración (U5c), uno a la vez. En pantallas anchas pasan a
 /// otra línea si no caben; en el teléfono la fila se desliza de lado.
@@ -53,28 +53,9 @@ class AccountsFilterBar extends StatelessWidget {
     );
   }
 
-  Widget _chip(BuildContext context, AccountsFilter filter) {
-    final isSelected = filter == selected;
-    return ChoiceChip(
-      label: Text(filter.label),
-      selected: isSelected,
-      onSelected: (_) => onSelected(filter),
-      showCheckmark: false,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      // Igual que las etiquetas de la tarjeta de cuenta (12 px, 700).
-      labelStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
-        fontWeight: FontWeight.w700,
-        color: isSelected ? AppColors.onPrimary : AppColors.textPrimary,
-      ),
-      color: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? AppColors.primary
-            : AppColors.surface,
-      ),
-      side: BorderSide(
-        color: isSelected ? AppColors.primary : AppColors.border,
-      ),
-      shape: const StadiumBorder(),
-    );
-  }
+  Widget _chip(BuildContext context, AccountsFilter filter) => AppChoiceChip(
+    label: filter.label,
+    selected: filter == selected,
+    onSelected: () => onSelected(filter),
+  );
 }

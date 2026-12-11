@@ -29,6 +29,19 @@ abstract final class AppColors {
     Color(0xFF6E5A48),
   ];
 
+  /// Donde irá la portada de un álbum, según su categoría (design de albums
+  /// §4). Son los colores de las fotos de relleno del mockup.
+  static const coverWood = Color(0xFF8B6446);
+  static const coverEarth = Color(0xFF6E5A48);
+  static const coverSand = Color(0xFFA0785A);
+  static const coverRose = Color(0xFF7C5850);
+  static const coverOlive = Color(0xFF857A55);
+  static const coverMoss = Color(0xFF5F6B5A);
+
+  /// Chip sin elegir y borde punteado de "Personalizada".
+  static const chipText = Color(0xFF3E3128);
+  static const chipDashed = Color(0xFFB9A88F);
+
   /// Avatar con iniciales de Perfil: el segundo color de las fotos.
   static const avatar = Color(0xFFA0785A);
 

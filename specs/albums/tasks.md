@@ -13,9 +13,9 @@ el 2026-12-10.
 - [x] `AlbumFormViewModel` (crear y editar) · tests
 - [x] `DeleteAlbumViewModel` · tests
 - [x] Hoja de fecha genérica (`showDateWheelSheet`) usada por la fecha de nacimiento · widget tests existentes en verde
-- [ ] `AlbumCard` y lista en Inicio (vacía, cargando, error, "Cargar más", compartidos); botón "Álbum" activo · widget tests
-- [ ] Pantalla "Nuevo álbum" / "Editar álbum" y sus rutas · widget tests
-- [ ] Pantalla del álbum y su ruta (dueño, lector, 404) · widget tests
-- [ ] Hojas "Opciones del álbum" y "Borrar álbum" · widget tests
+- [x] `AlbumCard` y lista en Inicio (vacía, cargando, error, "Cargar más", compartidos); botón "Álbum" activo · widget tests
+- [x] Pantalla "Nuevo álbum" / "Editar álbum" y sus rutas · widget tests
+- [x] Pantalla del álbum y su ruta (dueño, lector, 404) · widget tests
+- [x] Hojas "Opciones del álbum" y "Borrar álbum" · widget tests
 - [ ] `integration_test`: crear, editar y borrar; README y guía del frontend en Drive
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con las dos cuentas de prueba
