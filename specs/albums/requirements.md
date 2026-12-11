@@ -227,3 +227,107 @@ tarjetas de Inicio (la lista no las trae) y sugerir etiquetas ya usadas.
 - **Dado** que otra persona llegó a 10 mientras yo escribía y la API responde
   422 `too_many_tags`, **entonces** el campo dice "Un álbum puede tener hasta
   10 etiquetas." y el álbum se recarga para mostrar las que tiene.
+
+# A3 · Invitaciones (RF-07, RF-21, RN-28, RN-76 a RN-80, D96)
+
+Estado: **en revisión** (2026-12-11).
+
+- Fuente: Lista de requisitos (RF-07, RF-21), 01 (D60, D80, D93, D96), 05
+  (RN-28, RN-76 a RN-80).
+- Mockup "Recuerdos 4.0 Movil": "Opciones del álbum" (V4OpcionesAlbum),
+  "Miembros" (V4Miembros), "Invitar al álbum" (V4Invitar), "Invitación
+  enviada" (V4InvitacionEnviada) y "Aceptar invitación"
+  (V4AceptarInvitacion).
+- Backend: `memories-backend/specs/albums` A3 (HU-10 a HU-12, PR #43,
+  fusionado).
+- Queda para A3b (cuando su backend esté): la lista de miembros, cambiar el
+  rol, sacar a alguien, salir del álbum y el dueño en "Compartidos conmigo".
+
+## HU-10 · Invitar a alguien (RF-07, RF-21, RN-77, RN-80)
+
+- **Dado** un álbum mío, **cuando** abro "⋯" → "Miembros", **entonces** veo
+  la pantalla "Miembros" con mi fila (dueño), las "INVITACIONES PENDIENTES"
+  y el botón fijo "Invitar al álbum". Editores y lectores no ven "⋯" (como
+  hoy) y no llegan a esta pantalla.
+- **Dado** "Invitar al álbum", **cuando** escribo un correo, elijo "Editor"
+  (Sube y genera) o "Lector" (Solo ve) y toco "Enviar invitación",
+  **entonces** vuelvo a "Miembros", aparece la invitación en la lista y un
+  aviso dice "Invitación enviada · vence en 24 h".
+- **Dado** un correo vacío o mal escrito, **entonces** el campo lo dice sin
+  llamar a la API ("Escribe un correo válido.").
+- **Dado** la respuesta de la API, **entonces** cada error se muestra en el
+  campo del correo:
+  - 409 `already_member`: "Esta persona ya es miembro del álbum."
+  - 422 `cannot_invite_yourself`: "Ese es tu correo: ya eres el dueño."
+  - 422 `album_full`: "Un álbum puede tener hasta 10 personas."
+  - 429: el aviso de siempre con los segundos que faltan.
+- **Dado** un correo que ya tiene una invitación pendiente, **cuando** lo
+  invito otra vez, **entonces** la lista muestra solo la nueva (RN-77).
+
+## HU-11 · Ver y anular invitaciones (RF-21)
+
+- **Dado** "Miembros", **entonces** cada pendiente muestra el correo, el
+  rol y cuánto falta para que venza ("Vence en 18 h", "Vence en menos de
+  1 h"), de la más nueva a la más antigua. Sin pendientes, la sección no
+  aparece.
+- **Dado** una pendiente, **cuando** toco "Anular", **entonces** sale de la
+  lista y un aviso dice "Invitación anulada". No pide confirmación: invitar
+  de nuevo es fácil.
+- **Dado** un álbum que ya no existe o dejó de ser mío, **entonces**
+  "Miembros" muestra "Este álbum ya no está disponible." (404, D60).
+
+## HU-12 · Abrir y aceptar una invitación (RF-07, RN-28, RN-76)
+
+- **Dado** el enlace `/invitations?token=…` y una sesión abierta,
+  **entonces** veo "Abriste una invitación", "Victor Vergara te invitó a su
+  álbum", el nombre del álbum, el rol con lo que permite y cuánto falta para
+  que venza. Botón "Aceptar invitación".
+- **Cuando** acepto, **entonces** voy al álbum con mi rol y un aviso dice
+  "Ya eres parte de Viaje a Cusco". El álbum aparece en "COMPARTIDOS
+  CONMIGO".
+- **Dado** el enlace sin sesión, **entonces** veo "Abriste una invitación" y
+  "Entra con la cuenta de ese correo para verla", con "Iniciar sesión" y "No
+  tengo cuenta: crearla". Al iniciar sesión vuelvo a la invitación.
+- **Dado** un enlace vencido (400 `invitation_expired`), **entonces** veo
+  "Esta invitación venció. Pídele a quien te invitó que te envíe otra." y
+  "Ir a Inicio".
+- **Dado** un enlace usado, anulado o que no existe (404
+  `invitation_not_found`), **entonces** veo "Esta invitación ya no sirve."
+  y "Ir a Inicio".
+- **Dado** que entré con otra cuenta (403
+  `invitation_for_another_account`), **entonces** veo "Esta invitación es
+  para otro correo. Entra con la cuenta a la que llegó." y "Cerrar sesión";
+  no aparece el álbum.
+- **Dado** un enlace sin `token`, **entonces** veo "Esta invitación ya no
+  sirve.".
+- **Dado** que ya era miembro, **cuando** acepto, **entonces** voy al álbum
+  con el rol que ya tenía (la API lo decide).
+
+## Accesibilidad de A3
+
+- Las pendientes se leen como una sola frase: "diego@correo.com, editor,
+  vence en 18 horas"; "Anular" dice a quién: "Anular la invitación a
+  diego@correo.com".
+- El selector de rol es el `AppSegmented` de siempre, con 44 px o más.
+- Los mensajes de error y de estado se anuncian (`liveRegion`), como en el
+  resto de la app.
+
+## Propuestas de A3 (para que Victor decida)
+
+- **P1 · Sin el correo de los miembros.** El mockup muestra el correo debajo
+  de cada miembro; RN-78 dice que nunca se muestra. Se usa el @usuario, como
+  en Perfil. (Aplica a la lista de miembros de A3b; en A3 solo está tu fila.)
+- **P2 · Crear cuenta desde una invitación.** El registro pasa por verificar
+  el correo, que abre otra pestaña: llevar la invitación por todo ese camino
+  es frágil. Propuesta: "No tengo cuenta: crearla" lleva al registro y la
+  pantalla de "Revisa tu correo" agrega "Después de verificar, abre otra vez
+  el enlace de la invitación." Iniciar sesión sí vuelve solo a la
+  invitación.
+- **P3 · El token se queda en la barra.** Como en verificar correo y
+  recuperar contraseña: la invitación solo la acepta la cuenta de ese
+  correo (RN-76), así que verla en el historial no le sirve a otra persona,
+  y la app no carga nada de otros sitios que pueda recibir la dirección.
+  Quitarlo haría que recargar la página la pierda.
+- **P4 · Polaroid sin categoría.** La vista previa de la API no trae la
+  categoría: la tarjeta del mockup usa el color de "personalizada" y el
+  nombre del álbum, sin el nombre de la categoría.

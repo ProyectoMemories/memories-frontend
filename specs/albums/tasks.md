@@ -43,3 +43,19 @@ Spec aprobada por Victor (2026-12-11). Backend: PR #42, fusionado.
 - [x] Hoja: campo y "Agregar" desactivados con 10, ayuda nueva · widget tests
 - [x] README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome y en el emulador
+
+## A3 · Invitaciones (`feat/albums-invitations`, RF-07, RF-21)
+
+Spec en revisión. Backend: PR #43, fusionado.
+
+- [ ] Cliente regenerado y los seis `ApiErrorCode` · `flutter analyze` pasa
+- [ ] `Invitation`, `InvitationPreview` e `InvitationsRepository` · tests con un dio falso
+- [ ] `expiresInText` · tests
+- [ ] `AlbumInvitationsViewModel` e `InviteViewModel` · tests
+- [ ] `InvitationViewModel` · tests de cada estado
+- [ ] Ruta `/invitations` y vuelta tras iniciar sesión en `redirectFor` · tests
+- [ ] `AppSegmented.subtitleOf`; fila "Miembros" en Opciones; pantalla Miembros · widget tests
+- [ ] Pantalla Invitar al álbum · widget tests
+- [ ] Pantalla Aceptar invitación (con y sin sesión, errores) y línea de P2 en "Revisa tu correo" · widget tests
+- [ ] `integration_test` con dos cuentas; README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
