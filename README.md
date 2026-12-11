@@ -221,9 +221,8 @@ ten a mano una cuenta normal de prueba.
 
 ## Probar álbumes contra el backend local
 
-Necesita el backend con el módulo de álbumes (`memories-backend`; para las
-etiquetas, la rama `feat/albums-tags` hasta que se fusione, con la base
-recreada en el modelo v1.7) y dos cuentas de prueba. En el
+Necesita el backend con el módulo de álbumes (`memories-backend` en `main`,
+con la base en el modelo v1.7) y dos cuentas de prueba. En el
 teléfono la lista va en dos columnas; en una ventana ancha de Chrome, en tres.
 
 | Qué haces | Qué debe pasar |
@@ -246,7 +245,9 @@ teléfono la lista va en dos columnas; en una ventana ancha de Chrome, en tres.
 | Escribes `machu picchu` o `fin-de-año` | "Usa solo letras, números y _, sin espacios (hasta 50)." bajo el campo |
 | Agregas `cusco` otra vez | No se repite ni sale error |
 | La × de `#cusco` | Se quita sin preguntar |
-| Cierras la hoja | Las etiquetas se ven junto a la categoría, en orden alfabético |
+| Agregas hasta tener 10 | El campo y "Agregar" quedan grises y la ayuda dice "Ya tiene 10 etiquetas, el máximo. Quita una para poner otra." |
+| Quitas una con la × | El campo y "Agregar" vuelven a estar activos |
+| Cierras la hoja | Las etiquetas se ven bajo la categoría, en orden alfabético |
 | Las dos cuentas ponen `cusco` en sus álbumes y una la quita | La otra la sigue teniendo |
 
 "COMPARTIDOS CONMIGO" y los permisos de editor y lector (también quién puede

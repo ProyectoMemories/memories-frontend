@@ -10,6 +10,7 @@ import 'package:memories/view_models/albums/album_view_model.dart';
 import 'package:memories/view_models/auth/auth_messages.dart';
 import 'package:memories/views/albums/album_tags_sheet.dart';
 import 'package:memories/views/theme/app_theme.dart';
+import 'package:memories/views/widgets/app_buttons.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
 import 'album_test_helpers.dart';
@@ -216,5 +217,81 @@ void main() {
 
     expect(find.text('Etiquetas'), findsNothing);
     expect(find.text('Abrir'), findsOneWidget);
+  });
+
+  group('con 10 etiquetas (RN-75)', () {
+    final ten = [for (var i = 0; i < 10; i++) AlbumTag('t$i', removable: true)];
+    const fullHelp =
+        'Ya tiene 10 etiquetas, el máximo. Quita una para poner otra.';
+
+    /// Se puede escribir: ni bloqueado por el tope ni esperando.
+    bool fieldEnabled(WidgetTester tester) {
+      final field = tester.widget<TextField>(fieldLabeled('Nueva etiqueta'));
+      return (field.enabled ?? true) && !field.readOnly;
+    }
+
+    bool addEnabled(WidgetTester tester) =>
+        tester.widget<PrimaryButton>(find.byType(PrimaryButton)).onPressed !=
+        null;
+
+    testWidgets('el campo y "Agregar" se desactivan con la ayuda del tope', (
+      tester,
+    ) async {
+      await openSheet(tester, tags: ten);
+
+      expect(fieldEnabled(tester), isFalse);
+      expect(addEnabled(tester), isFalse);
+      expect(find.text(fullHelp), findsOneWidget);
+      // El mismo aspecto bloqueado que el correo en Editar perfil.
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    });
+
+    testWidgets('quitar una los vuelve a activar', (tester) async {
+      await openSheet(tester, tags: ten);
+
+      await tapVisible(tester, find.byTooltip('Quitar #t0'));
+
+      expect(fieldEnabled(tester), isTrue);
+      expect(find.text(fullHelp), findsNothing);
+      expect(
+        find.text('Letras, números y _, sin espacios. Hasta 50.'),
+        findsOneWidget,
+      );
+      await tester.enterText(fieldLabeled('Nueva etiqueta'), 'otra');
+      await tester.pump();
+      expect(addEnabled(tester), isTrue);
+    });
+
+    testWidgets('al agregar la décima, el campo se desactiva', (tester) async {
+      repository.onAddTag = (_, _) async => ten;
+      await openSheet(tester, tags: ten.sublist(1));
+      expect(fieldEnabled(tester), isTrue);
+
+      await tester.enterText(fieldLabeled('Nueva etiqueta'), 't0');
+      await tapVisible(tester, find.text('Agregar'));
+
+      expect(find.text('#t0'), findsOneWidget);
+      expect(fieldEnabled(tester), isFalse);
+      expect(addEnabled(tester), isFalse);
+      expect(find.text(fullHelp), findsOneWidget);
+    });
+
+    testWidgets('422 too_many_tags: el error va al campo y se recarga', (
+      tester,
+    ) async {
+      repository.onAddTag = (_, _) async =>
+          throw const ApiError(ApiErrorCode.tooManyTags);
+      await openSheet(tester, tags: ten.sublist(1));
+      // Otra persona llegó a 10 mientras se escribía.
+      repository.onAlbum = (id) async => fakeAlbum('Viaje', id: id, tags: ten);
+
+      await tester.enterText(fieldLabeled('Nueva etiqueta'), 'otra');
+      await tapVisible(tester, find.text('Agregar'));
+
+      expect(find.text(tooManyTagsMessage), findsOneWidget);
+      expect(find.text('#t0'), findsOneWidget);
+      expect(fieldEnabled(tester), isFalse);
+      expect(addEnabled(tester), isFalse);
+    });
   });
 }

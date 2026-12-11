@@ -35,6 +35,8 @@ class AlbumTagsState extends FormStatus<AlbumTagsField> {
 
 const invalidTagMessage =
     'Usa solo letras, números y _, sin espacios (hasta $maxTagLength).';
+const tooManyTagsMessage =
+    'Un álbum puede tener hasta $maxTagsPerAlbum etiquetas.';
 const tagRoleChangedMessage =
     'Tu rol en este álbum ya no permite cambiar esta etiqueta.';
 
@@ -60,6 +62,12 @@ class AlbumTagsViewModel extends Notifier<AlbumTagsState> with SetIfMounted {
       );
       return TagChange.failed;
     }
+    if (_wouldPassLimit(name)) {
+      state = const AlbumTagsState(
+        errors: {AlbumTagsField.name: tooManyTagsMessage},
+      );
+      return TagChange.failed;
+    }
     state = const AlbumTagsState(isSending: true);
     final repository = ref.read(albumsRepositoryProvider);
     // Se toma antes del await: si la hoja se cierra a mitad, este ViewModel
@@ -75,6 +83,12 @@ class AlbumTagsViewModel extends Notifier<AlbumTagsState> with SetIfMounted {
     album.setTags(tags);
     setIfMounted(const AlbumTagsState());
     return TagChange.done;
+  }
+
+  /// RN-75: con 10, solo una que ya tiene (la API la acepta sin cambios).
+  bool _wouldPassLimit(String name) {
+    final tags = ref.read(albumProvider(_albumId)).value?.tags ?? const [];
+    return isTagLimitReached(tags) && tags.every((tag) => tag.name != name);
   }
 
   Future<TagChange> remove(String name) async {
@@ -102,6 +116,14 @@ class AlbumTagsViewModel extends Notifier<AlbumTagsState> with SetIfMounted {
       case ApiErrorCode.albumPermissionDenied:
         album.reload();
         setIfMounted(const AlbumTagsState(errorMessage: tagRoleChangedMessage));
+      case ApiErrorCode.tooManyTags:
+        // Otra persona llegó a 10 a la vez: se recarga para verlas.
+        album.reload();
+        setIfMounted(
+          const AlbumTagsState(
+            errors: {AlbumTagsField.name: tooManyTagsMessage},
+          ),
+        );
       case ApiErrorCode.invalidTag || ApiErrorCode.validationError:
         setIfMounted(
           const AlbumTagsState(

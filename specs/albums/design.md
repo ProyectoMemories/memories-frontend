@@ -311,4 +311,30 @@ como en A1; aprobado por Victor en la prueba manual del 2026-12-11):
   álbum ya se liberó (`ref.mounted`). Tiene test.
 - **Dos personas cambian etiquetas a la vez:** la hoja muestra lo que devolvió
   la última llamada; una etiqueta puesta por otro se ve al reabrir el álbum.
-  Se acepta (no hay tiempo real en el MVP).
+  Se acepta (no hay tiempo real en el MVP). Si eso hace llegar a 10, el
+  422 `too_many_tags` recarga el álbum al momento (§9).
+
+## 9. A2b · Tope de 10 etiquetas
+
+- **Cliente:** se regenera desde el backend de A2b (cambia solo la
+  descripción del 422; el modelo es el mismo).
+- **`ApiErrorCode.tooManyTags('too_many_tags')`.**
+- **`tag_name.dart`:** `maxTagsPerAlbum = 10` (RN-75) y
+  `isTagLimitReached(List<AlbumTag> tags) => tags.length >= maxTagsPerAlbum`.
+  La regla final la decide la API: esto solo desactiva el campo.
+- **`AlbumTagsViewModel`:**
+  - `add`: si el álbum ya tiene 10 y la etiqueta no está entre ellas, no
+    llama a la API y deja el error del tope en el campo (llegar ahí solo es
+    posible si el campo estaba activo un instante antes).
+  - 422 `too_many_tags` → error en el campo "Un álbum puede tener hasta 10
+    etiquetas." y `reload()` del álbum (otra persona agregó a la vez).
+- **Hoja:** con 10 etiquetas, el campo queda bloqueado con el estilo del
+  correo en Editar perfil (`AppTextField(readOnly: true)`: fondo apagado,
+  texto suave y candado; pedido de Victor: lo bloqueado por una regla se ve
+  así) y "Agregar" desactivado; la ayuda cambia a "Ya tiene 10 etiquetas, el máximo. Quita
+  una para poner otra.". El resto igual.
+- **Pruebas:** `isTagLimitReached` (9 y 10); VM con 10 no llama a la API;
+  422 `too_many_tags` va al campo y recarga; widget: con 10, campo y botón
+  desactivados y la ayuda nueva; quitar una los activa.
+- **Riesgo:** un álbum con más de 10 (solo en bases de prueba de antes)
+  se ve igual y no deja agregar hasta bajar de 10.

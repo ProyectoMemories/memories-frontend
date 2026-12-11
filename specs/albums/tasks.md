@@ -32,3 +32,14 @@ Spec aprobada por Victor el 2026-12-11. Backend: PR #41.
 - [x] Hoja "Etiquetas" (agregar, quitar, errores) · widget tests
 - [x] `integration_test`: poner y quitar una etiqueta; README y guía del frontend en Drive; Lista de requisitos
 - [x] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
+
+## A2b · Tope de 10 etiquetas (`feat/albums-tag-limit`, RN-75)
+
+Spec aprobada por Victor (2026-12-11). Backend: PR #42, fusionado.
+
+- [x] Cliente regenerado y `ApiErrorCode.tooManyTags` · `flutter analyze` pasa
+- [x] `maxTagsPerAlbum` e `isTagLimitReached` · tests
+- [x] `AlbumTagsViewModel`: tope antes de llamar y 422 `too_many_tags` · tests
+- [x] Hoja: campo y "Agregar" desactivados con 10, ayuda nueva · widget tests
+- [x] README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome y en el emulador
