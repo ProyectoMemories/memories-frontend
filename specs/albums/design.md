@@ -311,7 +311,8 @@ como en A1; aprobado por Victor en la prueba manual del 2026-12-11):
   álbum ya se liberó (`ref.mounted`). Tiene test.
 - **Dos personas cambian etiquetas a la vez:** la hoja muestra lo que devolvió
   la última llamada; una etiqueta puesta por otro se ve al reabrir el álbum.
-  Se acepta (no hay tiempo real en el MVP).
+  Se acepta (no hay tiempo real en el MVP). Si eso hace llegar a 10, el
+  422 `too_many_tags` recarga el álbum al momento (§9).
 
 ## 9. A2b · Tope de 10 etiquetas
 

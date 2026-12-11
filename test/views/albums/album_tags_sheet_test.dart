@@ -251,6 +251,23 @@ void main() {
         find.text('Letras, números y _, sin espacios. Hasta 50.'),
         findsOneWidget,
       );
+      await tester.enterText(fieldLabeled('Nueva etiqueta'), 'otra');
+      await tester.pump();
+      expect(addEnabled(tester), isTrue);
+    });
+
+    testWidgets('al agregar la décima, el campo se desactiva', (tester) async {
+      repository.onAddTag = (_, _) async => ten;
+      await openSheet(tester, tags: ten.sublist(1));
+      expect(fieldEnabled(tester), isTrue);
+
+      await tester.enterText(fieldLabeled('Nueva etiqueta'), 't0');
+      await tapVisible(tester, find.text('Agregar'));
+
+      expect(find.text('#t0'), findsOneWidget);
+      expect(fieldEnabled(tester), isFalse);
+      expect(addEnabled(tester), isFalse);
+      expect(find.text(fullHelp), findsOneWidget);
     });
 
     testWidgets('422 too_many_tags: el error va al campo y se recarga', (
