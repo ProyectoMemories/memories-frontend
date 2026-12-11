@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../auth/session_notifier.dart';
 
-/// Dónde se muestra el aviso: en Inicio o en el álbum.
-enum AlbumNoticePlace { home, album }
+/// Dónde se muestra el aviso: en Inicio, en el álbum o en sus miembros.
+enum AlbumNoticePlace { home, album, members }
 
 typedef AlbumNoticeMessage = ({String text, AlbumNoticePlace place});
 
@@ -44,3 +44,6 @@ final albumNoticeProvider = NotifierProvider<AlbumNotice, AlbumNoticeMessage?>(
 const albumCreatedNotice = 'Álbum creado';
 const albumUpdatedNotice = 'Álbum actualizado';
 const albumDeletedNotice = 'Álbum borrado';
+const invitationSentNotice = 'Invitación enviada · vence en 24 h';
+const invitationRevokedNotice = 'Invitación anulada';
+String joinedAlbumNotice(String albumName) => 'Ya eres parte de $albumName';
