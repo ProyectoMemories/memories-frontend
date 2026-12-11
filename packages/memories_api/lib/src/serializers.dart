@@ -17,9 +17,14 @@ import 'package:memories_api/src/model/date.dart';
 import 'package:memories_api/src/model/account_page_response.dart';
 import 'package:memories_api/src/model/account_response.dart';
 import 'package:memories_api/src/model/account_status.dart';
+import 'package:memories_api/src/model/album_page_response.dart';
+import 'package:memories_api/src/model/album_response.dart';
+import 'package:memories_api/src/model/album_role.dart';
+import 'package:memories_api/src/model/base_category.dart';
 import 'package:memories_api/src/model/change_password_request.dart';
 import 'package:memories_api/src/model/change_username_request.dart';
 import 'package:memories_api/src/model/client_platform.dart';
+import 'package:memories_api/src/model/create_album_request.dart';
 import 'package:memories_api/src/model/current_password_request.dart';
 import 'package:memories_api/src/model/error_response.dart';
 import 'package:memories_api/src/model/field_error.dart';
@@ -34,7 +39,10 @@ import 'package:memories_api/src/model/refresh_token_request.dart';
 import 'package:memories_api/src/model/register_request.dart';
 import 'package:memories_api/src/model/resend_verification_request.dart';
 import 'package:memories_api/src/model/reset_password_request.dart';
+import 'package:memories_api/src/model/response422_create_album_api_v1_albums_post.dart';
+import 'package:memories_api/src/model/response422_update_album_api_v1_albums_album_id_patch.dart';
 import 'package:memories_api/src/model/token_response.dart';
+import 'package:memories_api/src/model/update_album_request.dart';
 import 'package:memories_api/src/model/update_profile_request.dart';
 import 'package:memories_api/src/model/user_response.dart';
 import 'package:memories_api/src/model/validation_error.dart';
@@ -47,9 +55,14 @@ part 'serializers.g.dart';
   AccountPageResponse,
   AccountResponse,
   AccountStatus,
+  AlbumPageResponse,
+  AlbumResponse,
+  AlbumRole,
+  BaseCategory,
   ChangePasswordRequest,
   ChangeUsernameRequest,
   ClientPlatform,
+  CreateAlbumRequest,
   CurrentPasswordRequest,
   ErrorResponse,
   FieldError,
@@ -64,7 +77,10 @@ part 'serializers.g.dart';
   RegisterRequest,
   ResendVerificationRequest,
   ResetPasswordRequest,
+  Response422CreateAlbumApiV1AlbumsPost,
+  Response422UpdateAlbumApiV1AlbumsAlbumIdPatch,
   TokenResponse,
+  UpdateAlbumRequest,
   UpdateProfileRequest,
   UserResponse,
   ValidationError,
@@ -87,6 +103,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ValidationError)]),
         () => ListBuilder<ValidationError>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AlbumResponse)]),
+        () => ListBuilder<AlbumResponse>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

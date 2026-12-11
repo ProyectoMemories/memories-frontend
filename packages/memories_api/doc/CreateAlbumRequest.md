@@ -1,0 +1,20 @@
+# memories_api.model.CreateAlbumRequest
+
+## Load the model package
+```dart
+import 'package:memories_api/api.dart';
+```
+
+## Properties
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**name** | **String** |  | 
+**baseCategory** | [**BaseCategory**](BaseCategory.md) |  | [optional] 
+**customCategory** | **String** |  | [optional] 
+**description** | **String** |  | [optional] 
+**dateStart** | [**Date**](Date.md) |  | [optional] 
+**dateEnd** | [**Date**](Date.md) |  | [optional] 
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
+
+

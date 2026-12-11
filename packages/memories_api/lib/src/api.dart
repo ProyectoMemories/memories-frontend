@@ -10,6 +10,7 @@ import 'package:memories_api/src/auth/basic_auth.dart';
 import 'package:memories_api/src/auth/bearer_auth.dart';
 import 'package:memories_api/src/auth/oauth.dart';
 import 'package:memories_api/src/api/admin_api.dart';
+import 'package:memories_api/src/api/albums_api.dart';
 import 'package:memories_api/src/api/auth_api.dart';
 import 'package:memories_api/src/api/health_api.dart';
 import 'package:memories_api/src/api/legal_api.dart';
@@ -139,6 +140,12 @@ class MemoriesApi {
   /// by doing that all interceptors will not be executed
   AdminApi getAdminApi() {
     return AdminApi(dio, serializers);
+  }
+
+  /// Get AlbumsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AlbumsApi getAlbumsApi() {
+    return AlbumsApi(dio, serializers);
   }
 
   /// Get AuthApi instance, base route and serializer can be overridden by a given but be careful,

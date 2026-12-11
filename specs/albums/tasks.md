@@ -5,7 +5,7 @@ el 2026-12-10.
 
 ## A1 · Mis álbumes (`feat/albums-crud`, RF-06)
 
-- [ ] Cliente regenerado con `/api/v1/albums` (backend PR #40) · `flutter analyze` pasa
+- [x] Cliente regenerado con `/api/v1/albums` (backend PR #40) · `flutter analyze` pasa
 - [ ] `AlbumsRepository` y modelos (`Album`, `AlbumCategory`, `AlbumDates`, `AlbumPage`, `AlbumDraft`, `AlbumChanges`) · tests con un dio falso (incluye los `null` del PATCH y el 404 al borrar)
 - [ ] Fechas del álbum en texto (corta y larga) · tests
 - [ ] `myAlbumsProvider` (sesión, `loadMore`, `reload`, `owned`/`shared`) · tests (incluye el cambio de cuenta)
