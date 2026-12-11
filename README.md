@@ -53,7 +53,7 @@ flutter test                          # pruebas
 **Recorrido completo** (registro leyendo la política → verificación → login
 → editar perfil → cambiar contraseña → salir → recuperar la contraseña con el
 enlace del correo → reusar el enlace → desactivar y volver a entrar →
-eliminar y cancelar entrando, con un álbum creado, editado y borrado en
+eliminar y cancelar entrando, con un álbum creado, editado, etiquetado y borrado en
 medio)
 contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
 `it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. No toca
@@ -221,8 +221,9 @@ ten a mano una cuenta normal de prueba.
 
 ## Probar álbumes contra el backend local
 
-Necesita el backend con el módulo de álbumes (`memories-backend`, rama
-`feat/albums-crud` hasta que se fusione) y dos cuentas de prueba. En el
+Necesita el backend con el módulo de álbumes (`memories-backend`; para las
+etiquetas, la rama `feat/albums-tags` hasta que se fusione, con la base
+recreada en el modelo v1.7) y dos cuentas de prueba. En el
 teléfono la lista va en dos columnas; en una ventana ancha de Chrome, en tres.
 
 | Qué haces | Qué debe pasar |
@@ -240,9 +241,16 @@ teléfono la lista va en dos columnas; en una ventana ancha de Chrome, en tres.
 | Tres puntos → "Borrar álbum" | "Borrar álbum" está gris hasta que escribes el nombre (sin importar mayúsculas); al borrar vuelves a Inicio con "Álbum borrado" |
 | Con la otra cuenta, abres en Chrome `/albums/<id>` de un álbum de la primera | "Este álbum ya no está disponible." con "Volver a Inicio" (RNF-02) |
 | Apagas la API (`docker compose stop api`) y recargas Inicio | "No pudimos cargar tus álbumes." con "Reintentar" |
+| En tu álbum: "+ Etiqueta" | Se abre la hoja "Etiquetas" con "Todavía no tiene etiquetas.", el campo "Nueva etiqueta" y "Agregar" gris |
+| Escribes `#Cusco` y "Agregar" (o Enter) | Aparece `#cusco` en la hoja, el campo se vacía y la hoja sigue abierta |
+| Escribes `machu picchu` o `fin-de-año` | "Usa solo letras, números y _, sin espacios (hasta 50)." bajo el campo |
+| Agregas `cusco` otra vez | No se repite ni sale error |
+| La × de `#cusco` | Se quita sin preguntar |
+| Cierras la hoja | Las etiquetas se ven junto a la categoría, en orden alfabético |
+| Las dos cuentas ponen `cusco` en sus álbumes y una la quita | La otra la sigue teniendo |
 
-"COMPARTIDOS CONMIGO" y los permisos de editor y lector se prueban cuando
-exista compartir álbumes (A2).
+"COMPARTIDOS CONMIGO" y los permisos de editor y lector (también quién puede
+quitar cada etiqueta) se prueban cuando exista compartir álbumes.
 
 ## Cliente de la API
 
