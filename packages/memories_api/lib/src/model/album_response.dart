@@ -3,15 +3,17 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:memories_api/src/model/album_role.dart';
 import 'package:memories_api/src/model/base_category.dart';
 import 'package:memories_api/src/model/date.dart';
+import 'package:memories_api/src/model/tag_response.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
 part 'album_response.g.dart';
 
-/// AlbumResponse
+/// Un álbum abierto: con sus etiquetas en orden alfabético (A2).
 ///
 /// Properties:
 /// * [id]
@@ -24,6 +26,7 @@ part 'album_response.g.dart';
 /// * [role] - Tu rol en el álbum (RN-03).
 /// * [createdAt]
 /// * [updatedAt]
+/// * [tags]
 @BuiltValue()
 abstract class AlbumResponse
     implements Built<AlbumResponse, AlbumResponseBuilder> {
@@ -63,6 +66,9 @@ abstract class AlbumResponse
 
   @BuiltValueField(wireName: r'updated_at')
   DateTime get updatedAt;
+
+  @BuiltValueField(wireName: r'tags')
+  BuiltList<TagResponse> get tags;
 
   AlbumResponse._();
 
@@ -148,6 +154,11 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
     yield serializers.serialize(
       object.updatedAt,
       specifiedType: const FullType(DateTime),
+    );
+    yield r'tags';
+    yield serializers.serialize(
+      object.tags,
+      specifiedType: const FullType(BuiltList, [FullType(TagResponse)]),
     );
   }
 
@@ -248,6 +259,13 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
             specifiedType: const FullType(DateTime),
           ) as DateTime;
           result.updatedAt = valueDes;
+          break;
+        case r'tags':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(TagResponse)]),
+          ) as BuiltList<TagResponse>;
+          result.tags.replace(valueDes);
           break;
         default:
           unhandled.add(key);

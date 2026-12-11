@@ -24,7 +24,7 @@ el 2026-12-10.
 
 Spec aprobada por Victor el 2026-12-11. Backend: PR #41.
 
-- [ ] Cliente regenerado con `tags` (backend PR #41) · `flutter analyze` pasa
+- [x] Cliente regenerado con `tags` (backend PR #41) · `flutter analyze` pasa
 - [ ] `AlbumTag`, `Album.tags` y `canTag`; `addTag` y `removeTag` en `AlbumsRepository` · tests con un dio falso
 - [ ] `normalizeTag` e `isValidTag` · tests
 - [ ] `AlbumViewModel.setTags` y `AlbumTagsViewModel` · tests (incluye 404, 403, 422 y red)

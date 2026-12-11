@@ -10,9 +10,12 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AccountPageResponse.serializer)
       ..add(AccountResponse.serializer)
       ..add(AccountStatus.serializer)
+      ..add(AddTagRequest.serializer)
       ..add(AlbumPageResponse.serializer)
       ..add(AlbumResponse.serializer)
       ..add(AlbumRole.serializer)
+      ..add(AlbumSummaryResponse.serializer)
+      ..add(AlbumTagsResponse.serializer)
       ..add(BaseCategory.serializer)
       ..add(ChangePasswordRequest.serializer)
       ..add(ChangeUsernameRequest.serializer)
@@ -33,8 +36,12 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RegisterRequest.serializer)
       ..add(ResendVerificationRequest.serializer)
       ..add(ResetPasswordRequest.serializer)
+      ..add(Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.serializer)
       ..add(Response422CreateAlbumApiV1AlbumsPost.serializer)
+      ..add(
+          Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.serializer)
       ..add(Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.serializer)
+      ..add(TagResponse.serializer)
       ..add(TokenResponse.serializer)
       ..add(TokenResponseTokenTypeEnum.serializer)
       ..add(UpdateAlbumRequest.serializer)
@@ -47,14 +54,21 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(AccountResponse)]),
           () => ListBuilder<AccountResponse>())
       ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(AlbumResponse)]),
-          () => ListBuilder<AlbumResponse>())
+          const FullType(
+              BuiltList, const [const FullType(AlbumSummaryResponse)]),
+          () => ListBuilder<AlbumSummaryResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldError)]),
           () => ListBuilder<FieldError>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(LocationInner)]),
           () => ListBuilder<LocationInner>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(TagResponse)]),
+          () => ListBuilder<TagResponse>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(TagResponse)]),
+          () => ListBuilder<TagResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ValidationError)]),
           () => ListBuilder<ValidationError>()))

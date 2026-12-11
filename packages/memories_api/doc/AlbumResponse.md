@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **role** | [**AlbumRole**](AlbumRole.md) | Tu rol en el álbum (RN-03). | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **updatedAt** | [**DateTime**](DateTime.md) |  | 
+**tags** | [**BuiltList&lt;TagResponse&gt;**](TagResponse.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

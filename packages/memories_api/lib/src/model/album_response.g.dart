@@ -27,6 +27,8 @@ class _$AlbumResponse extends AlbumResponse {
   final DateTime createdAt;
   @override
   final DateTime updatedAt;
+  @override
+  final BuiltList<TagResponse> tags;
 
   factory _$AlbumResponse([void Function(AlbumResponseBuilder)? updates]) =>
       (AlbumResponseBuilder()..update(updates))._build();
@@ -41,7 +43,8 @@ class _$AlbumResponse extends AlbumResponse {
       this.dateEnd,
       required this.role,
       required this.createdAt,
-      required this.updatedAt})
+      required this.updatedAt,
+      required this.tags})
       : super._();
   @override
   AlbumResponse rebuild(void Function(AlbumResponseBuilder) updates) =>
@@ -63,7 +66,8 @@ class _$AlbumResponse extends AlbumResponse {
         dateEnd == other.dateEnd &&
         role == other.role &&
         createdAt == other.createdAt &&
-        updatedAt == other.updatedAt;
+        updatedAt == other.updatedAt &&
+        tags == other.tags;
   }
 
   @override
@@ -79,6 +83,7 @@ class _$AlbumResponse extends AlbumResponse {
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
+    _$hash = $jc(_$hash, tags.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -95,7 +100,8 @@ class _$AlbumResponse extends AlbumResponse {
           ..add('dateEnd', dateEnd)
           ..add('role', role)
           ..add('createdAt', createdAt)
-          ..add('updatedAt', updatedAt))
+          ..add('updatedAt', updatedAt)
+          ..add('tags', tags))
         .toString();
   }
 }
@@ -146,6 +152,11 @@ class AlbumResponseBuilder
   DateTime? get updatedAt => _$this._updatedAt;
   set updatedAt(DateTime? updatedAt) => _$this._updatedAt = updatedAt;
 
+  ListBuilder<TagResponse>? _tags;
+  ListBuilder<TagResponse> get tags =>
+      _$this._tags ??= ListBuilder<TagResponse>();
+  set tags(ListBuilder<TagResponse>? tags) => _$this._tags = tags;
+
   AlbumResponseBuilder() {
     AlbumResponse._defaults(this);
   }
@@ -163,6 +174,7 @@ class AlbumResponseBuilder
       _role = $v.role;
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
+      _tags = $v.tags.toBuilder();
       _$v = null;
     }
     return this;
@@ -182,23 +194,38 @@ class AlbumResponseBuilder
   AlbumResponse build() => _build();
 
   _$AlbumResponse _build() {
-    final _$result = _$v ??
-        _$AlbumResponse._(
-          id: BuiltValueNullFieldError.checkNotNull(id, r'AlbumResponse', 'id'),
-          name: BuiltValueNullFieldError.checkNotNull(
-              name, r'AlbumResponse', 'name'),
-          baseCategory: baseCategory,
-          customCategory: customCategory,
-          description: description,
-          dateStart: dateStart,
-          dateEnd: dateEnd,
-          role: BuiltValueNullFieldError.checkNotNull(
-              role, r'AlbumResponse', 'role'),
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-              createdAt, r'AlbumResponse', 'createdAt'),
-          updatedAt: BuiltValueNullFieldError.checkNotNull(
-              updatedAt, r'AlbumResponse', 'updatedAt'),
-        );
+    _$AlbumResponse _$result;
+    try {
+      _$result = _$v ??
+          _$AlbumResponse._(
+            id: BuiltValueNullFieldError.checkNotNull(
+                id, r'AlbumResponse', 'id'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name, r'AlbumResponse', 'name'),
+            baseCategory: baseCategory,
+            customCategory: customCategory,
+            description: description,
+            dateStart: dateStart,
+            dateEnd: dateEnd,
+            role: BuiltValueNullFieldError.checkNotNull(
+                role, r'AlbumResponse', 'role'),
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+                createdAt, r'AlbumResponse', 'createdAt'),
+            updatedAt: BuiltValueNullFieldError.checkNotNull(
+                updatedAt, r'AlbumResponse', 'updatedAt'),
+            tags: tags.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'tags';
+        tags.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'AlbumResponse', _$failedField, e.toString());
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }
