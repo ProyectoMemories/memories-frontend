@@ -22,7 +22,7 @@ el 2026-12-10.
 
 ## A2 · Etiquetas (`feat/albums-tags`, RF-29)
 
-Spec para revisar. Backend: PR #41.
+Spec aprobada por Victor el 2026-12-11. Backend: PR #41.
 
 - [ ] Cliente regenerado con `tags` (backend PR #41) · `flutter analyze` pasa
 - [ ] `AlbumTag`, `Album.tags` y `canTag`; `addTag` y `removeTag` en `AlbumsRepository` · tests con un dio falso
