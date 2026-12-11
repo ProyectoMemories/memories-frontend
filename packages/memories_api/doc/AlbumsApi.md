@@ -9,14 +9,62 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**acceptInvitationApiV1AlbumsInvitationsAcceptPost**](AlbumsApi.md#acceptinvitationapiv1albumsinvitationsacceptpost) | **POST** /api/v1/albums/invitations/accept | Accept Invitation
 [**addAlbumTagApiV1AlbumsAlbumIdTagsPost**](AlbumsApi.md#addalbumtagapiv1albumsalbumidtagspost) | **POST** /api/v1/albums/{album_id}/tags | Add Album Tag
 [**createAlbumApiV1AlbumsPost**](AlbumsApi.md#createalbumapiv1albumspost) | **POST** /api/v1/albums | Create Album
 [**deleteAlbumApiV1AlbumsAlbumIdDelete**](AlbumsApi.md#deletealbumapiv1albumsalbumiddelete) | **DELETE** /api/v1/albums/{album_id} | Delete Album
 [**getAlbumApiV1AlbumsAlbumIdGet**](AlbumsApi.md#getalbumapiv1albumsalbumidget) | **GET** /api/v1/albums/{album_id} | Get Album
+[**inviteMemberApiV1AlbumsAlbumIdInvitationsPost**](AlbumsApi.md#invitememberapiv1albumsalbumidinvitationspost) | **POST** /api/v1/albums/{album_id}/invitations | Invite Member
+[**listInvitationsApiV1AlbumsAlbumIdInvitationsGet**](AlbumsApi.md#listinvitationsapiv1albumsalbumidinvitationsget) | **GET** /api/v1/albums/{album_id}/invitations | List Invitations
 [**listMyAlbumsApiV1AlbumsGet**](AlbumsApi.md#listmyalbumsapiv1albumsget) | **GET** /api/v1/albums | List My Albums
+[**previewInvitationApiV1AlbumsInvitationsPreviewPost**](AlbumsApi.md#previewinvitationapiv1albumsinvitationspreviewpost) | **POST** /api/v1/albums/invitations/preview | Preview Invitation
 [**removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete**](AlbumsApi.md#removealbumtagapiv1albumsalbumidtagsnamedelete) | **DELETE** /api/v1/albums/{album_id}/tags/{name} | Remove Album Tag
+[**revokeInvitationApiV1AlbumsAlbumIdInvitationsInvitationIdDelete**](AlbumsApi.md#revokeinvitationapiv1albumsalbumidinvitationsinvitationiddelete) | **DELETE** /api/v1/albums/{album_id}/invitations/{invitation_id} | Revoke Invitation
 [**updateAlbumApiV1AlbumsAlbumIdPatch**](AlbumsApi.md#updatealbumapiv1albumsalbumidpatch) | **PATCH** /api/v1/albums/{album_id} | Update Album
 
+
+# **acceptInvitationApiV1AlbumsInvitationsAcceptPost**
+> JoinedAlbumResponse acceptInvitationApiV1AlbumsInvitationsAcceptPost(invitationTokenRequest)
+
+Accept Invitation
+
+Entra al álbum con el rol de la invitación y avisa al dueño (HU-12).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAlbumsApi();
+final InvitationTokenRequest invitationTokenRequest = ; // InvitationTokenRequest | 
+
+try {
+    final response = api.acceptInvitationApiV1AlbumsInvitationsAcceptPost(invitationTokenRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AlbumsApi->acceptInvitationApiV1AlbumsInvitationsAcceptPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **invitationTokenRequest** | [**InvitationTokenRequest**](InvitationTokenRequest.md)|  | 
+
+### Return type
+
+[**JoinedAlbumResponse**](JoinedAlbumResponse.md)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **addAlbumTagApiV1AlbumsAlbumIdTagsPost**
 > AlbumTagsResponse addAlbumTagApiV1AlbumsAlbumIdTagsPost(albumId, addTagRequest)
@@ -191,6 +239,94 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **inviteMemberApiV1AlbumsAlbumIdInvitationsPost**
+> InvitationResponse inviteMemberApiV1AlbumsAlbumIdInvitationsPost(albumId, inviteRequest)
+
+Invite Member
+
+Invita por correo como editor o lector; solo el dueño (HU-10, RN-28). Si ese correo ya tenía una pendiente, la anula (RN-77).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAlbumsApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final InviteRequest inviteRequest = ; // InviteRequest | 
+
+try {
+    final response = api.inviteMemberApiV1AlbumsAlbumIdInvitationsPost(albumId, inviteRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AlbumsApi->inviteMemberApiV1AlbumsAlbumIdInvitationsPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **inviteRequest** | [**InviteRequest**](InviteRequest.md)|  | 
+
+### Return type
+
+[**InvitationResponse**](InvitationResponse.md)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listInvitationsApiV1AlbumsAlbumIdInvitationsGet**
+> InvitationListResponse listInvitationsApiV1AlbumsAlbumIdInvitationsGet(albumId)
+
+List Invitations
+
+Las invitaciones pendientes; solo el dueño (HU-11, RN-78).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAlbumsApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final response = api.listInvitationsApiV1AlbumsAlbumIdInvitationsGet(albumId);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AlbumsApi->listInvitationsApiV1AlbumsAlbumIdInvitationsGet: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+
+### Return type
+
+[**InvitationListResponse**](InvitationListResponse.md)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **listMyAlbumsApiV1AlbumsGet**
 > AlbumPageResponse listMyAlbumsApiV1AlbumsGet(limit, cursor)
 
@@ -236,6 +372,49 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **previewInvitationApiV1AlbumsInvitationsPreviewPost**
+> InvitationPreviewResponse previewInvitationApiV1AlbumsInvitationsPreviewPost(invitationTokenRequest)
+
+Preview Invitation
+
+Muestra a qué álbum invita el enlace, quién y con qué rol (HU-12).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAlbumsApi();
+final InvitationTokenRequest invitationTokenRequest = ; // InvitationTokenRequest | 
+
+try {
+    final response = api.previewInvitationApiV1AlbumsInvitationsPreviewPost(invitationTokenRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AlbumsApi->previewInvitationApiV1AlbumsInvitationsPreviewPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **invitationTokenRequest** | [**InvitationTokenRequest**](InvitationTokenRequest.md)|  | 
+
+### Return type
+
+[**InvitationPreviewResponse**](InvitationPreviewResponse.md)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete**
 > removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete(albumId, name)
 
@@ -264,6 +443,50 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **albumId** | **String**|  | 
  **name** | **String**|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **revokeInvitationApiV1AlbumsAlbumIdInvitationsInvitationIdDelete**
+> revokeInvitationApiV1AlbumsAlbumIdInvitationsInvitationIdDelete(albumId, invitationId)
+
+Revoke Invitation
+
+Anula una invitación; si ya no estaba pendiente, 204 igual (HU-11).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getAlbumsApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String invitationId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    api.revokeInvitationApiV1AlbumsAlbumIdInvitationsInvitationIdDelete(albumId, invitationId);
+} on DioException catch (e) {
+    print('Exception when calling AlbumsApi->revokeInvitationApiV1AlbumsAlbumIdInvitationsInvitationIdDelete: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **invitationId** | **String**|  | 
 
 ### Return type
 

@@ -34,6 +34,13 @@ import 'package:memories_api/src/model/field_error.dart';
 import 'package:memories_api/src/model/forgot_password_request.dart';
 import 'package:memories_api/src/model/http_validation_error.dart';
 import 'package:memories_api/src/model/health_response.dart';
+import 'package:memories_api/src/model/invitation_list_response.dart';
+import 'package:memories_api/src/model/invitation_preview_response.dart';
+import 'package:memories_api/src/model/invitation_response.dart';
+import 'package:memories_api/src/model/invitation_token_request.dart';
+import 'package:memories_api/src/model/invite_request.dart';
+import 'package:memories_api/src/model/inviter_response.dart';
+import 'package:memories_api/src/model/joined_album_response.dart';
 import 'package:memories_api/src/model/location_inner.dart';
 import 'package:memories_api/src/model/login_request.dart';
 import 'package:memories_api/src/model/privacy_policy_response.dart';
@@ -44,6 +51,7 @@ import 'package:memories_api/src/model/resend_verification_request.dart';
 import 'package:memories_api/src/model/reset_password_request.dart';
 import 'package:memories_api/src/model/response422_add_album_tag_api_v1_albums_album_id_tags_post.dart';
 import 'package:memories_api/src/model/response422_create_album_api_v1_albums_post.dart';
+import 'package:memories_api/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart';
 import 'package:memories_api/src/model/response422_remove_album_tag_api_v1_albums_album_id_tags_name_delete.dart';
 import 'package:memories_api/src/model/response422_update_album_api_v1_albums_album_id_patch.dart';
 import 'package:memories_api/src/model/tag_response.dart';
@@ -78,6 +86,13 @@ part 'serializers.g.dart';
   ForgotPasswordRequest,
   HTTPValidationError,
   HealthResponse,
+  InvitationListResponse,
+  InvitationPreviewResponse,
+  InvitationResponse,
+  InvitationTokenRequest,
+  InviteRequest,
+  InviterResponse,
+  JoinedAlbumResponse,
   LocationInner,
   LoginRequest,
   PrivacyPolicyResponse,
@@ -88,6 +103,7 @@ part 'serializers.g.dart';
   ResetPasswordRequest,
   Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost,
   Response422CreateAlbumApiV1AlbumsPost,
+  Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost,
   Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete,
   Response422UpdateAlbumApiV1AlbumsAlbumIdPatch,
   TagResponse,
@@ -103,6 +119,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(TagResponse)]),
         () => ListBuilder<TagResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(InvitationResponse)]),
+        () => ListBuilder<InvitationResponse>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(AccountResponse)]),
