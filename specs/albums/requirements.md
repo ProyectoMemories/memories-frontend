@@ -124,8 +124,9 @@ Como persona con sesión iniciada, quiero ver mis álbumes al entrar.
   vuelvo a Inicio, ya sin ese álbum, con el aviso "Álbum borrado".
 - **Dado** que el álbum ya no existe (404), **cuando** lo borro, **entonces**
   también vuelvo a Inicio con "Álbum borrado": el resultado es el mismo.
-- **Dado** sin conexión o un error, **cuando** lo borro, **entonces** la hoja
-  sigue abierta con "No pudimos borrar el álbum. Intenta de nuevo."
+- **Dado** un error, **cuando** lo borro, **entonces** la hoja sigue abierta
+  con "No pudimos borrar el álbum. Inténtalo de nuevo." (sin conexión, el
+  mensaje de conexión de siempre).
 
 ## Accesibilidad (RNF de accesibilidad, como en auth y users)
 

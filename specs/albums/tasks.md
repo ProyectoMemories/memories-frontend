@@ -11,7 +11,7 @@ el 2026-12-10.
 - [x] `myAlbumsProvider` (sesión, `loadMore`, `reload`, `owned`/`shared`) · tests (incluye el cambio de cuenta)
 - [x] `albumProvider(id)` y `albumNoticeProvider` · tests
 - [x] `AlbumFormViewModel` (crear y editar) · tests
-- [ ] `DeleteAlbumViewModel` · tests
+- [x] `DeleteAlbumViewModel` · tests
 - [ ] Hoja de fecha genérica (`showDateWheelSheet`) usada por la fecha de nacimiento · widget tests existentes en verde
 - [ ] `AlbumCard` y lista en Inicio (vacía, cargando, error, "Cargar más", compartidos); botón "Álbum" activo · widget tests
 - [ ] Pantalla "Nuevo álbum" / "Editar álbum" y sus rutas · widget tests
