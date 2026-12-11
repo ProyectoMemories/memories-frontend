@@ -45,7 +45,7 @@ Sin dependencias nuevas.
   - `AlbumPage(items, nextCursor)`, `AlbumDraft` (lo del formulario) y
     `AlbumChanges` (solo lo que cambió, con "quitar" explícito para
     descripción y fecha).
-- **Fechas en texto** (`spanish_dates.dart`, que ya existe): "12 mar 2026",
+- **Fechas en texto** (`lib/views/albums/album_dates_text.dart`, con los meses de `spanish_dates.dart`): "12 mar 2026",
   "12–16 mar 2026", "28 feb – 3 mar 2026" y "28 dic 2025 – 2 ene 2026". Para el
   lector de pantalla, la forma larga: "del 12 al 16 de marzo de 2026".
 
