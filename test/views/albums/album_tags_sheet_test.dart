@@ -10,6 +10,7 @@ import 'package:memories/view_models/albums/album_view_model.dart';
 import 'package:memories/view_models/auth/auth_messages.dart';
 import 'package:memories/views/albums/album_tags_sheet.dart';
 import 'package:memories/views/theme/app_theme.dart';
+import 'package:memories/views/widgets/app_buttons.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
 import 'album_test_helpers.dart';
@@ -216,5 +217,58 @@ void main() {
 
     expect(find.text('Etiquetas'), findsNothing);
     expect(find.text('Abrir'), findsOneWidget);
+  });
+
+  group('con 10 etiquetas (RN-75)', () {
+    final ten = [for (var i = 0; i < 10; i++) AlbumTag('t$i', removable: true)];
+    const fullHelp =
+        'Ya tiene 10 etiquetas, el máximo. Quita una para poner otra.';
+    bool fieldEnabled(WidgetTester tester) =>
+        tester.widget<TextField>(fieldLabeled('Nueva etiqueta')).enabled ??
+        true;
+    bool addEnabled(WidgetTester tester) =>
+        tester.widget<PrimaryButton>(find.byType(PrimaryButton)).onPressed !=
+        null;
+
+    testWidgets('el campo y "Agregar" se desactivan con la ayuda del tope', (
+      tester,
+    ) async {
+      await openSheet(tester, tags: ten);
+
+      expect(fieldEnabled(tester), isFalse);
+      expect(addEnabled(tester), isFalse);
+      expect(find.text(fullHelp), findsOneWidget);
+    });
+
+    testWidgets('quitar una los vuelve a activar', (tester) async {
+      await openSheet(tester, tags: ten);
+
+      await tapVisible(tester, find.byTooltip('Quitar #t0'));
+
+      expect(fieldEnabled(tester), isTrue);
+      expect(find.text(fullHelp), findsNothing);
+      expect(
+        find.text('Letras, números y _, sin espacios. Hasta 50.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('422 too_many_tags: el error va al campo y se recarga', (
+      tester,
+    ) async {
+      repository.onAddTag = (_, _) async =>
+          throw const ApiError(ApiErrorCode.tooManyTags);
+      await openSheet(tester, tags: ten.sublist(1));
+      // Otra persona llegó a 10 mientras se escribía.
+      repository.onAlbum = (id) async => fakeAlbum('Viaje', id: id, tags: ten);
+
+      await tester.enterText(fieldLabeled('Nueva etiqueta'), 'otra');
+      await tapVisible(tester, find.text('Agregar'));
+
+      expect(find.text(tooManyTagsMessage), findsOneWidget);
+      expect(find.text('#t0'), findsOneWidget);
+      expect(fieldEnabled(tester), isFalse);
+      expect(addEnabled(tester), isFalse);
+    });
   });
 }

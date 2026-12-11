@@ -81,6 +81,10 @@ class _AlbumTagsSheetState extends ConsumerState<AlbumTagsSheet> {
     final tags =
         ref.watch(albumProvider(widget.albumId)).value?.tags ?? const [];
     final busy = state.isSending || state.removing != null;
+    // RN-75: con 10 no se ofrece agregar; quitar una lo vuelve a activar.
+    final full = isTagLimitReached(tags);
+    // El texto se lee al usarlo: Enter puede llegar antes de redibujar.
+    bool canAdd() => _name.text.trim().isNotEmpty && !busy && !full;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -112,13 +116,16 @@ class _AlbumTagsSheetState extends ConsumerState<AlbumTagsSheet> {
               ),
             ),
           ),
-          helperText: 'Letras, números y _, sin espacios. Hasta $maxTagLength.',
+          helperText: full
+              ? 'Ya tiene $maxTagsPerAlbum etiquetas, el máximo. '
+                    'Quita una para poner otra.'
+              : 'Letras, números y _, sin espacios. Hasta $maxTagLength.',
           errorText: state.errors[AlbumTagsField.name],
-          enabled: !state.isSending,
+          enabled: !state.isSending && !full,
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) {
-            if (_name.text.trim().isNotEmpty && !busy) _add();
+            if (canAdd()) _add();
           },
         ),
         FormMessage(state.errorMessage),
@@ -126,7 +133,7 @@ class _AlbumTagsSheetState extends ConsumerState<AlbumTagsSheet> {
         PrimaryButton(
           label: 'Agregar',
           icon: Icons.add,
-          onPressed: _name.text.trim().isEmpty || busy ? null : _add,
+          onPressed: canAdd() ? _add : null,
           isLoading: state.isSending,
         ),
       ],
