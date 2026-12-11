@@ -230,7 +230,7 @@ tarjetas de Inicio (la lista no las trae) y sugerir etiquetas ya usadas.
 
 # A3 · Invitaciones (RF-07, RF-21, RN-28, RN-76 a RN-80, D96)
 
-Estado: **en revisión** (2026-12-11).
+Estado: **aprobada** por Victor el 2026-12-11, con las cuatro propuestas.
 
 - Fuente: Lista de requisitos (RF-07, RF-21), 01 (D60, D80, D93, D96), 05
   (RN-28, RN-76 a RN-80).

@@ -46,7 +46,7 @@ Spec aprobada por Victor (2026-12-11). Backend: PR #42, fusionado.
 
 ## A3 · Invitaciones (`feat/albums-invitations`, RF-07, RF-21)
 
-Spec en revisión. Backend: PR #43, fusionado.
+Spec aprobada por Victor el 2026-12-11. Backend: PR #43, fusionado.
 
 - [ ] Cliente regenerado y los seis `ApiErrorCode` · `flutter analyze` pasa
 - [ ] `Invitation`, `InvitationPreview` e `InvitationsRepository` · tests con un dio falso
