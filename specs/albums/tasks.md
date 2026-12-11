@@ -10,7 +10,7 @@ el 2026-12-10.
 - [x] Fechas del álbum en texto (corta y larga) · tests
 - [x] `myAlbumsProvider` (sesión, `loadMore`, `reload`, `owned`/`shared`) · tests (incluye el cambio de cuenta)
 - [x] `albumProvider(id)` y `albumNoticeProvider` · tests
-- [ ] `AlbumFormViewModel` (crear y editar) · tests
+- [x] `AlbumFormViewModel` (crear y editar) · tests
 - [ ] `DeleteAlbumViewModel` · tests
 - [ ] Hoja de fecha genérica (`showDateWheelSheet`) usada por la fecha de nacimiento · widget tests existentes en verde
 - [ ] `AlbumCard` y lista en Inicio (vacía, cargando, error, "Cargar más", compartidos); botón "Álbum" activo · widget tests
