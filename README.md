@@ -113,7 +113,7 @@ Mailpit en http://localhost:8025.
 | En Android, botón atrás del sistema en Registro o Revisa tu correo | Vuelve de pantalla, no cierra la app |
 
 **Enlace del correo en la app de Android (D65).** La app abre los enlaces
-`/verify-email` y `/reset-password`. En local son `http://localhost:3000/...`
+`/verify-email`, `/reset-password` e `/invitations`. En local son `http://localhost:3000/...`
 y Android no deja que una app reclame `localhost`, así que tocar el enlace en
 el navegador del emulador no abre la app. Para probarlo, copia el enlace de
 Mailpit y entrégaselo a la app (con la app abierta o cerrada):
@@ -250,8 +250,28 @@ teléfono la lista va en dos columnas; en una ventana ancha de Chrome, en tres.
 | Cierras la hoja | Las etiquetas se ven bajo la categoría, en orden alfabético |
 | Las dos cuentas ponen `cusco` en sus álbumes y una la quita | La otra la sigue teniendo |
 
-"COMPARTIDOS CONMIGO" y los permisos de editor y lector (también quién puede
-quitar cada etiqueta) se prueban cuando exista compartir álbumes.
+**Invitaciones (A3).** Con dos cuentas: A (dueña) y B. Los correos llegan a
+Mailpit (http://localhost:8025). En el emulador el enlace se entrega con
+`adb`, como el de verificar el correo (ver "Enlace del correo en la app de
+Android"), con `$enlace = "http://localhost:3000/invitations?token=…"`.
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Con A, en su álbum: tres puntos → "Miembros" | "Miembros" con tu fila "(tú)" y "Dueño", y el botón "Invitar al álbum" |
+| "Invitar al álbum" → "Enviar invitación" sin correo | "Escribe el correo de la persona." |
+| Escribes el correo de B, eliges "Lector" y envías | Vuelves a "Miembros" con "Invitación enviada · vence en 24 h" y la fila "correo · Lector · Vence en 23 h" |
+| Invitas otra vez al mismo correo | Sigue una sola fila, la nueva |
+| Invitas a tu propio correo | "Ese es tu correo: ya eres el dueño." |
+| Con la sesión de A, abres el enlace del correo | "Esta invitación es para otro correo" con "Cerrar sesión" |
+| Cierras sesión y abres el enlace | "Abriste una invitación" con "Iniciar sesión" y "No tengo cuenta: crearla" |
+| "Iniciar sesión" con B | Vuelves a la invitación: "A … te invitó a su álbum", el nombre del álbum y "Entrarás como Lector" |
+| "Aceptar invitación" | Llegas al álbum con "Ya eres parte de …" y "Eres lector"; en Inicio aparece bajo "COMPARTIDOS CONMIGO" |
+| Abres el mismo enlace otra vez | "Esta invitación ya no sirve" |
+| Con A, invitas a otro correo y "Anular" | La fila se va con "Invitación anulada"; su enlace dice "Esta invitación ya no sirve" |
+| "No tengo cuenta: crearla" desde una invitación | Al terminar el registro, "Revisa tu correo" dice "Después de verificar, abre otra vez el enlace de la invitación." |
+
+La lista de miembros, cambiar el rol, sacar a alguien y salir del álbum
+llegan con A3b.
 
 ## Cliente de la API
 
