@@ -99,17 +99,20 @@ class AlbumFormViewModel extends Notifier<AlbumFormState> with SetIfMounted {
   }
 
   static AlbumChanges _changesFrom(Album original, AlbumInput input) {
+    // Se compara contra el original limpiado igual que lo escrito: si vino
+    // con espacios (creado desde /docs), guardar sin tocar nada no envía nada.
+    final before = AlbumInput.fromAlbum(original);
     final name = input.name.trim();
     final category = input.category;
     final description = input.cleanDescription;
     final dates = input.dates;
     return AlbumChanges(
-      name: name == original.name ? null : name,
-      category: category == original.category ? null : category,
-      description: description == original.description
+      name: name == before.name.trim() ? null : name,
+      category: category == before.category ? null : category,
+      description: description == before.cleanDescription
           ? null
           : (value: description),
-      dates: dates == original.dates ? null : (value: dates),
+      dates: dates == before.dates ? null : (value: dates),
     );
   }
 

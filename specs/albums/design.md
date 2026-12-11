@@ -36,8 +36,9 @@ Sin dependencias nuevas.
 - **Modelos** (`lib/repositories/album.dart`, que el repositorio exporta;
   las vistas nunca ven `AlbumResponse`):
   - `Album`: `id`, `name`, `category` (`AlbumCategory`), `description`,
-    `dates` (`AlbumDates?`), `role` (`AlbumRole`: owner, editor, viewer),
-    `createdAt`.
+    `dates` (`AlbumDates?`) y `role` (`AlbumRole`: owner, editor, viewer).
+    La API ya los da ordenados del más nuevo al más antiguo, así que la app
+    no necesita `created_at`.
   - `AlbumCategory`: una base (`BaseCategory`, enum con las 8 de RN-22 y su
     texto en español) **o** un texto personalizado. `label` da lo que se
     muestra.
@@ -58,6 +59,10 @@ Sin dependencias nuevas.
     `AccountsViewModel`) y `reload()`.
   - `owned` y `shared` separan por rol (HU-01).
   - Sin `autoDispose`: volver a Inicio no vuelve a pedir.
+  - Inicio muestra la lista de antes mientras recarga tras crear o borrar
+    (`isRefreshing`), pero no si cambió la sesión (`isReloading`): esa es de
+    otra cuenta (RNF-02). Si la recarga falla, `RetryMessage` en lugar de la
+    lista vieja, y `loadMore` no pide.
 - **`albumProvider(id)`** (`AsyncNotifier.family`, `autoDispose`): el álbum
   abierto. Un `ApiError` 404 queda como estado "no disponible".
 - **`AlbumFormViewModel`** (`autoDispose`), compartido por crear y editar:
@@ -71,7 +76,8 @@ Sin dependencias nuevas.
   - Al terminar, invalida `myAlbumsProvider` y `albumProvider(id)`.
 - **`DeleteAlbumViewModel`** (`autoDispose`): `confirms(typed)` compara sin
   mayúsculas ni espacios a los lados (como `confirmsUsername`); `delete()`
-  invalida la lista.
+  invalida la lista, no el álbum: sigue montado bajo la hoja y pedirlo de
+  nuevo daría 404 y un parpadeo de "no disponible".
 - Avisos ("Álbum creado", "Álbum actualizado", "Álbum borrado") con un
   `albumNoticeProvider`, como `profileNoticeProvider`.
 
@@ -167,7 +173,7 @@ que `:id` para no leerse como un id.
 | 401 | El interceptor renueva; si no puede, a Iniciar sesión |
 | 404 al abrir | "Este álbum ya no está disponible." |
 | 404 al borrar | Como borrado (HU-05) |
-| 404 al editar | Vuelve al álbum, que muestra "no disponible" |
+| 404 al editar | "Este álbum ya no está disponible." con "Volver a Inicio" |
 | 403 `album_permission_denied` | "Solo el dueño puede cambiar este álbum." |
 | 409 `album_name_taken` | En el campo del nombre |
 | 422 | No debería llegar (se valida antes); si llega, el mensaje general de los formularios |
@@ -180,12 +186,14 @@ que `:id` para no leerse como un id.
   `delete` con 404 no falla; cursor de la página.
 - Fechas en texto: un día, mismo mes, otro mes, otro año, y la forma larga.
 - `myAlbumsProvider`: sin sesión no pide; **cambiar de cuenta muestra solo la
-  cuenta nueva** (RNF-02); `loadMore` agrega y su error no borra lo cargado;
-  `owned`/`shared`.
+  cuenta nueva** (RNF-02), también en Inicio mientras carga; `loadMore`
+  agrega, su error no borra lo cargado y una página que llega después de
+  recargar se descarta; `owned`/`shared`.
 - `AlbumFormViewModel`: validaciones, 409 en el nombre, 403, editar sin
   cambios no llama, cambiar a personalizada y quitar la fecha arman bien
   `AlbumChanges`.
-- `DeleteAlbumViewModel`: comparación del nombre; 404 como éxito.
+- `DeleteAlbumViewModel`: comparación del nombre; no vuelve a pedir el
+  álbum borrado (el 404 como éxito lo prueba el repositorio).
 - Widget tests: Inicio (lista, vacía, cargando, error, "Cargar más",
   compartidos); formulario (crear, editar, errores, bloqueado mientras
   guarda); álbum (dueño con "⋯", lector sin "⋯", 404); hoja de borrar (botón
@@ -202,3 +210,6 @@ que `:id` para no leerse como un id.
 - **Lista vieja tras crear, editar o borrar**: se invalidan los providers
   (§3), con test.
 - **Nombres largos** en las tarjetas: 2 líneas y "…".
+- **Largos con emojis compuestos**: el contador de Flutter cuenta grafemas y
+  la API, code points. Un texto al límite con esos emojis puede volver con
+  422 ("Revisa los datos del álbum."). Es raro; se acepta.

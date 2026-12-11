@@ -130,7 +130,7 @@ Como persona con sesión iniciada, quiero ver mis álbumes al entrar.
 
 ## Accesibilidad (RNF de accesibilidad, como en auth y users)
 
-- Cada tarjeta se lee como un solo botón: "Viaje de promoción, Viajes, 12 al
-  16 de marzo de 2026".
+- Cada tarjeta se lee como un solo botón: "Viaje de promoción, Viajes, del 12
+  al 16 de marzo de 2026".
 - Los chips de categoría y el selector de fecha anuncian si están elegidos.
 - Todo lo que se toca mide al menos 44 px.

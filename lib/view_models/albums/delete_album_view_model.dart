@@ -5,7 +5,6 @@ import '../../repositories/api_error.dart';
 import '../auth/auth_messages.dart';
 import '../form_status.dart';
 import 'album_notice.dart';
-import 'album_view_model.dart';
 import 'my_albums_view_model.dart';
 
 /// Lo escrito confirma el borrado si es el nombre del álbum, sin importar
@@ -37,9 +36,10 @@ class DeleteAlbumViewModel extends Notifier<DeleteAlbumState>
       setIfMounted(DeleteAlbumState.failed(_message(error)));
       return false;
     }
-    ref
-      ..invalidate(myAlbumsProvider)
-      ..invalidate(albumProvider(album.id));
+    // albumProvider no se invalida: el álbum sigue montado bajo la hoja y
+    // pedirlo de nuevo daría 404 y un parpadeo de "no disponible"; al salir
+    // de la ruta se descarta solo (autoDispose).
+    ref.invalidate(myAlbumsProvider);
     ref
         .read(albumNoticeProvider.notifier)
         .show(albumDeletedNotice, AlbumNoticePlace.home);

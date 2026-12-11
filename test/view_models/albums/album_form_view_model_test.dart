@@ -172,6 +172,18 @@ void main() {
       expect(repository.updates, isEmpty);
     });
 
+    test('con espacios en el original, sin cambios no llama', () async {
+      final spaced = fakeAlbum(' Viaje ', id: 'a1', description: ' Cusco ');
+
+      final result = await viewModel().save(
+        spaced,
+        AlbumInput.fromAlbum(spaced),
+      );
+
+      expect(result, EditAlbumResult.unchanged);
+      expect(repository.updates, isEmpty);
+    });
+
     test('manda solo lo que cambió y avisa', () async {
       final input = AlbumInput.fromAlbum(original).copyWith(
         isCustomCategory: true,

@@ -57,6 +57,13 @@ void main() {
     expect(repository.listCalls, [null, null]);
   });
 
+  test('no vuelve a pedir el álbum borrado', () async {
+    expect(await viewModel().delete(viaje), isTrue);
+    await container.read(myAlbumsProvider.future);
+
+    expect(repository.albumCalls, isEmpty);
+  });
+
   test('sin conexión: el mensaje de siempre y la hoja sigue', () async {
     repository.onDelete = (_) async =>
         throw const ApiError(ApiErrorCode.network);

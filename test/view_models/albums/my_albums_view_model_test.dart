@@ -136,6 +136,43 @@ void main() {
       expect(list.hasMore, isTrue);
     });
 
+    test('si se recarga mientras llega la página, esa página no va', () async {
+      final container = buildContainer();
+      await loaded(container);
+      final late = Completer<AlbumPage>();
+      repository.onList = (cursor) => cursor == null
+          ? Future.value(
+              AlbumPage(items: [fakeAlbum('Nuevo')], nextCursor: null),
+            )
+          : late.future;
+      final viewModel = container.read(myAlbumsProvider.notifier);
+
+      final more = viewModel.loadMore();
+      viewModel.reload();
+      await loaded(container);
+      late.complete(AlbumPage(items: [fakeAlbum('Dos')], nextCursor: null));
+      await more;
+
+      final list = container.read(myAlbumsProvider).value!;
+      expect(list.items.map((a) => a.name), ['Nuevo']);
+    });
+
+    test(
+      'después de una recarga fallida no pide la página siguiente',
+      () async {
+        final container = buildContainer();
+        await loaded(container);
+        repository.onList = (_) async =>
+            throw const ApiError(ApiErrorCode.network);
+        container.read(myAlbumsProvider.notifier).reload();
+        await expectLater(loaded(container), throwsA(isA<ApiError>()));
+
+        await container.read(myAlbumsProvider.notifier).loadMore();
+
+        expect(repository.listCalls, [null, null]);
+      },
+    );
+
     test('dos toques seguidos piden una sola página', () async {
       final container = buildContainer();
       await loaded(container);

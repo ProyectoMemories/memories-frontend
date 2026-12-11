@@ -29,7 +29,9 @@ class AlbumFormView extends ConsumerWidget {
     return switch (ref.watch(albumProvider(id))) {
       AsyncValue(:final value?) => _AlbumForm(original: value),
       AsyncLoading() => const _Loading(),
-      _ => _Unavailable(albumId: id),
+      // 404: ajeno o borrado (D60).
+      AsyncData() => _Unavailable(albumId: id, isGone: true),
+      _ => _Unavailable(albumId: id, isGone: false),
     };
   }
 }
@@ -124,7 +126,7 @@ class _AlbumFormState extends ConsumerState<_AlbumForm> {
           errorText: errors[AlbumField.name],
           enabled: enabled,
         ),
-        const SizedBox(height: AppSpacing.betweenFields + 4),
+        const SizedBox(height: AppSpacing.betweenSections),
         AlbumCategoryField(
           input: _choices,
           customController: _custom,
@@ -132,7 +134,7 @@ class _AlbumFormState extends ConsumerState<_AlbumForm> {
           enabled: enabled,
           onChanged: (input) => setState(() => _choices = input),
         ),
-        const SizedBox(height: AppSpacing.betweenFields + 4),
+        const SizedBox(height: AppSpacing.betweenSections),
         AlbumDateField(
           input: _choices,
           errors: errors,
@@ -140,7 +142,7 @@ class _AlbumFormState extends ConsumerState<_AlbumForm> {
           today: DateTime.now(),
           onChanged: (input) => setState(() => _choices = input),
         ),
-        const SizedBox(height: AppSpacing.betweenFields + 4),
+        const SizedBox(height: AppSpacing.betweenSections),
         AppTextField(
           label: 'Descripción · opcional',
           hint: '¿De qué trata este álbum?',
@@ -168,22 +170,33 @@ class _Loading extends StatelessWidget {
   );
 }
 
-/// El álbum no se pudo cargar: se vuelve a él, que dice qué pasó y deja
-/// reintentar.
+/// El álbum no se pudo cargar. Si ya no existe (o es ajeno) se vuelve a
+/// Inicio; si fue un error, al álbum, que deja reintentar.
 class _Unavailable extends StatelessWidget {
-  const _Unavailable({required this.albumId});
+  const _Unavailable({required this.albumId, required this.isGone});
 
   final String albumId;
+  final bool isGone;
 
   @override
   Widget build(BuildContext context) {
-    void goBack() => context.go(AppRoutes.album(albumId));
+    void goBack() =>
+        context.go(isGone ? AppRoutes.home : AppRoutes.album(albumId));
     return AuthFormScaffold(
       barTitle: 'Editar álbum',
       isClose: true,
       onBack: goBack,
-      footer: PrimaryButton(label: 'Volver al álbum', onPressed: goBack),
-      children: const [FormErrorText('No pudimos cargar el álbum.')],
+      footer: PrimaryButton(
+        label: isGone ? 'Volver a Inicio' : 'Volver al álbum',
+        onPressed: goBack,
+      ),
+      children: [
+        FormErrorText(
+          isGone
+              ? 'Este álbum ya no está disponible.'
+              : 'No pudimos cargar el álbum.',
+        ),
+      ],
     );
   }
 }

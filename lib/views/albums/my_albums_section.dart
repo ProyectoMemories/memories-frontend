@@ -19,10 +19,8 @@ class MyAlbumsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(myAlbumsProvider);
-    // Al recargar (después de crear o borrar) se sigue viendo la lista de
-    // antes hasta que llegue la nueva.
-    final list = state.value;
-    if (list == null && state.hasError) {
+    // Una recarga que falla no deja la lista vieja sin aviso.
+    if (state.hasError && !state.isLoading) {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: RetryMessage(
@@ -31,6 +29,10 @@ class MyAlbumsSection extends ConsumerWidget {
         ),
       );
     }
+    // Después de crear o borrar (refresh) se sigue viendo la lista de antes
+    // hasta que llegue la nueva. Si cambió la sesión (reload), la de antes es
+    // de otra cuenta y no se muestra (RNF-02).
+    final list = state.isReloading ? null : state.value;
     if (list == null) {
       return const SliverFillRemaining(
         hasScrollBody: false,

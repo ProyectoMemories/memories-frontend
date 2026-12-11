@@ -1,14 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/view_models/albums/album_notice.dart';
+import 'package:memories/view_models/albums/my_albums_view_model.dart';
+import 'package:memories/view_models/auth/session_notifier.dart';
 import 'package:memories/views/albums/album_card.dart';
+import 'package:memories/views/albums/my_albums_section.dart';
 import 'package:memories/views/app_router.dart';
+import 'package:memories/views/theme/app_theme.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
+import '../app_router_test.dart' show FakeSessionNotifier;
 import '../signed_in_app.dart';
 
 FakeAlbumsRepository albumsWith(List<Album> items, {String? nextCursor}) =>
@@ -169,5 +175,60 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Álbum borrado'), findsOneWidget);
+  });
+
+  testWidgets('si falla al recargar, no deja la lista vieja sin aviso', (
+    tester,
+  ) async {
+    final albums = albumsWith([fakeAlbum('Viaje')]);
+    final app = await SignedInApp.pump(tester, albums: albums);
+    expect(find.byType(AlbumCard), findsOneWidget);
+
+    albums.onList = (_) async => throw const ApiError(ApiErrorCode.network);
+    app.container.read(myAlbumsProvider.notifier).reload();
+    await tester.pumpAndSettle();
+
+    expect(find.text('No pudimos cargar tus álbumes.'), findsOneWidget);
+    expect(find.byType(AlbumCard), findsNothing);
+  });
+
+  testWidgets('al entrar con otra cuenta no muestra los álbumes de la '
+      'anterior mientras carga (RNF-02)', (tester) async {
+    final next = Completer<AlbumPage>();
+    final albums = albumsWith([fakeAlbum('De Ana')]);
+    final session = FakeSessionNotifier(SessionStatus.signedIn);
+    final container = ProviderContainer.test(
+      overrides: [
+        albumsRepositoryProvider.overrideWithValue(albums),
+        sessionProvider.overrideWith(() => session),
+      ],
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          home: const Scaffold(
+            body: CustomScrollView(slivers: [MyAlbumsSection()]),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('De Ana'), findsOneWidget);
+
+    // Sale Ana y entra Luis sin que Inicio se vea en medio, como al pasar
+    // por Iniciar sesión.
+    albums.onList = (_) => next.future;
+    session
+      ..emit(SessionStatus.signedOut)
+      ..emit(SessionStatus.signedIn);
+    await tester.pump();
+
+    expect(find.text('De Ana'), findsNothing);
+    expect(find.bySemanticsLabel('Cargando álbumes'), findsOneWidget);
+    next.complete(AlbumPage(items: [fakeAlbum('De Luis')], nextCursor: null));
+    await tester.pumpAndSettle();
+    expect(find.text('De Luis'), findsOneWidget);
   });
 }

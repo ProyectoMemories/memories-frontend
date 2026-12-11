@@ -67,6 +67,7 @@ class MyAlbumsViewModel extends AsyncNotifier<AlbumList> {
     final current = state.value;
     if (current == null ||
         state.isLoading ||
+        state.hasError ||
         !current.hasMore ||
         current.isLoadingMore) {
       return;

@@ -181,5 +181,19 @@ void main() {
       expect(app.location, AppRoutes.album('a1'));
       expect(find.text('Álbum actualizado'), findsOneWidget);
     });
+
+    testWidgets('si ya no existe: "no disponible" y vuelve a Inicio', (
+      tester,
+    ) async {
+      final albums = FakeAlbumsRepository()
+        ..onAlbum = (_) async => throw const ApiError(ApiErrorCode.notFound);
+      final app = await SignedInApp.pump(tester, albums: albums);
+      app.container.read(routerProvider).go(AppRoutes.editAlbum('a1'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Este álbum ya no está disponible.'), findsOneWidget);
+      await tapVisible(tester, find.text('Volver a Inicio'));
+      expect(app.location, AppRoutes.home);
+    });
   });
 }
