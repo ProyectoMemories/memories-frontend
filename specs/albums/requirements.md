@@ -1,6 +1,6 @@
 # Álbumes en la app — requisitos
 
-Estado: A1 **aprobada** por Victor el 2026-12-10, con las cuatro propuestas (Inicio vacío, "Sin fecha", límites de la fecha y colores de las categorías). A2 (etiquetas) **aprobada** por Victor el 2026-12-11.
+Estado: A1 **aprobada** por Victor el 2026-12-10, con las cuatro propuestas (Inicio vacío, "Sin fecha", límites de la fecha y colores de las categorías). A2 (etiquetas) **aprobada** por Victor el 2026-12-11. A2b (tope de 10) **para revisar**.
 
 - Fuente: Lista de requisitos (RF-06; RNF-02), 01-decisiones (D60, D78, D93).
 - Mockup: "Memories — Mockup v3", página "Recuerdos 4.0 Movil" (D50).
@@ -206,3 +206,23 @@ tarjetas de Inicio (la lista no las trae) y sugerir etiquetas ya usadas.
 - "+ Etiqueta" y cada × miden al menos 44 px.
 - Al agregar o quitar, el lector de pantalla anuncia "Etiqueta agregada" o
   "Etiqueta quitada".
+
+# A2b · Tope de 10 etiquetas (RF-29, RN-75, D95)
+
+- Fuente: 01 (D95), 05 (RN-75, que reemplaza el "No hay máximo por álbum" de
+  RN-53). Backend: `memories-backend/specs/albums` A2b (HU-09):
+  `POST /albums/{id}/tags` responde 422 `too_many_tags` con 10 y una nueva.
+- Fuera de A2b (D95): filtrar palabras malsonantes.
+
+## HU-09 · No pasar de 10 etiquetas
+
+- **Dado** un álbum con 10 etiquetas, **cuando** abro la hoja "Etiquetas",
+  **entonces** el campo "Nueva etiqueta" y "Agregar" están desactivados y la
+  ayuda dice "Ya tiene 10 etiquetas, el máximo. Quita una para poner otra.".
+- **Dado** un álbum con menos de 10, **entonces** la ayuda es la de siempre
+  ("Letras, números y _, sin espacios. Hasta 50.").
+- **Dado** 10 etiquetas, **cuando** quito una, **entonces** el campo y
+  "Agregar" vuelven a estar activos.
+- **Dado** que otra persona llegó a 10 mientras yo escribía y la API responde
+  422 `too_many_tags`, **entonces** el campo dice "Un álbum puede tener hasta
+  10 etiquetas." y el álbum se recarga para mostrar las que tiene.
