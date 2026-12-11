@@ -29,6 +29,6 @@ Spec aprobada por Victor el 2026-12-11. Backend: PR #41.
 - [x] `normalizeTag` e `isValidTag` · tests
 - [x] `AlbumViewModel.setTags` y `AlbumTagsViewModel` · tests (incluye 404, 403, 422 y red)
 - [ ] Etiquetas y "+ Etiqueta" en la pantalla del álbum · widget tests (dueño, lector)
-- [ ] Hoja "Etiquetas" (agregar, quitar, errores) · widget tests
+- [x] Hoja "Etiquetas" (agregar, quitar, errores) · widget tests
 - [ ] `integration_test`: poner y quitar una etiqueta; README y guía del frontend en Drive; Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas

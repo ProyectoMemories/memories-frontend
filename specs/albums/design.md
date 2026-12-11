@@ -271,13 +271,14 @@ separación 6) suma:
 **Hoja "Etiquetas"** (`album_tags_sheet.dart`, con `showAppSheet`):
 
 - Título "Etiquetas" (`titleLarge`, como las demás hojas).
-- Fila con `AppTextField` "Nueva etiqueta" (prefijo `#`, `textInputAction`
-  "hecho" que agrega) y botón "Agregar" (`PrimaryButton` compacto, desactivado
-  con el campo vacío o mientras guarda).
-- Ayuda bajo el campo: "Letras, números y _, sin espacios. Hasta 50."
-- Las etiquetas del álbum en `Wrap` de chips `iconTile` (como "+
-  Personalizada"), con × si `removable`. Sin etiquetas: "Todavía no tiene
-  etiquetas.".
+- Las etiquetas del álbum en `Wrap` de pastillas `#cusco` (fondo
+  `iconTile`, 14 px 700, alto 44), con × de 44 px si `removable`. Sin
+  etiquetas: "Todavía no tiene etiquetas.". Mientras se guarda un cambio,
+  ninguna × responde.
+- Debajo, `AppTextField` "Nueva etiqueta" (prefijo `#`, ayuda "Letras,
+  números y _, sin espacios. Hasta 50.", `textInputAction` "hecho" que
+  agrega) y `PrimaryButton` "Agregar" a lo ancho, como en las demás hojas
+  (desactivado con el campo vacío o mientras guarda).
 - `FormMessage` para el error general.
 
 **Ajuste para que todo sea uniforme:** el mockup muestra la hoja de editar con
