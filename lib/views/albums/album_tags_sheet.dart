@@ -101,7 +101,17 @@ class _AlbumTagsSheetState extends ConsumerState<AlbumTagsSheet> {
         AppTextField(
           label: 'Nueva etiqueta',
           controller: _name,
-          prefix: const Text('#'),
+          // Centrado en el cuadro del ícono, como la lupa de Administración.
+          prefix: Center(
+            widthFactor: 1,
+            child: ExcludeSemantics(
+              child: Text(
+                '#',
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: AppColors.textSecondary),
+              ),
+            ),
+          ),
           helperText: 'Letras, números y _, sin espacios. Hasta $maxTagLength.',
           errorText: state.errors[AlbumTagsField.name],
           enabled: !state.isSending,

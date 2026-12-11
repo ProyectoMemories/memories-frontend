@@ -203,10 +203,8 @@ class _TagText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 28),
+    return _Pill(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      alignment: Alignment.center,
       child: Text(
         '#$name',
         style: Theme.of(context).textTheme.labelSmall
@@ -234,17 +232,12 @@ class _AddTagButton extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         customBorder: const StadiumBorder(),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          alignment: Alignment.center,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 28),
+        // 44 de alto para tocar; la pastilla de 28 va centrada.
+        child: _Pill(
+          minHeight: 44,
+          child: _Pill(
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: ShapeDecoration(
-              shape: const StadiumBorder(
-                side: BorderSide(color: AppColors.chipDashed, width: 1.5),
-              ),
-            ),
+            border: const BorderSide(color: AppColors.chipDashed, width: 1.5),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -273,14 +266,9 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 28),
+    return _Pill(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.toastIcon,
-        borderRadius: BorderRadius.circular(999),
-      ),
+      color: AppColors.toastIcon,
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -288,6 +276,41 @@ class _CategoryChip extends StatelessWidget {
           color: AppColors.textPrimary,
         ),
       ),
+    );
+  }
+}
+
+/// Una pastilla del ancho de su contenido, centrada a lo alto. Un
+/// `Container` con `alignment` se estiraría a todo el ancho dentro del
+/// `Wrap` (y cada pastilla quedaría en su propia línea).
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.child,
+    this.minHeight = 28,
+    this.padding = EdgeInsets.zero,
+    this.color,
+    this.border,
+  });
+
+  final Widget child;
+  final double minHeight;
+  final EdgeInsets padding;
+  final Color? color;
+  final BorderSide? border;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = this.border;
+    return Container(
+      constraints: BoxConstraints(minHeight: minHeight),
+      padding: padding,
+      decoration: color == null && border == null
+          ? null
+          : ShapeDecoration(
+              color: color,
+              shape: StadiumBorder(side: border ?? BorderSide.none),
+            ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [child]),
     );
   }
 }
