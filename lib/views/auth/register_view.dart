@@ -9,7 +9,7 @@ import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_date_field.dart';
 import '../widgets/auth_layouts.dart';
-import '../widgets/birth_date_sheet.dart' show DateNote;
+import '../widgets/date_wheel_sheet.dart' show DateNote;
 import '../widgets/form_error_text.dart';
 import '../widgets/name_fields.dart';
 
@@ -95,9 +95,11 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
         const SizedBox(height: AppSpacing.betweenFields),
         AppDateField(
           label: 'Fecha de nacimiento',
+          sheetTitle: '¿Cuándo naciste?',
           value: _birthDate,
           firstDate: DateTime(today.year - 120),
           lastDate: DateTime(today.year, today.month, today.day),
+          startAt: DateTime(today.year - 18),
           // La fecha no se cambia después (propuesta de RN, design §7): se
           // avisa antes de crear la cuenta.
           helperText:

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/views/theme/app_colors.dart';
 import 'package:memories/views/theme/app_theme.dart';
-import 'package:memories/views/widgets/birth_date_sheet.dart';
+import 'package:memories/views/widgets/date_wheel_sheet.dart';
 
 import 'birth_date_wheels.dart';
 
@@ -21,6 +21,9 @@ void main() {
     WidgetTester tester, {
     DateTime? initialDate,
     DateTime? today,
+    String title = '¿Cuándo naciste?',
+    DateTime? startAt,
+    DateNote Function(DateTime date)? describe = _note,
   }) async {
     tester.view
       ..physicalSize = const Size(390, 844)
@@ -34,12 +37,14 @@ void main() {
           body: Builder(
             builder: (context) => TextButton(
               onPressed: () async => results.add(
-                await showBirthDateSheet(
+                await showDateWheelSheet(
                   context,
+                  title: title,
                   initialDate: initialDate,
+                  startAt: startAt ?? DateTime((today ?? _today).year - 18),
                   firstDate: _first,
                   lastDate: today ?? _today,
-                  describe: _note,
+                  describe: describe,
                 ),
               ),
               child: const Text('abrir'),
@@ -76,9 +81,9 @@ void main() {
   ) async {
     final results = await openSheet(tester);
 
-    await spinWheel(tester, BirthDateSheet.yearKey, 2000 - _first.year);
-    await spinWheel(tester, BirthDateSheet.monthKey, 4);
-    await spinWheel(tester, BirthDateSheet.dayKey, 16);
+    await spinWheel(tester, DateWheelSheet.yearKey, 2000 - _first.year);
+    await spinWheel(tester, DateWheelSheet.monthKey, 4);
+    await spinWheel(tester, DateWheelSheet.dayKey, 16);
 
     expect(find.text('17 de mayo de 2000'), findsOneWidget);
     expect(find.text('Nota 2000'), findsOneWidget);
@@ -93,10 +98,10 @@ void main() {
   ) async {
     await openSheet(tester);
 
-    await spinWheel(tester, BirthDateSheet.yearKey, 2001 - _first.year);
-    await spinWheel(tester, BirthDateSheet.dayKey, 30);
+    await spinWheel(tester, DateWheelSheet.yearKey, 2001 - _first.year);
+    await spinWheel(tester, DateWheelSheet.dayKey, 30);
     expect(find.text('31 de enero de 2001'), findsOneWidget);
-    await spinWheel(tester, BirthDateSheet.monthKey, 1);
+    await spinWheel(tester, DateWheelSheet.monthKey, 1);
 
     expect(find.text('28 de febrero de 2001'), findsOneWidget);
   });
@@ -104,9 +109,9 @@ void main() {
   testWidgets('no se puede pasar de hoy', (tester) async {
     await openSheet(tester);
 
-    await spinWheel(tester, BirthDateSheet.yearKey, _today.year - _first.year);
-    await spinWheel(tester, BirthDateSheet.monthKey, 11);
-    await spinWheel(tester, BirthDateSheet.dayKey, 20);
+    await spinWheel(tester, DateWheelSheet.yearKey, _today.year - _first.year);
+    await spinWheel(tester, DateWheelSheet.monthKey, 11);
+    await spinWheel(tester, DateWheelSheet.dayKey, 20);
 
     expect(find.text('2 de diciembre de 2026'), findsOneWidget);
   });
@@ -116,7 +121,7 @@ void main() {
   ) async {
     await openSheet(tester);
 
-    await spinWheel(tester, BirthDateSheet.yearKey, 2016 - _first.year);
+    await spinWheel(tester, DateWheelSheet.yearKey, 2016 - _first.year);
 
     final note = tester.widget<Text>(find.text('Nota 2016'));
     expect(note.style?.color, AppColors.danger);
@@ -135,7 +140,7 @@ void main() {
   testWidgets('Cancelar cierra sin fecha', (tester) async {
     final results = await openSheet(tester);
 
-    await spinWheel(tester, BirthDateSheet.yearKey, 2000 - _first.year);
+    await spinWheel(tester, DateWheelSheet.yearKey, 2000 - _first.year);
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
 
@@ -159,7 +164,7 @@ void main() {
     await openSheet(tester);
 
     expect(
-      tester.getSemantics(find.byKey(BirthDateSheet.yearKey)),
+      tester.getSemantics(find.byKey(DateWheelSheet.yearKey)),
       isSemantics(
         label: 'Año',
         value: '2008',
@@ -170,7 +175,7 @@ void main() {
       ),
     );
     expect(
-      tester.getSemantics(find.byKey(BirthDateSheet.monthKey)),
+      tester.getSemantics(find.byKey(DateWheelSheet.monthKey)),
       isSemantics(label: 'Mes', value: 'enero'),
     );
     handle.dispose();
@@ -189,7 +194,7 @@ void main() {
         today: may17,
       );
 
-      await spinWheel(tester, BirthDateSheet.yearKey, 2026 - first.year);
+      await spinWheel(tester, DateWheelSheet.yearKey, 2026 - first.year);
 
       expect(find.text('17 de mayo de 2026'), findsOneWidget);
     });
@@ -197,7 +202,7 @@ void main() {
     testWidgets('29/02/2004 → año 2005 pasa a 28/02/2005', (tester) async {
       await openSheet(tester, initialDate: DateTime(2004, 2, 29), today: may17);
 
-      await spinWheel(tester, BirthDateSheet.yearKey, 2005 - first.year);
+      await spinWheel(tester, DateWheelSheet.yearKey, 2005 - first.year);
 
       expect(find.text('28 de febrero de 2005'), findsOneWidget);
     });
@@ -207,7 +212,7 @@ void main() {
     ) async {
       await openSheet(tester, initialDate: DateTime(2000, 2, 29), today: may17);
 
-      await spinWheel(tester, BirthDateSheet.yearKey, 2004 - first.year);
+      await spinWheel(tester, DateWheelSheet.yearKey, 2004 - first.year);
 
       expect(find.text('29 de febrero de 2004'), findsOneWidget);
     });
@@ -254,7 +259,7 @@ void main() {
   testWidgets('en web también se arrastra con el mouse', (tester) async {
     await openSheet(tester, initialDate: DateTime(2000, 5, 17));
 
-    final day = find.byKey(BirthDateSheet.dayKey);
+    final day = find.byKey(DateWheelSheet.dayKey);
     final gesture = await tester.startGesture(
       tester.getCenter(day),
       kind: PointerDeviceKind.mouse,
@@ -271,5 +276,24 @@ void main() {
     // Se movió: ya no es el 17 (con el mouse antes no se podía arrastrar).
     expect(find.text('17 de mayo de 2000'), findsNothing);
     expect(find.text('20 de mayo de 2000'), findsOneWidget);
+  });
+
+  testWidgets('sirve para otras fechas: título, inicio y sin nota', (
+    tester,
+  ) async {
+    final results = await openSheet(
+      tester,
+      title: '¿Qué día fue?',
+      startAt: DateTime(2026, 3, 12),
+      describe: null,
+    );
+
+    expect(find.text('¿Qué día fue?'), findsOneWidget);
+    await spinWheel(tester, DateWheelSheet.dayKey, 13);
+    expect(find.text('14 de marzo de 2026'), findsOneWidget);
+    expect(find.textContaining('Nota'), findsNothing);
+    await tester.tap(find.text('Usar esta fecha'));
+    await tester.pumpAndSettle();
+    expect(results, [DateTime(2026, 3, 14)]);
   });
 }

@@ -23,7 +23,7 @@ import 'package:memories/views/app_router.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 import 'package:memories/views/widgets/app_date_field.dart';
 import 'package:memories/views/widgets/app_text_field.dart';
-import 'package:memories/views/widgets/birth_date_sheet.dart';
+import 'package:memories/views/widgets/date_wheel_sheet.dart';
 
 /// Mailpit visto desde el emulador (en la PC es http://localhost:8025).
 const _mailpitUrl = String.fromEnvironment(
@@ -296,9 +296,9 @@ Future<void> _pickBirthDate(WidgetTester tester, String date) async {
   final [day, month, year] = date.split('/').map(int.parse).toList();
   final field = tester.widget<AppDateField>(find.byType(AppDateField));
   await _tap(tester, find.byType(AppDateField));
-  await _spin(tester, BirthDateSheet.yearKey, year - field.firstDate.year);
-  await _spin(tester, BirthDateSheet.monthKey, month - 1);
-  await _spin(tester, BirthDateSheet.dayKey, day - 1);
+  await _spin(tester, DateWheelSheet.yearKey, year - field.firstDate.year);
+  await _spin(tester, DateWheelSheet.monthKey, month - 1);
+  await _spin(tester, DateWheelSheet.dayKey, day - 1);
   await _tap(tester, find.text('Usar esta fecha'));
 }
 

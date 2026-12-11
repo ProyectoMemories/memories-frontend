@@ -110,7 +110,7 @@ Registro:
 - La app revisa antes de enviar lo mismo que la API (RN-08, RN-10, D40,
   D62-B), para marcar el campo sin esperar. La API igual lo vuelve a revisar.
 - La fecha de nacimiento se elige en una **hoja inferior con tres ruedas**
-  (`lib/views/widgets/birth_date_sheet.dart`), con el estilo del mockup; antes
+  (`lib/views/widgets/date_wheel_sheet.dart`, genérica desde albums A1), con el estilo del mockup; antes
   era el calendario de Material, que abría en la fecha de hoy y en 2026
   (`design:design-critique`, 2026-12-02). La hoja muestra:
   - título "¿Cuándo naciste?";
