@@ -18,4 +18,17 @@ el 2026-12-10.
 - [x] Pantalla del álbum y su ruta (dueño, lector, 404) · widget tests
 - [x] Hojas "Opciones del álbum" y "Borrar álbum" · widget tests
 - [x] `integration_test`: crear, editar y borrar; README y guía del frontend en Drive
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con las dos cuentas de prueba
+- [x] Prueba manual en Chrome (puerto 3000) y en el emulador, con las dos cuentas de prueba
+
+## A2 · Etiquetas (`feat/albums-tags`, RF-29)
+
+Spec para revisar. Backend: PR #41.
+
+- [ ] Cliente regenerado con `tags` (backend PR #41) · `flutter analyze` pasa
+- [ ] `AlbumTag`, `Album.tags` y `canTag`; `addTag` y `removeTag` en `AlbumsRepository` · tests con un dio falso
+- [ ] `normalizeTag` e `isValidTag` · tests
+- [ ] `AlbumViewModel.setTags` y `AlbumTagsViewModel` · tests (incluye 404, 403, 422 y red)
+- [ ] Etiquetas y "+ Etiqueta" en la pantalla del álbum · widget tests (dueño, lector)
+- [ ] Hoja "Etiquetas" (agregar, quitar, errores) · widget tests
+- [ ] `integration_test`: poner y quitar una etiqueta; README y guía del frontend en Drive; Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
