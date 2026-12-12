@@ -28,6 +28,14 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(HTTPValidationError.serializer)
       ..add(HealthResponse.serializer)
       ..add(HealthResponseStatusEnum.serializer)
+      ..add(InvitationListResponse.serializer)
+      ..add(InvitationPreviewResponse.serializer)
+      ..add(InvitationResponse.serializer)
+      ..add(InvitationTokenRequest.serializer)
+      ..add(InviteRequest.serializer)
+      ..add(InviteRequestRoleEnum.serializer)
+      ..add(InviterResponse.serializer)
+      ..add(JoinedAlbumResponse.serializer)
       ..add(LocationInner.serializer)
       ..add(LoginRequest.serializer)
       ..add(PrivacyPolicyResponse.serializer)
@@ -38,6 +46,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ResetPasswordRequest.serializer)
       ..add(Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.serializer)
       ..add(Response422CreateAlbumApiV1AlbumsPost.serializer)
+      ..add(Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.serializer)
       ..add(
           Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.serializer)
       ..add(Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.serializer)
@@ -60,6 +69,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldError)]),
           () => ListBuilder<FieldError>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(InvitationResponse)]),
+          () => ListBuilder<InvitationResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(LocationInner)]),
           () => ListBuilder<LocationInner>())

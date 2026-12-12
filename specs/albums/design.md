@@ -338,3 +338,149 @@ como en A1; aprobado por Victor en la prueba manual del 2026-12-11):
   desactivados y la ayuda nueva; quitar una los activa.
 - **Riesgo:** un álbum con más de 10 (solo en bases de prueba de antes)
   se ve igual y no deja agregar hasta bajar de 10.
+
+## 10. A3 · Invitaciones
+
+Medido en el mockup (2026-12-11, con permiso de Victor): V4OpcionesAlbum,
+V4Miembros, V4Invitar, V4InvitacionEnviada y V4AceptarInvitacion. No hace
+falta abrirlo otra vez para A3b: V4Miembros ya está anotado aquí.
+
+### 10.1 Datos
+
+- **Cliente:** se regenera desde el backend de A3 (PR #43): trae
+  `InvitationsApi` o los métodos nuevos de `AlbumsApi` (lo que genere
+  `dart-dio`) y los modelos `InviteRequest`, `InvitationResponse`,
+  `InvitationPreviewResponse` y `JoinedAlbumResponse`.
+- **`ApiErrorCode`:** `alreadyMember`, `cannotInviteYourself`, `albumFull`,
+  `invitationNotFound`, `invitationExpired`,
+  `invitationForAnotherAccount`.
+- **`lib/repositories/invitation.dart`:** `Invitation(id, email, role,
+  expiresAt)`, `InvitationPreview(albumId, albumName, role, invitedBy?,
+  expiresAt)` con `Inviter(firstName, paternalSurname, username)`, y
+  `JoinedAlbum(albumId, role)`. `role` usa el `AlbumRole` que ya existe.
+- **`lib/repositories/invitations_repository.dart`** (aparte de
+  `albums_repository.dart`, que ya va por 140 líneas): `invite(albumId,
+  email, role)`, `pending(albumId)`, `revoke(albumId, invitationId)`,
+  `preview(token)` y `accept(token)`. Los errores pasan por `ApiError`,
+  como en el resto.
+
+### 10.2 ViewModels (`lib/view_models/albums/`)
+
+- **`AlbumInvitationsViewModel`** (`AsyncNotifier` por álbum, autoDispose):
+  carga `pending`; `revoke(id)` la quita de la lista al responder y deja el
+  aviso "Invitación anulada" en `albumNoticeProvider`; 404 → estado "no
+  disponible".
+- **`InviteViewModel`** (por álbum): correo, rol (`editor` por defecto) y
+  `FormStatus`. `send()` valida el correo, llama a `invite`, agrega la
+  invitación a `AlbumInvitationsViewModel` (sin otra petición; si el correo
+  ya estaba, reemplaza su fila) y deja el aviso "Invitación enviada · vence
+  en 24 h". Errores en el campo según HU-10.
+- **`InvitationViewModel`** (por token, autoDispose): estados `loading`,
+  `ready(preview)`, `accepting`, `accepted(joined)`, `signedOut`,
+  `expired`, `notFound`, `otherAccount` y `failed` (red, con reintentar).
+  Sin sesión no llama a la API. Al aceptar invalida `myAlbumsProvider` y
+  deja el aviso "Ya eres parte de …".
+- **`expiresInText(DateTime expiresAt, DateTime now)`**
+  (`invitation_text.dart`): "Vence en 18 h", "Vence en menos de 1 h",
+  "Venció". Recibe `now` (de `todayProvider`) para poder probarlo.
+
+### 10.3 Pantallas
+
+**Opciones del álbum:** fila nueva "Miembros" (ícono de personas,
+subtítulo "Invitar y ver invitaciones"; en A3b pasa a "Invitar, cambiar
+rol o sacar", como el mockup) entre "Editar" y "Borrar".
+
+**Miembros** (`album_members_view.dart`, ruta `/albums/:id/members`):
+
+- Barra con volver y título "Miembros" (15 px, 800), como Editar álbum.
+- Tu fila: círculo de 40 px con el color de la categoría, tu nombre "(tú)"
+  en 800 15 px, "Creaste el álbum" en 700 12 px `textSecondary` y "Dueño" a
+  la derecha (800 13 px). Filas de 62 px con borde inferior `divider`.
+- "INVITACIONES PENDIENTES" con el estilo de etiqueta de siempre
+  (`labelMedium`, como "MIS ÁLBUMES") y una `card` por pendiente: ícono de
+  sobre en `primary`, "correo · Editor" en 800 14 px, "Vence en 18 h" en
+  700 12 px y un chip "Anular" en `danger` de 44 px.
+- Debajo, la ayuda del mockup: "Editor: sube fotos y textos y genera
+  recuerdos. Lector: solo ve y descarga."
+- Botón fijo abajo como el formulario del álbum: "Invitar al álbum" con
+  ícono "+".
+- Cargando, error con `RetryMessage` y 404 como la pantalla del álbum.
+- Ancho máximo `AppLayout.narrowWidth`.
+
+**Invitar al álbum** (`invite_view.dart`, ruta `/albums/:id/members/invite`):
+
+- Barra con cerrar (X) y título "Invitar al álbum".
+- `AppTextField` "Correo de la persona" (teclado de correo,
+  `correo@ejemplo.com`) con la ayuda "Si no tiene cuenta, tendrá 24 horas
+  para crearla.".
+- "PERMISO" y `AppSegmented` de dos partes con subtítulo ("Sube y genera",
+  "Solo ve"): se le agrega a `AppSegmented` un `subtitleOf` opcional (56 px
+  de alto cuando lo usa), sin cambiar a quienes ya lo usan.
+- `card` con ícono de sobre: "La invitación es de un solo uso y vence en 24
+  horas. Si vence, puedes enviar otra."
+- Botón fijo "Enviar invitación" con ícono de sobre; `isBusy` al enviar.
+- Al enviar bien: `pop` a "Miembros", que muestra el aviso.
+
+**Aceptar invitación** (`invitation_view.dart`, ruta `/invitations`):
+
+- Sin barra (como el mockup). Chip "Abriste una invitación" con ícono de
+  sobre, centrado.
+- Dos polaroids superpuestas (`PolaroidHeader`), −6° y 3°; la de adelante
+  con el color de "personalizada" y el nombre del álbum en Fraunces 700
+  15 px (P4).
+- Título Fraunces 700 26 px centrado: "Victor Vergara te invitó a su
+  álbum" (si `invitedBy` es null: "Te invitaron a un álbum"); "Entrarás
+  como **Editor**: podrás subir fotos y textos y generar recuerdos." /
+  "como **Lector**: podrás ver y descargar." (15 px `textSecondary`);
+  "La invitación vence en 20 horas" (800 12 px).
+- Abajo: `PrimaryButton` "Aceptar invitación".
+- Sin sesión: mismo encabezado, texto "Entra con la cuenta de ese correo
+  para verla", `PrimaryButton` "Iniciar sesión" y `SecondaryButton` "No
+  tengo cuenta: crearla".
+- Errores: `AuthMessageScaffold` (como verificar correo) con el texto de
+  HU-12 y "Ir a Inicio"; con otra cuenta, "Cerrar sesión".
+- Ancho máximo `AppLayout.narrowWidth`.
+
+### 10.4 Rutas y sesión
+
+- `AppRoutes.invitation = '/invitations'` es una ruta de enlace (D80): se
+  ve con o sin sesión, como `/verify-email`. Va en `_linkPaths` y
+  `_authPaths`.
+- **Volver después de entrar:** "Iniciar sesión" lleva a
+  `/login?from=/invitations?token=…`. `redirectFor`, con sesión en
+  `/login`, sigue el `from` si es de esta app (`_sameSiteLocation`) y no es
+  una ruta de auth; si no, Inicio como hoy. Solo se cambia eso.
+- "No tengo cuenta: crearla" lleva a `/register` (P2). "Revisa tu correo"
+  agrega la línea de P2 solo si se llegó desde una invitación: lo marca
+  `invitationSignupProvider`, en memoria (llevar un parámetro por las tres
+  pantallas del registro sería más frágil; el enlace sigue en el correo).
+- `/albums/:id/members` y `/albums/:id/members/invite` son subrutas del
+  álbum, como `edit`.
+
+### 10.5 Pruebas (con `engineering:testing-strategy`)
+
+- Repositorio con un dio falso: los cinco métodos y sus errores.
+- `expiresInText`: 18 h, 59 min, vencida.
+- `redirectFor`: `/invitations` sin sesión se queda; `/login?from=…` con
+  sesión va al `from`; un `from` de otro sitio o de auth va a Inicio.
+- VMs: invitar (correo inválido no llama; 409 y 422 ×2 al campo, 429
+  como error general; reinvitar reemplaza la fila), anular, y todos los estados de
+  `InvitationViewModel`.
+- Widgets: Miembros (con y sin pendientes, anular), Invitar (enviar y
+  errores), Aceptar invitación (con sesión, sin sesión y cada error).
+- `integration_test`: invitar, leer el enlace en Mailpit, abrirlo con la
+  cuenta equivocada ("es para otro correo") y anular. Aceptar con una
+  segunda cuenta queda en la prueba manual (crear otra cuenta en el
+  recorrido lo alargaría mucho).
+- Acceso entre cuentas (RNF-02): lo cubre la API; en la app, con otra
+  cuenta se ve el 403 y no el álbum.
+
+### 10.6 Riesgos
+
+- **Correo que no llega:** el dueño ve la pendiente y puede invitar otra
+  vez (aviso en la ayuda).
+- **Abrir el enlace en Android:** el enlace es de la app web
+  (`WEB_APP_ORIGIN`). En el emulador se prueba pegando la ruta; los enlaces
+  que abren la app Android son otra decisión (fuera de A3).
+- **Contador de personas:** la app no sabe cuántos miembros hay hasta A3b;
+  el tope (RN-80) solo llega como 422 `album_full` en el campo.

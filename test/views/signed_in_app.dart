@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/admin_repository.dart';
 import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/auth_repository.dart';
+import 'package:memories/repositories/invitations_repository.dart';
 import 'package:memories/repositories/legal_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/repositories/users_repository.dart';
@@ -12,6 +13,8 @@ import 'package:memories/views/theme/app_theme.dart';
 
 import '../repositories/fake_http_adapter.dart';
 import '../view_models/albums/albums_fakes.dart' show FakeAlbumsRepository;
+import '../view_models/albums/invitations_fakes.dart'
+    show FakeInvitationsRepository;
 import '../view_models/auth/session_notifier_test.dart' show FakeAuthRepository;
 import '../view_models/legal/legal_fakes.dart' show FakeLegalRepository;
 import '../view_models/users/admin_fakes.dart' show FakeAdminRepository;
@@ -27,6 +30,7 @@ class SignedInApp {
     this.users,
     this.admin,
     this.albums,
+    this.invitations,
   );
 
   final ProviderContainer container;
@@ -34,6 +38,7 @@ class SignedInApp {
   final FakeUsersRepository users;
   final FakeAdminRepository admin;
   final FakeAlbumsRepository albums;
+  final FakeInvitationsRepository invitations;
   int logouts = 0;
 
   static Future<SignedInApp> pump(
@@ -41,18 +46,22 @@ class SignedInApp {
     FakeUsersRepository? users,
     FakeAdminRepository? admin,
     FakeAlbumsRepository? albums,
+    FakeInvitationsRepository? invitations,
     bool settle = true,
+    String? startAt,
   }) async {
     final repository = FakeAuthRepository();
     final usersRepository = users ?? FakeUsersRepository();
     final adminRepository = admin ?? FakeAdminRepository();
     final albumsRepository = albums ?? FakeAlbumsRepository();
+    final invitationsRepository = invitations ?? FakeInvitationsRepository();
     final container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
         usersRepositoryProvider.overrideWithValue(usersRepository),
         adminRepositoryProvider.overrideWithValue(adminRepository),
         albumsRepositoryProvider.overrideWithValue(albumsRepository),
+        invitationsRepositoryProvider.overrideWithValue(invitationsRepository),
         legalRepositoryProvider.overrideWithValue(FakeLegalRepository()),
         tokenStoreProvider.overrideWithValue(
           InMemoryTokenStore(const SessionTokens(accessToken: 'acceso')),
@@ -66,6 +75,7 @@ class SignedInApp {
       usersRepository,
       adminRepository,
       albumsRepository,
+      invitationsRepository,
     );
     repository.onLogout = () async => app.logouts++;
     await tester.pumpWidget(
@@ -79,6 +89,10 @@ class SignedInApp {
         ),
       ),
     );
+    if (startAt != null) {
+      await tester.pumpAndSettle();
+      container.read(routerProvider).go(startAt);
+    }
     if (settle) {
       await tester.pumpAndSettle();
     } else {

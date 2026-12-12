@@ -54,6 +54,42 @@ void main() {
       expect(go(SessionStatus.signedOut, '/?from=%2Fprofile'), AppRoutes.login);
     });
 
+    test('la invitación se abre con o sin sesión (albums §10.4)', () {
+      const link = '/invitations?token=abc';
+      expect(go(SessionStatus.signedIn, link), isNull);
+      expect(go(SessionStatus.signedOut, link), isNull);
+      expect(
+        go(SessionStatus.signedIn, '/?from=${Uri.encodeComponent(link)}'),
+        link,
+      );
+      expect(
+        go(SessionStatus.signedOut, '/?from=${Uri.encodeComponent(link)}'),
+        link,
+      );
+    });
+
+    test('al entrar desde /login?from= vuelve a la invitación', () {
+      const link = '/invitations?token=abc';
+      final login = loginReturningTo(Uri.parse(link));
+      expect(go(SessionStatus.signedOut, login), isNull);
+      expect(go(SessionStatus.signedIn, login), link);
+      // Otro sitio o una ruta de auth: Inicio, como siempre.
+      for (final from in [
+        'https://otro.sitio/x',
+        '//otro.sitio/x',
+        '/register',
+        '/',
+        '/login?from=%2Finvitations%3Ftoken%3Dabc',
+      ]) {
+        final other = '/login?from=${Uri.encodeComponent(from)}';
+        expect(go(SessionStatus.signedIn, other), AppRoutes.home);
+      }
+      expect(
+        go(SessionStatus.signedIn, '/login?from=%2Falbums%2Fa1'),
+        '/albums/a1',
+      );
+    });
+
     test('el enlace de verificación se abre con o sin sesión (design §7)', () {
       expect(go(SessionStatus.signedIn, '/verify-email?token=abc'), isNull);
       expect(go(SessionStatus.signedOut, '/verify-email?token=abc'), isNull);

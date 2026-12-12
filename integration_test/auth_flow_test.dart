@@ -126,7 +126,7 @@ void main() {
 
     // Álbumes (albums A1): crear, editar y borrar uno; después, de vuelta a
     // Perfil para seguir.
-    await _albums(tester);
+    await _albums(tester, container, 'amiga.$suffix@ejemplo.pe');
     await _tap(tester, find.text('Perfil'));
 
     // Cambiar contraseña: cierra la sesión y vuelve al login con el aviso.
@@ -219,7 +219,11 @@ void main() {
 /// Desde Perfil: Inicio sin álbumes → crear uno → editarlo → ponerle y
 /// quitarle etiquetas → borrarlo escribiendo su nombre → Inicio vacío otra
 /// vez (albums, HU-01 a HU-08).
-Future<void> _albums(WidgetTester tester) async {
+Future<void> _albums(
+  WidgetTester tester,
+  ProviderContainer container,
+  String inviteeEmail,
+) async {
   await _tap(tester, find.text('Inicio'));
   await _tap(tester, find.text('Crear mi primer álbum'));
   await _type(tester, 'Nombre del álbum', 'Viaje de prueba');
@@ -237,6 +241,7 @@ Future<void> _albums(WidgetTester tester) async {
   await _waitFor(tester, find.text('Álbum actualizado'), gone: true);
 
   await _tags(tester);
+  await _invitations(tester, container, inviteeEmail);
 
   await _tap(tester, find.byTooltip('Más opciones del álbum'));
   await _tap(tester, find.text('Borrar álbum'));
@@ -266,6 +271,42 @@ Future<void> _tags(WidgetTester tester) async {
   await tester.tapAt(const Offset(10, 10));
   await _waitFor(tester, find.text('Nueva etiqueta'), gone: true);
   await _waitFor(tester, find.text('#cusco'));
+}
+
+/// En el álbum abierto: invita a [email] como lector, abre su enlace con
+/// esta cuenta (es para otro correo, RN-76), vuelve al álbum, anula la
+/// invitación y regresa al álbum (albums A3, HU-10 a HU-12).
+Future<void> _invitations(
+  WidgetTester tester,
+  ProviderContainer container,
+  String email,
+) async {
+  await _tap(tester, find.byTooltip('Más opciones del álbum'));
+  await _tap(tester, find.text('Miembros'));
+  await _tap(tester, find.text('Invitar al álbum'));
+  await _type(tester, 'Correo de la persona', email);
+  await _tap(tester, find.text('Lector'));
+  await _tap(tester, find.text('Enviar invitación'));
+  await _waitFor(tester, find.text('$email · Lector'));
+  await _waitFor(
+    tester,
+    find.text('Invitación enviada · vence en 24 h'),
+    gone: true,
+  );
+
+  final token = await _linkToken(email, 'invitations');
+  container.read(routerProvider).go('/invitations?token=$token');
+  await _waitFor(tester, find.text('Esta invitación es para otro correo'));
+  await _tap(tester, find.text('Ir a Inicio'));
+  await _tap(tester, find.text('Viaje editado'));
+
+  await _tap(tester, find.byTooltip('Más opciones del álbum'));
+  await _tap(tester, find.text('Miembros'));
+  await _tap(tester, find.text('Anular'));
+  await _waitFor(tester, find.text('$email · Lector'), gone: true);
+  await _waitFor(tester, find.text('Invitación anulada'), gone: true);
+  await _tap(tester, find.byTooltip('Volver'));
+  await _waitFor(tester, find.text('Eres dueño'));
 }
 
 /// Desde Inicio: Perfil → la fila → la hoja con la contraseña → el aviso del
@@ -400,7 +441,7 @@ Future<void> _waitFor(
 }
 
 /// Token del correo más reciente de [email] en Mailpit con un enlace a
-/// [path] (`verify-email` o `reset-password`). Los correos salen en segundo
+/// [path] (`verify-email`, `reset-password` o `invitations`). Los correos salen en segundo
 /// plano (D74): se espera unos segundos.
 Future<String> _linkToken(String email, String path) async {
   final dio = Dio(BaseOptions(baseUrl: _mailpitUrl));

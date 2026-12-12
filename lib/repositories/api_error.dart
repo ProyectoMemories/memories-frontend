@@ -32,6 +32,16 @@ enum ApiErrorCode {
   /// El álbum ya tiene 10 etiquetas (RN-75, D95): va al campo.
   tooManyTags('too_many_tags'),
 
+  /// Invitaciones (A3, D96): los tres primeros van al campo del correo.
+  alreadyMember('already_member'),
+  cannotInviteYourself('cannot_invite_yourself'),
+  albumFull('album_full'),
+
+  /// Al abrir una invitación (HU-12): cada uno con su mensaje.
+  invitationNotFound('invitation_not_found'),
+  invitationExpired('invitation_expired'),
+  invitationForAnotherAccount('invitation_for_another_account'),
+
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),
 

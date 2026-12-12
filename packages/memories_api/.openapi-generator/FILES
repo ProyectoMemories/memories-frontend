@@ -26,6 +26,13 @@ doc/ForgotPasswordRequest.md
 doc/HTTPValidationError.md
 doc/HealthApi.md
 doc/HealthResponse.md
+doc/InvitationListResponse.md
+doc/InvitationPreviewResponse.md
+doc/InvitationResponse.md
+doc/InvitationTokenRequest.md
+doc/InviteRequest.md
+doc/InviterResponse.md
+doc/JoinedAlbumResponse.md
 doc/LegalApi.md
 doc/LocationInner.md
 doc/LoginRequest.md
@@ -37,6 +44,7 @@ doc/ResendVerificationRequest.md
 doc/ResetPasswordRequest.md
 doc/Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.md
 doc/Response422CreateAlbumApiV1AlbumsPost.md
+doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md
 doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md
 doc/Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.md
 doc/TagResponse.md
@@ -84,6 +92,13 @@ lib/src/model/field_error.dart
 lib/src/model/forgot_password_request.dart
 lib/src/model/health_response.dart
 lib/src/model/http_validation_error.dart
+lib/src/model/invitation_list_response.dart
+lib/src/model/invitation_preview_response.dart
+lib/src/model/invitation_response.dart
+lib/src/model/invitation_token_request.dart
+lib/src/model/invite_request.dart
+lib/src/model/inviter_response.dart
+lib/src/model/joined_album_response.dart
 lib/src/model/location_inner.dart
 lib/src/model/login_request.dart
 lib/src/model/privacy_policy_response.dart
@@ -94,6 +109,7 @@ lib/src/model/resend_verification_request.dart
 lib/src/model/reset_password_request.dart
 lib/src/model/response422_add_album_tag_api_v1_albums_album_id_tags_post.dart
 lib/src/model/response422_create_album_api_v1_albums_post.dart
+lib/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart
 lib/src/model/response422_remove_album_tag_api_v1_albums_album_id_tags_name_delete.dart
 lib/src/model/response422_update_album_api_v1_albums_album_id_patch.dart
 lib/src/model/tag_response.dart

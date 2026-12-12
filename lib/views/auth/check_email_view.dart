@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../view_models/albums/invitation_view_model.dart';
 import '../../view_models/auth/check_email_view_model.dart';
 import '../app_router.dart';
 import '../theme/app_colors.dart';
@@ -45,6 +46,7 @@ class _CheckEmailViewState extends ConsumerState<CheckEmailView> {
   Widget build(BuildContext context) {
     final state = ref.watch(checkEmailViewModelProvider);
     final email = widget.email;
+    final fromInvitation = ref.watch(invitationSignupProvider);
 
     return AuthMessageScaffold(
       onBack: () => context.go(AppRoutes.login),
@@ -88,6 +90,16 @@ class _CheckEmailViewState extends ConsumerState<CheckEmailView> {
               helperText: 'Para reenviarte el enlace.',
               errorText: state.errors[CheckEmailField.email],
               enabled: !state.isSending,
+            ),
+          if (fromInvitation)
+            Text(
+              'Después de verificar, abre otra vez el enlace de la '
+              'invitación.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+              textAlign: TextAlign.center,
             ),
           FormMessage(state.errorMessage),
         ],

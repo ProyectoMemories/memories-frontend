@@ -24,21 +24,21 @@ class PolaroidHeader extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                _Polaroid(
+                PolaroidPhoto(
                   left: 0,
                   top: 30,
                   photo: const Size(134, 130),
                   degrees: -7,
                   color: AppColors.polaroidPhotos[0],
                 ),
-                _Polaroid(
+                PolaroidPhoto(
                   left: 166,
                   top: 14,
                   photo: const Size(134, 130),
                   degrees: 5,
                   color: AppColors.polaroidPhotos[1],
                 ),
-                _Polaroid(
+                PolaroidPhoto(
                   left: 84,
                   top: 66,
                   photo: const Size(144, 140),
@@ -55,14 +55,18 @@ class PolaroidHeader extends StatelessWidget {
   }
 }
 
-class _Polaroid extends StatelessWidget {
-  const _Polaroid({
+/// Una polaroid girada, puesta en un `Stack` (también la usa "Aceptar
+/// invitación", design.md de albums §10.3).
+class PolaroidPhoto extends StatelessWidget {
+  const PolaroidPhoto({
+    super.key,
     required this.left,
     required this.top,
     required this.photo,
     required this.degrees,
     required this.color,
     this.caption,
+    this.captionStyle,
   });
 
   final double left;
@@ -71,6 +75,9 @@ class _Polaroid extends StatelessWidget {
   final double degrees;
   final Color color;
   final String? caption;
+
+  /// Por omisión, la fecha en cursiva de la pantalla de bienvenida.
+  final TextStyle? captionStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -111,13 +118,17 @@ class _Polaroid extends StatelessWidget {
                     : Center(
                         child: Text(
                           caption!,
-                          style: textTheme.bodyMedium?.copyWith(
-                            fontFamily: AppFonts.titles,
-                            fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 14,
-                            color: AppColors.label,
-                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              captionStyle ??
+                              textTheme.bodyMedium?.copyWith(
+                                fontFamily: AppFonts.titles,
+                                fontStyle: FontStyle.italic,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                                color: AppColors.label,
+                              ),
                         ),
                       ),
               ),
