@@ -39,17 +39,23 @@ class AlbumCard extends StatelessWidget {
 
   static const _degrees = [-2.0, 1.5, 1.0, -1.5];
 
-  /// Fecha o rol, bajo el nombre.
+  /// Bajo el nombre: la fecha en los míos; en los compartidos, de quién es
+  /// y mi rol ("De Ana Ríos · Editor", P4 de A3b).
   String? get _detail {
     final dates = album.dates;
-    if (!album.isOwner) return album.role.label;
+    if (!album.isOwner) return _sharedDetail;
     return dates == null ? null : albumDatesText(dates);
   }
+
+  String get _sharedDetail => switch (album.owner) {
+    final owner? => 'De ${owner.fullName} · ${album.role.label}',
+    null => album.role.label,
+  };
 
   String get _spoken => [
     album.name,
     album.category.label,
-    if (!album.isOwner) album.role.label,
+    if (!album.isOwner) _sharedDetail.replaceFirst(' · ', ', '),
     if (album.dates case final dates?) albumDatesSpoken(dates),
   ].join(', ');
 
@@ -99,7 +105,12 @@ class AlbumCard extends StatelessWidget {
                         ),
                         if (detail != null) ...[
                           const SizedBox(height: 2),
-                          Text(detail, style: textTheme.labelSmall),
+                          Text(
+                            detail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.labelSmall,
+                          ),
                         ],
                       ],
                     ),
