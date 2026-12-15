@@ -72,3 +72,22 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P4 en su mejor versión). Backend: 
 - [x] "De … · Editor" en "COMPARTIDOS CONMIGO" · widget test
 - [x] `integration_test` (Miembros por el ícono); README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+
+## A4a · Fotos y portada (`feat/albums-photos`, RF-11, RF-06)
+
+Spec pendiente de aprobación de Victor. Backend: PR #45, fusionado.
+
+- [ ] Cliente regenerado, los cinco `ApiErrorCode` y `image_picker` fijado (P1) · `flutter analyze` pasa
+- [ ] `Photo`, `PhotoPage`, `PhotoDate`, `PickedPhoto`, `Album.cover` y `PhotosRepository` · tests con un dio falso
+- [ ] `ApiImage` y `PhotoPicker` (P2) · tests
+- [ ] `photoDateText` y `canDeletePhoto` · tests
+- [ ] `AlbumPhotosViewModel` · tests (incluye el cambio de cuenta)
+- [ ] `UploadPhotosViewModel` · tests (fecha inicial P3, motivos, 403, reintentar)
+- [ ] `PhotoActionsViewModel` y `AlbumCoverViewModel`; vaciar `imageCache` al cerrar sesión · tests
+- [ ] Álbum dividido (`album_header.dart`, `album_photos_section.dart`), `PhotoGrid`, "Subir fotos" y tarjeta del lector · widget tests
+- [ ] Pantalla "Subir fotos" y su ruta · widget tests
+- [ ] Pantalla "Foto" y su ruta; hoja "Borrar foto" · widget tests
+- [ ] Fila "Portada" en "⋯", hoja "Portada" y "Elegir portada" · widget tests
+- [ ] Portada en `AlbumCard` (Inicio) · widget tests
+- [ ] `integration_test` (subir, portada, Inicio, borrar); README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas

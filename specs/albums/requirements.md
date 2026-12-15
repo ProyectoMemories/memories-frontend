@@ -435,3 +435,169 @@ propuesta (abajo, "Decisión").
   sobre la lista. Editores y lectores ven solo "PERSONAS".
 - P4: "De Ana Ríos · Editor" en una línea; si no cabe, se corta con "…" y
   el lector de pantalla dice el nombre completo.
+
+# A4a · Fotos y portada (RF-11, RF-06, RN-23, RN-24, RN-37 a RN-39, RN-54, RN-81, D97, D98)
+
+Estado: **pendiente de aprobación** de Victor.
+
+- Fuente: Lista de requisitos (RF-11; la portada de RF-06), 01 (D59, D60,
+  D93, D97, D98), 05 (RN-05, RN-15, RN-23, RN-24, RN-37 a RN-39, RN-54,
+  RN-55, RN-58, RN-62, RN-81).
+- Mockup "Recuerdos 4.0 Movil": "Álbum: contenido" (V4Album, V4AlbumEditor,
+  V4AlbumLector), "Subir fotos" (V4SubirFotos), "Fotos subidas"
+  (V4FotosSubidas), "Foto" (V4Foto), "Borrar foto" (V4BorrarFoto), "Editar
+  álbum" (V4EditarAlbum, fila de la portada). En PC: "Web: álbum" (W4Album).
+  Medido en design §12.
+- Backend: `memories-backend/specs/albums` A4a (HU-17 a HU-21, PR #45,
+  fusionado).
+- Lo que el mockup muestra y **no** llega en A4a: lugar y mapa (A4b),
+  "Descargar" (A4c), descripción de la foto, "Escribir" y textos sueltos
+  (A5), los íconos de texto y lugar en la cuadrícula (A4b y A5), "Generar
+  recuerdo" (módulo `memories`). La fecha **no** se lee de la foto: leer EXIF
+  está fuera del MVP (D59, RF-33).
+
+## HU-17 · Subir fotos (RF-11, RN-37 a RN-39, RN-55, RN-62, RN-81)
+
+- **Dado** que soy dueño o editor, **cuando** toco "Subir fotos",
+  **entonces** se abre la galería del teléfono (o el selector de archivos
+  en PC) y puedo elegir varias fotos, hasta 20 por vez ("Puedes subir
+  hasta 20 fotos por vez." si elijo más; se quedan las 20 primeras).
+- **Cuando** las elijo, **entonces** veo "Subir fotos": la tira de
+  miniaturas (la elegida resaltada y un "+" para agregar más), "FOTO 1 DE 3"
+  y "FECHA DE LA FOTO" con día, mes y año. Mes y año son obligatorios; el
+  día es opcional ("Sin día"). Debajo: "Mes y año son obligatorios; el día
+  es opcional."
+- La fecha empieza con el mes y año de inicio del álbum, o con el mes
+  actual si el álbum no tiene fecha (P3). No se puede elegir una fecha
+  futura.
+- "Usar esta fecha en las N fotos" (marcado por defecto) copia la fecha a
+  todas; si lo desmarco, cada foto tiene la suya y se elige tocando su
+  miniatura.
+- Puedo quitar una foto de la tira antes de subir (✕ en la miniatura
+  elegida).
+- **Cuando** toco "Subir 3 fotos", **entonces** se suben de a una (RN-39);
+  el botón dice "Subiendo 2 de 3…" y la pantalla no se puede cerrar por
+  error (pide confirmar "¿Dejar de subir? Las que ya subiste se quedan.").
+- **Dado** que todas se suben, **entonces** vuelvo al álbum, las fotos ya
+  están en la cuadrícula y un aviso dice "3 fotos subidas al álbum" ("1 foto
+  subida al álbum" si es una).
+- **Dado** que alguna falla, **entonces** me quedo en "Subir fotos" solo
+  con las que fallaron, cada una con su motivo, y el aviso dice "Se
+  subieron 2 de 3 fotos." Motivos:
+  - 413 `photo_too_large`: "Pesa más de 5 MB."
+  - 422 `unsupported_photo_type`: "No es JPEG, PNG ni WebP."
+  - 422 `invalid_photo_date`: "Elige una fecha válida que no esté en el
+    futuro."
+  - 503 o sin conexión: "No se pudo subir. Intenta de nuevo."
+  El botón pasa a "Reintentar 1 foto".
+- 403 (me pasaron a lector) o 404 (ya no estoy en el álbum): se detiene,
+  vuelvo al álbum y veo el mensaje de siempre ("Solo el dueño y los
+  editores pueden subir fotos." o "Este álbum ya no está disponible.").
+- Antes de subir, la app achica las fotos muy grandes (P2), así una foto
+  normal del teléfono no choca con el límite de 5 MB.
+
+## HU-18 · Ver las fotos (RF-11)
+
+En el álbum:
+
+- **Dado** un álbum al que tengo acceso (cualquier rol), **cuando** lo abro,
+  **entonces** bajo el encabezado veo "FOTOS" y una cuadrícula de
+  miniaturas de 3 columnas, de la fecha más reciente a la más antigua, de a
+  30 con "Cargar más".
+- Mientras una miniatura llega, se ve un recuadro del color del álbum; si
+  falla, un ícono de imagen rota (la foto se puede seguir abriendo).
+- **Dado** que el álbum no tiene fotos, **entonces** veo "Todavía no hay
+  fotos." y, si soy dueño o editor, "Sube la primera con «Subir fotos».".
+- **Dado** que soy lector, **entonces** arriba veo la tarjeta "Como lector
+  puedes ver el álbum y sus fotos. No puedes subir ni borrar." y no veo
+  "Subir fotos".
+- Sin conexión o error: `RetryMessage` en el lugar de la cuadrícula; el
+  encabezado sigue visible.
+
+Una foto:
+
+- **Cuando** toco una miniatura, **entonces** se abre "Foto": la foto
+  completa arriba, sin recortar, sobre fondo oscuro; puedo pasar a la
+  anterior o la siguiente deslizando (en PC también con flechas y el
+  teclado).
+- Debajo: la fecha ("12 DE MARZO DE 2026" si se conoce el día; "MARZO DE
+  2026" si no, RN-81) y "Subida por Ana Ríos", "Subida por ti" o "Subida
+  por una cuenta eliminada" (RN-15).
+- Si puedo borrarla (dueño, o editor que la subió; RN-54), veo "Borrar".
+  Si soy el dueño, veo "Usar como portada" o, si ya lo es, "Es la portada"
+  (desactivado).
+- Pellizcar o doble toque acerca la foto.
+
+## HU-19 · Borrar una foto (RF-11, RN-54, RN-24, RN-58)
+
+- **Cuando** toco "Borrar", **entonces** una hoja pregunta "¿Borrar esta
+  foto del álbum?" con la miniatura y "Los recuerdos que ya la usan no
+  cambian." y "No se puede deshacer."; si es la portada, también "Es la
+  portada: el álbum quedará sin portada." Botones "Borrar foto" (rojo) y
+  "Cancelar".
+- **Cuando** confirmo, **entonces** vuelvo al álbum, la foto ya no está y
+  un aviso dice "Foto borrada.". Si era la portada, Inicio ya no la muestra.
+- 404 (alguien ya la borró): igual que borrada. 403: "Solo puedes borrar
+  las fotos que subiste.".
+
+## HU-20 · Elegir la portada (RN-23, RN-24, RF-06)
+
+- **Dado** que soy el dueño, **cuando** abro "⋯", **entonces** veo la fila
+  "Portada" con "Elegir, subir o quitar" (P4). Al tocarla, una hoja con la
+  portada de ahora (o "Sin portada") y:
+  - "Elegir una foto del álbum": abre la cuadrícula; tocar una la deja de
+    portada.
+  - "Subir una imagen": abre la galería; la imagen queda de portada y no
+    aparece entre las fotos (RN-23).
+  - "Quitar portada" (rojo, solo si hay): sin confirmar, se puede volver a
+    poner.
+- También desde "Foto" con "Usar como portada" (HU-18).
+- Cada cambio muestra un aviso: "Portada actualizada." o "Portada
+  quitada.". Errores de la imagen subida: los mismos de HU-17.
+- Editores y lectores no ven la fila ni el botón (la API les da 403).
+
+En Inicio:
+
+- **Dado** un álbum con portada, **entonces** su tarjeta en Inicio muestra
+  la imagen en lugar del color de la categoría, recortada para llenar el
+  recuadro, con el nombre de la categoría encima sobre una sombra que lo
+  hace legible.
+- Sin portada, la tarjeta queda como hoy (color de la categoría).
+- Mientras la imagen llega o si falla, se ve el color de la categoría.
+
+## Accesibilidad de A4a
+
+- Cada miniatura se lee "Foto del 12 de marzo de 2026, 4 de 30" (o "Foto
+  de marzo de 2026…") y es un botón con la pista "Abrir".
+- Los botones de fecha se leen "Día: sin día", "Mes: marzo", "Año: 2026".
+- "Subiendo 2 de 3…" y los avisos se anuncian (`liveRegion`).
+- En "Foto", las flechas dicen "Foto anterior" y "Foto siguiente"; todos los
+  botones miden al menos 44 px.
+
+## Propuestas de A4a (para que Victor decida)
+
+- **P1 · Elegir fotos con `image_picker`.** Es el paquete oficial del
+  equipo de Flutter (flutter.dev), funciona en Android y web con el mismo
+  código y no usa `dart:io`. Se fija una versión publicada hace dos semanas
+  o más, como el resto (D79). Es la única dependencia nueva.
+- **P2 · Achicar antes de subir.** Las fotos de teléfono suelen pesar 3 a
+  8 MB y el límite es 5 MB (RN-38). La app pide a `image_picker` un lado
+  largo de hasta 3840 px (4K) con calidad JPEG 90: se ve igual en pantalla y
+  casi siempre queda entre 1 y 3 MB. De paso no viajan los datos de
+  ubicación escondidos en la foto (privacidad por defecto). Si aun así pasa
+  de 5 MB, se ve el motivo de HU-17.
+- **P3 · Fecha inicial.** Sin EXIF (D59), la app no sabe cuándo se tomó.
+  Empezar con el mes y año del álbum ahorra elegirla en el caso común (un
+  viaje, una fiesta); sin fecha del álbum, el mes actual.
+- **P4 · La portada en "⋯" y en "Foto", no en "Editar álbum".** El mockup
+  la pone en el formulario, pero ese formulario guarda todo junto con
+  "Guardar cambios" y la portada se aplica al momento (otra llamada a la
+  API). Mezclar las dos confunde: "¿ya se guardó?". En "⋯" y en "Foto" el
+  cambio es inmediato y se confirma con un aviso.
+- **P5 · "FOTOS" sin número.** El mockup dice "38 FOTOS", pero la API no da
+  el total (llega de a 30). Mostrar "30" cuando hay más sería falso. Se deja
+  "FOTOS"; si se quiere el número, es un cambio chico en el backend
+  (`photo_count` en el álbum) para otra entrega.
+- **P6 · "Foto" sin "5 / 38".** Por lo mismo, en "Foto" no hay contador;
+  se pasa de una a otra deslizando y, al llegar a la última cargada, se
+  piden las 30 siguientes.

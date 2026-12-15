@@ -585,3 +585,217 @@ alta se lee completo.
   error general. Al volver a abrir el álbum se ve el rol nuevo.
 - **Me sacan con "Miembros" abierto:** la próxima acción da 404 y se ve
   "Este álbum ya no está disponible.".
+
+## 12. A4a · Fotos y portada
+
+Medido en el mockup una sola vez (2026-12-15). Las propuestas P1 a P6 están en
+requirements.
+
+### 12.1 Medidas del mockup
+
+| Pantalla | Medidas |
+|---|---|
+| Álbum (V4Album) | Botones "Subir fotos" y "Escribir" en 2 columnas, `btn2` (borde 2 px `primary`, radio 16) de 48 px y 15 px, separación 8. Etiqueta `lbl` (800, 12 px, .05em). Cuadrícula de 3 columnas, separación 5, celdas de 104 px de alto, radio 6. |
+| Lector (V4AlbumLector) | Tarjeta `card` (radio 16, padding 12/14) con ícono de ojo `primary` 18 px y texto 700 13 px, interlineado 1.45. Sin botones. |
+| PC (W4Album) | Botones a la derecha del título (48 px, ancho según texto). Cuadrícula `auto-fill` de 150 px mínimo, celdas de 150 px, separación 8. |
+| Subir fotos (V4SubirFotos) | Barra con ✕ y "Subir fotos" (800 15 px). Tira de miniaturas de 64 px, radio 8, separación 10; la elegida con contorno 3 px `primary` a 2 px; las otras con opacidad .75; "+" con borde punteado 2 px `#B9A88F`. Selectores `sel` (52 px, borde 1.5 `#DCCDB8`, radio 14) en columnas 1 : 1.4 : 1.1. Ayuda 700 12 px `textSecondary`. Abajo sobre `surface` con borde `divider`: casilla de 24 px (radio 7, `primary`) y el botón principal. |
+| Fotos subidas (V4FotosSubidas) | Aviso oscuro (`textPrimary`, radio 14) con ✓ `toastIcon`: el `AppToast` de siempre. |
+| Foto (V4Foto) | Foto arriba de 330 px; "Volver" (46 px) sobre fondo `surface` al 92 %. Fecha con `lbl`; "Subida por" 700 13 px `textSecondary`. Botones `btn2` de 50 px en 2 columnas; "Borrar" en `danger`. |
+| Borrar foto (V4BorrarFoto) | Hoja con miniatura de 64 px (radio 8) junto al título Fraunces 700 24 px; puntos de 15 px; botón `danger` y "Cancelar". |
+| Editar álbum (V4EditarAlbum) | Fila de la portada: `card` con miniatura de 52 px (radio 6), texto 800 14 px y chip "Cambiar" de 40 px. Se usa en la hoja "Portada" (P4). |
+
+**Ajustes para que todo sea uniforme:**
+
+- "FOTOS" y "FECHA DE LA FOTO" usan `labelMedium` (13 px), como las demás
+  etiquetas desde A1.
+- Los botones del álbum usan `SecondaryButton` (el de "Cancelar") en su
+  altura de siempre; no se agrega otra altura de 48 px.
+- Los títulos de las hojas usan `titleLarge`, como desde A1.
+- Selectores de fecha: el mismo `AppDateField` de "Nuevo álbum" (52 px,
+  radio 14), con chevron en lugar del calendario.
+- La foto de "Foto" se ve completa sobre `textPrimary` (no se recorta);
+  la cuadrícula sí recorta (`BoxFit.cover`).
+
+### 12.2 Datos
+
+- **Cliente:** se regenera desde el backend de A4a (PR #45): `PhotosApi` (o
+  los métodos en `AlbumsApi`, según cómo los agrupe el generador),
+  `PhotoResponse`, `PhotoListResponse`, `UploaderResponse`,
+  `SetCoverRequest`, y `cover` y `cover_photo_id` en `AlbumResponse` y
+  `AlbumListItemResponse`.
+- **`ApiErrorCode`:** `photoTooLarge`, `unsupportedPhotoType`,
+  `invalidPhotoDate`, `storageUnavailable`, `invalidCursor`.
+- **`lib/repositories/photo.dart`:**
+  - `Photo(id, takenOn, dayKnown, width, height, uploadedBy, createdAt)`;
+    `uploadedBy` es `AlbumOwner?` (ya existe: nombre, apellido, usuario;
+    null = cuenta eliminada).
+  - `PhotoPage(items, nextCursor)`.
+  - `PhotoDate(year, month, day?)` con `isFuture(now)`.
+  - `PickedPhoto(name, bytes)`: lo que llega de `image_picker`, sin tipos
+    del paquete fuera del repositorio.
+- **`Album`** suma `cover` (`AlbumCover?`: `photo(photoId)` o `upload`).
+- **`lib/repositories/photos_repository.dart`** (`PhotosRepository`):
+  - `photos(albumId, {cursor})` → `GET …/photos`.
+  - `upload(albumId, PickedPhoto, PhotoDate)` → `POST …/photos` (multipart
+    con `MultipartFile.fromBytes`: sirve en web).
+  - `delete(albumId, photoId)` → `DELETE`; un 404 cuenta como borrada.
+  - `setCover(albumId, photoId)`, `uploadCover(albumId, PickedPhoto)`,
+    `removeCover(albumId)`: devuelven el `Album` (quitar: nada).
+  - `thumbnail(albumId, photoId)`, `file(albumId, photoId)` y
+    `cover(albumId)` devuelven un `ImageProvider` (`ApiImage`, abajo).
+- **`ApiImage`** (`lib/repositories/api_image.dart`): `ImageProvider` que
+  pide los bytes con el mismo `dio` (sesión e interceptor) y los decodifica.
+  La clave es la ruta, así el `imageCache` de Flutter guarda las ya vistas
+  y no las vuelve a pedir al ir y volver. Las vistas solo ven un
+  `ImageProvider`, nunca `dio` (§7 del CLAUDE.md).
+- **`lib/repositories/photo_picker.dart`** (`PhotoPicker`): envuelve
+  `image_picker` (`pickMultiImage` y `pickImage` con `maxWidth` y
+  `maxHeight` 3840 e `imageQuality` 90, P2) y devuelve `PickedPhoto`. En los
+  tests se reemplaza por un doble.
+
+### 12.3 ViewModels (`lib/view_models/albums/`)
+
+- **`AlbumPhotosViewModel`** (`AsyncNotifier<PhotoList>` por álbum,
+  autoDispose): `items`, `loadMore()` (como `myAlbumsProvider`: un error no
+  borra lo cargado), `reload()`, `add(photos)` y `remove(photoId)` para no
+  volver a pedir todo tras subir o borrar. Mira `sessionProvider` (RNF-02).
+- **`UploadPhotosViewModel`** (autoDispose, por álbum): estado con las
+  fotos elegidas (`PickedPhoto`, `PhotoDate`, error), la elegida, "usar la
+  misma fecha", y `progress` (2 de 3).
+  - `pick()`, `remove(index)`, `select(index)`, `setDate(date)`.
+  - `upload()`: de a una; las que suben pasan a `AlbumPhotosViewModel.add`;
+    las que fallan se quedan con su motivo (§12.6). 403 o 404 detienen todo.
+  - Fecha inicial (P3): inicio del álbum, o el mes actual.
+- **`PhotoActionsViewModel`** (autoDispose): `delete(photo)` y
+  `setCover(photo)`; avisos con `albumNoticeProvider`; borrar llama a
+  `AlbumPhotosViewModel.remove` y, si era la portada, invalida el álbum y
+  `myAlbumsProvider`.
+- **`AlbumCoverViewModel`** (autoDispose): `choose(photoId)`,
+  `upload()` (usa `PhotoPicker`), `remove()`. Al terminar invalida
+  `albumProvider(id)` y `myAlbumsProvider`, y saca del `imageCache` la
+  portada vieja (`evict`), porque la ruta `…/cover` no cambia.
+- **`canDeletePhoto(album, photo, myUsername)`** en `photo_text.dart`: dueño
+  o quien la subió (RN-54). Solo oculta el botón: decide la API.
+- **`photoDateText`** en `photo_text.dart`: "12 de marzo de 2026" o "marzo de
+  2026" (RN-81), en mayúsculas para la etiqueta.
+- Al cerrar sesión se vacía el `imageCache` (`sessionProvider`), para que la
+  cuenta siguiente no vea imágenes de la anterior (RNF-02).
+
+### 12.4 Pantallas
+
+**Álbum** (`album_view.dart`, que ya tiene 377 líneas: el encabezado pasa a
+`album_header.dart` y las fotos a `album_photos_section.dart`):
+
+- Dueño y editor: `SecondaryButton` "Subir fotos" (ícono `upload`) a todo el
+  ancho en el teléfono; en PC (más de 600 px), a la derecha del título.
+- Lector: `ViewerNoticeCard` (texto de HU-18).
+- "FOTOS" y `PhotoGrid` (`photo_grid.dart`): 3 columnas, separación 5, alto
+  104 px; en PC `SliverGridDelegateWithMaxCrossAxisExtent(150)` con alto 150
+  y separación 8. Cada celda: `PhotoTile` con `Image(ApiImage)`,
+  `BoxFit.cover`, radio 6, color del álbum mientras carga. `LoadMore` debajo.
+- Vacío y error como en HU-18.
+
+**Subir fotos** (`upload_photos_view.dart`, ruta `/albums/:id/photos/new`):
+abre la galería al entrar (si se cancela sin elegir, vuelve al álbum).
+Tira (`PickedPhotoStrip`), "FOTO 1 DE 3", `PhotoDateFields` (tres
+`AppDateField`, cada uno abre `showAppSheet` con una lista: días con "Sin
+día" primero, meses, años de 1900 al actual; los meses futuros del año
+actual aparecen desactivados), ayuda, y abajo la casilla y
+`PrimaryButton` ("Subir 3 fotos" / "Subiendo 2 de 3…" / "Reintentar 1
+foto"). `PopScope` mientras sube (HU-17). Error de una foto: texto `danger`
+bajo la fecha y un punto rojo en su miniatura.
+
+**Foto** (`photo_view.dart`, ruta `/albums/:id/photos/:photoId`):
+`PageView` sobre las fotos ya cargadas (pide más al llegar al final, P6),
+`InteractiveViewer` para acercar, `Image(ApiImage file)` con
+`BoxFit.contain` sobre `textPrimary`, alto `min(55 % de la pantalla, 480)`.
+"Volver" flotante como el mockup; en PC, flechas a los lados y teclado
+(←, →, Esc). Debajo: fecha, "Subida por…", y botones en 2 columnas:
+"Usar como portada" (dueño) y "Borrar" (`danger`, si `canDeletePhoto`). Si
+ninguno aplica, no hay fila de botones.
+
+**Hojas** (`showAppSheet`):
+
+- **Borrar foto** (`delete_photo_sheet.dart`): miniatura de 64 px y título,
+  `SheetPoints` (HU-19), `PrimaryButton(isDanger)` con `isBusy` y "Cancelar";
+  `PopScope` mientras espera.
+- **Portada** (`album_cover_sheet.dart`, desde la fila nueva de "⋯"): fila
+  de la portada de ahora (miniatura de 52 px o el color del álbum con "Sin
+  portada") y `OptionRow`s: "Elegir una foto del álbum" (`photo_library`),
+  "Subir una imagen" (`upload`) y "Quitar portada" (`danger`,
+  `hide_image`). Elegir abre `choose_cover_view.dart` (ruta
+  `/albums/:id/cover`): la misma `PhotoGrid`, al tocar una se aplica y
+  vuelve.
+
+**Inicio** (`album_card.dart`): si `album.cover` no es null, el bloque de 104
+px (150 en PC) muestra `Image(ApiImage)` con `BoxFit.cover` (la miniatura
+de la foto, o `…/cover` si es subida) y un degradado de `textPrimary` al
+60 % abajo para que se lea la categoría. Mientras carga o si falla, el color
+de la categoría.
+
+**Rutas** (`app_router.dart`): `/albums/:id/photos/new`,
+`/albums/:id/photos/:photoId` y `/albums/:id/cover`, subrutas del álbum.
+`new` va antes que `:photoId`. Abrir `/albums/:id/photos/:photoId` desde un
+enlace (sin la lista cargada) pide la primera página y, si la foto no está
+ahí, muestra solo esa foto (sin deslizar).
+
+### 12.5 Errores
+
+| Caso | Qué pasa |
+|---|---|
+| 413 `photo_too_large` | En la foto: "Pesa más de 5 MB." (portada: en la hoja) |
+| 422 `unsupported_photo_type` | "No es JPEG, PNG ni WebP." |
+| 422 `invalid_photo_date` | "Elige una fecha válida que no esté en el futuro." |
+| 503 `storage_unavailable`, red | Subir: "No se pudo subir. Intenta de nuevo." Lista: `RetryMessage` |
+| 403 al subir | "Solo el dueño y los editores pueden subir fotos." |
+| 403 al borrar | "Solo puedes borrar las fotos que subiste." |
+| 403 en la portada | "Solo el dueño puede cambiar la portada." |
+| 404 del álbum | "Este álbum ya no está disponible." |
+| 404 de una foto al borrar | Como borrada |
+| 404 de una foto al abrir o como portada | Aviso "Esa foto ya no está en el álbum." y se recarga la lista |
+| 400 `invalid_cursor` | Se recarga desde el principio |
+
+### 12.6 Pruebas (con `engineering:testing-strategy`)
+
+- Repositorio con un dio falso: lista y cursor; subir arma el multipart
+  (archivo, año, mes, día solo si hay); borrar con 404 no falla; portada
+  (elegir, subir, quitar); `cover` y `cover_photo_id` en `Album`; los cinco
+  errores nuevos.
+- `ApiImage`: dos instancias con la misma ruta son iguales (caché); un error
+  de la API llega como error de imagen.
+- `photoDateText` (con y sin día) y `canDeletePhoto` (dueño, editor suyo,
+  editor ajeno, lector, cuenta eliminada).
+- VMs: `AlbumPhotosViewModel` (cambio de cuenta, `loadMore`, `add`,
+  `remove`); `UploadPhotosViewModel` (fecha inicial con y sin fecha del
+  álbum, misma fecha o una por foto, todo bien, una falla con cada motivo,
+  403 detiene, reintentar solo las que fallaron); `PhotoActionsViewModel`
+  (borrar la portada invalida la lista); `AlbumCoverViewModel` (los tres
+  caminos y el `evict`).
+- Widgets: álbum como dueño, editor y lector (botón, tarjeta, vacío,
+  cuadrícula, "Cargar más"); Subir fotos (fechas, casilla, progreso,
+  errores por foto); Foto (botones según rol, deslizar); hoja de borrar
+  (texto extra si es la portada); hoja de portada; tarjeta de Inicio con y
+  sin portada. Las imágenes se prueban con un `ImageProvider` falso.
+- `integration_test`: subir una foto PNG pequeña (bytes en el test, con un
+  `PhotoPicker` doble), verla en la cuadrícula, ponerla de portada, verla en
+  Inicio y borrarla.
+- Manual: Chrome (puerto 3000) y emulador, con fotos reales de varios MB,
+  y con la segunda cuenta como editor y como lector.
+
+### 12.7 Riesgos
+
+- **Memoria en web:** las fotos elegidas viven en memoria hasta subir. Con
+  P2 cada una queda en 1 a 3 MB; se limita a 20 por vez ("Puedes subir
+  hasta 20 fotos por vez.").
+- **Cómo genera `dart-dio` los endpoints de bytes:** si el método generado
+  no devuelve los bytes (la API no declara el esquema binario), `ApiImage`
+  usa el `dio` compartido con la ruta del cliente. Se revisa al regenerar.
+- **Portada subida con la misma ruta:** si otra persona la cambia, esta
+  sesión puede ver la vieja hasta recargar la app (la caché de Flutter no
+  mira el `ETag`). Las fotos no tienen el problema: su ruta lleva el id.
+  Se acepta; las propias se resuelven con `evict`.
+- **`image_picker` en web** usa `<input type=file>`: no hay galería, sino el
+  selector de archivos; está bien para PC.
+- **Fotos de iPhone (HEIC)** elegidas desde Android o PC: la API las
+  rechaza (RN-37) y se ve "No es JPEG, PNG ni WebP.". En Android,
+  `image_picker` con `imageQuality` suele convertirlas a JPEG.
