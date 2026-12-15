@@ -389,9 +389,10 @@ propuesta (abajo, "Decisión").
 
 - **Dado** que soy editor o lector, **cuando** abro "Miembros", **entonces**
   abajo está "Salir del álbum" (en lugar de "Invitar al álbum").
-- **Cuando** lo toco, **entonces** pide confirmar: "¿Salir de Viaje a
-  Cusco?", "Perderás el acceso. Lo que subiste se queda en el álbum; si
-  quieres borrar algo, hazlo antes de salir.", con "Salir del álbum" (rojo)
+- **Cuando** lo toco, **entonces** pide confirmar: "¿Salir de “Viaje a
+  Cusco”?" (con comillas, como "Borrar álbum"), "Perderás el acceso al
+  álbum." y "Lo que subiste se queda; si quieres borrar algo, hazlo antes de
+  salir.", con "Salir del álbum" (rojo)
   y "Cancelar".
 - **Cuando** confirmo, **entonces** vuelvo a Inicio, el álbum ya no está y
   un aviso dice "Saliste de Viaje a Cusco.". Al dueño le llega un correo

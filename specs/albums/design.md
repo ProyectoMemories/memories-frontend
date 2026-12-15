@@ -517,7 +517,8 @@ círculo de 40 px, nombre 800 15 px, línea de abajo 700 12 px
     error general si falla.
   - `remove(member)`: la quita de la lista y avisa "Sacaste a Ana Ríos del
     álbum."; devuelve el error si falla.
-- **`LeaveAlbumViewModel`** (por álbum, `FormStatus`): `leave(album)`
+- **`LeaveAlbumViewModel`** (uno solo, autoDispose, `FormStatus`; el álbum
+  llega en `leave(album)`): `leave(album)`
   llama a la API, invalida `myAlbumsProvider` y deja en Inicio el aviso
   "Saliste de Viaje a Cusco."; 404 → igual que si hubiera salido (ya no
   está).

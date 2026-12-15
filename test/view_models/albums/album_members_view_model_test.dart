@@ -122,6 +122,26 @@ void main() {
       );
       expect(names(), hasLength(3));
     });
+
+    test(
+      'si al cambiar el rol el álbum ya no está, queda "no disponible"',
+      () async {
+        repository.onChangeRole = (_, _) async =>
+            throw const ApiError(ApiErrorCode.notFound);
+
+        await viewModel().changeRole(fakeMember('Ana'), AlbumRole.viewer);
+
+        expect(container.read(albumMembersProvider('a1')).value, isNull);
+      },
+    );
+
+    test('si al sacar el álbum ya no está, queda "no disponible"', () async {
+      repository.onRemove = (_) async =>
+          throw const ApiError(ApiErrorCode.notFound);
+
+      expect(await viewModel().remove(fakeMember('Luis')), isNull);
+      expect(container.read(albumMembersProvider('a1')).value, isNull);
+    });
   });
 
   group('LeaveAlbumViewModel', () {

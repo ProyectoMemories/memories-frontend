@@ -70,5 +70,5 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P4 en su mejor versión). Backend: 
 - [x] Miembros con la lista (`MemberRow`), tope de 10 y "Salir del álbum" · widget tests
 - [x] Hoja del miembro, confirmar sacar y confirmar salir · widget tests
 - [x] "De … · Editor" en "COMPARTIDOS CONMIGO" · widget test
-- [ ] `integration_test` (Miembros por el ícono); README, guía del frontend en Drive y Lista de requisitos
+- [x] `integration_test` (Miembros por el ícono); README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador

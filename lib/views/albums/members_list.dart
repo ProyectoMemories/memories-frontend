@@ -27,7 +27,8 @@ class MembersList extends ConsumerWidget {
   final int pendingCount;
 
   String get _label => album.isOwner
-      ? 'PERSONAS · ${members.length + pendingCount} DE $maxPeoplePerAlbum'
+      ? 'PERSONAS · ${albumPeopleCount(members.length, pendingCount)} DE '
+            '$maxPeoplePerAlbum'
       : 'PERSONAS';
 
   @override

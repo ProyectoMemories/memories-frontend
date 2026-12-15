@@ -48,7 +48,8 @@ class AlbumMembersView extends ConsumerWidget {
         (membersState.hasValue && members == null) ||
         (pendingState.hasValue && pending == null);
     final ready = album != null && members != null && pending != null;
-    final full = ready && isAlbumFull(members.length + pending.length);
+    final full =
+        ready && isAlbumFull(albumPeopleCount(members.length, pending.length));
     return AlbumNoticeListener(
       place: AlbumNoticePlace.members,
       child: AuthFormScaffold(
@@ -124,7 +125,10 @@ class _Footer extends StatelessWidget {
         onPressed: () => context.go(AppRoutes.home),
       );
     }
-    if (album != null && !album.isOwner) {
+    // Mientras carga el álbum no se sabe el rol: nada de "Invitar" a un
+    // lector ni de "Salir" al dueño.
+    if (album == null) return const SizedBox.shrink();
+    if (!album.isOwner) {
       return PrimaryButton(
         label: 'Salir del álbum',
         icon: Icons.logout,
@@ -135,7 +139,7 @@ class _Footer extends StatelessWidget {
     return PrimaryButton(
       label: 'Invitar al álbum',
       icon: Icons.add,
-      onPressed: album == null || full
+      onPressed: full
           ? null
           : () => context.push(AppRoutes.inviteToAlbum(album.id)),
     );

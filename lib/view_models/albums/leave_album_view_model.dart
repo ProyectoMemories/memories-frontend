@@ -23,6 +23,7 @@ class LeaveAlbumViewModel extends Notifier<LeaveAlbumState> with SetIfMounted {
     if (state.isSending) return false;
     state = const LeaveAlbumState.sending();
     final repository = ref.read(membersRepositoryProvider);
+    final notice = ref.read(albumNoticeProvider.notifier);
     final error = await callApi(
       () => repository.leave(album.id),
       'al salir del álbum',
@@ -32,10 +33,9 @@ class LeaveAlbumViewModel extends Notifier<LeaveAlbumState> with SetIfMounted {
       setIfMounted(LeaveAlbumState.failed(AuthMessages.general(error)));
       return false;
     }
+    notice.show(leftAlbumNotice(album.name), AlbumNoticePlace.home);
+    if (!ref.mounted) return true;
     ref.invalidate(myAlbumsProvider);
-    ref
-        .read(albumNoticeProvider.notifier)
-        .show(leftAlbumNotice(album.name), AlbumNoticePlace.home);
     setIfMounted(const LeaveAlbumState());
     return true;
   }

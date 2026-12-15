@@ -26,5 +26,9 @@ String roleAllows(AlbumRole role) => switch (role) {
 /// (RN-80). La API decide; la app solo lo muestra (P3 de A3b).
 const maxPeoplePerAlbum = 10;
 
+/// Personas que cuentan para el tope (RN-80): los miembros (dueño incluido)
+/// y las invitaciones pendientes.
+int albumPeopleCount(int members, int pending) => members + pending;
+
 /// [people] cuenta al dueño, a los miembros y las pendientes.
 bool isAlbumFull(int people) => people >= maxPeoplePerAlbum;
