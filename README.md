@@ -270,8 +270,19 @@ Android"), con `$enlace = "http://localhost:3000/invitations?token=…"`.
 | Con A, invitas a otro correo y "Anular" | La fila se va con "Invitación anulada"; su enlace dice "Esta invitación ya no sirve" |
 | "No tengo cuenta: crearla" desde una invitación | Al terminar el registro, "Revisa tu correo" dice "Después de verificar, abre otra vez el enlace de la invitación." |
 
-La lista de miembros, cambiar el rol, sacar a alguien y salir del álbum
-llegan con A3b.
+**Miembros (A3b).** Con A dueña y B ya dentro del álbum como lectora
+(acepta una invitación como arriba).
+
+| Qué haces | Qué debe pasar |
+|---|---|
+| Con A o con B, en el álbum: el ícono de personas de la barra | Se abre "Miembros", igual que con tres puntos → "Miembros" |
+| Con A | "PERSONAS · N DE 10" (cuentan las pendientes), tu fila "(tú)" con "Dueño" y la de B con "Lector" y "›" |
+| Con A, tocas la fila de B → "Hacer editor" | Sin confirmar: la fila dice "Editor" y sale "B … ahora es Editor." |
+| Tocas la fila de B → "Sacar del álbum" | Pide confirmar "¿Sacar a … del álbum?"; al confirmar la fila se va con "Sacaste a … del álbum." |
+| Con A y 10 personas (miembros + pendientes) | "Invitar al álbum" gris y la nota "El álbum ya tiene 10 personas…" |
+| Con B | "PERSONAS" sin contador, sin "›", sin invitaciones pendientes y con "Salir del álbum" |
+| Con B: "Salir del álbum" → confirmar | Vuelves a Inicio con "Saliste de …" y el álbum ya no está en "COMPARTIDOS CONMIGO" |
+| Con B, en Inicio antes de salir | La tarjeta compartida dice "De A … · Lector" |
 
 ## Cliente de la API
 
