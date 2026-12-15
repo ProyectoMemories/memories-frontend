@@ -338,7 +338,8 @@ Estado: **aprobada** por Victor el 2026-12-11, con las cuatro propuestas.
 
 # A3b · Miembros (RF-07, RF-27, RF-32, RN-27, RN-69, RN-70, RN-78, D96)
 
-Estado: **por aprobar**.
+Estado: **aprobada** por Victor el 2026-12-15, con la mejor versión de cada
+propuesta (abajo, "Decisión").
 
 - Fuente: Lista de requisitos (RF-07, RF-27, RF-32), 01 (D60, D93, D96), 05
   (RN-03, RN-05, RN-27, RN-69, RN-70, RN-78, RN-80).
@@ -422,3 +423,14 @@ Estado: **por aprobar**.
   manejado por si otra sesión llena el álbum.
 - **P4 · "De Ana Ríos · Editor" en "COMPARTIDOS CONMIGO".** El mockup solo
   muestra el rol; con el dueño se sabe de quién es cada álbum compartido.
+
+**Decisión (2026-12-15):** Victor pidió la mejor versión de cada una.
+
+- P1: el ícono va en la barra para los tres roles. "Salir del álbum" se
+  queda dentro de "Miembros", junto a la lista, para no tocarlo por error.
+- P2: la hoja se abre al tocar la fila, y las filas que se pueden tocar
+  muestran "›" a la derecha para que se note.
+- P3: además del botón desactivado con 10, el dueño ve "PERSONAS · 3 DE 10"
+  sobre la lista. Editores y lectores ven solo "PERSONAS".
+- P4: "De Ana Ríos · Editor" en una línea; si no cabe, se corta con "…" y
+  el lector de pantalla dice el nombre completo.

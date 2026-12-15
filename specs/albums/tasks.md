@@ -62,7 +62,7 @@ Spec aprobada por Victor el 2026-12-11. Backend: PR #43, fusionado.
 
 ## A3b · Miembros (`feat/albums-members-manage`, RF-07, RF-27, RF-32)
 
-Spec por aprobar. Backend: PR #44, fusionado.
+Spec aprobada por Victor el 2026-12-15 (P1 a P4 en su mejor versión). Backend: PR #44, fusionado.
 
 - [ ] Cliente regenerado, los tres `ApiErrorCode`, `AlbumMember`, `Album.owner` y `MembersRepository` · tests con un dio falso
 - [ ] `AlbumMembersViewModel`, `LeaveAlbumViewModel` e `isAlbumFull` · tests

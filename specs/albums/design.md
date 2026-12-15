@@ -538,7 +538,10 @@ círculo de 40 px, nombre 800 15 px, línea de abajo 700 12 px
 - La lista reemplaza a `_OwnerRow`: `MemberRow` (`member_row.dart`) por
   persona, con círculo (dueño: color del álbum; los demás: `avatar`), nombre
   y apellido (+ " (tú)" si el @usuario es el mío, de `myProfileProvider`),
-  "@usuario" debajo y el rol. El dueño toca las filas de los demás (P2).
+  "@usuario" debajo y el rol. El dueño toca las filas de los demás (P2),
+  que llevan `Icons.chevron_right` (`textSecondary`) después del rol.
+- Sobre la lista, la etiqueta "PERSONAS" (`labelMedium`); para el dueño,
+  "PERSONAS · 3 DE 10" (P3), contando miembros y pendientes.
 - Dueño: pendientes, ayuda y "Invitar al álbum" como en A3. Con 10 personas
   el botón se desactiva y la ayuda dice el texto de P3.
 - Editor o lector: sin pendientes; la ayuda queda; el botón fijo es
@@ -556,7 +559,8 @@ texto de HU-15 o HU-16, `PrimaryButton` rojo con `isBusy` y "Cancelar".
 Mientras espera no se cierra (`PopScope`).
 
 **Inicio (P4):** en "COMPARTIDOS CONMIGO", `AlbumCard` muestra "De Ana
-Ríos · Editor" (sin dueño: solo el rol). Lo mismo se lee en voz alta.
+Ríos · Editor" en una línea con `ellipsis` (sin dueño: solo el rol). En voz
+alta se lee completo.
 
 ### 11.4 Pruebas
 
