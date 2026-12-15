@@ -59,3 +59,16 @@ Spec aprobada por Victor el 2026-12-11. Backend: PR #43, fusionado.
 - [x] Pantalla Aceptar invitación (con y sin sesión, errores) y línea de P2 en "Revisa tu correo" · widget tests
 - [x] `integration_test` (invitar, abrir el enlace con la cuenta equivocada y anular; aceptar con la segunda cuenta queda en la prueba manual); README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+
+## A3b · Miembros (`feat/albums-members-manage`, RF-07, RF-27, RF-32)
+
+Spec aprobada por Victor el 2026-12-15 (P1 a P4 en su mejor versión). Backend: PR #44, fusionado.
+
+- [x] Cliente regenerado, los tres `ApiErrorCode`, `AlbumMember`, `Album.owner` y `MembersRepository` · tests con un dio falso
+- [x] `AlbumMembersViewModel`, `LeaveAlbumViewModel` e `isAlbumFull` · tests
+- [x] Ícono de miembros en la barra del álbum y subtítulo nuevo en "⋯" · widget tests
+- [x] Miembros con la lista (`MemberRow`), tope de 10 y "Salir del álbum" · widget tests
+- [x] Hoja del miembro, confirmar sacar y confirmar salir · widget tests
+- [x] "De … · Editor" en "COMPARTIDOS CONMIGO" · widget test
+- [x] `integration_test` (Miembros por el ícono); README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador

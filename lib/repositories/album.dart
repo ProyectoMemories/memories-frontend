@@ -83,6 +83,21 @@ class AlbumTag {
   int get hashCode => Object.hash(name, removable);
 }
 
+/// El dueño de un álbum, para "COMPARTIDOS CONMIGO" (A3b). Sin correo.
+class AlbumOwner {
+  const AlbumOwner({
+    required this.firstName,
+    required this.paternalSurname,
+    required this.username,
+  });
+
+  final String firstName;
+  final String paternalSurname;
+  final String username;
+
+  String get fullName => '$firstName $paternalSurname';
+}
+
 class Album {
   const Album({
     required this.id,
@@ -92,6 +107,7 @@ class Album {
     required this.dates,
     required this.role,
     this.tags = const [],
+    this.owner,
   });
 
   final String id;
@@ -103,6 +119,9 @@ class Album {
 
   /// En orden alfabético. Vacía en los álbumes de la lista, que no la traen.
   final List<AlbumTag> tags;
+
+  /// Solo en la lista de Inicio; el álbum abierto no lo trae (design §11.1).
+  final AlbumOwner? owner;
 
   bool get isOwner => role == AlbumRole.owner;
 
@@ -117,6 +136,7 @@ class Album {
     dates: dates,
     role: role,
     tags: tags,
+    owner: owner,
   );
 }
 

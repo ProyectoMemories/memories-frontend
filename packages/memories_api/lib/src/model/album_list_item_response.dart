@@ -3,15 +3,16 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:memories_api/src/model/album_owner_response.dart';
 import 'package:memories_api/src/model/album_role.dart';
 import 'package:memories_api/src/model/base_category.dart';
 import 'package:memories_api/src/model/date.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'album_summary_response.g.dart';
+part 'album_list_item_response.g.dart';
 
-/// Un álbum en la lista de Inicio: sin etiquetas (spec albums §7.2).
+/// Un álbum de la lista: con su dueño, para \"COMPARTIDOS CONMIGO\" (A3b).
 ///
 /// Properties:
 /// * [id]
@@ -24,9 +25,10 @@ part 'album_summary_response.g.dart';
 /// * [role] - Tu rol en el álbum (RN-03).
 /// * [createdAt]
 /// * [updatedAt]
+/// * [owner] - En los tuyos eres tú; la app lo muestra en los compartidos.
 @BuiltValue()
-abstract class AlbumSummaryResponse
-    implements Built<AlbumSummaryResponse, AlbumSummaryResponseBuilder> {
+abstract class AlbumListItemResponse
+    implements Built<AlbumListItemResponse, AlbumListItemResponseBuilder> {
   @BuiltValueField(wireName: r'id')
   String get id;
 
@@ -64,33 +66,37 @@ abstract class AlbumSummaryResponse
   @BuiltValueField(wireName: r'updated_at')
   DateTime get updatedAt;
 
-  AlbumSummaryResponse._();
+  /// En los tuyos eres tú; la app lo muestra en los compartidos.
+  @BuiltValueField(wireName: r'owner')
+  AlbumOwnerResponse get owner;
 
-  factory AlbumSummaryResponse([void updates(AlbumSummaryResponseBuilder b)]) =
-      _$AlbumSummaryResponse;
+  AlbumListItemResponse._();
+
+  factory AlbumListItemResponse(
+      [void updates(AlbumListItemResponseBuilder b)]) = _$AlbumListItemResponse;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(AlbumSummaryResponseBuilder b) => b;
+  static void _defaults(AlbumListItemResponseBuilder b) => b;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<AlbumSummaryResponse> get serializer =>
-      _$AlbumSummaryResponseSerializer();
+  static Serializer<AlbumListItemResponse> get serializer =>
+      _$AlbumListItemResponseSerializer();
 }
 
-class _$AlbumSummaryResponseSerializer
-    implements PrimitiveSerializer<AlbumSummaryResponse> {
+class _$AlbumListItemResponseSerializer
+    implements PrimitiveSerializer<AlbumListItemResponse> {
   @override
   final Iterable<Type> types = const [
-    AlbumSummaryResponse,
-    _$AlbumSummaryResponse
+    AlbumListItemResponse,
+    _$AlbumListItemResponse
   ];
 
   @override
-  final String wireName = r'AlbumSummaryResponse';
+  final String wireName = r'AlbumListItemResponse';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    AlbumSummaryResponse object, {
+    AlbumListItemResponse object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
     yield r'id';
@@ -153,12 +159,17 @@ class _$AlbumSummaryResponseSerializer
       object.updatedAt,
       specifiedType: const FullType(DateTime),
     );
+    yield r'owner';
+    yield serializers.serialize(
+      object.owner,
+      specifiedType: const FullType(AlbumOwnerResponse),
+    );
   }
 
   @override
   Object serialize(
     Serializers serializers,
-    AlbumSummaryResponse object, {
+    AlbumListItemResponse object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object,
@@ -171,7 +182,7 @@ class _$AlbumSummaryResponseSerializer
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required AlbumSummaryResponseBuilder result,
+    required AlbumListItemResponseBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
@@ -253,6 +264,13 @@ class _$AlbumSummaryResponseSerializer
           ) as DateTime;
           result.updatedAt = valueDes;
           break;
+        case r'owner':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(AlbumOwnerResponse),
+          ) as AlbumOwnerResponse;
+          result.owner.replace(valueDes);
+          break;
         default:
           unhandled.add(key);
           unhandled.add(value);
@@ -262,12 +280,12 @@ class _$AlbumSummaryResponseSerializer
   }
 
   @override
-  AlbumSummaryResponse deserialize(
+  AlbumListItemResponse deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = AlbumSummaryResponseBuilder();
+    final result = AlbumListItemResponseBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

@@ -60,6 +60,33 @@ void main() {
     expect(find.text('Lector'), findsOneWidget);
   });
 
+  testWidgets('un compartido dice de quién es: "De Ana Ríos · Editor"', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await SignedInApp.pump(
+      tester,
+      albums: albumsWith([
+        fakeAlbum(
+          'Los del cole',
+          role: AlbumRole.editor,
+          owner: const AlbumOwner(
+            firstName: 'Ana',
+            paternalSurname: 'Ríos',
+            username: 'ana.rios',
+          ),
+        ),
+      ]),
+    );
+
+    expect(find.text('De Ana Ríos · Editor'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('De Ana Ríos, Editor')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
   testWidgets('la tarjeta se lee como un botón, con la fecha completa', (
     tester,
   ) async {

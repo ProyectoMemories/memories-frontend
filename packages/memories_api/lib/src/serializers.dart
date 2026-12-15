@@ -18,10 +18,11 @@ import 'package:memories_api/src/model/account_page_response.dart';
 import 'package:memories_api/src/model/account_response.dart';
 import 'package:memories_api/src/model/account_status.dart';
 import 'package:memories_api/src/model/add_tag_request.dart';
+import 'package:memories_api/src/model/album_list_item_response.dart';
+import 'package:memories_api/src/model/album_owner_response.dart';
 import 'package:memories_api/src/model/album_page_response.dart';
 import 'package:memories_api/src/model/album_response.dart';
 import 'package:memories_api/src/model/album_role.dart';
-import 'package:memories_api/src/model/album_summary_response.dart';
 import 'package:memories_api/src/model/album_tags_response.dart';
 import 'package:memories_api/src/model/base_category.dart';
 import 'package:memories_api/src/model/change_password_request.dart';
@@ -43,6 +44,9 @@ import 'package:memories_api/src/model/inviter_response.dart';
 import 'package:memories_api/src/model/joined_album_response.dart';
 import 'package:memories_api/src/model/location_inner.dart';
 import 'package:memories_api/src/model/login_request.dart';
+import 'package:memories_api/src/model/member_list_response.dart';
+import 'package:memories_api/src/model/member_response.dart';
+import 'package:memories_api/src/model/member_role_request.dart';
 import 'package:memories_api/src/model/privacy_policy_response.dart';
 import 'package:memories_api/src/model/profile_response.dart';
 import 'package:memories_api/src/model/refresh_token_request.dart';
@@ -50,6 +54,7 @@ import 'package:memories_api/src/model/register_request.dart';
 import 'package:memories_api/src/model/resend_verification_request.dart';
 import 'package:memories_api/src/model/reset_password_request.dart';
 import 'package:memories_api/src/model/response422_add_album_tag_api_v1_albums_album_id_tags_post.dart';
+import 'package:memories_api/src/model/response422_change_member_role_api_v1_albums_album_id_members_user_id_patch.dart';
 import 'package:memories_api/src/model/response422_create_album_api_v1_albums_post.dart';
 import 'package:memories_api/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart';
 import 'package:memories_api/src/model/response422_remove_album_tag_api_v1_albums_album_id_tags_name_delete.dart';
@@ -70,10 +75,11 @@ part 'serializers.g.dart';
   AccountResponse,
   AccountStatus,
   AddTagRequest,
+  AlbumListItemResponse,
+  AlbumOwnerResponse,
   AlbumPageResponse,
   AlbumResponse,
   AlbumRole,
-  AlbumSummaryResponse,
   AlbumTagsResponse,
   BaseCategory,
   ChangePasswordRequest,
@@ -95,6 +101,9 @@ part 'serializers.g.dart';
   JoinedAlbumResponse,
   LocationInner,
   LoginRequest,
+  MemberListResponse,
+  MemberResponse,
+  MemberRoleRequest,
   PrivacyPolicyResponse,
   ProfileResponse,
   RefreshTokenRequest,
@@ -102,6 +111,7 @@ part 'serializers.g.dart';
   ResendVerificationRequest,
   ResetPasswordRequest,
   Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost,
+  Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch,
   Response422CreateAlbumApiV1AlbumsPost,
   Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost,
   Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete,
@@ -141,8 +151,12 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<ValidationError>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(AlbumSummaryResponse)]),
-        () => ListBuilder<AlbumSummaryResponse>(),
+        const FullType(BuiltList, [FullType(MemberResponse)]),
+        () => ListBuilder<MemberResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AlbumListItemResponse)]),
+        () => ListBuilder<AlbumListItemResponse>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

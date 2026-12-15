@@ -33,6 +33,16 @@ Map<String, Object?> albumBody({
   'tags': ?tags,
 };
 
+/// Un álbum de la lista: trae a su dueño (A3b, design.md §11.1).
+Map<String, Object?> listedBody({String role = 'owner', String? name}) => {
+  ...albumBody(role: role, name: name ?? 'Viaje de promoción'),
+  'owner': {
+    'first_name': 'Ana',
+    'paternal_surname': 'Ríos',
+    'username': 'ana.rios',
+  },
+};
+
 void main() {
   late FakeHttpAdapter adapter;
 
@@ -50,13 +60,16 @@ void main() {
     test('pide la página y traduce cada álbum', () async {
       adapter.handler = (_) async => jsonReply(200, {
         'items': [
-          albumBody(dateStart: '2026-03-12', dateEnd: '2026-03-16'),
-          albumBody(
-            name: 'Los del cole',
-            baseCategory: null,
-            customCategory: 'Colegio',
-            role: 'viewer',
-          ),
+          {
+            ...listedBody(),
+            'date_start': '2026-03-12',
+            'date_end': '2026-03-16',
+          },
+          {
+            ...listedBody(role: 'viewer', name: 'Los del cole'),
+            'base_category': null,
+            'custom_category': 'Colegio',
+          },
         ],
         'next_cursor': 'cursor-1',
       });
@@ -82,11 +95,13 @@ void main() {
       expect(school.category, const AlbumCategory.custom('Colegio'));
       expect(school.dates, isNull);
       expect(school.role, AlbumRole.viewer);
+      expect(school.owner?.fullName, 'Ana Ríos');
+      expect(school.owner?.username, 'ana.rios');
     });
 
     test('un rol que la app no conoce es ApiError', () async {
       adapter.handler = (_) async => jsonReply(200, {
-        'items': [albumBody(role: 'admin')],
+        'items': [listedBody(role: 'admin')],
         'next_cursor': null,
       });
 
@@ -129,7 +144,7 @@ void main() {
     expect(album.canTag, isTrue);
 
     adapter.handler = (_) async => jsonReply(200, {
-      'items': [albumBody(role: 'viewer')],
+      'items': [listedBody(role: 'viewer')],
       'next_cursor': null,
     });
     final [listed] = (await buildRepository().myAlbums()).items;

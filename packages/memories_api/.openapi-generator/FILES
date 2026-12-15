@@ -7,10 +7,11 @@ doc/AccountResponse.md
 doc/AccountStatus.md
 doc/AddTagRequest.md
 doc/AdminApi.md
+doc/AlbumListItemResponse.md
+doc/AlbumOwnerResponse.md
 doc/AlbumPageResponse.md
 doc/AlbumResponse.md
 doc/AlbumRole.md
-doc/AlbumSummaryResponse.md
 doc/AlbumTagsResponse.md
 doc/AlbumsApi.md
 doc/AuthApi.md
@@ -36,6 +37,9 @@ doc/JoinedAlbumResponse.md
 doc/LegalApi.md
 doc/LocationInner.md
 doc/LoginRequest.md
+doc/MemberListResponse.md
+doc/MemberResponse.md
+doc/MemberRoleRequest.md
 doc/PrivacyPolicyResponse.md
 doc/ProfileResponse.md
 doc/RefreshTokenRequest.md
@@ -43,6 +47,7 @@ doc/RegisterRequest.md
 doc/ResendVerificationRequest.md
 doc/ResetPasswordRequest.md
 doc/Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.md
+doc/Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch.md
 doc/Response422CreateAlbumApiV1AlbumsPost.md
 doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md
 doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md
@@ -75,10 +80,11 @@ lib/src/model/account_page_response.dart
 lib/src/model/account_response.dart
 lib/src/model/account_status.dart
 lib/src/model/add_tag_request.dart
+lib/src/model/album_list_item_response.dart
+lib/src/model/album_owner_response.dart
 lib/src/model/album_page_response.dart
 lib/src/model/album_response.dart
 lib/src/model/album_role.dart
-lib/src/model/album_summary_response.dart
 lib/src/model/album_tags_response.dart
 lib/src/model/base_category.dart
 lib/src/model/change_password_request.dart
@@ -101,6 +107,9 @@ lib/src/model/inviter_response.dart
 lib/src/model/joined_album_response.dart
 lib/src/model/location_inner.dart
 lib/src/model/login_request.dart
+lib/src/model/member_list_response.dart
+lib/src/model/member_response.dart
+lib/src/model/member_role_request.dart
 lib/src/model/privacy_policy_response.dart
 lib/src/model/profile_response.dart
 lib/src/model/refresh_token_request.dart
@@ -108,6 +117,7 @@ lib/src/model/register_request.dart
 lib/src/model/resend_verification_request.dart
 lib/src/model/reset_password_request.dart
 lib/src/model/response422_add_album_tag_api_v1_albums_album_id_tags_post.dart
+lib/src/model/response422_change_member_role_api_v1_albums_album_id_members_user_id_patch.dart
 lib/src/model/response422_create_album_api_v1_albums_post.dart
 lib/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart
 lib/src/model/response422_remove_album_tag_api_v1_albums_album_id_tags_name_delete.dart

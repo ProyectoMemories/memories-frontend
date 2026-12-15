@@ -484,3 +484,104 @@ rol o sacar", como el mockup) entre "Editar" y "Borrar".
   que abren la app Android son otra decisión (fuera de A3).
 - **Contador de personas:** la app no sabe cuántos miembros hay hasta A3b;
   el tope (RN-80) solo llega como 422 `album_full` en el campo.
+
+## 11. A3b · Miembros
+
+Sin abrir otra vez el mockup: V4Miembros está en §10.3 (filas de 62 px,
+círculo de 40 px, nombre 800 15 px, línea de abajo 700 12 px
+`textSecondary`, rol a la derecha 800 13 px).
+
+### 11.1 Datos
+
+- **Cliente:** se regenera desde el backend de A3b (PR #44): los cuatro
+  métodos de miembros en `AlbumsApi`, `MemberResponse`,
+  `MemberListResponse`, `MemberRoleRequest`, y `AlbumListItemResponse` con
+  `owner` en la lista.
+- **`ApiErrorCode`:** `ownerRoleFixed`, `ownerCannotLeave`,
+  `memberNotFound`.
+- **`lib/repositories/album_member.dart`:** `AlbumMember(userId, firstName,
+  paternalSurname, username, role)` con `fullName`. `Album` suma `owner`
+  (`AlbumOwner(firstName, paternalSurname, username)`), solo en la lista
+  (en el álbum abierto es null).
+- **`lib/repositories/members_repository.dart`** (aparte: los otros dos ya
+  pasan de 120 líneas): `members(albumId)`, `changeRole(albumId, userId,
+  role)`, `remove(albumId, userId)` y `leave(albumId)`.
+
+### 11.2 ViewModels (`lib/view_models/albums/`)
+
+- **`AlbumMembersViewModel`** (`AsyncNotifier<List<AlbumMember>?>` por
+  álbum, autoDispose, sin reintentos; `null` = no disponible, 404):
+  - `changeRole(member, role)`: reemplaza la fila con lo que responde la
+    API y avisa "Ana Ríos ahora es Lector."; 404 `member_not_found` →
+    recarga y avisa "Esa persona ya no es miembro del álbum."; devuelve el
+    error general si falla.
+  - `remove(member)`: la quita de la lista y avisa "Sacaste a Ana Ríos del
+    álbum."; devuelve el error si falla.
+- **`LeaveAlbumViewModel`** (uno solo, autoDispose, `FormStatus`; el álbum
+  llega en `leave(album)`): `leave(album)`
+  llama a la API, invalida `myAlbumsProvider` y deja en Inicio el aviso
+  "Saliste de Viaje a Cusco."; 404 → igual que si hubiera salido (ya no
+  está).
+- **`albumPeopleCount`** (`members.length + pendientes`) y
+  `isAlbumFull` (≥ `maxPeoplePerAlbum = 10`) en `invitation_text.dart` (P3).
+
+### 11.3 Pantallas
+
+**Barra del álbum (P1):** `IconButton` `Icons.group_outlined` (46 px,
+"Miembros del álbum") antes de "⋯", para todos los roles. En "⋯", la fila
+"Miembros" pasa a "Invitar, cambiar rol o sacar".
+
+**Miembros** (`album_members_view.dart`, mismo `/albums/:id/members`):
+
+- Mira mi rol en `albumProvider` y los miembros en
+  `albumMembersProvider`. Solo el dueño mira además
+  `albumInvitationsProvider` (a los demás la API les da 403).
+- La lista reemplaza a `_OwnerRow`: `MemberRow` (`member_row.dart`) por
+  persona, con círculo (dueño: color del álbum; los demás: `avatar`), nombre
+  y apellido (+ " (tú)" si el @usuario es el mío, de `myProfileProvider`),
+  "@usuario" debajo y el rol. El dueño toca las filas de los demás (P2),
+  que llevan `Icons.chevron_right` (`textSecondary`) después del rol.
+- Sobre la lista, la etiqueta "PERSONAS" (`labelMedium`); para el dueño,
+  "PERSONAS · 3 DE 10" (P3), contando miembros y pendientes.
+- Dueño: pendientes, ayuda y "Invitar al álbum" como en A3. Con 10 personas
+  el botón se desactiva y la ayuda dice el texto de P3.
+- Editor o lector: sin pendientes; la ayuda queda; el botón fijo es
+  `PrimaryButton` "Salir del álbum" (`isDanger`, ícono `logout`).
+
+**Hoja del miembro** (`member_options_sheet.dart`, `showAppSheet`): título
+con el nombre, `@usuario` debajo, filas como "Opciones del álbum": "Hacer
+lector"/"Hacer editor" (ícono `swap_horiz`) y "Sacar del álbum" (`danger`,
+ícono `person_remove_outlined`). Cambiar el rol cierra la hoja y llama al
+VM; sacar abre la confirmación.
+
+**Confirmaciones** (`remove_member_sheet.dart` y `leave_album_sheet.dart`):
+como "¿Borrar …?" pero sin escribir el nombre: título, `SheetPoints` con el
+texto de HU-15 o HU-16, `PrimaryButton` rojo con `isBusy` y "Cancelar".
+Mientras espera no se cierra (`PopScope`).
+
+**Inicio (P4):** en "COMPARTIDOS CONMIGO", `AlbumCard` muestra "De Ana
+Ríos · Editor" en una línea con `ellipsis` (sin dueño: solo el rol). En voz
+alta se lee completo.
+
+### 11.4 Pruebas
+
+- Repositorio con un dio falso: los cuatro métodos, `owner` en la lista y
+  los errores nuevos.
+- VMs: lista; cambiar el rol (bien, mismo rol, 404 `member_not_found`
+  recarga); sacar; salir (invalida la lista de Inicio, aviso, 404).
+- `isAlbumFull` (9 y 10).
+- Widgets: Miembros como dueño (filas que se tocan, hoja, confirmar
+  sacar, tope de 10) y como lector (sin pendientes ni toques, salir con
+  confirmación y vuelta a Inicio); barra del álbum con el ícono para los
+  tres roles; tarjeta compartida con "De … · Editor".
+- `integration_test`: el dueño abre Miembros por el ícono y ve su fila con
+  "Dueño". Cambiar el rol, sacar y salir necesitan una segunda cuenta que
+  acepte: quedan para la prueba manual (como aceptar en A3).
+
+### 11.5 Riesgos
+
+- **Rol cambiado mientras miro:** si el dueño me pasa a lector con el álbum
+  abierto, la API me niega la acción (403); la app ya lo muestra como
+  error general. Al volver a abrir el álbum se ve el rol nuevo.
+- **Me sacan con "Miembros" abierto:** la próxima acción da 404 y se ve
+  "Este álbum ya no está disponible.".

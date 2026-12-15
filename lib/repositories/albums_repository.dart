@@ -153,8 +153,8 @@ class AlbumsRepository {
     for (final tag in tags) AlbumTag(tag.name, removable: tag.removable),
   ];
 
-  /// La lista no trae etiquetas (design.md §8.1).
-  static Album _fromSummary(api.AlbumSummaryResponse body) => _album(
+  /// La lista no trae etiquetas (design.md §8.1), pero sí el dueño (§11.1).
+  static Album _fromSummary(api.AlbumListItemResponse body) => _album(
     id: body.id,
     name: body.name,
     base: body.baseCategory,
@@ -163,6 +163,11 @@ class AlbumsRepository {
     start: body.dateStart,
     end: body.dateEnd,
     role: body.role,
+    owner: AlbumOwner(
+      firstName: body.owner.firstName,
+      paternalSurname: body.owner.paternalSurname,
+      username: body.owner.username,
+    ),
   );
 
   // El detalle y el resumen son tipos distintos del cliente generado, con los
@@ -176,6 +181,7 @@ class AlbumsRepository {
     required api.Date? start,
     required api.Date? end,
     required api.AlbumRole role,
+    AlbumOwner? owner,
   }) => Album(
     id: id,
     name: name,
@@ -187,6 +193,7 @@ class AlbumsRepository {
         ? null
         : AlbumDates(start.toDateTime(), end?.toDateTime()),
     role: _byName(AlbumRole.values, role.name),
+    owner: owner,
   );
 
   // Un valor que esta versión de la app no conoce es un error de la API.

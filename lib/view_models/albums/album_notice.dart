@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../repositories/album_member.dart';
 import '../auth/session_notifier.dart';
 
 /// Dónde se muestra el aviso: en Inicio, en el álbum o en sus miembros.
@@ -47,3 +48,9 @@ const albumDeletedNotice = 'Álbum borrado';
 const invitationSentNotice = 'Invitación enviada · vence en 24 h';
 const invitationRevokedNotice = 'Invitación anulada';
 String joinedAlbumNotice(String albumName) => 'Ya eres parte de $albumName';
+String roleChangedNotice(AlbumMember member) =>
+    '${member.fullName} ahora es ${member.role.label}.';
+String memberRemovedNotice(AlbumMember member) =>
+    'Sacaste a ${member.fullName} del álbum.';
+const memberGoneNotice = 'Esa persona ya no es miembro del álbum.';
+String leftAlbumNotice(String albumName) => 'Saliste de $albumName.';

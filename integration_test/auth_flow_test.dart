@@ -1,7 +1,7 @@
 // Recorrido completo de auth contra el backend local (specs/auth, design
 // §1): registro (leyendo la política) → verificación → login → editar perfil
 // (users, HU-02) → crear, editar, etiquetar y borrar un álbum (albums A1 y
-// A2) → cambiar
+// A2), invitar y anular (A3) y ver las personas (A3b) → cambiar
 // contraseña → logout → recuperar la contraseña con
 // el enlace del correo → reusar el enlace ya no sirve → desactivar la cuenta
 // y volver a entrar (users, HU-03) → eliminarla y cancelar entrando (HU-04).
@@ -275,7 +275,8 @@ Future<void> _tags(WidgetTester tester) async {
 
 /// En el álbum abierto: invita a [email] como lector, abre su enlace con
 /// esta cuenta (es para otro correo, RN-76), vuelve al álbum, anula la
-/// invitación y regresa al álbum (albums A3, HU-10 a HU-12).
+/// invitación desde el ícono de Miembros y regresa al álbum (albums A3,
+/// HU-10 a HU-12; A3b, HU-13).
 Future<void> _invitations(
   WidgetTester tester,
   ProviderContainer container,
@@ -300,8 +301,11 @@ Future<void> _invitations(
   await _tap(tester, find.text('Ir a Inicio'));
   await _tap(tester, find.text('Viaje editado'));
 
-  await _tap(tester, find.byTooltip('Más opciones del álbum'));
-  await _tap(tester, find.text('Miembros'));
+  // A3b: el ícono de la barra también abre Miembros, con la lista de
+  // personas (yo como dueño y la invitación pendiente cuentan para el tope).
+  await _tap(tester, find.byTooltip('Miembros del álbum'));
+  await _waitFor(tester, find.text('Dueño'));
+  await _waitFor(tester, find.text('PERSONAS · 2 DE 10'));
   await _tap(tester, find.text('Anular'));
   await _waitFor(tester, find.text('$email · Lector'), gone: true);
   await _waitFor(tester, find.text('Invitación anulada'), gone: true);

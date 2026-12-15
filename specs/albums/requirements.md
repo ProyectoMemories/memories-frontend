@@ -335,3 +335,103 @@ Estado: **aprobada** por Victor el 2026-12-11, con las cuatro propuestas.
 - **P4 · Polaroid sin categoría.** La vista previa de la API no trae la
   categoría: la tarjeta del mockup usa el color de "personalizada" y el
   nombre del álbum, sin el nombre de la categoría.
+
+# A3b · Miembros (RF-07, RF-27, RF-32, RN-27, RN-69, RN-70, RN-78, D96)
+
+Estado: **aprobada** por Victor el 2026-12-15, con la mejor versión de cada
+propuesta (abajo, "Decisión").
+
+- Fuente: Lista de requisitos (RF-07, RF-27, RF-32), 01 (D60, D93, D96), 05
+  (RN-03, RN-05, RN-27, RN-69, RN-70, RN-78, RN-80).
+- Mockup "Recuerdos 4.0 Movil": "Miembros" (V4Miembros), ya medido en
+  design §10.3. "Inicio" (V4Inicio) para "COMPARTIDOS CONMIGO".
+- Backend: `memories-backend/specs/albums` A3b (HU-13 a HU-16, PR #44,
+  fusionado). `GET /api/v1/albums` trae ahora `owner` en cada álbum.
+
+## HU-13 · Ver los miembros (RF-07, RN-78)
+
+- **Dado** un álbum en el que soy dueño, editor o lector, **cuando** toco el
+  ícono de personas de la barra del álbum, **entonces** veo "Miembros": el
+  dueño primero y después los demás por nombre. Cada fila: círculo, nombre y
+  apellido ("(tú)" en la mía), @usuario debajo y el rol a la derecha
+  ("Dueño", "Editor", "Lector"). Nunca el correo (P1 de A3).
+- **Dado** que soy el dueño, **entonces** también veo las "INVITACIONES
+  PENDIENTES" y "Invitar al álbum", como en A3. Editores y lectores no los
+  ven (la API se los niega).
+- **Dado** que el álbum ya no existe o ya no soy miembro, **entonces** veo
+  "Este álbum ya no está disponible." (404, D60).
+- **Dado** "COMPARTIDOS CONMIGO" en Inicio, **entonces** cada tarjeta dice
+  de quién es y mi rol: "De Ana Ríos · Editor".
+
+## HU-14 · Cambiar el rol (RF-27, RN-69)
+
+- **Dado** que soy el dueño, **cuando** toco la fila de un miembro,
+  **entonces** se abre una hoja con su nombre, "Hacer lector" (si es editor)
+  o "Hacer editor" (si es lector) y "Sacar del álbum".
+- **Cuando** toco "Hacer lector", **entonces** la fila muestra el rol nuevo
+  y un aviso dice "Ana Ríos ahora es Lector.". Sin confirmación: se deshace
+  con otro toque.
+- **Dado** que esa persona ya no era miembro (404 `member_not_found`),
+  **entonces** la lista se recarga y el aviso dice "Esa persona ya no es
+  miembro del álbum.".
+- La fila del dueño no se toca.
+
+## HU-15 · Sacar a alguien (RF-27, RN-27)
+
+- **Dado** la hoja de un miembro, **cuando** toco "Sacar del álbum",
+  **entonces** pide confirmar: "¿Sacar a Ana Ríos del álbum?", "Perderá el
+  acceso al álbum. Lo que subió se queda.", con "Sacar del álbum" (rojo) y
+  "Cancelar".
+- **Cuando** confirmo, **entonces** sale de la lista y un aviso dice
+  "Sacaste a Ana Ríos del álbum.".
+
+## HU-16 · Salir del álbum (RF-32, RN-70)
+
+- **Dado** que soy editor o lector, **cuando** abro "Miembros", **entonces**
+  abajo está "Salir del álbum" (en lugar de "Invitar al álbum").
+- **Cuando** lo toco, **entonces** pide confirmar: "¿Salir de “Viaje a
+  Cusco”?" (con comillas, como "Borrar álbum"), "Perderás el acceso al
+  álbum." y "Lo que subiste se queda; si quieres borrar algo, hazlo antes de
+  salir.", con "Salir del álbum" (rojo)
+  y "Cancelar".
+- **Cuando** confirmo, **entonces** vuelvo a Inicio, el álbum ya no está y
+  un aviso dice "Saliste de Viaje a Cusco.". Al dueño le llega un correo
+  (lo manda la API).
+- El dueño no ve "Salir del álbum" (RN-70: puede borrarlo).
+
+## Accesibilidad de A3b
+
+- Cada fila se lee como una frase: "Ana Ríos, arroba ana.rios, Editor"; si
+  se puede tocar, como botón con la pista "Cambiar el rol o sacar".
+- El ícono de miembros de la barra dice "Miembros del álbum"; mide 46 px,
+  como "Volver".
+- Las hojas y los avisos usan los componentes de siempre (`liveRegion`).
+
+## Propuestas de A3b (para que Victor decida)
+
+- **P1 · Entrar a "Miembros" desde la barra del álbum.** Hoy solo el dueño
+  llega, por "⋯". Editores y lectores necesitan ver la lista y salir: un
+  ícono de personas junto a "⋯", para todos. El dueño mantiene también la
+  fila "Miembros" en "⋯" (subtítulo "Invitar, cambiar rol o sacar", como el
+  mockup).
+- **P2 · Cambiar el rol y sacar desde una hoja al tocar la fila.** El mockup
+  no muestra cómo se hace. Una hoja con las dos acciones deja la fila
+  limpia; sacar pide confirmar porque no se deshace, cambiar el rol no.
+- **P3 · Tope visible.** Ahora la app sabe cuántas personas hay (dueño,
+  miembros y pendientes). Con 10, "Invitar al álbum" se desactiva y debajo
+  dice "El álbum ya tiene 10 personas. Anula una invitación o saca a
+  alguien para invitar a otra." (RN-80). El 422 `album_full` sigue
+  manejado por si otra sesión llena el álbum.
+- **P4 · "De Ana Ríos · Editor" en "COMPARTIDOS CONMIGO".** El mockup solo
+  muestra el rol; con el dueño se sabe de quién es cada álbum compartido.
+
+**Decisión (2026-12-15):** Victor pidió la mejor versión de cada una.
+
+- P1: el ícono va en la barra para los tres roles. "Salir del álbum" se
+  queda dentro de "Miembros", junto a la lista, para no tocarlo por error.
+- P2: la hoja se abre al tocar la fila, y las filas que se pueden tocar
+  muestran "›" a la derecha para que se note.
+- P3: además del botón desactivado con 10, el dueño ve "PERSONAS · 3 DE 10"
+  sobre la lista. Editores y lectores ven solo "PERSONAS".
+- P4: "De Ana Ríos · Editor" en una línea; si no cabe, se corta con "…" y
+  el lector de pantalla dice el nombre completo.
