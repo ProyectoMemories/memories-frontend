@@ -2,25 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../repositories/albums_repository.dart';
 import '../../repositories/invitations_repository.dart';
 import '../../view_models/albums/album_invitations_view_model.dart';
+import '../../view_models/albums/album_members_view_model.dart';
 import '../../view_models/albums/album_notice.dart';
 import '../../view_models/albums/album_view_model.dart';
-import '../../view_models/users/my_profile_view_model.dart';
+import '../../view_models/albums/invitation_text.dart';
 import '../app_router.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/auth_form_scaffold.dart';
 import '../widgets/form_error_text.dart';
 import '../widgets/retry_message.dart';
-import 'album_card.dart';
 import 'album_notice_listener.dart';
+import 'leave_album_sheet.dart';
+import 'members_list.dart';
 import 'pending_invitation_card.dart';
 
-/// "Miembros" del dueño (V4Miembros, HU-10, HU-11, design.md §10.3). En A3
-/// solo está su fila y las invitaciones pendientes; la lista de miembros
-/// llega con A3b.
+/// "Miembros" (V4Miembros, HU-10 a HU-16, design.md §10.3 y §11.3). La ven
+/// todos; las pendientes, invitar y tocar a los demás son solo del dueño,
+/// y "Salir del álbum" solo de editores y lectores (RN-05, RN-70).
 class AlbumMembersView extends ConsumerWidget {
   const AlbumMembersView({super.key, required this.albumId});
 
@@ -31,118 +33,111 @@ class AlbumMembersView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(albumInvitationsProvider(albumId));
-    final gone = state.hasValue && state.value == null;
+    final albumState = ref.watch(albumProvider(albumId));
+    final membersState = ref.watch(albumMembersProvider(albumId));
+    final album = albumState.value;
+    final isOwner = album?.isOwner ?? false;
+    // A editores y lectores la API les niega las pendientes (403): ni se piden.
+    final pendingState = isOwner
+        ? ref.watch(albumInvitationsProvider(albumId))
+        : const AsyncData<List<Invitation>?>([]);
+    final members = membersState.value;
+    final pending = pendingState.value;
+    final gone =
+        (albumState.hasValue && album == null) ||
+        (membersState.hasValue && members == null) ||
+        (pendingState.hasValue && pending == null);
+    final ready = album != null && members != null && pending != null;
+    final full = ready && isAlbumFull(members.length + pending.length);
     return AlbumNoticeListener(
       place: AlbumNoticePlace.members,
       child: AuthFormScaffold(
         barTitle: 'Miembros',
         onBack: () => _back(context),
-        footer: gone
-            ? PrimaryButton(
-                label: 'Volver a Inicio',
-                onPressed: () => context.go(AppRoutes.home),
-              )
-            : PrimaryButton(
-                label: 'Invitar al álbum',
-                icon: Icons.add,
-                onPressed: state.hasValue
-                    ? () => context.push(AppRoutes.inviteToAlbum(albumId))
-                    : null,
-              ),
-        children: switch (state) {
-          AsyncValue(:final value?) => [
-            _OwnerRow(albumId: albumId),
-            if (value.isNotEmpty) ...[
+        footer: _Footer(album: album, gone: gone, full: full),
+        children: [
+          if (gone)
+            const FormErrorText('Este álbum ya no está disponible.')
+          else if (ready) ...[
+            MembersList(
+              albumId: albumId,
+              album: album,
+              members: members,
+              pendingCount: pending.length,
+            ),
+            if (pending.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.betweenSections),
-              _PendingList(albumId: albumId, invitations: value),
+              _PendingList(albumId: albumId, invitations: pending),
             ],
             const SizedBox(height: AppSpacing.betweenSections),
+            if (full) ...[
+              Text(
+                'El álbum ya tiene $maxPeoplePerAlbum personas. Anula una '
+                'invitación o saca a alguien para invitar a otra.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+            ],
             Text(
               'Editor: sube fotos y textos y genera recuerdos. Lector: solo '
               've y descarga.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          ],
-          AsyncLoading() => const [
-            Center(
+          ] else if (albumState.hasError ||
+              membersState.hasError ||
+              pendingState.hasError)
+            RetryMessage(
+              message: 'No pudimos cargar los miembros.',
+              onRetry: () {
+                ref.invalidate(albumProvider(albumId));
+                ref.invalidate(albumMembersProvider(albumId));
+                ref.invalidate(albumInvitationsProvider(albumId));
+              },
+            )
+          else
+            const Center(
               child: CircularProgressIndicator(
                 semanticsLabel: 'Cargando los miembros',
               ),
             ),
-          ],
-          AsyncData() => const [
-            FormErrorText('Este álbum ya no está disponible.'),
-          ],
-          _ => [
-            RetryMessage(
-              message: 'No pudimos cargar los miembros.',
-              onRetry: ref
-                  .read(albumInvitationsProvider(albumId).notifier)
-                  .reload,
-            ),
-          ],
-        },
+        ],
       ),
     );
   }
 }
 
-/// Mi fila de dueño (V4Miembros): círculo del color del álbum, mi nombre y
-/// "Dueño".
-class _OwnerRow extends ConsumerWidget {
-  const _OwnerRow({required this.albumId});
+/// Dueño: "Invitar al álbum" (desactivado con 10 personas, P3). Editor o
+/// lector: "Salir del álbum". Sin álbum: "Volver a Inicio".
+class _Footer extends StatelessWidget {
+  const _Footer({required this.album, required this.gone, required this.full});
 
-  final String albumId;
+  final Album? album;
+  final bool gone;
+  final bool full;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final textTheme = Theme.of(context).textTheme;
-    final album = ref.watch(albumProvider(albumId)).value;
-    final profile = ref.watch(myProfileProvider).value;
-    final name = profile == null
-        ? 'Tú'
-        : '${profile.firstName} ${profile.paternalSurname} (tú)';
-    return MergeSemantics(
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 62),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.divider)),
-        ),
-        child: Row(
-          spacing: 10,
-          children: [
-            CircleAvatar(
-              radius: 20,
-              backgroundColor: album == null
-                  ? AppColors.avatar
-                  : albumCoverColor(album.category),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    name,
-                    style: textTheme.titleSmall?.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text('Creaste el álbum', style: textTheme.bodySmall),
-                ],
-              ),
-            ),
-            Text(
-              'Dueño',
-              style: textTheme.labelMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
+  Widget build(BuildContext context) {
+    final album = this.album;
+    if (gone) {
+      return PrimaryButton(
+        label: 'Volver a Inicio',
+        onPressed: () => context.go(AppRoutes.home),
+      );
+    }
+    if (album != null && !album.isOwner) {
+      return PrimaryButton(
+        label: 'Salir del álbum',
+        icon: Icons.logout,
+        isDanger: true,
+        onPressed: () => showLeaveAlbumSheet(context, album),
+      );
+    }
+    return PrimaryButton(
+      label: 'Invitar al álbum',
+      icon: Icons.add,
+      onPressed: album == null || full
+          ? null
+          : () => context.push(AppRoutes.inviteToAlbum(album.id)),
     );
   }
 }

@@ -6,10 +6,11 @@ AlbumMember fakeMember(
   String firstName, {
   AlbumRole role = AlbumRole.editor,
   String? username,
+  String paternalSurname = 'Ríos',
 }) => AlbumMember(
   userId: 'u-$firstName',
   firstName: firstName,
-  paternalSurname: 'Ríos',
+  paternalSurname: paternalSurname,
   username: username ?? firstName.toLowerCase(),
   role: role,
 );
