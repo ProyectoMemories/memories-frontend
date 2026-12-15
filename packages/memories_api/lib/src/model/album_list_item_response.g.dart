@@ -1,12 +1,12 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'album_summary_response.dart';
+part of 'album_list_item_response.dart';
 
 // **************************************************************************
 // BuiltValueGenerator
 // **************************************************************************
 
-class _$AlbumSummaryResponse extends AlbumSummaryResponse {
+class _$AlbumListItemResponse extends AlbumListItemResponse {
   @override
   final String id;
   @override
@@ -27,12 +27,14 @@ class _$AlbumSummaryResponse extends AlbumSummaryResponse {
   final DateTime createdAt;
   @override
   final DateTime updatedAt;
+  @override
+  final AlbumOwnerResponse owner;
 
-  factory _$AlbumSummaryResponse(
-          [void Function(AlbumSummaryResponseBuilder)? updates]) =>
-      (AlbumSummaryResponseBuilder()..update(updates))._build();
+  factory _$AlbumListItemResponse(
+          [void Function(AlbumListItemResponseBuilder)? updates]) =>
+      (AlbumListItemResponseBuilder()..update(updates))._build();
 
-  _$AlbumSummaryResponse._(
+  _$AlbumListItemResponse._(
       {required this.id,
       required this.name,
       this.baseCategory,
@@ -42,21 +44,22 @@ class _$AlbumSummaryResponse extends AlbumSummaryResponse {
       this.dateEnd,
       required this.role,
       required this.createdAt,
-      required this.updatedAt})
+      required this.updatedAt,
+      required this.owner})
       : super._();
   @override
-  AlbumSummaryResponse rebuild(
-          void Function(AlbumSummaryResponseBuilder) updates) =>
+  AlbumListItemResponse rebuild(
+          void Function(AlbumListItemResponseBuilder) updates) =>
       (toBuilder()..update(updates)).build();
 
   @override
-  AlbumSummaryResponseBuilder toBuilder() =>
-      AlbumSummaryResponseBuilder()..replace(this);
+  AlbumListItemResponseBuilder toBuilder() =>
+      AlbumListItemResponseBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
-    return other is AlbumSummaryResponse &&
+    return other is AlbumListItemResponse &&
         id == other.id &&
         name == other.name &&
         baseCategory == other.baseCategory &&
@@ -66,7 +69,8 @@ class _$AlbumSummaryResponse extends AlbumSummaryResponse {
         dateEnd == other.dateEnd &&
         role == other.role &&
         createdAt == other.createdAt &&
-        updatedAt == other.updatedAt;
+        updatedAt == other.updatedAt &&
+        owner == other.owner;
   }
 
   @override
@@ -82,13 +86,14 @@ class _$AlbumSummaryResponse extends AlbumSummaryResponse {
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
+    _$hash = $jc(_$hash, owner.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
 
   @override
   String toString() {
-    return (newBuiltValueToStringHelper(r'AlbumSummaryResponse')
+    return (newBuiltValueToStringHelper(r'AlbumListItemResponse')
           ..add('id', id)
           ..add('name', name)
           ..add('baseCategory', baseCategory)
@@ -98,14 +103,15 @@ class _$AlbumSummaryResponse extends AlbumSummaryResponse {
           ..add('dateEnd', dateEnd)
           ..add('role', role)
           ..add('createdAt', createdAt)
-          ..add('updatedAt', updatedAt))
+          ..add('updatedAt', updatedAt)
+          ..add('owner', owner))
         .toString();
   }
 }
 
-class AlbumSummaryResponseBuilder
-    implements Builder<AlbumSummaryResponse, AlbumSummaryResponseBuilder> {
-  _$AlbumSummaryResponse? _$v;
+class AlbumListItemResponseBuilder
+    implements Builder<AlbumListItemResponse, AlbumListItemResponseBuilder> {
+  _$AlbumListItemResponse? _$v;
 
   String? _id;
   String? get id => _$this._id;
@@ -149,11 +155,16 @@ class AlbumSummaryResponseBuilder
   DateTime? get updatedAt => _$this._updatedAt;
   set updatedAt(DateTime? updatedAt) => _$this._updatedAt = updatedAt;
 
-  AlbumSummaryResponseBuilder() {
-    AlbumSummaryResponse._defaults(this);
+  AlbumOwnerResponseBuilder? _owner;
+  AlbumOwnerResponseBuilder get owner =>
+      _$this._owner ??= AlbumOwnerResponseBuilder();
+  set owner(AlbumOwnerResponseBuilder? owner) => _$this._owner = owner;
+
+  AlbumListItemResponseBuilder() {
+    AlbumListItemResponse._defaults(this);
   }
 
-  AlbumSummaryResponseBuilder get _$this {
+  AlbumListItemResponseBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
       _id = $v.id;
@@ -166,43 +177,58 @@ class AlbumSummaryResponseBuilder
       _role = $v.role;
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
+      _owner = $v.owner.toBuilder();
       _$v = null;
     }
     return this;
   }
 
   @override
-  void replace(AlbumSummaryResponse other) {
-    _$v = other as _$AlbumSummaryResponse;
+  void replace(AlbumListItemResponse other) {
+    _$v = other as _$AlbumListItemResponse;
   }
 
   @override
-  void update(void Function(AlbumSummaryResponseBuilder)? updates) {
+  void update(void Function(AlbumListItemResponseBuilder)? updates) {
     if (updates != null) updates(this);
   }
 
   @override
-  AlbumSummaryResponse build() => _build();
+  AlbumListItemResponse build() => _build();
 
-  _$AlbumSummaryResponse _build() {
-    final _$result = _$v ??
-        _$AlbumSummaryResponse._(
-          id: BuiltValueNullFieldError.checkNotNull(
-              id, r'AlbumSummaryResponse', 'id'),
-          name: BuiltValueNullFieldError.checkNotNull(
-              name, r'AlbumSummaryResponse', 'name'),
-          baseCategory: baseCategory,
-          customCategory: customCategory,
-          description: description,
-          dateStart: dateStart,
-          dateEnd: dateEnd,
-          role: BuiltValueNullFieldError.checkNotNull(
-              role, r'AlbumSummaryResponse', 'role'),
-          createdAt: BuiltValueNullFieldError.checkNotNull(
-              createdAt, r'AlbumSummaryResponse', 'createdAt'),
-          updatedAt: BuiltValueNullFieldError.checkNotNull(
-              updatedAt, r'AlbumSummaryResponse', 'updatedAt'),
-        );
+  _$AlbumListItemResponse _build() {
+    _$AlbumListItemResponse _$result;
+    try {
+      _$result = _$v ??
+          _$AlbumListItemResponse._(
+            id: BuiltValueNullFieldError.checkNotNull(
+                id, r'AlbumListItemResponse', 'id'),
+            name: BuiltValueNullFieldError.checkNotNull(
+                name, r'AlbumListItemResponse', 'name'),
+            baseCategory: baseCategory,
+            customCategory: customCategory,
+            description: description,
+            dateStart: dateStart,
+            dateEnd: dateEnd,
+            role: BuiltValueNullFieldError.checkNotNull(
+                role, r'AlbumListItemResponse', 'role'),
+            createdAt: BuiltValueNullFieldError.checkNotNull(
+                createdAt, r'AlbumListItemResponse', 'createdAt'),
+            updatedAt: BuiltValueNullFieldError.checkNotNull(
+                updatedAt, r'AlbumListItemResponse', 'updatedAt'),
+            owner: owner.build(),
+          );
+    } catch (_) {
+      late String _$failedField;
+      try {
+        _$failedField = 'owner';
+        owner.build();
+      } catch (e) {
+        throw BuiltValueNestedFieldError(
+            r'AlbumListItemResponse', _$failedField, e.toString());
+      }
+      rethrow;
+    }
     replace(_$result);
     return _$result;
   }

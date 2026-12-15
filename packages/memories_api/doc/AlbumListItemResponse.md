@@ -1,4 +1,4 @@
-# memories_api.model.AlbumSummaryResponse
+# memories_api.model.AlbumListItemResponse
 
 ## Load the model package
 ```dart
@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **role** | [**AlbumRole**](AlbumRole.md) | Tu rol en el álbum (RN-03). | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **updatedAt** | [**DateTime**](DateTime.md) |  | 
+**owner** | [**AlbumOwnerResponse**](AlbumOwnerResponse.md) | En los tuyos eres tú; la app lo muestra en los compartidos. | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

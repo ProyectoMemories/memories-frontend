@@ -69,14 +69,18 @@ Class | Method | HTTP request | Description
 [*AdminApi*](doc/AdminApi.md) | [**suspendAccountApiV1AdminAccountsAccountIdSuspendPost**](doc/AdminApi.md#suspendaccountapiv1adminaccountsaccountidsuspendpost) | **POST** /api/v1/admin/accounts/{account_id}/suspend | Suspend Account
 [*AlbumsApi*](doc/AlbumsApi.md) | [**acceptInvitationApiV1AlbumsInvitationsAcceptPost**](doc/AlbumsApi.md#acceptinvitationapiv1albumsinvitationsacceptpost) | **POST** /api/v1/albums/invitations/accept | Accept Invitation
 [*AlbumsApi*](doc/AlbumsApi.md) | [**addAlbumTagApiV1AlbumsAlbumIdTagsPost**](doc/AlbumsApi.md#addalbumtagapiv1albumsalbumidtagspost) | **POST** /api/v1/albums/{album_id}/tags | Add Album Tag
+[*AlbumsApi*](doc/AlbumsApi.md) | [**changeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch**](doc/AlbumsApi.md#changememberroleapiv1albumsalbumidmembersuseridpatch) | **PATCH** /api/v1/albums/{album_id}/members/{user_id} | Change Member Role
 [*AlbumsApi*](doc/AlbumsApi.md) | [**createAlbumApiV1AlbumsPost**](doc/AlbumsApi.md#createalbumapiv1albumspost) | **POST** /api/v1/albums | Create Album
 [*AlbumsApi*](doc/AlbumsApi.md) | [**deleteAlbumApiV1AlbumsAlbumIdDelete**](doc/AlbumsApi.md#deletealbumapiv1albumsalbumiddelete) | **DELETE** /api/v1/albums/{album_id} | Delete Album
 [*AlbumsApi*](doc/AlbumsApi.md) | [**getAlbumApiV1AlbumsAlbumIdGet**](doc/AlbumsApi.md#getalbumapiv1albumsalbumidget) | **GET** /api/v1/albums/{album_id} | Get Album
 [*AlbumsApi*](doc/AlbumsApi.md) | [**inviteMemberApiV1AlbumsAlbumIdInvitationsPost**](doc/AlbumsApi.md#invitememberapiv1albumsalbumidinvitationspost) | **POST** /api/v1/albums/{album_id}/invitations | Invite Member
+[*AlbumsApi*](doc/AlbumsApi.md) | [**leaveAlbumApiV1AlbumsAlbumIdMembersMeDelete**](doc/AlbumsApi.md#leavealbumapiv1albumsalbumidmembersmedelete) | **DELETE** /api/v1/albums/{album_id}/members/me | Leave Album
 [*AlbumsApi*](doc/AlbumsApi.md) | [**listInvitationsApiV1AlbumsAlbumIdInvitationsGet**](doc/AlbumsApi.md#listinvitationsapiv1albumsalbumidinvitationsget) | **GET** /api/v1/albums/{album_id}/invitations | List Invitations
+[*AlbumsApi*](doc/AlbumsApi.md) | [**listMembersApiV1AlbumsAlbumIdMembersGet**](doc/AlbumsApi.md#listmembersapiv1albumsalbumidmembersget) | **GET** /api/v1/albums/{album_id}/members | List Members
 [*AlbumsApi*](doc/AlbumsApi.md) | [**listMyAlbumsApiV1AlbumsGet**](doc/AlbumsApi.md#listmyalbumsapiv1albumsget) | **GET** /api/v1/albums | List My Albums
 [*AlbumsApi*](doc/AlbumsApi.md) | [**previewInvitationApiV1AlbumsInvitationsPreviewPost**](doc/AlbumsApi.md#previewinvitationapiv1albumsinvitationspreviewpost) | **POST** /api/v1/albums/invitations/preview | Preview Invitation
 [*AlbumsApi*](doc/AlbumsApi.md) | [**removeAlbumTagApiV1AlbumsAlbumIdTagsNameDelete**](doc/AlbumsApi.md#removealbumtagapiv1albumsalbumidtagsnamedelete) | **DELETE** /api/v1/albums/{album_id}/tags/{name} | Remove Album Tag
+[*AlbumsApi*](doc/AlbumsApi.md) | [**removeMemberApiV1AlbumsAlbumIdMembersUserIdDelete**](doc/AlbumsApi.md#removememberapiv1albumsalbumidmembersuseriddelete) | **DELETE** /api/v1/albums/{album_id}/members/{user_id} | Remove Member
 [*AlbumsApi*](doc/AlbumsApi.md) | [**revokeInvitationApiV1AlbumsAlbumIdInvitationsInvitationIdDelete**](doc/AlbumsApi.md#revokeinvitationapiv1albumsalbumidinvitationsinvitationiddelete) | **DELETE** /api/v1/albums/{album_id}/invitations/{invitation_id} | Revoke Invitation
 [*AlbumsApi*](doc/AlbumsApi.md) | [**updateAlbumApiV1AlbumsAlbumIdPatch**](doc/AlbumsApi.md#updatealbumapiv1albumsalbumidpatch) | **PATCH** /api/v1/albums/{album_id} | Update Album
 [*AuthApi*](doc/AuthApi.md) | [**changePasswordApiV1AuthPasswordChangePost**](doc/AuthApi.md#changepasswordapiv1authpasswordchangepost) | **POST** /api/v1/auth/password/change | Change Password
@@ -103,10 +107,11 @@ Class | Method | HTTP request | Description
  - [AccountResponse](doc/AccountResponse.md)
  - [AccountStatus](doc/AccountStatus.md)
  - [AddTagRequest](doc/AddTagRequest.md)
+ - [AlbumListItemResponse](doc/AlbumListItemResponse.md)
+ - [AlbumOwnerResponse](doc/AlbumOwnerResponse.md)
  - [AlbumPageResponse](doc/AlbumPageResponse.md)
  - [AlbumResponse](doc/AlbumResponse.md)
  - [AlbumRole](doc/AlbumRole.md)
- - [AlbumSummaryResponse](doc/AlbumSummaryResponse.md)
  - [AlbumTagsResponse](doc/AlbumTagsResponse.md)
  - [BaseCategory](doc/BaseCategory.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
@@ -128,6 +133,9 @@ Class | Method | HTTP request | Description
  - [JoinedAlbumResponse](doc/JoinedAlbumResponse.md)
  - [LocationInner](doc/LocationInner.md)
  - [LoginRequest](doc/LoginRequest.md)
+ - [MemberListResponse](doc/MemberListResponse.md)
+ - [MemberResponse](doc/MemberResponse.md)
+ - [MemberRoleRequest](doc/MemberRoleRequest.md)
  - [PrivacyPolicyResponse](doc/PrivacyPolicyResponse.md)
  - [ProfileResponse](doc/ProfileResponse.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
@@ -135,6 +143,7 @@ Class | Method | HTTP request | Description
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [ResetPasswordRequest](doc/ResetPasswordRequest.md)
  - [Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost](doc/Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.md)
+ - [Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch](doc/Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch.md)
  - [Response422CreateAlbumApiV1AlbumsPost](doc/Response422CreateAlbumApiV1AlbumsPost.md)
  - [Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost](doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md)
  - [Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete](doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md)

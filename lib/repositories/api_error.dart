@@ -42,6 +42,14 @@ enum ApiErrorCode {
   invitationExpired('invitation_expired'),
   invitationForAnotherAccount('invitation_for_another_account'),
 
+  /// Miembros (A3b): la app no los provoca (oculta esas acciones), pero los
+  /// reconoce si llegan.
+  ownerRoleFixed('owner_role_fixed'),
+  ownerCannotLeave('owner_cannot_leave'),
+
+  /// La persona ya no era miembro al cambiar su rol: se recarga la lista.
+  memberNotFound('member_not_found'),
+
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),
 

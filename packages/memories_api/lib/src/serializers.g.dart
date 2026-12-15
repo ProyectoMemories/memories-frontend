@@ -11,10 +11,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AccountResponse.serializer)
       ..add(AccountStatus.serializer)
       ..add(AddTagRequest.serializer)
+      ..add(AlbumListItemResponse.serializer)
+      ..add(AlbumOwnerResponse.serializer)
       ..add(AlbumPageResponse.serializer)
       ..add(AlbumResponse.serializer)
       ..add(AlbumRole.serializer)
-      ..add(AlbumSummaryResponse.serializer)
       ..add(AlbumTagsResponse.serializer)
       ..add(BaseCategory.serializer)
       ..add(ChangePasswordRequest.serializer)
@@ -38,6 +39,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(JoinedAlbumResponse.serializer)
       ..add(LocationInner.serializer)
       ..add(LoginRequest.serializer)
+      ..add(MemberListResponse.serializer)
+      ..add(MemberResponse.serializer)
+      ..add(MemberRoleRequest.serializer)
+      ..add(MemberRoleRequestRoleEnum.serializer)
       ..add(PrivacyPolicyResponse.serializer)
       ..add(ProfileResponse.serializer)
       ..add(RefreshTokenRequest.serializer)
@@ -45,6 +50,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ResendVerificationRequest.serializer)
       ..add(ResetPasswordRequest.serializer)
       ..add(Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.serializer)
+      ..add(Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch
+          .serializer)
       ..add(Response422CreateAlbumApiV1AlbumsPost.serializer)
       ..add(Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.serializer)
       ..add(
@@ -64,8 +71,8 @@ Serializers _$serializers = (Serializers().toBuilder()
           () => ListBuilder<AccountResponse>())
       ..addBuilderFactory(
           const FullType(
-              BuiltList, const [const FullType(AlbumSummaryResponse)]),
-          () => ListBuilder<AlbumSummaryResponse>())
+              BuiltList, const [const FullType(AlbumListItemResponse)]),
+          () => ListBuilder<AlbumListItemResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldError)]),
           () => ListBuilder<FieldError>())
@@ -75,6 +82,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(LocationInner)]),
           () => ListBuilder<LocationInner>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(MemberResponse)]),
+          () => ListBuilder<MemberResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(TagResponse)]),
           () => ListBuilder<TagResponse>())
