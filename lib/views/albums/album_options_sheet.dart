@@ -58,7 +58,7 @@ class _AlbumOptions extends StatelessWidget {
         OptionRow(
           icon: Icons.group_outlined,
           label: 'Miembros',
-          subtitle: 'Invitar y ver invitaciones',
+          subtitle: 'Invitar, cambiar rol o sacar',
           onTap: () => choose(_Option.members),
         ),
         const Divider(height: 1, indent: 52),

@@ -58,7 +58,11 @@ class AlbumView extends ConsumerWidget {
               children: [
                 _TopBar(
                   onBack: () => _back(context),
-                  // Las opciones de A1 son solo del dueño (RN-05).
+                  // Miembros los ve todo el que tiene acceso (RN-78, P1 de
+                  // A3b); las opciones son solo del dueño (RN-05).
+                  onMembers: album == null
+                      ? null
+                      : () => context.push(AppRoutes.albumMembers(album.id)),
                   onOptions: album != null && album.isOwner
                       ? () => showAlbumOptionsSheet(context, album)
                       : null,
@@ -74,15 +78,21 @@ class AlbumView extends ConsumerWidget {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.onBack, required this.onOptions});
+  const _TopBar({
+    required this.onBack,
+    required this.onMembers,
+    required this.onOptions,
+  });
 
   final VoidCallback onBack;
+  final VoidCallback? onMembers;
   final VoidCallback? onOptions;
 
   static const _button = BoxConstraints.tightFor(width: 46, height: 46);
 
   @override
   Widget build(BuildContext context) {
+    final onMembers = this.onMembers;
     final onOptions = this.onOptions;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -95,6 +105,16 @@ class _TopBar extends StatelessWidget {
             onPressed: onBack,
           ),
           const Spacer(),
+          if (onMembers != null)
+            IconButton(
+              tooltip: 'Miembros del álbum',
+              constraints: _button,
+              icon: const Icon(
+                Icons.group_outlined,
+                color: AppColors.textPrimary,
+              ),
+              onPressed: onMembers,
+            ),
           if (onOptions != null)
             IconButton(
               tooltip: 'Más opciones del álbum',

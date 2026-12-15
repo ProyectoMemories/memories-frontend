@@ -58,6 +58,23 @@ void main() {
     expect(find.byTooltip('Más opciones del álbum'), findsNothing);
   });
 
+  for (final role in AlbumRole.values) {
+    testWidgets('el ícono de miembros abre "Miembros" (${role.label})', (
+      tester,
+    ) async {
+      // P1 de A3b: los tres roles llegan a la lista.
+      final app = await openAlbum(
+        tester,
+        album: fakeAlbum('Viaje a Cusco', id: 'a3', role: role),
+      );
+
+      await tester.tap(find.byTooltip('Miembros del álbum'));
+      await tester.pumpAndSettle();
+
+      expect(app.location, AppRoutes.albumMembers('a3'));
+    });
+  }
+
   testWidgets('un álbum ajeno o borrado: "ya no está disponible"', (
     tester,
   ) async {
