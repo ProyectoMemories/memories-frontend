@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:memories/repositories/album.dart';
 import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/members_repository.dart';
