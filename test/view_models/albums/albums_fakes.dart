@@ -10,6 +10,7 @@ Album fakeAlbum(
   String? description,
   AlbumDates? dates,
   List<AlbumTag> tags = const [],
+  AlbumOwner? owner,
 }) => Album(
   id: id ?? 'id-$name',
   name: name,
@@ -18,6 +19,7 @@ Album fakeAlbum(
   dates: dates,
   role: role,
   tags: tags,
+  owner: owner,
 );
 
 /// Doble del repositorio: responde lo que el test indique y guarda los

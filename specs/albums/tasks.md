@@ -65,7 +65,7 @@ Spec aprobada por Victor el 2026-12-11. Backend: PR #43, fusionado.
 Spec aprobada por Victor el 2026-12-15 (P1 a P4 en su mejor versión). Backend: PR #44, fusionado.
 
 - [x] Cliente regenerado, los tres `ApiErrorCode`, `AlbumMember`, `Album.owner` y `MembersRepository` · tests con un dio falso
-- [ ] `AlbumMembersViewModel`, `LeaveAlbumViewModel` e `isAlbumFull` · tests
+- [x] `AlbumMembersViewModel`, `LeaveAlbumViewModel` e `isAlbumFull` · tests
 - [ ] Ícono de miembros en la barra del álbum y subtítulo nuevo en "⋯" · widget tests
 - [ ] Miembros con la lista (`MemberRow`), tope de 10 y "Salir del álbum" · widget tests
 - [ ] Hoja del miembro, confirmar sacar y confirmar salir · widget tests
