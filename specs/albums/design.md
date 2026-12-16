@@ -401,7 +401,7 @@ rol o sacar", como el mockup) entre "Editar" y "Borrar".
   sobre en `primary`, "correo · Editor" en 800 14 px, "Vence en 18 h" en
   700 12 px y un chip "Anular" en `danger` de 44 px, que abre la hoja
   `revoke_invitation_sheet.dart` (como "Sacar del álbum": título,
-  `SheetPoints`, botón rojo con `isBusy`, "Cancelar" y `PopScope`).
+  `SheetPoints`, botón rojo con `isLoading`, "Cancelar" y `PopScope`).
 - Debajo, la ayuda del mockup: "Editor: sube fotos y textos y genera
   recuerdos. Lector: solo ve y descarga."
 - Botón fijo abajo como el formulario del álbum: "Invitar al álbum" con
