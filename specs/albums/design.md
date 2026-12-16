@@ -626,7 +626,9 @@ requirements.
   `SetCoverRequest`, y `cover` y `cover_photo_id` en `AlbumResponse` y
   `AlbumListItemResponse`.
 - **`ApiErrorCode`:** `photoTooLarge`, `unsupportedPhotoType`,
-  `invalidPhotoDate`, `storageUnavailable`, `invalidCursor`.
+  `invalidPhotoDate`, `invalidCursor`. El 503 `storage_unavailable` no
+  necesita uno propio: `ApiError.fromDio` ya convierte todo 5xx en
+  `network`, que tiene el mismo mensaje.
 - **`lib/repositories/photo.dart`:**
   - `Photo(id, takenOn, dayKnown, width, height, uploadedBy, createdAt)`;
     `uploadedBy` es `AlbumOwner?` (ya existe: nombre, apellido, usuario;

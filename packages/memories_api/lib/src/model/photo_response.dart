@@ -1,0 +1,214 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:memories_api/src/model/photo_uploader_response.dart';
+import 'package:memories_api/src/model/date.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'photo_response.g.dart';
+
+/// PhotoResponse
+///
+/// Properties:
+/// * [id]
+/// * [takenOn] - Fecha de la foto; si day_known es false, el día es 1 (RN-62).
+/// * [dayKnown] - Si se conoce el día (RN-81).
+/// * [widthPx]
+/// * [heightPx]
+/// * [uploadedBy] - null si la cuenta ya no existe (RN-15).
+/// * [createdAt]
+@BuiltValue()
+abstract class PhotoResponse
+    implements Built<PhotoResponse, PhotoResponseBuilder> {
+  @BuiltValueField(wireName: r'id')
+  String get id;
+
+  /// Fecha de la foto; si day_known es false, el día es 1 (RN-62).
+  @BuiltValueField(wireName: r'taken_on')
+  Date get takenOn;
+
+  /// Si se conoce el día (RN-81).
+  @BuiltValueField(wireName: r'day_known')
+  bool get dayKnown;
+
+  @BuiltValueField(wireName: r'width_px')
+  int get widthPx;
+
+  @BuiltValueField(wireName: r'height_px')
+  int get heightPx;
+
+  /// null si la cuenta ya no existe (RN-15).
+  @BuiltValueField(wireName: r'uploaded_by')
+  PhotoUploaderResponse? get uploadedBy;
+
+  @BuiltValueField(wireName: r'created_at')
+  DateTime get createdAt;
+
+  PhotoResponse._();
+
+  factory PhotoResponse([void updates(PhotoResponseBuilder b)]) =
+      _$PhotoResponse;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults(PhotoResponseBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<PhotoResponse> get serializer =>
+      _$PhotoResponseSerializer();
+}
+
+class _$PhotoResponseSerializer implements PrimitiveSerializer<PhotoResponse> {
+  @override
+  final Iterable<Type> types = const [PhotoResponse, _$PhotoResponse];
+
+  @override
+  final String wireName = r'PhotoResponse';
+
+  Iterable<Object?> _serializeProperties(
+    Serializers serializers,
+    PhotoResponse object, {
+    FullType specifiedType = FullType.unspecified,
+  }) sync* {
+    yield r'id';
+    yield serializers.serialize(
+      object.id,
+      specifiedType: const FullType(String),
+    );
+    yield r'taken_on';
+    yield serializers.serialize(
+      object.takenOn,
+      specifiedType: const FullType(Date),
+    );
+    yield r'day_known';
+    yield serializers.serialize(
+      object.dayKnown,
+      specifiedType: const FullType(bool),
+    );
+    yield r'width_px';
+    yield serializers.serialize(
+      object.widthPx,
+      specifiedType: const FullType(int),
+    );
+    yield r'height_px';
+    yield serializers.serialize(
+      object.heightPx,
+      specifiedType: const FullType(int),
+    );
+    yield r'uploaded_by';
+    yield object.uploadedBy == null
+        ? null
+        : serializers.serialize(
+            object.uploadedBy,
+            specifiedType: const FullType.nullable(PhotoUploaderResponse),
+          );
+    yield r'created_at';
+    yield serializers.serialize(
+      object.createdAt,
+      specifiedType: const FullType(DateTime),
+    );
+  }
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    PhotoResponse object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return _serializeProperties(serializers, object,
+            specifiedType: specifiedType)
+        .toList();
+  }
+
+  void _deserializeProperties(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+    required List<Object?> serializedList,
+    required PhotoResponseBuilder result,
+    required List<Object?> unhandled,
+  }) {
+    for (var i = 0; i < serializedList.length; i += 2) {
+      final key = serializedList[i] as String;
+      final value = serializedList[i + 1];
+      switch (key) {
+        case r'id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.id = valueDes;
+          break;
+        case r'taken_on':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(Date),
+          ) as Date;
+          result.takenOn = valueDes;
+          break;
+        case r'day_known':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(bool),
+          ) as bool;
+          result.dayKnown = valueDes;
+          break;
+        case r'width_px':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.widthPx = valueDes;
+          break;
+        case r'height_px':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.heightPx = valueDes;
+          break;
+        case r'uploaded_by':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(PhotoUploaderResponse),
+          ) as PhotoUploaderResponse?;
+          if (valueDes == null) continue;
+          result.uploadedBy.replace(valueDes);
+          break;
+        case r'created_at':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(DateTime),
+          ) as DateTime;
+          result.createdAt = valueDes;
+          break;
+        default:
+          unhandled.add(key);
+          unhandled.add(value);
+          break;
+      }
+    }
+  }
+
+  @override
+  PhotoResponse deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = PhotoResponseBuilder();
+    final serializedList = (serialized as Iterable<Object?>).toList();
+    final unhandled = <Object?>[];
+    _deserializeProperties(
+      serializers,
+      serialized,
+      specifiedType: specifiedType,
+      serializedList: serializedList,
+      unhandled: unhandled,
+      result: result,
+    );
+    return result.build();
+  }
+}

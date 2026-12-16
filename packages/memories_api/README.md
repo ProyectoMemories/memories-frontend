@@ -95,8 +95,17 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**resendVerificationApiV1AuthVerifyEmailResendPost**](doc/AuthApi.md#resendverificationapiv1authverifyemailresendpost) | **POST** /api/v1/auth/verify-email/resend | Resend Verification
 [*AuthApi*](doc/AuthApi.md) | [**resetPasswordApiV1AuthPasswordResetPost**](doc/AuthApi.md#resetpasswordapiv1authpasswordresetpost) | **POST** /api/v1/auth/password/reset | Reset Password
 [*AuthApi*](doc/AuthApi.md) | [**verifyEmailApiV1AuthVerifyEmailPost**](doc/AuthApi.md#verifyemailapiv1authverifyemailpost) | **POST** /api/v1/auth/verify-email | Verify Email
+[*CoverApi*](doc/CoverApi.md) | [**getCoverApiV1AlbumsAlbumIdCoverGet**](doc/CoverApi.md#getcoverapiv1albumsalbumidcoverget) | **GET** /api/v1/albums/{album_id}/cover | Get Cover
+[*CoverApi*](doc/CoverApi.md) | [**removeCoverApiV1AlbumsAlbumIdCoverDelete**](doc/CoverApi.md#removecoverapiv1albumsalbumidcoverdelete) | **DELETE** /api/v1/albums/{album_id}/cover | Remove Cover
+[*CoverApi*](doc/CoverApi.md) | [**setCoverPhotoApiV1AlbumsAlbumIdCoverPut**](doc/CoverApi.md#setcoverphotoapiv1albumsalbumidcoverput) | **PUT** /api/v1/albums/{album_id}/cover | Set Cover Photo
+[*CoverApi*](doc/CoverApi.md) | [**uploadCoverApiV1AlbumsAlbumIdCoverUploadPut**](doc/CoverApi.md#uploadcoverapiv1albumsalbumidcoveruploadput) | **PUT** /api/v1/albums/{album_id}/cover/upload | Upload Cover
 [*HealthApi*](doc/HealthApi.md) | [**healthHealthGet**](doc/HealthApi.md#healthhealthget) | **GET** /health | Health
 [*LegalApi*](doc/LegalApi.md) | [**getPrivacyPolicyApiV1LegalPrivacyPolicyGet**](doc/LegalApi.md#getprivacypolicyapiv1legalprivacypolicyget) | **GET** /api/v1/legal/privacy-policy | Get Privacy Policy
+[*PhotosApi*](doc/PhotosApi.md) | [**deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete**](doc/PhotosApi.md#deletephotoapiv1albumsalbumidphotosphotoiddelete) | **DELETE** /api/v1/albums/{album_id}/photos/{photo_id} | Delete Photo
+[*PhotosApi*](doc/PhotosApi.md) | [**getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet**](doc/PhotosApi.md#getphotofileapiv1albumsalbumidphotosphotoidfileget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/file | Get Photo File
+[*PhotosApi*](doc/PhotosApi.md) | [**getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet**](doc/PhotosApi.md#getphotothumbnailapiv1albumsalbumidphotosphotoidthumbnailget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/thumbnail | Get Photo Thumbnail
+[*PhotosApi*](doc/PhotosApi.md) | [**listPhotosApiV1AlbumsAlbumIdPhotosGet**](doc/PhotosApi.md#listphotosapiv1albumsalbumidphotosget) | **GET** /api/v1/albums/{album_id}/photos | List Photos
+[*PhotosApi*](doc/PhotosApi.md) | [**uploadPhotoApiV1AlbumsAlbumIdPhotosPost**](doc/PhotosApi.md#uploadphotoapiv1albumsalbumidphotospost) | **POST** /api/v1/albums/{album_id}/photos | Upload Photo
 [*UsersApi*](doc/UsersApi.md) | [**getMyProfileApiV1UsersMeGet**](doc/UsersApi.md#getmyprofileapiv1usersmeget) | **GET** /api/v1/users/me | Get My Profile
 [*UsersApi*](doc/UsersApi.md) | [**updateMyProfileApiV1UsersMePatch**](doc/UsersApi.md#updatemyprofileapiv1usersmepatch) | **PATCH** /api/v1/users/me | Update My Profile
 
@@ -136,6 +145,9 @@ Class | Method | HTTP request | Description
  - [MemberListResponse](doc/MemberListResponse.md)
  - [MemberResponse](doc/MemberResponse.md)
  - [MemberRoleRequest](doc/MemberRoleRequest.md)
+ - [PhotoPageResponse](doc/PhotoPageResponse.md)
+ - [PhotoResponse](doc/PhotoResponse.md)
+ - [PhotoUploaderResponse](doc/PhotoUploaderResponse.md)
  - [PrivacyPolicyResponse](doc/PrivacyPolicyResponse.md)
  - [ProfileResponse](doc/ProfileResponse.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
@@ -148,6 +160,8 @@ Class | Method | HTTP request | Description
  - [Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost](doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md)
  - [Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete](doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md)
  - [Response422UpdateAlbumApiV1AlbumsAlbumIdPatch](doc/Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.md)
+ - [Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost](doc/Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost.md)
+ - [SetCoverRequest](doc/SetCoverRequest.md)
  - [TagResponse](doc/TagResponse.md)
  - [TokenResponse](doc/TokenResponse.md)
  - [UpdateAlbumRequest](doc/UpdateAlbumRequest.md)

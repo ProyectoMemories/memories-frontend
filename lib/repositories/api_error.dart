@@ -50,6 +50,15 @@ enum ApiErrorCode {
   /// La persona ya no era miembro al cambiar su rol: se recarga la lista.
   memberNotFound('member_not_found'),
 
+  /// Fotos (A4a, RN-37 a RN-39): cada uno con su motivo en la foto. El 503
+  /// `storage_unavailable` llega como [network], igual que todo 5xx.
+  photoTooLarge('photo_too_large'),
+  unsupportedPhotoType('unsupported_photo_type'),
+  invalidPhotoDate('invalid_photo_date'),
+
+  /// El cursor de la lista de fotos ya no sirve: se recarga desde el inicio.
+  invalidCursor('invalid_cursor'),
+
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),
 

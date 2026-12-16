@@ -1,0 +1,246 @@
+# memories_api.api.PhotosApi
+
+## Load the API package
+```dart
+import 'package:memories_api/api.dart';
+```
+
+All URIs are relative to *http://localhost*
+
+Method | HTTP request | Description
+------------- | ------------- | -------------
+[**deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete**](PhotosApi.md#deletephotoapiv1albumsalbumidphotosphotoiddelete) | **DELETE** /api/v1/albums/{album_id}/photos/{photo_id} | Delete Photo
+[**getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet**](PhotosApi.md#getphotofileapiv1albumsalbumidphotosphotoidfileget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/file | Get Photo File
+[**getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet**](PhotosApi.md#getphotothumbnailapiv1albumsalbumidphotosphotoidthumbnailget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/thumbnail | Get Photo Thumbnail
+[**listPhotosApiV1AlbumsAlbumIdPhotosGet**](PhotosApi.md#listphotosapiv1albumsalbumidphotosget) | **GET** /api/v1/albums/{album_id}/photos | List Photos
+[**uploadPhotoApiV1AlbumsAlbumIdPhotosPost**](PhotosApi.md#uploadphotoapiv1albumsalbumidphotospost) | **POST** /api/v1/albums/{album_id}/photos | Upload Photo
+
+
+# **deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete**
+> deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete(albumId, photoId)
+
+Delete Photo
+
+Borra la foto; quien la subió o el dueño (HU-19, RN-54).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getPhotosApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String photoId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    api.deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete(albumId, photoId);
+} on DioException catch (e) {
+    print('Exception when calling PhotosApi->deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **photoId** | **String**|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet**
+> getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet(albumId, photoId)
+
+Get Photo File
+
+La foto original (HU-18).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getPhotosApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String photoId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    api.getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet(albumId, photoId);
+} on DioException catch (e) {
+    print('Exception when calling PhotosApi->getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **photoId** | **String**|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: image/jpeg, image/png, image/webp, application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet**
+> getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet(albumId, photoId)
+
+Get Photo Thumbnail
+
+La miniatura JPEG de 480 px (HU-18, D98).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getPhotosApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String photoId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    api.getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet(albumId, photoId);
+} on DioException catch (e) {
+    print('Exception when calling PhotosApi->getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **photoId** | **String**|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: image/jpeg, image/png, image/webp, application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listPhotosApiV1AlbumsAlbumIdPhotosGet**
+> PhotoPageResponse listPhotosApiV1AlbumsAlbumIdPhotosGet(albumId, cursor)
+
+List Photos
+
+De la más reciente a la más antigua por su fecha, de 30 en 30 (HU-18).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getPhotosApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final String cursor = cursor_example; // String | next_cursor de la página anterior.
+
+try {
+    final response = api.listPhotosApiV1AlbumsAlbumIdPhotosGet(albumId, cursor);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling PhotosApi->listPhotosApiV1AlbumsAlbumIdPhotosGet: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **cursor** | **String**| next_cursor de la página anterior. | [optional] 
+
+### Return type
+
+[**PhotoPageResponse**](PhotoPageResponse.md)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **uploadPhotoApiV1AlbumsAlbumIdPhotosPost**
+> PhotoResponse uploadPhotoApiV1AlbumsAlbumIdPhotosPost(albumId, file, year, month, day)
+
+Upload Photo
+
+Sube una foto; el dueño y los editores (HU-17, RN-05).
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getPhotosApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final MultipartFile file = BINARY_DATA_HERE; // MultipartFile | JPEG, PNG o WebP de hasta 5 MB
+final int year = 56; // int | 
+final int month = 56; // int | 1 a 12
+final int day = 56; // int | Opcional (RN-55)
+
+try {
+    final response = api.uploadPhotoApiV1AlbumsAlbumIdPhotosPost(albumId, file, year, month, day);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling PhotosApi->uploadPhotoApiV1AlbumsAlbumIdPhotosPost: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **file** | **MultipartFile**| JPEG, PNG o WebP de hasta 5 MB | 
+ **year** | **int**|  | 
+ **month** | **int**| 1 a 12 | 
+ **day** | **int**| Opcional (RN-55) | [optional] 
+
+### Return type
+
+[**PhotoResponse**](PhotoResponse.md)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: multipart/form-data
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
