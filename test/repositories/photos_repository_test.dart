@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/album.dart';
 import 'package:memories/repositories/api_error.dart';
+import 'package:memories/repositories/api_image.dart';
 import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories_api/memories_api.dart' show MemoriesApi;
 
@@ -173,6 +174,21 @@ void main() {
         throwsApiError(ApiErrorCode.albumPermissionDenied),
       );
     });
+  });
+
+  test('las imágenes usan la ruta de la miniatura, la foto y la portada', () {
+    final repository = buildRepository();
+
+    String path(Object image) => (image as ApiImage).path;
+    expect(
+      path(repository.thumbnail(albumId, photoId)),
+      '/api/v1/albums/$albumId/photos/$photoId/thumbnail',
+    );
+    expect(
+      path(repository.file(albumId, photoId)),
+      '/api/v1/albums/$albumId/photos/$photoId/file',
+    );
+    expect(path(repository.cover(albumId)), '/api/v1/albums/$albumId/cover');
   });
 
   group('portada', () {

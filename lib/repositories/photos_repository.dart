@@ -1,10 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:memories_api/memories_api.dart' as api;
 
 import 'albums_repository.dart';
 import 'api_client.dart';
 import 'api_error.dart';
+import 'api_image.dart';
 import 'photo.dart';
 
 export 'photo.dart';
@@ -13,11 +15,31 @@ export 'photo.dart';
 /// (design.md §12.2). Un álbum o una foto ajena llega como 404 (D60).
 class PhotosRepository {
   PhotosRepository({required api.MemoriesApi client})
-    : _photos = client.getPhotosApi(),
+    : _dio = client.dio,
+      _photos = client.getPhotosApi(),
       _cover = client.getCoverApi();
 
+  final Dio _dio;
   final api.PhotosApi _photos;
   final api.CoverApi _cover;
+
+  // Los endpoints de bytes del cliente generado no devuelven los bytes (la
+  // API no declara un esquema binario): ApiImage los pide con el mismo dio.
+  static String _photoPath(String albumId, String photoId) =>
+      '/api/v1/albums/$albumId/photos/$photoId';
+
+  /// Miniatura para la cuadrícula y la tarjeta de Inicio.
+  ImageProvider thumbnail(String albumId, String photoId) =>
+      ApiImage('${_photoPath(albumId, photoId)}/thumbnail', dio: _dio);
+
+  /// La foto completa, para la pantalla "Foto".
+  ImageProvider file(String albumId, String photoId) =>
+      ApiImage('${_photoPath(albumId, photoId)}/file', dio: _dio);
+
+  /// La portada subida. Su ruta no cambia al cambiarla: quien la cambia la
+  /// saca del imageCache con `evict` (design.md §12.3).
+  ImageProvider cover(String albumId) =>
+      ApiImage('/api/v1/albums/$albumId/cover', dio: _dio);
 
   /// Una página de fotos del álbum, en el orden que decide la API (HU-18).
   Future<PhotoPage> photos(String albumId, {String? cursor}) async {

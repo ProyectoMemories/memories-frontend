@@ -28,6 +28,15 @@ BaseOptions apiBaseOptions({required String baseUrl, required bool isWeb}) {
   );
 }
 
+/// La misma marca que pone el cliente generado en los endpoints con token,
+/// para las peticiones que la app arma con el `dio` del cliente: sin ella
+/// SessionInterceptor no agrega el token y la API responde 401.
+const bearerAuthExtra = <String, Object>{
+  'secure': [
+    {'type': 'http', 'scheme': 'bearer', 'name': 'HTTPBearer'},
+  ],
+};
+
 /// Cliente generado desde el OpenAPI del backend (D57, D79).
 ///
 /// Solo los repositorios lo leen: las vistas y los ViewModels nunca ven sus

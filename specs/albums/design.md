@@ -653,7 +653,11 @@ requirements.
 - **`ApiImage`** (`lib/repositories/api_image.dart`): `ImageProvider` que
   pide los bytes con el mismo `dio` (sesión e interceptor) y los decodifica.
   La clave es la ruta, así el `imageCache` de Flutter guarda las ya vistas
-  y no las vuelve a pedir al ir y volver. Las vistas solo ven un
+  y no las vuelve a pedir al ir y volver. Como pide bytes, un error de la
+  API también llega en bytes: lo lee como JSON para no perder el `code`.
+  Los métodos de bytes del cliente generado devuelven `void` (la API no
+  declara un esquema binario), así que usa el `dio` del cliente con la
+  marca de token (`bearerAuthExtra`, ahora en `api_client.dart`). Las vistas solo ven un
   `ImageProvider`, nunca `dio` (§7 del CLAUDE.md).
 - **`lib/repositories/photo_picker.dart`** (`PhotoPicker`): envuelve
   `image_picker` (`pickMultiImage` y `pickImage` con `maxWidth` y

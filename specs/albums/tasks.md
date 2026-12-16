@@ -79,7 +79,7 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 
 - [x] Cliente regenerado, cuatro `ApiErrorCode` (el 503 ya es `network`) e `image_picker` fijado (P1) · `flutter analyze` pasa
 - [x] `Photo`, `PhotoPage`, `PhotoDate`, `PickedPhoto`, `Album.cover` y `PhotosRepository` · tests con un dio falso
-- [ ] `ApiImage` y `PhotoPicker` (P2) · tests
+- [x] `ApiImage` y `PhotoPicker` (P2) · tests
 - [ ] `photoDateText` y `canDeletePhoto` · tests
 - [ ] `AlbumPhotosViewModel` · tests (incluye el cambio de cuenta)
 - [ ] `UploadPhotosViewModel` · tests (fecha inicial P3, motivos, 403, reintentar)

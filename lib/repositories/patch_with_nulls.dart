@@ -1,15 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:memories_api/memories_api.dart';
 
+import 'api_client.dart';
 import 'api_error.dart';
-
-// La misma marca que pone el cliente generado en los endpoints con token:
-// sin ella SessionInterceptor no agrega el token y la API responde 401.
-const _bearerAuth = <String, Object>{
-  'secure': [
-    {'type': 'http', 'scheme': 'bearer', 'name': 'HTTPBearer'},
-  ],
-};
 
 /// PATCH que puede mandar campos en `null` para borrarlos.
 ///
@@ -35,7 +28,7 @@ Future<R> patchWithNulls<R>(
       path,
       data: body,
       options: Options(
-        extra: _bearerAuth,
+        extra: bearerAuthExtra,
         contentType: Headers.jsonContentType,
       ),
     );
