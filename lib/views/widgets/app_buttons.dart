@@ -12,11 +12,16 @@ class PrimaryButton extends StatelessWidget {
     this.isLoading = false,
     this.icon,
     this.isDanger = false,
+    this.loadingLabel,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final bool isLoading;
+
+  /// Texto junto al indicador mientras carga, cuando hay avance que contar
+  /// ("Subiendo 2 de 3…"). Sin él, solo el indicador.
+  final String? loadingLabel;
 
   /// Ícono antes del texto, como en el mockup ("Desactivar cuenta").
   final IconData? icon;
@@ -28,9 +33,12 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final background = isDanger ? AppColors.danger : AppColors.primary;
+    final loadingLabel = this.loadingLabel;
     return Semantics(
-      label: isLoading ? '$label, cargando' : null,
+      label: isLoading ? loadingLabel ?? '$label, cargando' : null,
       excludeSemantics: isLoading,
+      // Un avance que cambia ("Subiendo 2 de 3…") se anuncia solo.
+      liveRegion: isLoading && loadingLabel != null,
       button: true,
       child: FilledButton(
         onPressed: isLoading ? null : onPressed,
@@ -43,15 +51,18 @@ class PrimaryButton extends StatelessWidget {
                 disabledForegroundColor: isLoading ? AppColors.onPrimary : null,
               )
             : null,
-        child: isLoading
-            ? const SizedBox.square(
-                dimension: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: AppColors.onPrimary,
-                ),
-              )
-            : _ButtonLabel(label: label, icon: icon),
+        child: switch ((isLoading, loadingLabel)) {
+          (false, _) => _ButtonLabel(label: label, icon: icon),
+          (true, null) => const _Spinner(),
+          (true, final text?) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const _Spinner(size: 18),
+              const SizedBox(width: 10),
+              Flexible(child: Text(text)),
+            ],
+          ),
+        },
       ),
     );
   }
@@ -64,6 +75,7 @@ class SecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.isDanger = false,
   });
 
   final String label;
@@ -72,11 +84,37 @@ class SecondaryButton extends StatelessWidget {
   /// Ícono antes del texto, igual que en [PrimaryButton].
   final IconData? icon;
 
+  /// Borde y texto rojos ("Borrar" en una foto, V4Foto).
+  final bool isDanger;
+
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
       onPressed: onPressed,
+      style: isDanger && onPressed != null
+          ? OutlinedButton.styleFrom(
+              foregroundColor: AppColors.danger,
+              side: const BorderSide(color: AppColors.danger, width: 2),
+            )
+          : null,
       child: _ButtonLabel(label: label, icon: icon),
+    );
+  }
+}
+
+class _Spinner extends StatelessWidget {
+  const _Spinner({this.size = 22});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: const CircularProgressIndicator(
+        strokeWidth: 2.5,
+        color: AppColors.onPrimary,
+      ),
     );
   }
 }

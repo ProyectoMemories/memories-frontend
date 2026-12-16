@@ -33,7 +33,7 @@ class AlbumsRepository {
     );
   }
 
-  Future<Album> album(String id) async => _toAlbum(
+  Future<Album> album(String id) async => toAlbum(
     await _call(() => _api.getAlbumApiV1AlbumsAlbumIdGet(albumId: id)),
   );
 
@@ -47,7 +47,7 @@ class AlbumsRepository {
         ..dateStart = _toDate(draft.dates?.start)
         ..dateEnd = _toDate(draft.dates?.end),
     );
-    return _toAlbum(
+    return toAlbum(
       await _call(
         () => _api.createAlbumApiV1AlbumsPost(createAlbumRequest: request),
       ),
@@ -89,7 +89,7 @@ class AlbumsRepository {
         data,
       ),
     );
-    return _toAlbum(album);
+    return toAlbum(album);
   }
 
   /// Borra el álbum (HU-05). Si ya no existe, el resultado es el mismo.
@@ -138,7 +138,9 @@ class AlbumsRepository {
     return response.data ?? (throw const ApiError(ApiErrorCode.unknown));
   }
 
-  static Album _toAlbum(api.AlbumResponse body) => _album(
+  /// Traduce un álbum de la API. Lo usa también `PhotosRepository`: las
+  /// acciones de la portada devuelven el álbum (design.md §12.2).
+  static Album toAlbum(api.AlbumResponse body) => _album(
     id: body.id,
     name: body.name,
     base: body.baseCategory,
@@ -147,6 +149,7 @@ class AlbumsRepository {
     start: body.dateStart,
     end: body.dateEnd,
     role: body.role,
+    cover: _toCover(body.cover?.name, body.coverPhotoId),
   ).withTags(_toTags(body.tags));
 
   static List<AlbumTag> _toTags(Iterable<api.TagResponse> tags) => [
@@ -163,6 +166,7 @@ class AlbumsRepository {
     start: body.dateStart,
     end: body.dateEnd,
     role: body.role,
+    cover: _toCover(body.cover?.name, body.coverPhotoId),
     owner: AlbumOwner(
       firstName: body.owner.firstName,
       paternalSurname: body.owner.paternalSurname,
@@ -181,6 +185,7 @@ class AlbumsRepository {
     required api.Date? start,
     required api.Date? end,
     required api.AlbumRole role,
+    required AlbumCover? cover,
     AlbumOwner? owner,
   }) => Album(
     id: id,
@@ -194,7 +199,17 @@ class AlbumsRepository {
         : AlbumDates(start.toDateTime(), end?.toDateTime()),
     role: _byName(AlbumRole.values, role.name),
     owner: owner,
+    cover: cover,
   );
+
+  // El detalle y el resumen tienen cada uno su enum de portada, con los
+  // mismos valores (D98).
+  static AlbumCover? _toCover(String? kind, String? photoId) => switch (kind) {
+    null => null,
+    'upload' => const AlbumCover.upload(),
+    'photo' when photoId != null => AlbumCover.photo(photoId),
+    _ => throw const ApiError(ApiErrorCode.unknown),
+  };
 
   // Un valor que esta versión de la app no conoce es un error de la API.
   static T _byName<T extends Enum>(List<T> values, String name) =>

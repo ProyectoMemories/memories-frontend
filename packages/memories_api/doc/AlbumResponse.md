@@ -16,6 +16,8 @@ Name | Type | Description | Notes
 **dateStart** | [**Date**](Date.md) | Fecha única o inicio del rango. | 
 **dateEnd** | [**Date**](Date.md) | Fin del rango; null si es fecha única. | 
 **role** | [**AlbumRole**](AlbumRole.md) | Tu rol en el álbum (RN-03). | 
+**cover** | **String** | Portada: una foto del álbum, una imagen subida o null (RN-23, RN-24). Los bytes salen de GET /albums/{id}/cover. | 
+**coverPhotoId** | **String** | La foto de portada, cuando cover es 'photo'. | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
 **updatedAt** | [**DateTime**](DateTime.md) |  | 
 **tags** | [**BuiltList&lt;TagResponse&gt;**](TagResponse.md) |  | 

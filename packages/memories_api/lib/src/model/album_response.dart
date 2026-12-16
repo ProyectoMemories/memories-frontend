@@ -24,6 +24,8 @@ part 'album_response.g.dart';
 /// * [dateStart] - Fecha única o inicio del rango.
 /// * [dateEnd] - Fin del rango; null si es fecha única.
 /// * [role] - Tu rol en el álbum (RN-03).
+/// * [cover] - Portada: una foto del álbum, una imagen subida o null (RN-23, RN-24). Los bytes salen de GET /albums/{id}/cover.
+/// * [coverPhotoId] - La foto de portada, cuando cover es 'photo'.
 /// * [createdAt]
 /// * [updatedAt]
 /// * [tags]
@@ -60,6 +62,15 @@ abstract class AlbumResponse
   @BuiltValueField(wireName: r'role')
   AlbumRole get role;
   // enum roleEnum {  owner,  editor,  viewer,  };
+
+  /// Portada: una foto del álbum, una imagen subida o null (RN-23, RN-24). Los bytes salen de GET /albums/{id}/cover.
+  @BuiltValueField(wireName: r'cover')
+  AlbumResponseCoverEnum? get cover;
+  // enum coverEnum {  photo,  upload,  };
+
+  /// La foto de portada, cuando cover es 'photo'.
+  @BuiltValueField(wireName: r'cover_photo_id')
+  String? get coverPhotoId;
 
   @BuiltValueField(wireName: r'created_at')
   DateTime get createdAt;
@@ -145,6 +156,20 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
       object.role,
       specifiedType: const FullType(AlbumRole),
     );
+    yield r'cover';
+    yield object.cover == null
+        ? null
+        : serializers.serialize(
+            object.cover,
+            specifiedType: const FullType.nullable(AlbumResponseCoverEnum),
+          );
+    yield r'cover_photo_id';
+    yield object.coverPhotoId == null
+        ? null
+        : serializers.serialize(
+            object.coverPhotoId,
+            specifiedType: const FullType.nullable(String),
+          );
     yield r'created_at';
     yield serializers.serialize(
       object.createdAt,
@@ -246,6 +271,22 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
           ) as AlbumRole;
           result.role = valueDes;
           break;
+        case r'cover':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(AlbumResponseCoverEnum),
+          ) as AlbumResponseCoverEnum?;
+          if (valueDes == null) continue;
+          result.cover = valueDes;
+          break;
+        case r'cover_photo_id':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(String),
+          ) as String?;
+          if (valueDes == null) continue;
+          result.coverPhotoId = valueDes;
+          break;
         case r'created_at':
           final valueDes = serializers.deserialize(
             value,
@@ -294,4 +335,22 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
     );
     return result.build();
   }
+}
+
+/// Portada: una foto del álbum, una imagen subida o null (RN-23, RN-24). Los bytes salen de GET /albums/{id}/cover.
+class AlbumResponseCoverEnum extends EnumClass {
+  @BuiltValueEnumConst(wireName: r'photo')
+  static const AlbumResponseCoverEnum photo = _$albumResponseCoverEnum_photo;
+  @BuiltValueEnumConst(wireName: r'upload')
+  static const AlbumResponseCoverEnum upload = _$albumResponseCoverEnum_upload;
+
+  static Serializer<AlbumResponseCoverEnum> get serializer =>
+      _$albumResponseCoverEnumSerializer;
+
+  const AlbumResponseCoverEnum._(String name) : super(name);
+
+  static BuiltSet<AlbumResponseCoverEnum> get values =>
+      _$albumResponseCoverEnumValues;
+  static AlbumResponseCoverEnum valueOf(String name) =>
+      _$albumResponseCoverEnumValueOf(name);
 }

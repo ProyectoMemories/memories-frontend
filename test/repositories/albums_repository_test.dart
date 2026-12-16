@@ -350,6 +350,51 @@ void main() {
     });
   });
 
+  group('portada (D98)', () {
+    test('el álbum trae la foto de portada', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        ...albumBody(tags: []),
+        'cover': 'photo',
+        'cover_photo_id': 'foto-1',
+      });
+
+      final album = await buildRepository().album(albumId);
+
+      expect(album.cover, const AlbumCover.photo('foto-1'));
+    });
+
+    test('la lista trae la portada subida o ninguna', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        'items': [
+          {...listedBody(), 'cover': 'upload', 'cover_photo_id': null},
+          {...listedBody(), 'cover': null, 'cover_photo_id': null},
+        ],
+        'next_cursor': null,
+      });
+
+      final page = await buildRepository().myAlbums();
+
+      expect(page.items.map((album) => album.cover), [
+        const AlbumCover.upload(),
+        null,
+      ]);
+    });
+
+    test('poner etiquetas no pierde la portada', () {
+      const album = Album(
+        id: albumId,
+        name: 'Viaje',
+        category: AlbumCategory.base(AlbumBaseCategory.travel),
+        description: null,
+        dates: null,
+        role: AlbumRole.owner,
+        cover: AlbumCover.upload(),
+      );
+
+      expect(album.withTags(const []).cover, const AlbumCover.upload());
+    });
+  });
+
   test('AlbumDates: mismo día de inicio y fin es un solo día', () {
     final dates = AlbumDates(DateTime(2026, 3, 12, 18), DateTime(2026, 3, 12));
     expect(dates.start, DateTime(2026, 3, 12));

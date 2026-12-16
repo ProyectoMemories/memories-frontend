@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import 'app_picker_field.dart';
 import 'date_wheel_sheet.dart';
 
 /// Campo de fecha con el estilo de los campos del mockup ("Fecha de
@@ -58,73 +58,15 @@ class AppDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final current = value;
-    final hasError = errorText != null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ExcludeSemantics(
-          child: Text(label.toUpperCase(), style: textTheme.labelMedium),
-        ),
-        const SizedBox(height: 6),
-        Semantics(
-          button: true,
-          label: label,
-          value: current == null ? 'Sin elegir' : format(current),
-          hint: errorText,
-          child: ExcludeSemantics(
-            child: InkWell(
-              onTap: enabled ? () => _pick(context) : null,
-              borderRadius: BorderRadius.circular(14),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 52),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: hasError ? AppColors.danger : AppColors.border,
-                    width: 1.5,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        current == null ? 'DD/MM/AAAA' : format(current),
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: current == null
-                              ? AppColors.textSecondary
-                              : AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      Icons.calendar_today_outlined,
-                      size: 18,
-                      color: AppColors.textPrimary,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (errorText ?? helperText case final text?) ...[
-          const SizedBox(height: 6),
-          ExcludeSemantics(
-            excluding: hasError,
-            child: Text(
-              text,
-              style: textTheme.labelSmall?.copyWith(
-                color: hasError ? AppColors.danger : AppColors.textSecondary,
-              ),
-            ),
-          ),
-        ],
-      ],
+    return AppPickerField(
+      label: label,
+      valueText: current == null ? null : format(current),
+      placeholder: 'DD/MM/AAAA',
+      icon: Icons.calendar_today_outlined,
+      onTap: enabled ? () => _pick(context) : null,
+      helperText: helperText,
+      errorText: errorText,
     );
   }
 }

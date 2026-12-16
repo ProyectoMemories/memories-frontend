@@ -11,6 +11,7 @@ Album fakeAlbum(
   AlbumDates? dates,
   List<AlbumTag> tags = const [],
   AlbumOwner? owner,
+  AlbumCover? cover,
 }) => Album(
   id: id ?? 'id-$name',
   name: name,
@@ -20,6 +21,7 @@ Album fakeAlbum(
   role: role,
   tags: tags,
   owner: owner,
+  cover: cover,
 );
 
 /// Doble del repositorio: responde lo que el test indique y guarda los

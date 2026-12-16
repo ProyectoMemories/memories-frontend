@@ -7,6 +7,8 @@ import 'package:memories/repositories/auth_repository.dart';
 import 'package:memories/repositories/invitations_repository.dart';
 import 'package:memories/repositories/legal_repository.dart';
 import 'package:memories/repositories/members_repository.dart';
+import 'package:memories/repositories/photo_picker.dart';
+import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/repositories/users_repository.dart';
 import 'package:memories/views/app_router.dart';
@@ -17,6 +19,8 @@ import '../view_models/albums/albums_fakes.dart' show FakeAlbumsRepository;
 import '../view_models/albums/invitations_fakes.dart'
     show FakeInvitationsRepository;
 import '../view_models/albums/members_fakes.dart' show FakeMembersRepository;
+import '../view_models/albums/photos_fakes.dart'
+    show FakePhotoPicker, FakePhotosRepository;
 import '../view_models/auth/session_notifier_test.dart' show FakeAuthRepository;
 import '../view_models/legal/legal_fakes.dart' show FakeLegalRepository;
 import '../view_models/users/admin_fakes.dart' show FakeAdminRepository;
@@ -34,6 +38,8 @@ class SignedInApp {
     this.albums,
     this.invitations,
     this.members,
+    this.photos,
+    this.picker,
   );
 
   final ProviderContainer container;
@@ -43,6 +49,8 @@ class SignedInApp {
   final FakeAlbumsRepository albums;
   final FakeInvitationsRepository invitations;
   final FakeMembersRepository members;
+  final FakePhotosRepository photos;
+  final FakePhotoPicker picker;
   int logouts = 0;
 
   static Future<SignedInApp> pump(
@@ -52,6 +60,8 @@ class SignedInApp {
     FakeAlbumsRepository? albums,
     FakeInvitationsRepository? invitations,
     FakeMembersRepository? members,
+    FakePhotosRepository? photos,
+    FakePhotoPicker? picker,
     bool settle = true,
     String? startAt,
   }) async {
@@ -61,6 +71,8 @@ class SignedInApp {
     final albumsRepository = albums ?? FakeAlbumsRepository();
     final invitationsRepository = invitations ?? FakeInvitationsRepository();
     final membersRepository = members ?? FakeMembersRepository();
+    final photosRepository = photos ?? FakePhotosRepository();
+    final photoPicker = picker ?? FakePhotoPicker();
     final container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
@@ -69,6 +81,8 @@ class SignedInApp {
         albumsRepositoryProvider.overrideWithValue(albumsRepository),
         invitationsRepositoryProvider.overrideWithValue(invitationsRepository),
         membersRepositoryProvider.overrideWithValue(membersRepository),
+        photosRepositoryProvider.overrideWithValue(photosRepository),
+        photoPickerProvider.overrideWithValue(photoPicker),
         legalRepositoryProvider.overrideWithValue(FakeLegalRepository()),
         tokenStoreProvider.overrideWithValue(
           InMemoryTokenStore(const SessionTokens(accessToken: 'acceso')),
@@ -84,6 +98,8 @@ class SignedInApp {
       albumsRepository,
       invitationsRepository,
       membersRepository,
+      photosRepository,
+      photoPicker,
     );
     repository.onLogout = () async => app.logouts++;
     await tester.pumpWidget(

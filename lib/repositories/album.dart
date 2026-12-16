@@ -98,6 +98,24 @@ class AlbumOwner {
   String get fullName => '$firstName $paternalSurname';
 }
 
+/// Portada del álbum (RF-06, D98): una foto del álbum o una imagen subida
+/// solo para la portada.
+class AlbumCover {
+  const AlbumCover.photo(String this.photoId);
+
+  const AlbumCover.upload() : photoId = null;
+
+  /// La foto elegida; null si la portada es una imagen subida.
+  final String? photoId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AlbumCover && other.photoId == photoId;
+
+  @override
+  int get hashCode => photoId.hashCode;
+}
+
 class Album {
   const Album({
     required this.id,
@@ -108,6 +126,7 @@ class Album {
     required this.role,
     this.tags = const [],
     this.owner,
+    this.cover,
   });
 
   final String id;
@@ -123,10 +142,16 @@ class Album {
   /// Solo en la lista de Inicio; el álbum abierto no lo trae (design §11.1).
   final AlbumOwner? owner;
 
+  /// Null si no tiene portada: se ve el color de la categoría.
+  final AlbumCover? cover;
+
   bool get isOwner => role == AlbumRole.owner;
 
   /// Dueño o editor (RN-05). Solo decide si se ve el botón: decide la API.
   bool get canTag => role != AlbumRole.viewer;
+
+  /// Dueño o editor suben fotos (RN-05, HU-17). Igual: decide la API.
+  bool get canUpload => role != AlbumRole.viewer;
 
   Album withTags(List<AlbumTag> tags) => Album(
     id: id,
@@ -137,6 +162,7 @@ class Album {
     role: role,
     tags: tags,
     owner: owner,
+    cover: cover,
   );
 }
 

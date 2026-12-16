@@ -66,7 +66,9 @@ class OptionRow extends StatelessWidget {
 
   /// Línea chica bajo el título ("Vuelve cuando quieras"), como en el mockup.
   final String? subtitle;
-  final VoidCallback onTap;
+
+  /// null: desactivada (por ejemplo, mientras otra fila espera).
+  final VoidCallback? onTap;
   final bool isLoading;
 
   /// Para el lector de pantalla mientras [isLoading] ("Cerrando sesión").

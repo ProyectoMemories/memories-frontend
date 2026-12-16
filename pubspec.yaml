@@ -29,6 +29,11 @@ dependencies:
   # y 1.0.4+1 porque las últimas tenían menos de dos semanas (D79). Revisa sus
   # fechas antes de un `flutter pub upgrade`.
   flutter_secure_storage: 11.2.0
+  # Elegir fotos de la galería (Android) o del disco (web), A4a P1. Publicado
+  # por flutter.dev; redimensiona y comprime antes de subir (P2). Trae http
+  # (transitiva), fijada solo en pubspec.lock en 1.6.0 porque 1.7.0 tenía
+  # menos de dos semanas (D79). Revisa su fecha antes de un `flutter pub upgrade`.
+  image_picker: 1.2.4
   # Cliente generado de la API (D79); se regenera con
   # packages/generate_memories_api.ps1.
   memories_api:

@@ -6,6 +6,64 @@ part of 'album_list_item_response.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const AlbumListItemResponseCoverEnum _$albumListItemResponseCoverEnum_photo =
+    const AlbumListItemResponseCoverEnum._('photo');
+const AlbumListItemResponseCoverEnum _$albumListItemResponseCoverEnum_upload =
+    const AlbumListItemResponseCoverEnum._('upload');
+
+AlbumListItemResponseCoverEnum _$albumListItemResponseCoverEnumValueOf(
+    String name) {
+  switch (name) {
+    case 'photo':
+      return _$albumListItemResponseCoverEnum_photo;
+    case 'upload':
+      return _$albumListItemResponseCoverEnum_upload;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<AlbumListItemResponseCoverEnum>
+    _$albumListItemResponseCoverEnumValues = BuiltSet<
+        AlbumListItemResponseCoverEnum>(const <AlbumListItemResponseCoverEnum>[
+  _$albumListItemResponseCoverEnum_photo,
+  _$albumListItemResponseCoverEnum_upload,
+]);
+
+Serializer<AlbumListItemResponseCoverEnum>
+    _$albumListItemResponseCoverEnumSerializer =
+    _$AlbumListItemResponseCoverEnumSerializer();
+
+class _$AlbumListItemResponseCoverEnumSerializer
+    implements PrimitiveSerializer<AlbumListItemResponseCoverEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'photo': 'photo',
+    'upload': 'upload',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'photo': 'photo',
+    'upload': 'upload',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[AlbumListItemResponseCoverEnum];
+  @override
+  final String wireName = 'AlbumListItemResponseCoverEnum';
+
+  @override
+  Object serialize(
+          Serializers serializers, AlbumListItemResponseCoverEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  AlbumListItemResponseCoverEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      AlbumListItemResponseCoverEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$AlbumListItemResponse extends AlbumListItemResponse {
   @override
   final String id;
@@ -23,6 +81,10 @@ class _$AlbumListItemResponse extends AlbumListItemResponse {
   final Date? dateEnd;
   @override
   final AlbumRole role;
+  @override
+  final AlbumListItemResponseCoverEnum? cover;
+  @override
+  final String? coverPhotoId;
   @override
   final DateTime createdAt;
   @override
@@ -43,6 +105,8 @@ class _$AlbumListItemResponse extends AlbumListItemResponse {
       this.dateStart,
       this.dateEnd,
       required this.role,
+      this.cover,
+      this.coverPhotoId,
       required this.createdAt,
       required this.updatedAt,
       required this.owner})
@@ -68,6 +132,8 @@ class _$AlbumListItemResponse extends AlbumListItemResponse {
         dateStart == other.dateStart &&
         dateEnd == other.dateEnd &&
         role == other.role &&
+        cover == other.cover &&
+        coverPhotoId == other.coverPhotoId &&
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt &&
         owner == other.owner;
@@ -84,6 +150,8 @@ class _$AlbumListItemResponse extends AlbumListItemResponse {
     _$hash = $jc(_$hash, dateStart.hashCode);
     _$hash = $jc(_$hash, dateEnd.hashCode);
     _$hash = $jc(_$hash, role.hashCode);
+    _$hash = $jc(_$hash, cover.hashCode);
+    _$hash = $jc(_$hash, coverPhotoId.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
     _$hash = $jc(_$hash, owner.hashCode);
@@ -102,6 +170,8 @@ class _$AlbumListItemResponse extends AlbumListItemResponse {
           ..add('dateStart', dateStart)
           ..add('dateEnd', dateEnd)
           ..add('role', role)
+          ..add('cover', cover)
+          ..add('coverPhotoId', coverPhotoId)
           ..add('createdAt', createdAt)
           ..add('updatedAt', updatedAt)
           ..add('owner', owner))
@@ -147,6 +217,14 @@ class AlbumListItemResponseBuilder
   AlbumRole? get role => _$this._role;
   set role(AlbumRole? role) => _$this._role = role;
 
+  AlbumListItemResponseCoverEnum? _cover;
+  AlbumListItemResponseCoverEnum? get cover => _$this._cover;
+  set cover(AlbumListItemResponseCoverEnum? cover) => _$this._cover = cover;
+
+  String? _coverPhotoId;
+  String? get coverPhotoId => _$this._coverPhotoId;
+  set coverPhotoId(String? coverPhotoId) => _$this._coverPhotoId = coverPhotoId;
+
   DateTime? _createdAt;
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
@@ -175,6 +253,8 @@ class AlbumListItemResponseBuilder
       _dateStart = $v.dateStart;
       _dateEnd = $v.dateEnd;
       _role = $v.role;
+      _cover = $v.cover;
+      _coverPhotoId = $v.coverPhotoId;
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
       _owner = $v.owner.toBuilder();
@@ -212,6 +292,8 @@ class AlbumListItemResponseBuilder
             dateEnd: dateEnd,
             role: BuiltValueNullFieldError.checkNotNull(
                 role, r'AlbumListItemResponse', 'role'),
+            cover: cover,
+            coverPhotoId: coverPhotoId,
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'AlbumListItemResponse', 'createdAt'),
             updatedAt: BuiltValueNullFieldError.checkNotNull(

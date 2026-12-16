@@ -54,10 +54,12 @@ flutter test                          # pruebas
 → editar perfil → cambiar contraseña → salir → recuperar la contraseña con el
 enlace del correo → reusar el enlace → desactivar y volver a entrar →
 eliminar y cancelar entrando, con un álbum creado, editado, etiquetado y borrado en
-medio)
+medio; antes de borrarlo, sube dos fotos, pone una de portada, la borra,
+sube una imagen de portada, la ve en Inicio y la quita)
 contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
-`it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. No toca
-la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
+`it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. Las
+fotos no salen de la galería: la prueba usa un doble de `PhotoPicker` con PNG
+de 1 × 1. No toca la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
 (no se borran solas).
 
 **En el emulador:**
@@ -285,6 +287,28 @@ Android"), con `$enlace = "http://localhost:3000/invitations?token=…"`.
 | Con B | "PERSONAS" sin contador, sin "›", sin invitaciones pendientes y con "Salir del álbum" |
 | Con B: "Salir del álbum" → confirmar | Vuelves a Inicio con "Saliste de …" y el álbum ya no está en "COMPARTIDOS CONMIGO" |
 | Con B, en Inicio antes de salir | La tarjeta compartida dice "De A … · Lector" |
+
+**Fotos y portada (A4a).** Con A dueña, B editora y C lectora del mismo
+álbum. En el emulador, arrastra antes unas fotos a la ventana para que estén
+en la galería.
+
+| Haces | Ves |
+|---|---|
+| Con A, en el álbum sin fotos | "FOTOS", "Todavía no hay fotos." y el botón "Subir fotos" |
+| "Subir fotos" | Se abre la galería; eliges hasta 20 (más: "Puedes subir hasta 20 fotos por vez.") |
+| En "Subir fotos" | La tira de miniaturas, "FOTO 1 DE n" y la fecha (el mes en que empieza el álbum, o el actual); el día es opcional y no deja fechas futuras |
+| "Usar esta fecha en las n fotos" y "Subir n fotos" | "Subiendo 1 de n…"; al terminar vuelves al álbum con "n fotos subidas al álbum", ordenadas de la más reciente a la más antigua |
+| Subes una de más de 5 MB o un GIF (en Chrome) | Queda marcada en la tira con el motivo y el botón dice "Reintentar 1 foto" |
+| Tocas una foto | "Foto" a pantalla completa con la fecha y "Subida por ti"; se acerca con dos dedos (o la rueda) y pasa con deslizar (en PC, flechas o teclado) |
+| "Usar como portada" | Cambia a "Es la portada" con "Portada actualizada."; en Inicio la tarjeta muestra la foto |
+| "Borrar" en la portada | La hoja dice "Es la portada: el álbum quedará sin portada."; al borrar vuelves al álbum con "Foto borrada." |
+| Tres puntos → "Portada" → "Subir una imagen" | "Portada actualizada."; esa imagen no aparece entre las fotos del álbum |
+| Tres puntos → "Portada" → "Elegir una foto del álbum" | "Elegir portada" con la cuadrícula; tocar una la pone y vuelve |
+| Tres puntos → "Portada" → "Quitar portada" | "Portada quitada."; en Inicio vuelve el color de la categoría |
+| Con B | Ve "Subir fotos" y puede borrar solo las fotos que subió; no ve "Portada" (no tiene tres puntos) |
+| Con C | No ve "Subir fotos" sino la tarjeta de lector; en "Foto" no hay "Borrar" ni "Usar como portada" |
+| Con otra cuenta, abres en Chrome `/albums/<id>/photos/<idFoto>` | "Este álbum ya no está disponible." (RNF-02) |
+| Apagas MinIO (`docker compose stop minio`) y subes | La foto queda marcada con "No se pudo subir." para reintentar |
 
 ## Cliente de la API
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app_config.dart';
+import 'view_models/auth/session_notifier.dart';
 import 'views/app_router.dart';
 import 'views/theme/app_theme.dart';
 
@@ -21,6 +22,11 @@ class MemoriesApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Las fotos ya vistas quedan en el imageCache: al salir o entrar con otra
+    // cuenta se vacía, para que nadie vea las de la anterior (RNF-02).
+    ref.listen(sessionProvider, (_, next) {
+      if (next != SessionStatus.checking) _clearImageCache();
+    });
     return MaterialApp.router(
       title: 'Memories',
       theme: buildAppTheme(),
@@ -32,4 +38,10 @@ class MemoriesApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
     );
   }
+}
+
+void _clearImageCache() {
+  PaintingBinding.instance.imageCache
+    ..clear()
+    ..clearLiveImages();
 }
