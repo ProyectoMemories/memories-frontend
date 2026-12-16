@@ -8,7 +8,6 @@ import '../../view_models/users/profile_notice.dart';
 import '../app_router.dart';
 import '../home_view.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_layout.dart';
 import '../users/deactivate_account_sheet.dart';
 import '../users/delete_account_sheet.dart';
 import '../users/profile_header.dart';
@@ -45,7 +44,6 @@ class ProfileView extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: MaxWidthBox(
-          maxWidth: AppLayout.wideWidth,
           alignment: Alignment.topCenter,
           // Con desplazamiento: con "Administración" (U5) las filas no caben
           // en un teléfono bajo o con la letra grande.

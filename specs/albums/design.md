@@ -127,7 +127,7 @@ rutas `/albums/new` y `/albums/:id/edit`):
 - Descripción de varias líneas (4 líneas visibles), con contador.
 - Botón fijo abajo sobre `surface` con borde superior `divider`: "Crear
   álbum" o "Guardar cambios" (ícono ✓).
-- Ancho máximo `AppLayout.narrowWidth`.
+- Ancho máximo `AppLayout.wideWidth` (el de todas las pantallas, §13).
 
 **Álbum** (`lib/views/albums/album_view.dart`, ruta `/albums/:id`):
 
@@ -399,13 +399,15 @@ rol o sacar", como el mockup) entre "Editar" y "Borrar".
 - "INVITACIONES PENDIENTES" con el estilo de etiqueta de siempre
   (`labelMedium`, como "MIS ÁLBUMES") y una `card` por pendiente: ícono de
   sobre en `primary`, "correo · Editor" en 800 14 px, "Vence en 18 h" en
-  700 12 px y un chip "Anular" en `danger` de 44 px.
+  700 12 px y un chip "Anular" en `danger` de 44 px, que abre la hoja
+  `revoke_invitation_sheet.dart` (como "Sacar del álbum": título,
+  `SheetPoints`, botón rojo con `isBusy`, "Cancelar" y `PopScope`).
 - Debajo, la ayuda del mockup: "Editor: sube fotos y textos y genera
   recuerdos. Lector: solo ve y descarga."
 - Botón fijo abajo como el formulario del álbum: "Invitar al álbum" con
   ícono "+".
 - Cargando, error con `RetryMessage` y 404 como la pantalla del álbum.
-- Ancho máximo `AppLayout.narrowWidth`.
+- Ancho máximo `AppLayout.wideWidth` (el de todas las pantallas, §13).
 
 **Invitar al álbum** (`invite_view.dart`, ruta `/albums/:id/members/invite`):
 
@@ -439,7 +441,7 @@ rol o sacar", como el mockup) entre "Editar" y "Borrar".
   tengo cuenta: crearla".
 - Errores: `AuthMessageScaffold` (como verificar correo) con el texto de
   HU-12 y "Ir a Inicio"; con otra cuenta, "Cerrar sesión".
-- Ancho máximo `AppLayout.narrowWidth`.
+- Ancho máximo `AppLayout.wideWidth` (el de todas las pantallas, §13).
 
 ### 10.4 Rutas y sesión
 
@@ -585,3 +587,11 @@ alta se lee completo.
   error general. Al volver a abrir el álbum se ve el rol nuevo.
 - **Me sacan con "Miembros" abierto:** la próxima acción da 404 y se ve
   "Este álbum ya no está disponible.".
+
+## 13. Un solo ancho en la web (2026-12-15)
+
+Victor pidió que en la web todas las pantallas usen el ancho de Inicio y
+del álbum (720 px, `AppLayout.wideWidth`), salvo Iniciar sesión, que se
+queda en 420 px (`narrowWidth`) bajo su polaroid. `MaxWidthBox` usa 720 por
+defecto y las hojas (`bottomSheetTheme`) también. En el teléfono no cambia
+nada: la pantalla es más angosta que los dos anchos.

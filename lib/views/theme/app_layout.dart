@@ -1,10 +1,12 @@
 /// Medidas de la maqueta que comparten varias pantallas (specs/clean-code).
 /// Un número que sale una sola vez se queda en su pantalla.
 abstract final class AppLayout {
-  /// Columna de auth, avisos y hojas: en pantallas anchas no pasa de esto.
+  /// Solo Iniciar sesión, que va centrada bajo su polaroid como en el mockup.
   static const narrowWidth = 420.0;
 
-  /// Inicio y Perfil, que muestran tarjetas: un poco más anchas.
+  /// Todas las demás pantallas y las hojas, en la web: un solo ancho para
+  /// toda la app (pedido por Victor, 2026-12-15). En el teléfono no cambia
+  /// nada: la pantalla es más angosta que esto.
   static const wideWidth = 720.0;
 }
 
