@@ -630,14 +630,17 @@ requirements.
   necesita uno propio: `ApiError.fromDio` ya convierte todo 5xx en
   `network`, que tiene el mismo mensaje.
 - **`lib/repositories/photo.dart`:**
-  - `Photo(id, takenOn, dayKnown, width, height, uploadedBy, createdAt)`;
-    `uploadedBy` es `AlbumOwner?` (ya existe: nombre, apellido, usuario;
-    null = cuenta eliminada).
+  - `Photo(id, takenOn, width, height, uploadedBy, createdAt)`; `takenOn`
+    es un `PhotoDate` con el día en null si la API dice `day_known: false`
+    (RN-81). `uploadedBy` es `AlbumOwner?` (ya existe: nombre, apellido,
+    usuario; null = cuenta eliminada).
   - `PhotoPage(items, nextCursor)`.
   - `PhotoDate(year, month, day?)` con `isFuture(now)`.
   - `PickedPhoto(name, bytes)`: lo que llega de `image_picker`, sin tipos
     del paquete fuera del repositorio.
 - **`Album`** suma `cover` (`AlbumCover?`: `photo(photoId)` o `upload`).
+  `AlbumsRepository.toAlbum` queda público: `PhotosRepository` lo usa para
+  el álbum que devuelven las acciones de la portada.
 - **`lib/repositories/photos_repository.dart`** (`PhotosRepository`):
   - `photos(albumId, {cursor})` → `GET …/photos`.
   - `upload(albumId, PickedPhoto, PhotoDate)` → `POST …/photos` (multipart

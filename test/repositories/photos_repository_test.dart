@@ -1,0 +1,231 @@
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:memories/repositories/album.dart';
+import 'package:memories/repositories/api_error.dart';
+import 'package:memories/repositories/photos_repository.dart';
+import 'package:memories_api/memories_api.dart' show MemoriesApi;
+
+import 'albums_repository_test.dart' show albumBody, albumId;
+import 'auth_repository_test.dart' show throwsApiError;
+import 'fake_http_adapter.dart';
+
+const photoId = '0193a7e2-0000-7000-8000-0000000000f1';
+
+Map<String, Object?> photoBody({
+  String id = photoId,
+  String takenOn = '2026-03-12',
+  bool dayKnown = true,
+  Map<String, Object?>? uploadedBy = const {
+    'first_name': 'Ana',
+    'paternal_surname': 'Ríos',
+    'username': 'ana.rios',
+  },
+}) => {
+  'id': id,
+  'taken_on': takenOn,
+  'day_known': dayKnown,
+  'width_px': 4000,
+  'height_px': 3000,
+  'uploaded_by': uploadedBy,
+  'created_at': '2026-12-15T15:04:05Z',
+};
+
+final picked = PickedPhoto(
+  name: 'playa.jpg',
+  bytes: Uint8List.fromList([1, 2, 3]),
+);
+
+void main() {
+  late FakeHttpAdapter adapter;
+
+  PhotosRepository buildRepository() {
+    final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))
+      ..httpClientAdapter = adapter;
+    return PhotosRepository(client: MemoriesApi(dio: dio));
+  }
+
+  Map<String, String> formFields() => {
+    for (final field in (adapter.requests.single.data as FormData).fields)
+      field.key: field.value,
+  };
+
+  setUp(
+    () => adapter = FakeHttpAdapter((_) async => jsonReply(200, photoBody())),
+  );
+
+  group('photos', () {
+    test('pide la página con el cursor y traduce cada foto', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        'items': [
+          photoBody(),
+          photoBody(
+            id: 'otra',
+            takenOn: '2026-03-01',
+            dayKnown: false,
+            uploadedBy: null,
+          ),
+        ],
+        'next_cursor': 'cursor-1',
+      });
+
+      final page = await buildRepository().photos(albumId, cursor: 'c-0');
+
+      final request = adapter.requests.single;
+      expect(request.method, 'GET');
+      expect(request.path, '/api/v1/albums/$albumId/photos');
+      expect(request.queryParameters, {'cursor': 'c-0'});
+      expect(page.nextCursor, 'cursor-1');
+      final [first, second] = page.items;
+      expect(first.id, photoId);
+      expect(first.takenOn, const PhotoDate(2026, 3, 12));
+      expect((first.width, first.height), (4000, 3000));
+      expect(first.uploadedBy?.username, 'ana.rios');
+      expect(first.createdAt, DateTime.utc(2026, 12, 15, 15, 4, 5));
+      // Sin día conocido, el día que guarda la API no se muestra (RN-81).
+      expect(second.takenOn, const PhotoDate(2026, 3));
+      expect(second.uploadedBy, isNull);
+    });
+
+    test('pasa invalid_cursor', () async {
+      adapter.handler = (_) async => apiError(400, 'invalid_cursor');
+
+      await expectLater(
+        buildRepository().photos(albumId, cursor: 'viejo'),
+        throwsApiError(ApiErrorCode.invalidCursor),
+      );
+    });
+  });
+
+  group('upload', () {
+    test('manda el archivo, el año, el mes y el día', () async {
+      final photo = await buildRepository().upload(
+        albumId,
+        picked,
+        const PhotoDate(2026, 3, 12),
+      );
+
+      final request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.path, '/api/v1/albums/$albumId/photos');
+      expect(formFields(), {'year': '2026', 'month': '3', 'day': '12'});
+      final file = (request.data as FormData).files.single;
+      expect(file.key, 'file');
+      expect(file.value.filename, 'playa.jpg');
+      expect(photo.id, photoId);
+    });
+
+    test('sin día no manda el campo', () async {
+      await buildRepository().upload(albumId, picked, const PhotoDate(2026, 3));
+
+      expect(formFields(), {'year': '2026', 'month': '3'});
+    });
+
+    for (final (status, wire, code) in [
+      (413, 'photo_too_large', ApiErrorCode.photoTooLarge),
+      (422, 'unsupported_photo_type', ApiErrorCode.unsupportedPhotoType),
+      (422, 'invalid_photo_date', ApiErrorCode.invalidPhotoDate),
+      (403, 'album_permission_denied', ApiErrorCode.albumPermissionDenied),
+    ]) {
+      test('pasa $wire', () async {
+        adapter.handler = (_) async => apiError(status, wire);
+
+        await expectLater(
+          buildRepository().upload(albumId, picked, const PhotoDate(2026, 3)),
+          throwsApiError(code),
+        );
+      });
+    }
+
+    test('el 503 storage_unavailable llega como error de red', () async {
+      adapter.handler = (_) async => apiError(503, 'storage_unavailable');
+
+      await expectLater(
+        buildRepository().upload(albumId, picked, const PhotoDate(2026, 3)),
+        throwsApiError(ApiErrorCode.network),
+      );
+    });
+  });
+
+  group('delete', () {
+    test('borra la foto', () async {
+      adapter.handler = (_) async => jsonReply(204);
+
+      await buildRepository().delete(albumId, photoId);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'DELETE');
+      expect(request.path, '/api/v1/albums/$albumId/photos/$photoId');
+    });
+
+    test('un 404 cuenta como borrada', () async {
+      adapter.handler = (_) async => apiError(404, 'not_found');
+
+      await buildRepository().delete(albumId, photoId);
+    });
+
+    test('un 403 se pasa', () async {
+      adapter.handler = (_) async => apiError(403, 'album_permission_denied');
+
+      await expectLater(
+        buildRepository().delete(albumId, photoId),
+        throwsApiError(ApiErrorCode.albumPermissionDenied),
+      );
+    });
+  });
+
+  group('portada', () {
+    test('setCover manda la foto y devuelve el álbum', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        ...albumBody(tags: []),
+        'cover': 'photo',
+        'cover_photo_id': photoId,
+      });
+
+      final album = await buildRepository().setCover(albumId, photoId);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.path, '/api/v1/albums/$albumId/cover');
+      expect(request.data, {'photo_id': photoId});
+      expect(album.cover, const AlbumCover.photo(photoId));
+    });
+
+    test('uploadCover manda el archivo y devuelve el álbum', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        ...albumBody(tags: []),
+        'cover': 'upload',
+        'cover_photo_id': null,
+      });
+
+      final album = await buildRepository().uploadCover(albumId, picked);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.path, '/api/v1/albums/$albumId/cover/upload');
+      final file = (request.data as FormData).files.single;
+      expect((file.key, file.value.filename), ('file', 'playa.jpg'));
+      expect(album.cover, const AlbumCover.upload());
+    });
+
+    test('removeCover borra la portada', () async {
+      adapter.handler = (_) async => jsonReply(204);
+
+      await buildRepository().removeCover(albumId);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'DELETE');
+      expect(request.path, '/api/v1/albums/$albumId/cover');
+    });
+
+    test('un 403 en la portada se pasa', () async {
+      adapter.handler = (_) async => apiError(403, 'album_permission_denied');
+
+      await expectLater(
+        buildRepository().removeCover(albumId),
+        throwsApiError(ApiErrorCode.albumPermissionDenied),
+      );
+    });
+  });
+}
