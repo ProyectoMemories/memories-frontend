@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../repositories/photo.dart';
+import '../../repositories/photo_picker.dart';
 
 /// Por qué no se subió una foto (HU-17, design.md §12.5).
 enum UploadProblem {
@@ -97,6 +98,9 @@ enum UploadOutcome {
 /// [notice] solo llega con [UploadOutcome.someFailed]: los demás avisos los
 /// muestra el álbum.
 typedef UploadResult = ({UploadOutcome outcome, String? notice});
+
+/// Cuántas fotos se suben por vez (HU-17).
+const maxPhotosPerUpload = PhotoPicker.maxPerBatch;
 
 const maxPhotosNotice = 'Puedes subir hasta 20 fotos por vez.';
 const uploadDeniedNotice = 'Solo el dueño y los editores pueden subir fotos.';

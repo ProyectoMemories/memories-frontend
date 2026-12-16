@@ -102,9 +102,11 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
       final error = await callApi(() async {
         uploaded = await repository.upload(_albumId, item.photo, item.date);
       }, 'al subir una foto');
+      // Aunque haya salido de la pantalla, la que terminó ya está en el
+      // álbum: va a la cuadrícula (su ViewModel se leyó antes del await).
+      if (uploaded case final photo?) photos.add([photo]);
       // Salió de la pantalla: las que faltan no se suben.
       if (!ref.mounted) return (outcome: UploadOutcome.stopped, notice: null);
-      if (uploaded case final photo?) photos.add([photo]);
       if (error == null) continue;
       if (_stops(error)) return _stop(error);
       failed.add(UploadItem(item.photo, item.date, _problem(error)));

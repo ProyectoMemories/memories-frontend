@@ -8,6 +8,7 @@ import 'albums/album_members_view.dart';
 import 'albums/album_view.dart';
 import 'albums/invitation_view.dart';
 import 'albums/invite_view.dart';
+import 'albums/upload_photos_view.dart';
 import 'auth/change_password_view.dart';
 import 'auth/check_email_view.dart';
 import 'auth/forgot_password_view.dart';
@@ -255,6 +256,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     InviteView(albumId: state.pathParameters['id']!),
               ),
             ],
+          ),
+          GoRoute(
+            path: 'photos/new',
+            builder: (context, state) =>
+                UploadPhotosView(albumId: state.pathParameters['id']!),
           ),
         ],
       ),

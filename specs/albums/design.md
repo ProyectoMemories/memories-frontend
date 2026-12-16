@@ -613,8 +613,16 @@ requirements.
 - Los botones del álbum usan `SecondaryButton` (el de "Cancelar") en su
   altura de siempre; no se agrega otra altura de 48 px.
 - Los títulos de las hojas usan `titleLarge`, como desde A1.
-- Selectores de fecha: el mismo `AppDateField` de "Nuevo álbum" (52 px,
-  radio 14), con chevron en lugar del calendario.
+- Fecha de la foto: **un solo campo** "FECHA DE LA FOTO" con la misma caja
+  que las fechas de "Nuevo álbum" y de nacimiento (52 px, radio 14), que
+  abre la misma hoja de ruedas (día, mes y año), con "Sin día" como
+  primera opción del día. El mockup tenía tres selectores sueltos; se
+  cambió para que se vea y se use igual que las otras fechas de la app, y
+  para no abrir una lista de 127 años. La caja pasa a
+  `widgets/app_picker_field.dart` (`AppPickerField`), y `AppDateField` la
+  usa.
+- El "+" de la tira lleva borde continuo de `chipDashed`: Flutter no
+  dibuja bordes punteados sin otra dependencia.
 - La foto de "Foto" se ve completa sobre `textPrimary` (no se recorta);
   la cuadrícula sí recorta (`BoxFit.cover`).
 
@@ -738,13 +746,16 @@ foto y portada como `ImageProvider`), nunca al repositorio. `Album` suma
 
 **Subir fotos** (`upload_photos_view.dart`, ruta `/albums/:id/photos/new`):
 abre la galería al entrar (si se cancela sin elegir, vuelve al álbum).
-Tira (`PickedPhotoStrip`), "FOTO 1 DE 3", `PhotoDateFields` (tres
-`AppDateField`, cada uno abre `showAppSheet` con una lista: días con "Sin
-día" primero, meses, años de 1900 al actual; los meses futuros del año
-actual aparecen desactivados), ayuda, y abajo la casilla y
-`PrimaryButton` ("Subir 3 fotos" / "Subiendo 2 de 3…" / "Reintentar 1
-foto"). `PopScope` mientras sube (HU-17). Error de una foto: texto `danger`
-bajo la fecha y un punto rojo en su miniatura.
+Tira (`picked_photo_strip.dart`), "FOTO 1 DE 3", el campo "Fecha de la
+foto" (`AppPickerField`) que abre `photo_date_sheet.dart` (ruedas de día
+con "Sin día" primero, mes y año de 1900 al actual; no deja pasar de hoy),
+ayuda, y abajo la casilla (solo con más de una foto) y `PrimaryButton`
+("Subir 3 fotos" / "Subiendo 2 de 3…" / "Reintentar 1 foto"; el texto
+mientras carga es `loadingLabel`, nuevo y opcional en `PrimaryButton`).
+Mientras sube, cerrar o volver abre `leave_upload_sheet.dart` ("¿Dejar de
+subir?", "Dejar de subir" en rojo y "Seguir subiendo"); la foto que
+termina después de salir igual pasa a la cuadrícula. Error de una foto:
+texto `danger` bajo la fecha y un punto rojo en su miniatura.
 
 **Foto** (`photo_view.dart`, ruta `/albums/:id/photos/:photoId`):
 `PageView` sobre las fotos ya cargadas (pide más al llegar al final, P6),
