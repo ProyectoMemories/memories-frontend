@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
 import 'package:memories/repositories/album.dart';
+import 'package:memories/repositories/photo_picker.dart';
 import 'package:memories/repositories/photos_repository.dart';
 
 Photo fakePhoto(
@@ -107,4 +108,24 @@ class FakePhotosRepository implements PhotosRepository {
 
   @override
   ImageProvider cover(String albumId) => FakeImage('$albumId/cover');
+}
+
+/// Doble de [PhotoPicker]: devuelve lo que el test ponga en [many] y [one].
+class FakePhotoPicker implements PhotoPicker {
+  List<PickedPhoto> many = [];
+  PickedPhoto? one;
+  final List<int> limits = [];
+  int oneCalls = 0;
+
+  @override
+  Future<List<PickedPhoto>> pickMany({int limit = PhotoPicker.maxPerBatch}) {
+    limits.add(limit);
+    return Future.value(many);
+  }
+
+  @override
+  Future<PickedPhoto?> pickOne() {
+    oneCalls++;
+    return Future.value(one);
+  }
 }

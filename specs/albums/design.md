@@ -680,7 +680,15 @@ requirements.
   - `pick()`, `remove(index)`, `select(index)`, `setDate(date)`.
   - `upload()`: de a una; las que suben pasan a `AlbumPhotosViewModel.add`;
     las que fallan se quedan con su motivo (§12.6). 403 o 404 detienen todo.
-  - Fecha inicial (P3): inicio del álbum, o el mes actual.
+  - Fecha inicial (P3): mes de inicio del álbum, o el mes actual si no
+    tiene fecha o si empieza en el futuro.
+  - El estado, los motivos (`UploadProblem`) y los avisos van en
+    `upload_photos_state.dart`. `upload()` devuelve cómo terminó
+    (`allUploaded`, `someFailed` con su aviso, `stopped`, `ignored`) para
+    que la vista sepa si vuelve al álbum. Si no sube ninguna, el aviso dice
+    "No se subió ninguna foto." en lugar de "Se subieron 0 de 3 fotos.".
+  - Cambiar la fecha quita el motivo "fecha no válida" de esa foto; los
+    demás motivos siguen hasta reintentar.
 - **`PhotoActionsViewModel`** (autoDispose): `delete(photo)` y
   `setCover(photo)`; avisos con `albumNoticeProvider`; borrar llama a
   `AlbumPhotosViewModel.remove` y, si era la portada, invalida el álbum y

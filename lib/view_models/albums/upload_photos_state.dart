@@ -1,0 +1,111 @@
+import 'package:flutter/foundation.dart';
+
+import '../../repositories/photo.dart';
+
+/// Por qué no se subió una foto (HU-17, design.md §12.5).
+enum UploadProblem {
+  tooLarge('Pesa más de 5 MB.'),
+  unsupportedType('No es JPEG, PNG ni WebP.'),
+  invalidDate('Elige una fecha válida que no esté en el futuro.'),
+  failed('No se pudo subir. Intenta de nuevo.');
+
+  const UploadProblem(this.message);
+
+  final String message;
+}
+
+/// Una foto elegida, con su fecha y, si falló, el motivo.
+@immutable
+class UploadItem {
+  const UploadItem(this.photo, this.date, [this.problem]);
+
+  final PickedPhoto photo;
+  final PhotoDate date;
+  final UploadProblem? problem;
+
+  UploadItem withDate(PhotoDate date) => UploadItem(
+    photo,
+    date,
+    // La fecha nueva puede arreglar ese motivo; los demás siguen.
+    problem == UploadProblem.invalidDate ? null : problem,
+  );
+}
+
+@immutable
+class UploadPhotosState {
+  const UploadPhotosState({
+    this.items = const [],
+    this.selected = 0,
+    this.sameDate = true,
+    this.uploading,
+    this.tooManyPicked = false,
+  });
+
+  final List<UploadItem> items;
+
+  /// La foto de la tira que se está viendo.
+  final int selected;
+
+  /// "Usar esta fecha en las N fotos" (marcado al empezar).
+  final bool sameDate;
+
+  /// Mientras sube: cuál va (desde 1) y de cuántas ("Subiendo 2 de 3…").
+  final ({int current, int total})? uploading;
+
+  /// Se eligieron más de 20: se quedaron las primeras.
+  final bool tooManyPicked;
+
+  bool get isUploading => uploading != null;
+
+  UploadItem? get selectedItem =>
+      selected < items.length ? items[selected] : null;
+
+  /// Alguna ya falló: el botón dice "Reintentar N fotos".
+  bool get isRetry => items.any((item) => item.problem != null);
+
+  UploadPhotosState copyWith({
+    List<UploadItem>? items,
+    int? selected,
+    bool? sameDate,
+    ({int current, int total})? uploading,
+    bool clearUploading = false,
+    bool? tooManyPicked,
+  }) => UploadPhotosState(
+    items: items ?? this.items,
+    selected: selected ?? this.selected,
+    sameDate: sameDate ?? this.sameDate,
+    uploading: clearUploading ? null : uploading ?? this.uploading,
+    tooManyPicked: tooManyPicked ?? this.tooManyPicked,
+  );
+}
+
+/// Cómo terminó "Subir": la vista decide si vuelve al álbum o se queda.
+enum UploadOutcome {
+  /// Todas subieron: vuelve al álbum, que muestra el aviso.
+  allUploaded,
+
+  /// Alguna falló: se queda con esas y muestra el aviso de [UploadResult].
+  someFailed,
+
+  /// 403 o 404: vuelve al álbum, que muestra el motivo.
+  stopped,
+
+  /// No hizo nada (ya estaba subiendo o no había fotos).
+  ignored,
+}
+
+/// [notice] solo llega con [UploadOutcome.someFailed]: los demás avisos los
+/// muestra el álbum.
+typedef UploadResult = ({UploadOutcome outcome, String? notice});
+
+const maxPhotosNotice = 'Puedes subir hasta 20 fotos por vez.';
+const uploadDeniedNotice = 'Solo el dueño y los editores pueden subir fotos.';
+
+/// "3 fotos subidas al álbum" o "1 foto subida al álbum".
+String uploadedNotice(int count) =>
+    count == 1 ? '1 foto subida al álbum' : '$count fotos subidas al álbum';
+
+/// Aviso cuando alguna falló: "Se subieron 2 de 3 fotos.".
+String partialUploadNotice(int uploaded, int total) => uploaded == 0
+    ? 'No se subió ninguna foto.'
+    : 'Se subieron $uploaded de $total fotos.';
