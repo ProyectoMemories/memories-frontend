@@ -102,6 +102,8 @@ void main() {
     );
     tester.semantics.tap(anular);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Anular invitación'));
+    await tester.pumpAndSettle();
 
     expect(app.invitations.revoked, ['inv-ana@correo.com']);
     handle.dispose();
@@ -116,10 +118,30 @@ void main() {
     expect(find.text('INVITACIONES PENDIENTES'), findsNothing);
   });
 
+  testWidgets('"Anular" pide confirmar y "Cancelar" no anula', (tester) async {
+    final app = await openMembers(tester);
+
+    await tester.tap(find.text('Anular'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('¿Anular la invitación a ana@correo.com?'),
+      findsOneWidget,
+    );
+    expect(app.invitations.revoked, isEmpty);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(app.invitations.revoked, isEmpty);
+    expect(find.text('ana@correo.com · Editor'), findsOneWidget);
+  });
+
   testWidgets('anular la quita y avisa', (tester) async {
     final app = await openMembers(tester);
 
     await tester.tap(find.text('Anular'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anular invitación'));
     await tester.pumpAndSettle();
 
     expect(app.invitations.revoked, ['inv-ana@correo.com']);

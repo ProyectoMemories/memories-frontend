@@ -307,6 +307,7 @@ Future<void> _invitations(
   await _waitFor(tester, find.text('Dueño'));
   await _waitFor(tester, find.text('PERSONAS · 2 DE 10'));
   await _tap(tester, find.text('Anular'));
+  await _tap(tester, find.text('Anular invitación'));
   await _waitFor(tester, find.text('$email · Lector'), gone: true);
   await _waitFor(tester, find.text('Invitación anulada'), gone: true);
   await _tap(tester, find.byTooltip('Volver'));

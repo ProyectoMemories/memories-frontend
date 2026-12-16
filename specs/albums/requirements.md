@@ -273,9 +273,13 @@ Estado: **aprobada** por Victor el 2026-12-11, con las cuatro propuestas.
   rol y cuánto falta para que venza ("Vence en 18 h", "Vence en menos de
   1 h"), de la más nueva a la más antigua. Sin pendientes, la sección no
   aparece.
-- **Dado** una pendiente, **cuando** toco "Anular", **entonces** sale de la
-  lista y un aviso dice "Invitación anulada". No pide confirmación: invitar
-  de nuevo es fácil.
+- **Dado** una pendiente, **cuando** toco "Anular", **entonces** una hoja
+  pregunta "¿Anular la invitación a ana@correo.com?" con "El enlace del
+  correo deja de funcionar." y "Si cambias de idea, puedes volver a invitar
+  a esa persona.", y los botones "Anular invitación" (rojo) y "Cancelar".
+  Al confirmar, sale de la lista y un aviso dice "Invitación anulada".
+  (Antes no pedía confirmar; Victor pidió el 2026-12-15 que sí, por ser una
+  acción sensible.)
 - **Dado** un álbum que ya no existe o dejó de ser mío, **entonces**
   "Miembros" muestra "Este álbum ya no está disponible." (404, D60).
 
