@@ -56,11 +56,26 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
     }
   }
 
-  void _go(int step) => _pages?.animateToPage(
-    (_pages!.page?.round() ?? 0) + step,
-    duration: const Duration(milliseconds: 250),
-    curve: Curves.easeOut,
-  );
+  void _go(int step) {
+    // Sin la foto en pantalla (por ejemplo, recién borrada) no hay a dónde ir.
+    final pages = _pages;
+    if (pages == null || !pages.hasClients) return;
+    pages.animateToPage(
+      (pages.page?.round() ?? 0) + step,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
+  /// La lista puede cambiar con la pantalla abierta (termina una subida más
+  /// nueva, se borra otra foto): la página vuelve a la foto que se veía,
+  /// para que la imagen, sus datos y "Borrar" sean de la misma.
+  void _keepPage(PageController pages, int index) {
+    if (!pages.hasClients || pages.page?.round() == index) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && pages.hasClients) pages.jumpToPage(index);
+    });
+  }
 
   Future<void> _delete(Album album, Photo photo) async {
     final deleted = await showDeletePhotoSheet(
@@ -118,6 +133,7 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
 
   Widget _content(Album album, PhotoList list, int index) {
     final pages = _pages ??= PageController(initialPage: index);
+    _keepPage(pages, index);
     final photo = list.items[index];
     final height = math.min(MediaQuery.sizeOf(context).height * .55, 480.0);
     return LayoutBuilder(

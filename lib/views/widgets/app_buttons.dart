@@ -37,6 +37,8 @@ class PrimaryButton extends StatelessWidget {
     return Semantics(
       label: isLoading ? loadingLabel ?? '$label, cargando' : null,
       excludeSemantics: isLoading,
+      // Un avance que cambia ("Subiendo 2 de 3…") se anuncia solo.
+      liveRegion: isLoading && loadingLabel != null,
       button: true,
       child: FilledButton(
         onPressed: isLoading ? null : onPressed,

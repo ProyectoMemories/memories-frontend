@@ -573,8 +573,11 @@ En Inicio:
 ## Accesibilidad de A4a
 
 - Cada miniatura se lee "Foto del 12 de marzo de 2026, 4 de 30" (o "Foto
-  de marzo de 2026…") y es un botón con la pista "Abrir".
-- Los botones de fecha se leen "Día: sin día", "Mes: marzo", "Año: 2026".
+  de marzo de 2026…") y es un botón con la pista "Abrir" ("Elegir de
+  portada" en "Elegir portada"). La posición solo se dice cuando ya están
+  todas cargadas: la API no da el total (P5).
+- Las ruedas de fecha se leen con su nombre y su valor: "Día, sin día",
+  "Mes, marzo", "Año, 2026".
 - "Subiendo 2 de 3…" y los avisos se anuncian (`liveRegion`).
 - En "Foto", las flechas dicen "Foto anterior" y "Foto siguiente"; todos los
   botones miden al menos 44 px.

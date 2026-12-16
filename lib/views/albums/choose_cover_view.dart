@@ -127,6 +127,8 @@ class _Photos extends ConsumerWidget {
                 albumId: albumId,
                 photos: list.items,
                 placeholder: albumCoverColor(album.category),
+                hasMore: list.hasMore,
+                tapHint: 'Elegir de portada',
                 onTap: onTap,
               ),
               SliverToBoxAdapter(

@@ -44,9 +44,15 @@ void main() {
       expect(subirFotos, findsOneWidget);
       expect(find.text('FOTOS'), findsOneWidget);
       expect(find.byType(PhotoTile), findsNWidgets(2));
+      // Con todo cargado, dice la posición y que el toque la abre.
       expect(
-        find.bySemanticsLabel('Foto del 12 de marzo de 2026'),
-        findsNWidgets(2),
+        tester.getSemantics(find.byType(PhotoTile).last),
+        isSemantics(
+          label: 'Foto del 12 de marzo de 2026, 2 de 2',
+          isButton: true,
+          hasTapAction: true,
+          onTapHint: 'Abrir',
+        ),
       );
       expect(find.byType(ViewerNoticeCard), findsNothing);
     });
@@ -106,6 +112,11 @@ void main() {
           ? PhotoPage(items: [fakePhoto('f2')], nextCursor: 'c1')
           : PhotoPage(items: [fakePhoto('f1')], nextCursor: null);
     await openAlbum(tester, photos: photos);
+    // Si faltan páginas el total no se sabe: sin "1 de 1".
+    expect(
+      find.bySemanticsLabel('Foto del 12 de marzo de 2026'),
+      findsOneWidget,
+    );
 
     await tester.ensureVisible(find.text('Cargar más'));
     await tester.tap(find.text('Cargar más'));

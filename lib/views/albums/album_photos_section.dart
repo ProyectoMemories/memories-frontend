@@ -62,6 +62,7 @@ class AlbumPhotosSection extends ConsumerWidget {
             albumId: album.id,
             photos: list.items,
             placeholder: albumCoverColor(album.category),
+            hasMore: list.hasMore,
             onTap: (photo) =>
                 context.push(AppRoutes.albumPhoto(album.id, photo.id)),
           ),

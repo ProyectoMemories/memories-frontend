@@ -95,6 +95,9 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
   /// alguna va después de la última cargada y hay más páginas, llegará con
   /// "Cargar más": no se agrega ahora para no repetirla.
   void add(List<Photo> photos) {
+    // Una subida puede terminar con la cuadrícula ya cerrada: no hay nada
+    // que actualizar (y tocar `state` lanzaría un error).
+    if (!ref.mounted) return;
     final current = state.value;
     if (current == null || photos.isEmpty) return;
     final last = current.items.lastOrNull;
@@ -109,6 +112,7 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
 
   /// Quita una foto borrada.
   void remove(String photoId) {
+    if (!ref.mounted) return;
     final current = state.value;
     if (current == null) return;
     state = AsyncData(

@@ -14,7 +14,9 @@ class SliverPhotoGrid extends StatelessWidget {
     required this.albumId,
     required this.photos,
     required this.placeholder,
+    required this.hasMore,
     required this.onTap,
+    this.tapHint = 'Abrir',
   });
 
   final String albumId;
@@ -22,7 +24,14 @@ class SliverPhotoGrid extends StatelessWidget {
 
   /// Color del álbum mientras llega cada miniatura.
   final Color placeholder;
+
+  /// Si faltan páginas, el total no se sabe (la API no lo da, P5): la
+  /// miniatura no dice "4 de 30".
+  final bool hasMore;
   final void Function(Photo photo) onTap;
+
+  /// Lo que el lector de pantalla dice que hace el toque.
+  final String tapHint;
 
   static const _wideFrom = 600.0;
 
@@ -52,6 +61,8 @@ class SliverPhotoGrid extends StatelessWidget {
               albumId: albumId,
               photo: photo,
               placeholder: placeholder,
+              position: hasMore ? null : '${index + 1} de ${photos.length}',
+              tapHint: tapHint,
               onTap: () => onTap(photo),
             );
           },
@@ -70,6 +81,8 @@ class PhotoTile extends ConsumerWidget {
     required this.photo,
     required this.placeholder,
     required this.onTap,
+    this.position,
+    this.tapHint = 'Abrir',
   });
 
   final String albumId;
@@ -77,14 +90,19 @@ class PhotoTile extends ConsumerWidget {
   final Color placeholder;
   final VoidCallback onTap;
 
+  /// "4 de 30" para el lector de pantalla, si se sabe el total.
+  final String? position;
+  final String tapHint;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final image = ref.watch(photoImagesProvider).thumbnail(albumId, photo.id);
     return Semantics(
       button: true,
-      label: photoSpokenLabel(photo.takenOn),
+      label: [photoSpokenLabel(photo.takenOn), ?position].join(', '),
       excludeSemantics: true,
       onTap: onTap,
+      onTapHint: tapHint,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(6),
         child: Stack(

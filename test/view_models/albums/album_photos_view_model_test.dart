@@ -199,6 +199,26 @@ void main() {
     expect(ids(container), ['f1']);
   });
 
+  test('add y remove con la cuadrícula ya cerrada no hacen nada', () async {
+    final container = ProviderContainer.test(
+      overrides: [
+        photosRepositoryProvider.overrideWithValue(repository),
+        sessionProvider.overrideWith(
+          () => FakeSessionNotifier(SessionStatus.signedIn),
+        ),
+      ],
+    );
+    final open = container.listen(albumPhotosProvider(albumId), (_, _) {});
+    await loaded(container);
+    final list = notifier(container);
+    // Se va del álbum mientras una subida termina (autoDispose).
+    open.close();
+    await container.pump();
+
+    expect(() => list.add([fakePhoto('nueva')]), returnsNormally);
+    expect(() => list.remove('f1'), returnsNormally);
+  });
+
   test('un error al abrir queda en el estado para "Reintentar"', () async {
     repository.onPhotos = (_) async =>
         throw const ApiError(ApiErrorCode.network);

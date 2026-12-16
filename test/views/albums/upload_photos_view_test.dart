@@ -122,6 +122,11 @@ void main() {
     await tester.tap(find.text('Subir 3 fotos'));
     await tester.pump();
     expect(find.text('Subiendo 1 de 3…'), findsOneWidget);
+    // El lector de pantalla anuncia el avance.
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Subiendo 1 de 3…').first),
+      isSemantics(isLiveRegion: true),
+    );
 
     // El indicador gira mientras sube: no se asienta nunca.
     Future<void> frames() async {

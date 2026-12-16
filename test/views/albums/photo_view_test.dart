@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/photos_repository.dart';
+import 'package:memories/view_models/albums/album_photos_view_model.dart';
 import 'package:memories/views/albums/photo_grid.dart';
 import 'package:memories/views/app_router.dart';
 
@@ -199,5 +200,40 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(app.location, AppRoutes.album('a1'));
+  });
+
+  testWidgets('si llega una foto más nueva, sigue mostrando la misma', (
+    tester,
+  ) async {
+    final app = await openPhoto(tester, photoId: 'f2');
+    expect(find.text('FEBRERO DE 2026'), findsOneWidget);
+
+    // Termina una subida pendiente con fecha más nueva: va antes en la lista.
+    app.container.read(albumPhotosProvider('a1').notifier).add([
+      fakePhoto('nueva', takenOn: const PhotoDate(2026, 4, 1)),
+    ]);
+    await tester.pumpAndSettle();
+
+    Finder image(String id) => find.byWidgetPredicate(
+      (widget) => widget is Image && widget.image == FakeImage('a1/$id/file'),
+    );
+    expect(image('f2'), findsOneWidget);
+    expect(image('f3'), findsNothing);
+    expect(find.text('FEBRERO DE 2026'), findsOneWidget);
+  });
+
+  testWidgets('las flechas del teclado tras quitarse la foto no fallan', (
+    tester,
+  ) async {
+    final app = await openPhoto(tester, screen: const Size(1280, 900));
+    // Se borra mientras se ve (por ejemplo, la hoja todavía se cierra).
+    app.container.read(albumPhotosProvider('a1').notifier).remove('f3');
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Esa foto ya no está en el álbum.'), findsOneWidget);
   });
 }

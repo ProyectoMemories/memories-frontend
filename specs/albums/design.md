@@ -860,6 +860,13 @@ sola foto, y sin eso "Foto" quedaría a medias.
 - **Fotos de iPhone (HEIC)** elegidas desde Android o PC: la API las
   rechaza (RN-37) y se ve "No es JPEG, PNG ni WebP.". En Android,
   `image_picker` con `imageQuality` suele convertirlas a JPEG.
+- **La lista cambia con "Foto" abierta** (termina una subida pendiente,
+  se borra otra foto): la página vuelve a la foto que se veía
+  (`jumpToPage` al índice de `_currentId`), para que la imagen, sus datos y
+  "Borrar" sean de la misma. `AlbumPhotosViewModel.add` y `remove` no hacen
+  nada si la cuadrícula ya se cerró.
+- **Selector de archivos en web al recargar `/photos/new`:** sin un toque
+  previo, Chrome podría no abrirlo. Se revisa en la prueba manual.
 
 ## 13. Un solo ancho en la web (2026-12-15)
 
