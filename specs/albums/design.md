@@ -668,8 +668,12 @@ requirements.
 
 - **`AlbumPhotosViewModel`** (`AsyncNotifier<PhotoList>` por álbum,
   autoDispose): `items`, `loadMore()` (como `myAlbumsProvider`: un error no
-  borra lo cargado), `reload()`, `add(photos)` y `remove(photoId)` para no
-  volver a pedir todo tras subir o borrar. Mira `sessionProvider` (RNF-02).
+  borra lo cargado; un `invalid_cursor` recarga desde el inicio),
+  `reload()`, `add(photos)` y `remove(photoId)` para no volver a pedir todo
+  tras subir o borrar. `add` las pone en el orden de la API (fecha con día 1
+  si no se sabe, subida e id, de más nuevo a más viejo); si una va después
+  de la última cargada y hay más páginas, no se agrega: llega con "Cargar
+  más" y así no se repite. Mira `sessionProvider` (RNF-02).
 - **`UploadPhotosViewModel`** (autoDispose, por álbum): estado con las
   fotos elegidas (`PickedPhoto`, `PhotoDate`, error), la elegida, "usar la
   misma fecha", y `progress` (2 de 3).
