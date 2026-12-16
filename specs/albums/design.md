@@ -762,7 +762,9 @@ texto `danger` bajo la fecha y un punto rojo en su miniatura.
 `InteractiveViewer` para acercar, `Image(ApiImage file)` con
 `BoxFit.contain` sobre `textPrimary`, alto `min(55 % de la pantalla, 480)`.
 "Volver" flotante como el mockup; en PC, flechas a los lados y teclado
-(←, →, Esc). Debajo: fecha, "Subida por…", y botones en 2 columnas:
+(←, →, Esc). La fecha, "Subida por…" y los botones van en
+`photo_details.dart`. "Borrar" es un `SecondaryButton` con `isDanger`
+(nuevo: borde y texto rojos). Debajo: fecha, "Subida por…", y botones en 2 columnas:
 "Usar como portada" (dueño) y "Borrar" (`danger`, si `canDeletePhoto`). Si
 ninguno aplica, no hay fila de botones.
 
@@ -788,8 +790,10 @@ de la categoría.
 **Rutas** (`app_router.dart`): `/albums/:id/photos/new`,
 `/albums/:id/photos/:photoId` y `/albums/:id/cover`, subrutas del álbum.
 `new` va antes que `:photoId`. Abrir `/albums/:id/photos/:photoId` desde un
-enlace (sin la lista cargada) pide la primera página y, si la foto no está
-ahí, muestra solo esa foto (sin deslizar).
+enlace (sin la lista cargada) pide la primera página; si la foto no está
+ahí, dice "Esa foto ya no está en el álbum." con "Volver al álbum". No se
+muestra sola: la API no tiene un endpoint con la fecha y quién subió una
+sola foto, y sin eso "Foto" quedaría a medias.
 
 ### 12.5 Errores
 

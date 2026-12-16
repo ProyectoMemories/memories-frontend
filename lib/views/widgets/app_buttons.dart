@@ -73,6 +73,7 @@ class SecondaryButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.isDanger = false,
   });
 
   final String label;
@@ -81,10 +82,19 @@ class SecondaryButton extends StatelessWidget {
   /// Ícono antes del texto, igual que en [PrimaryButton].
   final IconData? icon;
 
+  /// Borde y texto rojos ("Borrar" en una foto, V4Foto).
+  final bool isDanger;
+
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
       onPressed: onPressed,
+      style: isDanger && onPressed != null
+          ? OutlinedButton.styleFrom(
+              foregroundColor: AppColors.danger,
+              side: const BorderSide(color: AppColors.danger, width: 2),
+            )
+          : null,
       child: _ButtonLabel(label: label, icon: icon),
     );
   }
