@@ -89,5 +89,5 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 - [x] Pantalla "Foto" y su ruta; hoja "Borrar foto" · widget tests
 - [x] Fila "Portada" en "⋯", hoja "Portada" y "Elegir portada" · widget tests
 - [x] Portada en `AlbumCard` (Inicio) · widget tests
-- [ ] `integration_test` (subir, portada, Inicio, borrar); README, guía del frontend en Drive y Lista de requisitos
+- [x] `integration_test` (subir, portada, Inicio, borrar); README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas

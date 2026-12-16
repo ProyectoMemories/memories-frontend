@@ -1,7 +1,9 @@
 // Recorrido completo de auth contra el backend local (specs/auth, design
 // §1): registro (leyendo la política) → verificación → login → editar perfil
 // (users, HU-02) → crear, editar, etiquetar y borrar un álbum (albums A1 y
-// A2), invitar y anular (A3) y ver las personas (A3b) → cambiar
+// A2), invitar y anular (A3), ver las personas (A3b), y subir fotos,
+// elegir, subir y quitar la portada, verla en Inicio y borrar una foto
+// (A4a) → cambiar
 // contraseña → logout → recuperar la contraseña con
 // el enlace del correo → reusar el enlace ya no sirve → desactivar la cuenta
 // y volver a entrar (users, HU-03) → eliminarla y cancelar entrando (HU-04).
@@ -13,14 +15,22 @@
 //   flutter drive ... -d web-server (con chromedriver; ver README)
 //
 // Crea una cuenta nueva en cada corrida, con contraseñas de prueba que solo
-// existen aquí. Los enlaces de los correos se leen de Mailpit.
+// existen aquí. Los enlaces de los correos se leen de Mailpit. Las fotos no
+// salen de la galería: un doble de `PhotoPicker` entrega PNG de 1 × 1.
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:memories/main.dart';
+import 'package:memories/repositories/photo.dart';
+import 'package:memories/repositories/photo_picker.dart';
 import 'package:memories/repositories/session/token_store.dart';
+import 'package:memories/views/albums/album_card.dart';
+import 'package:memories/views/albums/photo_grid.dart';
 import 'package:memories/views/app_router.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 import 'package:memories/views/widgets/app_date_field.dart';
@@ -48,6 +58,27 @@ class _InMemoryTokenStore implements TokenStore {
   Future<void> clear() async => _tokens = null;
 }
 
+/// PNG de 1 × 1 píxel: la API lo acepta como foto (RN-37).
+final _png = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+  '60e6kgAAAABJRU5ErkJggg==',
+);
+
+/// La galería del teléfono no se puede tocar desde la prueba: elegir fotos
+/// entrega dos PNG, y elegir una, uno.
+class _FakePhotoPicker implements PhotoPicker {
+  PickedPhoto _photo(String name) =>
+      PickedPhoto(name: name, bytes: Uint8List.fromList(_png));
+
+  @override
+  Future<List<PickedPhoto>> pickMany({
+    int limit = PhotoPicker.maxPerBatch,
+  }) async => [_photo('playa.png'), _photo('cerro.png')].take(limit).toList();
+
+  @override
+  Future<PickedPhoto?> pickOne() async => _photo('portada.png');
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -64,7 +95,10 @@ void main() {
     tester,
   ) async {
     final container = ProviderContainer(
-      overrides: [tokenStoreProvider.overrideWithValue(_InMemoryTokenStore())],
+      overrides: [
+        tokenStoreProvider.overrideWithValue(_InMemoryTokenStore()),
+        photoPickerProvider.overrideWithValue(_FakePhotoPicker()),
+      ],
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
@@ -242,6 +276,7 @@ Future<void> _albums(
 
   await _tags(tester);
   await _invitations(tester, container, inviteeEmail);
+  await _photos(tester, container);
 
   await _tap(tester, find.byTooltip('Más opciones del álbum'));
   await _tap(tester, find.text('Borrar álbum'));
@@ -312,6 +347,48 @@ Future<void> _invitations(
   await _waitFor(tester, find.text('Invitación anulada'), gone: true);
   await _tap(tester, find.byTooltip('Volver'));
   await _waitFor(tester, find.text('Eres dueño'));
+}
+
+/// En el álbum "Viaje editado", sin fotos: sube dos → elige la primera de
+/// portada desde "Foto" → la borra (deja el álbum sin portada) → sube una
+/// imagen de portada desde "⋯" → la ve en la tarjeta de Inicio → la quita
+/// (albums A4a, HU-17 a HU-21).
+Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
+  await _tap(tester, find.text('Subir fotos'));
+  await _tap(tester, find.text('Subir 2 fotos'));
+  await _waitFor(tester, find.text('2 fotos subidas al álbum'));
+  await _waitForTiles(tester, 2);
+
+  await _tap(tester, find.byType(PhotoTile));
+  await _tap(tester, find.text('Usar como portada'));
+  await _waitFor(tester, find.text('Es la portada'));
+  await _tap(tester, find.text('Borrar'));
+  await _waitFor(
+    tester,
+    find.text(
+      'Es la portada: el álbum quedará sin portada.',
+      findRichText: true,
+    ),
+  );
+  await _tap(tester, find.text('Borrar foto'));
+  await _waitFor(tester, find.text('Foto borrada.'));
+  await _waitForTiles(tester, 1);
+
+  await _tap(tester, find.byTooltip('Más opciones del álbum'));
+  await _tap(tester, find.text('Portada'));
+  await _waitFor(tester, find.text('Sin portada'));
+  await _tap(tester, find.text('Subir una imagen'));
+  await _waitFor(tester, find.text('Portada actualizada.'));
+
+  container.read(routerProvider).go(AppRoutes.home);
+  await _waitFor(tester, find.byKey(albumCoverShadeKey));
+  await _tap(tester, find.byType(AlbumCard));
+
+  await _tap(tester, find.byTooltip('Más opciones del álbum'));
+  await _tap(tester, find.text('Portada'));
+  await _tap(tester, find.text('Quitar portada'));
+  await _waitFor(tester, find.text('Portada quitada.'));
+  await _waitFor(tester, find.text('Portada quitada.'), gone: true);
 }
 
 /// Desde Inicio: Perfil → la fila → la hoja con la contraseña → el aviso del
@@ -417,6 +494,18 @@ Future<void> _spin(WidgetTester tester, Key wheel, int index) async {
   (list.controller! as FixedExtentScrollController).jumpToItem(index);
   await tester.pumpAndSettle();
 }
+
+/// Espera a que la cuadrícula tenga [count] fotos (`.at(i)` lanza un error
+/// mientras haya menos, en vez de no encontrar nada).
+Future<void> _waitForTiles(WidgetTester tester, int count) => _waitFor(
+  tester,
+  find.byWidgetPredicate(
+    (widget) =>
+        widget is PhotoTile &&
+        find.byType(PhotoTile).evaluate().length == count,
+    description: '$count fotos en la cuadrícula',
+  ),
+);
 
 /// Espera a que aparezca [finder] (o a que se vaya, con [gone]): las
 /// respuestas de la API real tardan. Bombea cuadros sueltos porque una rueda
