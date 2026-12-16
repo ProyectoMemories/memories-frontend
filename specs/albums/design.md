@@ -788,8 +788,9 @@ ninguno aplica, no hay fila de botones.
 **Inicio** (`album_card.dart`): si `album.cover` no es null, el bloque de 104
 px (150 en PC) muestra `Image(ApiImage)` con `BoxFit.cover` (la miniatura
 de la foto, o `…/cover` si es subida) y un degradado de `textPrimary` al
-60 % abajo para que se lea la categoría. Mientras carga o si falla, el color
-de la categoría.
+60 % abajo para que se lea la categoría (`AppColors.coverShade`; el
+degradado aparece con la imagen, no antes). Mientras carga o si falla, el
+color de la categoría. La imagen llega por `photoImagesProvider.cover`.
 
 **Rutas** (`app_router.dart`): `/albums/:id/photos/new`,
 `/albums/:id/photos/:photoId` y `/albums/:id/cover`, subrutas del álbum.

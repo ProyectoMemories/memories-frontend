@@ -1,5 +1,6 @@
 // Dobles de fotos compartidos por los tests (sin `main`, para no importar un
 // archivo de tests desde otro).
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
@@ -26,9 +27,16 @@ Photo fakePhoto(
 PickedPhoto fakePicked(String name) =>
     PickedPhoto(name: name, bytes: Uint8List.fromList([1, 2, 3]));
 
-/// Imagen de prueba: una clave por ruta, sin red.
+/// PNG de 1 × 1 píxel, para las imágenes que el test quiere ver cargadas.
+final onePixelPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
+  '60e6kgAAAABJRU5ErkJggg==',
+);
+
+/// Imagen de prueba: una clave por ruta, sin red. Sin [bytes] no se puede
+/// decodificar, como una imagen que falla.
 class FakeImage extends MemoryImage {
-  FakeImage(this.path) : super(Uint8List(0));
+  FakeImage(this.path, [Uint8List? bytes]) : super(bytes ?? Uint8List(0));
 
   final String path;
 
@@ -54,6 +62,10 @@ class FakePhotosRepository implements PhotosRepository {
   Future<Album> Function(PickedPhoto photo) onUploadCover = (_) async =>
       throw UnimplementedError('onUploadCover');
   Future<void> Function() onRemoveCover = () async {};
+
+  /// Lo que traen las imágenes: vacío (fallan) salvo que el test ponga
+  /// [onePixelPng].
+  Uint8List? imageBytes;
 
   final List<(String, String?)> photoCalls = [];
   final List<(String, PickedPhoto, PhotoDate)> uploads = [];
@@ -100,14 +112,15 @@ class FakePhotosRepository implements PhotosRepository {
 
   @override
   ImageProvider thumbnail(String albumId, String photoId) =>
-      FakeImage('$albumId/$photoId/thumbnail');
+      FakeImage('$albumId/$photoId/thumbnail', imageBytes);
 
   @override
   ImageProvider file(String albumId, String photoId) =>
       FakeImage('$albumId/$photoId/file');
 
   @override
-  ImageProvider cover(String albumId) => FakeImage('$albumId/cover');
+  ImageProvider cover(String albumId) =>
+      FakeImage('$albumId/cover', imageBytes);
 }
 
 /// Doble de [PhotoPicker]: devuelve lo que el test ponga en [many] y [one].

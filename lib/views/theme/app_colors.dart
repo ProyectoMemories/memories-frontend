@@ -38,6 +38,11 @@ abstract final class AppColors {
   static const coverOlive = Color(0xFF857A55);
   static const coverMoss = Color(0xFF5F6B5A);
 
+  /// Degradado bajo la categoría sobre una portada: `textPrimary` del 0 al
+  /// 60 %.
+  static const coverShadeClear = Color(0x002B211B);
+  static const coverShade = Color(0x992B211B);
+
   /// Chip sin elegir y borde punteado de "Personalizada".
   static const chipText = Color(0xFF3E3128);
   static const chipDashed = Color(0xFFB9A88F);

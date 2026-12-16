@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/albums_repository.dart';
+import '../../view_models/albums/photo_images.dart';
 import '../theme/app_colors.dart';
 import 'album_dates_text.dart';
 
-/// Color de la categoría donde irá la portada (llega con A4, design.md §4).
+/// Color de la categoría: el fondo del álbum sin portada, o mientras carga.
 Color albumCoverColor(AlbumCategory category) => switch (category.base) {
   AlbumBaseCategory.travel || null => AppColors.coverWood,
   AlbumBaseCategory.family ||
@@ -84,11 +86,7 @@ class AlbumCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Cover(
-                    color: albumCoverColor(album.category),
-                    label: album.category.label,
-                    height: coverHeight,
-                  ),
+                  _Cover(album: album, height: coverHeight),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
                     child: Column(
@@ -125,37 +123,88 @@ class AlbumCard extends StatelessWidget {
   }
 }
 
-class _Cover extends StatelessWidget {
-  const _Cover({
-    required this.color,
-    required this.label,
-    required this.height,
-  });
+/// La portada (D98) o el color de la categoría, con la categoría abajo.
+class _Cover extends ConsumerWidget {
+  const _Cover({required this.album, required this.height});
 
-  final Color color;
-  final String label;
+  final Album album;
   final double height;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      padding: const EdgeInsets.all(8),
-      alignment: Alignment.bottomLeft,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-          color: AppColors.onPrimary,
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Sin portada no hace falta el repositorio de fotos.
+    final image = album.cover == null
+        ? null
+        : ref.watch(photoImagesProvider).cover(album);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: albumCoverColor(album.category)),
+            if (image != null)
+              Image(
+                image: image,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+                frameBuilder: _withShade,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Text(
+                  album.category.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.onPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+
+  /// Hasta que la imagen llega se ve el color; con ella, un degradado abajo
+  /// para que la categoría se lea sobre cualquier foto.
+  static Widget _withShade(
+    BuildContext context,
+    Widget child,
+    int? frame,
+    bool wasSynchronouslyLoaded,
+  ) {
+    if (frame == null && !wasSynchronouslyLoaded) {
+      return const SizedBox.shrink();
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        child,
+        const DecoratedBox(
+          key: albumCoverShadeKey,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.4, 1],
+              colors: [AppColors.coverShadeClear, AppColors.coverShade],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
+
+/// El degradado sobre la portada; los tests lo buscan para saber que la
+/// imagen ya se ve.
+const albumCoverShadeKey = Key('album-cover-shade');
