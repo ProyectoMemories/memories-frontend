@@ -593,7 +593,8 @@ En Inicio:
   largo de hasta 3840 px (4K) con calidad JPEG 90: se ve igual en pantalla y
   casi siempre queda entre 1 y 3 MB. De paso no viajan los datos de
   ubicación escondidos en la foto (privacidad por defecto). Si aun así pasa
-  de 5 MB, se ve el motivo de HU-17.
+  de 5 MB, se ve el motivo de HU-17. Registrada en el 05 como RN-82, que
+  reemplaza la compresión de RN-38 (2048 px, cerca de 1 MB).
 - **P3 · Fecha inicial.** Sin EXIF (D59), la app no sabe cuándo se tomó.
   Empezar con el mes y año del álbum ahorra elegirla en el caso común (un
   viaje, una fiesta); sin fecha del álbum, el mes actual.
