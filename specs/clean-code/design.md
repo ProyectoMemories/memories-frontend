@@ -36,7 +36,7 @@ class FormStatus<F extends Enum> {
 | `FormMessage(errorMessage)` | `widgets/form_error_text.dart` | el `if (state.errorMessage case …) ...[SizedBox, FormErrorText]` de los formularios que no usan `AuthFormScaffold` (Recupera tu contraseña, Revisa tu correo). Iniciar sesión se queda con el suyo: va con otro espacio y con el anuncio de la cuenta regresiva |
 | `NameFields` (nombre, apellido paterno, apellido materno · opcional) | `widgets/name_fields.dart` | los tres campos repetidos en Registro 1 y Editar perfil |
 | `RetryMessage` (mensaje y "Reintentar"; `inline` para tarjetas) | `widgets/retry_message.dart` | los dos `_LoadError` de la política y de la cabecera de Perfil. "No pudimos verificar" se queda: es una pantalla de aviso con botón principal |
-| `MaxWidthBox` y `AppLayout` (anchos 420 y 720) | `widgets/max_width_box.dart`, `theme/app_layout.dart` | los `ConstrainedBox(maxWidth: …)` sueltos |
+| `MaxWidthBox` y `AppLayout` (720 para todo; 420 solo Iniciar sesión) | `widgets/max_width_box.dart`, `theme/app_layout.dart` | los `ConstrainedBox(maxWidth: …)` sueltos |
 | `AppSpacing.betweenFields` (12) y `AppSpacing.beforeMessage` (14) | `theme/app_layout.dart` | los espacios entre campos y antes del error general; con `FormMessage` y `NameFields` el segundo queda en un solo lugar. Los que salen una vez se quedan donde están |
 
 Los tamaños de letra escritos a mano (10) son todos distintos y salen una sola vez, medidos del mockup en su contexto. No hay repetición que juntar: se quedan. Uno nuevo que se repita va al tema.

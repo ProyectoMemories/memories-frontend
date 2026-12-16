@@ -201,6 +201,7 @@ Mailpit, http://localhost:8025):
 | Inicias sesión otra vez | Entras como siempre: la eliminación se cancela |
 | Iniciar sesión → "¿No te llegó el correo de verificación?" | "Revisa tu correo" te pide el correo; "Reenviar correo" manda otro enlace (míralo en Mailpit) |
 | Solo web: abres la política en una ventana ancha | El texto ocupa hasta 720 px, centrado; en el teléfono se ve igual que antes |
+| Solo web: abres cualquier otra pantalla u hoja en una ventana ancha (Crear cuenta, Miembros, Invitar…) | Usa el mismo ancho de 720 px que Inicio; solo Iniciar sesión queda en 420 px |
 
 **9. Revisa Administración (solo el superusuario), en Chrome y en el emulador.**
 Entra con una cuenta de tu `superusers.json` (ver el README del backend) y
@@ -267,7 +268,8 @@ Android"), con `$enlace = "http://localhost:3000/invitations?token=…"`.
 | "Iniciar sesión" con B | Vuelves a la invitación: "A … te invitó a su álbum", el nombre del álbum y "Entrarás como Lector" |
 | "Aceptar invitación" | Llegas al álbum con "Ya eres parte de …" y "Eres lector"; en Inicio aparece bajo "COMPARTIDOS CONMIGO" |
 | Abres el mismo enlace otra vez | "Esta invitación ya no sirve" |
-| Con A, invitas a otro correo y "Anular" | La fila se va con "Invitación anulada"; su enlace dice "Esta invitación ya no sirve" |
+| Con A, invitas a otro correo, tocas "Anular" y luego "Cancelar" | Se cierra la hoja "¿Anular la invitación a …?" y la fila sigue ahí |
+| "Anular" y confirmas con "Anular invitación" | La fila se va con "Invitación anulada"; su enlace dice "Esta invitación ya no sirve" |
 | "No tengo cuenta: crearla" desde una invitación | Al terminar el registro, "Revisa tu correo" dice "Después de verificar, abre otra vez el enlace de la invitación." |
 
 **Miembros (A3b).** Con A dueña y B ya dentro del álbum como lectora

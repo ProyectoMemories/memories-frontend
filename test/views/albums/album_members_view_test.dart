@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/album.dart';
 import 'package:memories/repositories/api_error.dart';
+import 'package:memories/view_models/auth/auth_messages.dart';
 import 'package:memories/views/albums/album_card.dart';
 import 'package:memories/views/albums/leave_album_sheet.dart';
 import 'package:memories/views/app_router.dart';
@@ -102,6 +103,8 @@ void main() {
     );
     tester.semantics.tap(anular);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Anular invitación'));
+    await tester.pumpAndSettle();
 
     expect(app.invitations.revoked, ['inv-ana@correo.com']);
     handle.dispose();
@@ -116,10 +119,73 @@ void main() {
     expect(find.text('INVITACIONES PENDIENTES'), findsNothing);
   });
 
+  testWidgets('"Anular" pide confirmar y "Cancelar" no anula', (tester) async {
+    final app = await openMembers(tester);
+
+    await tester.tap(find.text('Anular'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('¿Anular la invitación a ana@correo.com?'),
+      findsOneWidget,
+    );
+    expect(app.invitations.revoked, isEmpty);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(app.invitations.revoked, isEmpty);
+    expect(find.text('ana@correo.com · Editor'), findsOneWidget);
+  });
+
+  testWidgets('si anular falla, la hoja sigue abierta con el error', (
+    tester,
+  ) async {
+    await openMembers(
+      tester,
+      invitations: FakeInvitationsRepository()
+        ..onRevoke = (_, _) async => throw const ApiError(ApiErrorCode.network),
+    );
+
+    await tester.tap(find.text('Anular'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anular invitación'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('¿Anular la invitación a ana@correo.com?'),
+      findsOneWidget,
+    );
+    expect(find.text(AuthMessages.network), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(find.text('ana@correo.com · Editor'), findsOneWidget);
+  });
+
+  testWidgets('si el álbum ya no es mío, anular cierra la hoja', (
+    tester,
+  ) async {
+    await openMembers(
+      tester,
+      invitations: FakeInvitationsRepository()
+        ..onRevoke = (_, _) async =>
+            throw const ApiError(ApiErrorCode.notFound),
+    );
+
+    await tester.tap(find.text('Anular'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anular invitación'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('¿Anular la invitación a ana@correo.com?'), findsNothing);
+    expect(find.text('Este álbum ya no está disponible.'), findsOneWidget);
+  });
+
   testWidgets('anular la quita y avisa', (tester) async {
     final app = await openMembers(tester);
 
     await tester.tap(find.text('Anular'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anular invitación'));
     await tester.pumpAndSettle();
 
     expect(app.invitations.revoked, ['inv-ana@correo.com']);

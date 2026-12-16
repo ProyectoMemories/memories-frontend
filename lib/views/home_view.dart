@@ -7,7 +7,6 @@ import '../view_models/users/my_profile_view_model.dart';
 import 'albums/album_notice_listener.dart';
 import 'albums/my_albums_section.dart';
 import 'app_router.dart';
-import 'theme/app_layout.dart';
 import 'widgets/app_bottom_bar.dart';
 import 'widgets/max_width_box.dart';
 
@@ -32,7 +31,6 @@ class HomeView extends StatelessWidget {
       child: Scaffold(
         body: SafeArea(
           child: MaxWidthBox(
-            maxWidth: AppLayout.wideWidth,
             alignment: Alignment.topCenter,
             child: CustomScrollView(
               slivers: [

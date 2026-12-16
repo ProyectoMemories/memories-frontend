@@ -8,7 +8,6 @@ import '../../view_models/users/my_profile_view_model.dart';
 import '../app_router.dart';
 import '../not_found_view.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_layout.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/auth_top_bar.dart';
 import '../widgets/load_more.dart';
@@ -38,7 +37,6 @@ class AdminAccountsView extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: MaxWidthBox(
-          maxWidth: AppLayout.wideWidth,
           alignment: Alignment.topCenter,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -7,7 +7,6 @@ import '../../view_models/albums/album_notice.dart';
 import '../../view_models/albums/album_view_model.dart';
 import '../app_router.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
@@ -51,7 +50,6 @@ class AlbumView extends ConsumerWidget {
       child: Scaffold(
         body: SafeArea(
           child: MaxWidthBox(
-            maxWidth: AppLayout.wideWidth,
             alignment: Alignment.topCenter,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

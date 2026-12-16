@@ -7,7 +7,7 @@ import '../theme/app_layout.dart';
 class MaxWidthBox extends StatelessWidget {
   const MaxWidthBox({
     super.key,
-    this.maxWidth = AppLayout.narrowWidth,
+    this.maxWidth = AppLayout.wideWidth,
     this.alignment = Alignment.center,
     required this.child,
   });

@@ -74,8 +74,9 @@ u ocultar; botón principal y botón con borde, con estado "cargando"; cuadro de
 ícono; barra de progreso de dos pasos; aviso inferior (SnackBar con el estilo
 `toast`); cabecera de fotos tipo polaroid de Iniciar sesión.
 
-Un solo diseño adaptativo (CLAUDE.md §7): en pantallas anchas, las pantallas de
-auth se centran en una columna de unos 420 px.
+Un solo diseño adaptativo (CLAUDE.md §7): en pantallas anchas, Iniciar sesión
+se centra en una columna de 420 px; las demás pantallas de auth usan el ancho
+de toda la app, 720 px (albums design §13, 2026-12-15).
 
 ## 4. Pantallas, rutas y ViewModels
 

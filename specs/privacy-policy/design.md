@@ -36,7 +36,7 @@ de Markdown para cuatro elementos.
 - Barra superior "Política de privacidad" con flecha atrás (`pop`, o Iniciar
   sesión si se abrió directo).
 - Bajo el título: "Versión 2026-11-borrador".
-- Texto con desplazamiento, ancho máximo de 420 px como auth.
+- Texto con desplazamiento, ancho máximo de 720 px, como toda la app (albums design §13).
 - Cargando: la rueda. Error: "No pudimos cargar la política." y
   "Reintentar".
 

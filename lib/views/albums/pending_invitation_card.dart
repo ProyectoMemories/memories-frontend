@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/invitations_repository.dart';
-import '../../view_models/albums/album_invitations_view_model.dart';
 import '../../view_models/albums/invitation_text.dart';
 import '../../view_models/auth/register_view_model.dart' show todayProvider;
 import '../theme/app_colors.dart';
-import '../widgets/app_toast.dart';
+import '../widgets/app_sheet.dart';
+import 'revoke_invitation_sheet.dart';
 
 /// Una invitación pendiente en "Miembros" (V4Miembros, HU-11): correo, rol,
-/// cuánto falta y "Anular".
-class PendingInvitationCard extends ConsumerStatefulWidget {
+/// cuánto falta y "Anular", que pide confirmar.
+class PendingInvitationCard extends ConsumerWidget {
   const PendingInvitationCard({
     super.key,
     required this.albumId,
@@ -20,28 +20,16 @@ class PendingInvitationCard extends ConsumerStatefulWidget {
   final String albumId;
   final Invitation invitation;
 
-  @override
-  ConsumerState<PendingInvitationCard> createState() =>
-      _PendingInvitationCardState();
-}
-
-class _PendingInvitationCardState extends ConsumerState<PendingInvitationCard> {
-  bool _revoking = false;
-
-  Future<void> _revoke() async {
-    setState(() => _revoking = true);
-    final error = await ref
-        .read(albumInvitationsProvider(widget.albumId).notifier)
-        .revoke(widget.invitation.id);
-    if (!mounted) return;
-    setState(() => _revoking = false);
-    if (error != null) showAppToast(context, error);
-  }
+  Future<void> _confirmRevoke(BuildContext context) => showAppSheet<void>(
+    context,
+    canDragToClose: false,
+    builder: (_) =>
+        RevokeInvitationSheet(albumId: albumId, invitation: invitation),
+  );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
-    final invitation = widget.invitation;
     final now = ref.watch(todayProvider)();
     final role = invitation.role.label;
     return Container(
@@ -81,9 +69,8 @@ class _PendingInvitationCardState extends ConsumerState<PendingInvitationCard> {
           Semantics(
             button: true,
             label: 'Anular la invitación a ${invitation.email}',
-            enabled: !_revoking,
             // excludeSemantics borra la acción del chip: se repite aquí.
-            onTap: _revoking ? null : _revoke,
+            onTap: () => _confirmRevoke(context),
             excludeSemantics: true,
             child: ActionChip(
               label: const Text('Anular'),
@@ -94,7 +81,7 @@ class _PendingInvitationCardState extends ConsumerState<PendingInvitationCard> {
               side: BorderSide.none,
               shape: const StadiumBorder(),
               materialTapTargetSize: MaterialTapTargetSize.padded,
-              onPressed: _revoking ? null : _revoke,
+              onPressed: () => _confirmRevoke(context),
             ),
           ),
         ],

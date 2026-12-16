@@ -41,7 +41,7 @@ class AuthMessageScaffold extends StatelessWidget {
         body: SafeArea(
           child: Column(
             children: [
-              ?topBar,
+              if (topBar case final bar?) MaxWidthBox(child: bar),
               Expanded(
                 child: CustomScrollView(
                   slivers: [
