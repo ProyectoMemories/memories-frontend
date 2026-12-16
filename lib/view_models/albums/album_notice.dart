@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../repositories/album_member.dart';
 import '../auth/session_notifier.dart';
 
-/// Dónde se muestra el aviso: en Inicio, en el álbum o en sus miembros.
-enum AlbumNoticePlace { home, album, members }
+/// Dónde se muestra el aviso: en Inicio, en el álbum, en sus miembros o en
+/// una foto abierta.
+enum AlbumNoticePlace { home, album, members, photo }
 
 typedef AlbumNoticeMessage = ({String text, AlbumNoticePlace place});
 
@@ -54,3 +55,7 @@ String memberRemovedNotice(AlbumMember member) =>
     'Sacaste a ${member.fullName} del álbum.';
 const memberGoneNotice = 'Esa persona ya no es miembro del álbum.';
 String leftAlbumNotice(String albumName) => 'Saliste de $albumName.';
+const photoDeletedNotice = 'Foto borrada.';
+const coverUpdatedNotice = 'Portada actualizada.';
+const coverRemovedNotice = 'Portada quitada.';
+const photoGoneNotice = 'Esa foto ya no está en el álbum.';

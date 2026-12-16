@@ -83,7 +83,7 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 - [x] `photoDateText` y `canDeletePhoto` · tests
 - [x] `AlbumPhotosViewModel` · tests (incluye el cambio de cuenta)
 - [x] `UploadPhotosViewModel` · tests (fecha inicial P3, motivos, 403, reintentar)
-- [ ] `PhotoActionsViewModel` y `AlbumCoverViewModel`; vaciar `imageCache` al cerrar sesión · tests
+- [x] `DeletePhotoViewModel` y `AlbumCoverViewModel`; vaciar `imageCache` al cambiar de sesión · tests
 - [ ] Álbum dividido (`album_header.dart`, `album_photos_section.dart`), `PhotoGrid`, "Subir fotos" y tarjeta del lector · widget tests
 - [ ] Pantalla "Subir fotos" y su ruta · widget tests
 - [ ] Pantalla "Foto" y su ruta; hoja "Borrar foto" · widget tests

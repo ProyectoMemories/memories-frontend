@@ -689,14 +689,21 @@ requirements.
     "No se subió ninguna foto." en lugar de "Se subieron 0 de 3 fotos.".
   - Cambiar la fecha quita el motivo "fecha no válida" de esa foto; los
     demás motivos siguen hasta reintentar.
-- **`PhotoActionsViewModel`** (autoDispose): `delete(photo)` y
-  `setCover(photo)`; avisos con `albumNoticeProvider`; borrar llama a
+- **`DeletePhotoViewModel`** (autoDispose, `delete_photo_view_model.dart`):
+  `delete(album, photo)` para la hoja "Borrar foto", con su estado de
+  envío y error (403: "Solo puedes borrar las fotos que subiste."). Al
+  borrar avisa "Foto borrada." en el álbum, llama a
   `AlbumPhotosViewModel.remove` y, si era la portada, invalida el álbum y
   `myAlbumsProvider`.
-- **`AlbumCoverViewModel`** (autoDispose): `choose(photoId)`,
-  `upload()` (usa `PhotoPicker`), `remove()`. Al terminar invalida
-  `albumProvider(id)` y `myAlbumsProvider`, y saca del `imageCache` la
-  portada vieja (`evict`), porque la ruta `…/cover` no cambia.
+- **`AlbumCoverViewModel`** (autoDispose, por álbum): `choose(photoId,
+  {place})`, `upload()` (usa `PhotoPicker`; cancelar no hace nada) y
+  `remove()`. "Usar como portada" en "Foto" también usa `choose`, con
+  `place: AlbumNoticePlace.photo` (lugar nuevo) para que el aviso salga en
+  la foto y no después en el álbum. Al terminar invalida `albumProvider(id)`
+  y `myAlbumsProvider`, y saca del `imageCache` la portada vieja (`evict`),
+  porque la ruta `…/cover` no cambia. Un error queda en el estado (la hoja
+  lo muestra); un 404 dice "Esa foto ya no está en el álbum." y recarga el
+  álbum y la cuadrícula.
 - **`canDeletePhoto(album, photo, myUsername)`** en
   `view_models/albums/photo_rules.dart`: dueño o el editor que la subió
   (RN-54); una foto de una cuenta eliminada, solo el dueño. Solo oculta el
@@ -705,8 +712,10 @@ requirements.
   `views/albums/photo_date_text.dart`, junto a `album_dates_text.dart` (usan
   `spanish_dates.dart`, que es de las vistas): "12 de marzo de 2026" o
   "marzo de 2026" (RN-81), y en mayúsculas para la etiqueta.
-- Al cerrar sesión se vacía el `imageCache` (`sessionProvider`), para que la
-  cuenta siguiente no vea imágenes de la anterior (RNF-02).
+- Cada vez que la sesión cambia (salir, entrar, sesión vencida) se vacía el
+  `imageCache`, para que la cuenta siguiente no vea imágenes de la anterior
+  (RNF-02). Lo hace `MemoriesApp` (`main.dart`) con un `ref.listen`: así el
+  `SessionNotifier` no depende de Flutter.
 
 ### 12.4 Pantallas
 
@@ -795,9 +804,9 @@ ahí, muestra solo esa foto (sin deslizar).
 - VMs: `AlbumPhotosViewModel` (cambio de cuenta, `loadMore`, `add`,
   `remove`); `UploadPhotosViewModel` (fecha inicial con y sin fecha del
   álbum, misma fecha o una por foto, todo bien, una falla con cada motivo,
-  403 detiene, reintentar solo las que fallaron); `PhotoActionsViewModel`
-  (borrar la portada invalida la lista); `AlbumCoverViewModel` (los tres
-  caminos y el `evict`).
+  403 detiene, reintentar solo las que fallaron);
+  `DeletePhotoViewModel` (borrar la portada invalida la lista);
+  `AlbumCoverViewModel` (los tres caminos y el `evict`).
 - Widgets: álbum como dueño, editor y lector (botón, tarjeta, vacío,
   cuadrícula, "Cargar más"); Subir fotos (fechas, casilla, progreso,
   errores por foto); Foto (botones según rol, deslizar); hoja de borrar
