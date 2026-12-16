@@ -438,7 +438,8 @@ propuesta (abajo, "Decisión").
 
 # A4a · Fotos y portada (RF-11, RF-06, RN-23, RN-24, RN-37 a RN-39, RN-54, RN-81, D97, D98)
 
-Estado: **pendiente de aprobación** de Victor.
+Estado: **aprobada** por Victor el 2026-12-15, con P1 a P6 como se proponen
+abajo.
 
 - Fuente: Lista de requisitos (RF-11; la portada de RF-06), 01 (D59, D60,
   D93, D97, D98), 05 (RN-05, RN-15, RN-23, RN-24, RN-37 a RN-39, RN-54,
@@ -574,7 +575,7 @@ En Inicio:
 - En "Foto", las flechas dicen "Foto anterior" y "Foto siguiente"; todos los
   botones miden al menos 44 px.
 
-## Propuestas de A4a (para que Victor decida)
+## Propuestas de A4a (aprobadas el 2026-12-15)
 
 - **P1 · Elegir fotos con `image_picker`.** Es el paquete oficial del
   equipo de Flutter (flutter.dev), funciona en Android y web con el mismo

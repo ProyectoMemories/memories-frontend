@@ -75,7 +75,7 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P4 en su mejor versión). Backend: 
 
 ## A4a · Fotos y portada (`feat/albums-photos`, RF-11, RF-06)
 
-Spec pendiente de aprobación de Victor. Backend: PR #45, fusionado.
+Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 
 - [ ] Cliente regenerado, los cinco `ApiErrorCode` y `image_picker` fijado (P1) · `flutter analyze` pasa
 - [ ] `Photo`, `PhotoPage`, `PhotoDate`, `PickedPhoto`, `Album.cover` y `PhotosRepository` · tests con un dio falso
