@@ -685,10 +685,14 @@ requirements.
   `upload()` (usa `PhotoPicker`), `remove()`. Al terminar invalida
   `albumProvider(id)` y `myAlbumsProvider`, y saca del `imageCache` la
   portada vieja (`evict`), porque la ruta `…/cover` no cambia.
-- **`canDeletePhoto(album, photo, myUsername)`** en `photo_text.dart`: dueño
-  o quien la subió (RN-54). Solo oculta el botón: decide la API.
-- **`photoDateText`** en `photo_text.dart`: "12 de marzo de 2026" o "marzo de
-  2026" (RN-81), en mayúsculas para la etiqueta.
+- **`canDeletePhoto(album, photo, myUsername)`** en
+  `view_models/albums/photo_rules.dart`: dueño o el editor que la subió
+  (RN-54); una foto de una cuenta eliminada, solo el dueño. Solo oculta el
+  botón: decide la API.
+- **`photoDateText`** y **`photoDateLabel`** en
+  `views/albums/photo_date_text.dart`, junto a `album_dates_text.dart` (usan
+  `spanish_dates.dart`, que es de las vistas): "12 de marzo de 2026" o
+  "marzo de 2026" (RN-81), y en mayúsculas para la etiqueta.
 - Al cerrar sesión se vacía el `imageCache` (`sessionProvider`), para que la
   cuenta siguiente no vea imágenes de la anterior (RNF-02).
 
