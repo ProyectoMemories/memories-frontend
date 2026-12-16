@@ -122,7 +122,7 @@ ThemeData buildAppTheme() {
       // que no se arrastran y así las hojas no saldrían iguales.
       showDragHandle: false,
       // Un solo diseño: en pantallas anchas, del ancho de la columna.
-      constraints: BoxConstraints(maxWidth: AppLayout.narrowWidth),
+      constraints: BoxConstraints(maxWidth: AppLayout.wideWidth),
     ),
   );
 }
