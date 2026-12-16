@@ -6,6 +6,7 @@ import '../view_models/auth/session_notifier.dart';
 import 'albums/album_form_view.dart';
 import 'albums/album_members_view.dart';
 import 'albums/album_view.dart';
+import 'albums/choose_cover_view.dart';
 import 'albums/invitation_view.dart';
 import 'albums/invite_view.dart';
 import 'albums/photo_view.dart';
@@ -263,6 +264,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'photos/new',
             builder: (context, state) =>
                 UploadPhotosView(albumId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'cover',
+            builder: (context, state) =>
+                ChooseCoverView(albumId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: 'photos/:photoId',

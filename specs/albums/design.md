@@ -777,9 +777,13 @@ ninguno aplica, no hay fila de botones.
   de la portada de ahora (miniatura de 52 px o el color del álbum con "Sin
   portada") y `OptionRow`s: "Elegir una foto del álbum" (`photo_library`),
   "Subir una imagen" (`upload`) y "Quitar portada" (`danger`,
-  `hide_image`). Elegir abre `choose_cover_view.dart` (ruta
-  `/albums/:id/cover`): la misma `PhotoGrid`, al tocar una se aplica y
-  vuelve.
+  `hide_image`). "Subir una imagen" dice debajo "No se suma a las fotos del
+  álbum". Quitar no pide confirmación (se puede volver a poner). Mientras una
+  acción espera, las filas quedan sin `onTap` (`OptionRow.onTap` pasa a ser
+  opcional) y un error queda en la hoja con `FormMessage`. Elegir cierra la
+  hoja y abre `choose_cover_view.dart` (ruta `/albums/:id/cover`): "Elegir
+  portada", "Toca la foto que quieres de portada." y la misma `PhotoGrid`; al
+  tocar una se aplica y vuelve, y un error sale como aviso.
 
 **Inicio** (`album_card.dart`): si `album.cover` no es null, el bloque de 104
 px (150 en PC) muestra `Image(ApiImage)` con `BoxFit.cover` (la miniatura

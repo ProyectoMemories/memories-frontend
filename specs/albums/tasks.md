@@ -87,7 +87,7 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 - [x] Álbum dividido (`album_header.dart`, `album_photos_section.dart`), `PhotoGrid`, "Subir fotos" y tarjeta del lector · widget tests
 - [x] Pantalla "Subir fotos" y su ruta · widget tests
 - [x] Pantalla "Foto" y su ruta; hoja "Borrar foto" · widget tests
-- [ ] Fila "Portada" en "⋯", hoja "Portada" y "Elegir portada" · widget tests
+- [x] Fila "Portada" en "⋯", hoja "Portada" y "Elegir portada" · widget tests
 - [ ] Portada en `AlbumCard` (Inicio) · widget tests
 - [ ] `integration_test` (subir, portada, Inicio, borrar); README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
