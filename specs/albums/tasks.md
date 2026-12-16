@@ -84,7 +84,7 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 - [x] `AlbumPhotosViewModel` · tests (incluye el cambio de cuenta)
 - [x] `UploadPhotosViewModel` · tests (fecha inicial P3, motivos, 403, reintentar)
 - [x] `DeletePhotoViewModel` y `AlbumCoverViewModel`; vaciar `imageCache` al cambiar de sesión · tests
-- [ ] Álbum dividido (`album_header.dart`, `album_photos_section.dart`), `PhotoGrid`, "Subir fotos" y tarjeta del lector · widget tests
+- [x] Álbum dividido (`album_header.dart`, `album_photos_section.dart`), `PhotoGrid`, "Subir fotos" y tarjeta del lector · widget tests
 - [ ] Pantalla "Subir fotos" y su ruta · widget tests
 - [ ] Pantalla "Foto" y su ruta; hoja "Borrar foto" · widget tests
 - [ ] Fila "Portada" en "⋯", hoja "Portada" y "Elegir portada" · widget tests

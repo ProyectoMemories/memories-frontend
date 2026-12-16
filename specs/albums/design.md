@@ -719,13 +719,18 @@ requirements.
 
 ### 12.4 Pantallas
 
-**Álbum** (`album_view.dart`, que ya tiene 377 líneas: el encabezado pasa a
-`album_header.dart` y las fotos a `album_photos_section.dart`):
+**Álbum** (`album_view.dart`, que ya tenía 377 líneas: el encabezado pasa a
+`album_header.dart`, su fila de categoría y etiquetas a
+`album_category_and_tags.dart` y las fotos a `album_photos_section.dart`;
+la pantalla es un `CustomScrollView`). Las vistas piden las imágenes a
+`photoImagesProvider` (`view_models/albums/photo_images.dart`: miniatura,
+foto y portada como `ImageProvider`), nunca al repositorio. `Album` suma
+`canUpload` (dueño o editor), como `canTag`:
 
 - Dueño y editor: `SecondaryButton` "Subir fotos" (ícono `upload`) a todo el
   ancho en el teléfono; en PC (más de 600 px), a la derecha del título.
 - Lector: `ViewerNoticeCard` (texto de HU-18).
-- "FOTOS" y `PhotoGrid` (`photo_grid.dart`): 3 columnas, separación 5, alto
+- "FOTOS" y `SliverPhotoGrid` (`photo_grid.dart`): 3 columnas, separación 5, alto
   104 px; en PC `SliverGridDelegateWithMaxCrossAxisExtent(150)` con alto 150
   y separación 8. Cada celda: `PhotoTile` con `Image(ApiImage)`,
   `BoxFit.cover`, radio 6, color del álbum mientras carga. `LoadMore` debajo.

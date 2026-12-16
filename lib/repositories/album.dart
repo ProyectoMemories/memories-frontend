@@ -150,6 +150,9 @@ class Album {
   /// Dueño o editor (RN-05). Solo decide si se ve el botón: decide la API.
   bool get canTag => role != AlbumRole.viewer;
 
+  /// Dueño o editor suben fotos (RN-05, HU-17). Igual: decide la API.
+  bool get canUpload => role != AlbumRole.viewer;
+
   Album withTags(List<AlbumTag> tags) => Album(
     id: id,
     name: name,

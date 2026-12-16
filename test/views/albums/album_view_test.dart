@@ -44,7 +44,7 @@ void main() {
     expect(find.text('Viaje de promoción'), findsOneWidget);
     expect(find.text('Eres dueño · 12–16 mar 2026'), findsOneWidget);
     expect(find.text('Fue la primera vez que viajamos solos.'), findsOneWidget);
-    expect(find.text('Pronto podrás subir fotos aquí.'), findsOneWidget);
+    expect(find.text('FOTOS'), findsOneWidget);
     expect(find.byTooltip('Más opciones del álbum'), findsOneWidget);
   });
 

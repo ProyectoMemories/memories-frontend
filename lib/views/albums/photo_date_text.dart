@@ -12,3 +12,8 @@ String photoDateText(PhotoDate date) {
 
 /// "12 DE MARZO DE 2026", como las demás etiquetas (design §12.1).
 String photoDateLabel(PhotoDate date) => photoDateText(date).toUpperCase();
+
+/// Para el lector de pantalla: "Foto del 12 de marzo de 2026" o "Foto de
+/// marzo de 2026".
+String photoSpokenLabel(PhotoDate date) =>
+    '${date.day == null ? 'Foto de' : 'Foto del'} ${photoDateText(date)}';
