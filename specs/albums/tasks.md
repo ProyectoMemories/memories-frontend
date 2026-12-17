@@ -97,7 +97,7 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 Spec aprobada por Victor el 2026-12-17 (P1 a P6). Backend: PR #46, fusionado.
 
 - [x] Cliente regenerado, tres `ApiErrorCode`, `flutter_map` 8.4.0 y `latlong2` 0.10.1 fijados (P1), `AppColors.mapBackground` · `flutter analyze` pasa
-- [ ] `PhotoLocation`, `Photo.location`, `Place.toLocation` (P2) · tests
+- [x] `PhotoLocation`, `Photo.location`, `Place.toLocation` (P2) · tests
 - [ ] `PhotosRepository.upload` con lugar y `update` (`PATCH`); `PlacesRepository` · tests con un dio falso
 - [ ] `canChangePhoto` y `AlbumPhotosViewModel.replace` · tests
 - [ ] `PlacePickerViewModel` · tests
