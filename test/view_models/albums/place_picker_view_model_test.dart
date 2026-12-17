@@ -67,6 +67,23 @@ void main() {
       expect(state.chosen, isNull);
     });
 
+    test(
+      'al buscar suelta el lugar anterior: solo se usa uno marcado con ✓',
+      () async {
+        const cusco = PhotoLocation('Cusco', -13.5, -71.9);
+        final container = buildContainer(cusco);
+
+        await container
+            .read(placePickerProvider(cusco).notifier)
+            .search('lima');
+
+        final state = stateOf(container, cusco);
+        expect(state.chosen, isNull);
+        expect(state.selectedIndex, isNull);
+        expect(state.pin, (latitude: -13.5, longitude: -71.9));
+      },
+    );
+
     test('sin resultados lo dice', () async {
       repository.onSearch = (_) async => const [];
       final container = buildContainer();

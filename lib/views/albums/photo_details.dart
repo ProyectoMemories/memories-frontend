@@ -58,7 +58,11 @@ class PhotoDetails extends ConsumerWidget {
     // P3: "Editar" y "Borrar" juntos; "Usar como portada" debajo.
     final buttons = [
       if (canChange)
-        SecondaryButton(label: 'Editar', icon: Icons.edit, onPressed: onEdit),
+        SecondaryButton(
+          label: 'Editar',
+          icon: Icons.edit_outlined,
+          onPressed: onEdit,
+        ),
       if (canChange)
         SecondaryButton(
           label: 'Borrar',

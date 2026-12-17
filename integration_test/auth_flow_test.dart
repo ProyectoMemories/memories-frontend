@@ -37,11 +37,13 @@ import 'package:memories/repositories/places_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/views/albums/album_card.dart';
 import 'package:memories/views/albums/map_tiles.dart';
+import 'package:memories/views/albums/photo_date_sheet.dart';
 import 'package:memories/views/albums/photo_grid.dart';
 import 'package:memories/views/albums/photo_place_card.dart';
 import 'package:memories/views/app_router.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 import 'package:memories/views/widgets/app_date_field.dart';
+import 'package:memories/views/widgets/app_picker_field.dart';
 import 'package:memories/views/widgets/app_text_field.dart';
 import 'package:memories/views/widgets/date_wheel_sheet.dart';
 
@@ -401,10 +403,20 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _waitForTiles(tester, 2);
   await _waitFor(tester, find.text('lugar'));
 
-  // El lugar llegó de la API; "Editar" lo quita.
+  // El lugar llegó de la API; "Editar" le pone día (subió sin día) y le
+  // quita el lugar en un solo PATCH.
   await _tap(tester, find.byType(PhotoTile));
   await _waitFor(tester, find.byType(PhotoPlaceCard));
   await _tap(tester, find.text('Editar'));
+  await _tap(
+    tester,
+    find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(AppPickerField),
+    ),
+  );
+  await _spin(tester, PhotoDateSheet.dayKey, 1);
+  await _tap(tester, find.text('Usar esta fecha'));
   await _tap(
     tester,
     find.descendant(
@@ -415,6 +427,7 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.text('Guardar cambios'));
   await _waitFor(tester, find.text('Foto actualizada.'));
   await _waitFor(tester, find.byType(PhotoPlaceCard), gone: true);
+  await _waitFor(tester, find.textContaining(RegExp(r'^1 DE ')));
 
   await _tap(tester, find.text('Usar como portada'));
   await _waitFor(tester, find.text('Es la portada'));

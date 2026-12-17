@@ -965,7 +965,7 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
   `TileLayer` con `https://tile.openstreetmap.org/{z}/{x}/{y}.png` y
   `userAgentPackageName: io.github.proyectomemories.memories`, un
   `MarkerLayer` con el pin y la atribución propia (texto de §14.1, P6). Zoom
-  15 con un lugar; sin lugar, el mundo (zoom 2). El proveedor de teselas sale
+  15 con un lugar; sin lugar, el mundo (zoom 1, §14.8). El proveedor de teselas sale
   de `mapTilesProvider` (`views/albums/map_tiles.dart`) para que las
   pruebas usen uno falso sin red. El mapa tiene `Semantics(label: "Mapa de
   …")` y `ExcludeSemantics` adentro.
@@ -1083,3 +1083,15 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
   app ninguna tarjeta la tiene.
 - `integration_test` usa un `PlacesRepository` doble y teselas falsas: el
   recorrido no le pregunta a Nominatim ni a OpenStreetMap.
+- `PlacePickerStatus` no tiene `error`: un error de la búsqueda es un
+  `message` con el estado `idle`, así la pantalla sigue mostrando lo que
+  ya tenía. Los campos se llaman `chosen` (el lugar que se usará),
+  `selectedIndex` y `pin` en vez de `selected` y `point`.
+- **Buscar suelta el lugar anterior** (`chosen` vuelve a null y el pin se
+  queda donde estaba): los resultados reemplazan su fila y "Usar este
+  lugar" solo debe usar un lugar marcado con ✓ que se vea. Para quedarse
+  con el anterior basta "Volver".
+- El mapa sin lugar usa zoom 1, no 2: en los 150 px del selector se ven
+  más continentes y es más fácil empezar a buscar el punto.
+- El recorrido de `integration_test` le pone día a la foto (subió sin día) y
+  le quita el lugar en un mismo `PATCH`, contra la API real.

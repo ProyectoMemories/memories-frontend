@@ -95,7 +95,12 @@ class PlacePickerViewModel extends Notifier<PlacePickerState>
       return;
     }
     final request = ++_request;
-    state = _copy(status: PlacePickerStatus.searching, results: const []);
+    // Los resultados reemplazan la fila del lugar anterior: si siguiera
+    // elegido, "Usar este lugar" devolvería algo que ya no se ve.
+    state = PlacePickerState(
+      pin: state.pin,
+      status: PlacePickerStatus.searching,
+    );
     List<Place> found = const [];
     final error = await callApi(() async {
       found = await ref.read(placesRepositoryProvider).search(query);
