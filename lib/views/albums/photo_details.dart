@@ -100,7 +100,7 @@ class PhotoDetails extends ConsumerWidget {
         ),
         if (location != null) ...[
           const SizedBox(height: 16),
-          PhotoPlaceCard(location: location, mapHeight: 96),
+          PhotoPlaceCard(location: location, mapHeight: 120),
         ],
         if (buttons.isNotEmpty) ...[
           const SizedBox(height: 16),

@@ -220,7 +220,8 @@ Specify (`requirements.md`: **qué**, no cómo) → Plan (`design.md`) → Tasks
   - Formularios: `FormStatus`, `callApi` y `SetIfMounted`
     (`view_models/form_status.dart`); `AuthFormScaffold` (barra, `isBusy`
     y error), `FormMessage`, `announceIfFieldErrors` y `NameFields`.
-  - Diseño: `MaxWidthBox`, `AppLayout` y `AppSpacing`
+  - Diseño: `MaxWidthBox`, `CenteredScrollArea` (listas: la barra al
+    borde de la ventana en PC), `AppLayout` y `AppSpacing`
     (`theme/app_layout.dart`); `RetryMessage`. Nada de anchos, espacios
     repetidos ni colores escritos a mano en una pantalla.
 - `flutter analyze` usa reglas más estrictas que `flutter_lints`

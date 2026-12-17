@@ -36,18 +36,18 @@ class AdminAccountsView extends ConsumerWidget {
     }
     return Scaffold(
       body: SafeArea(
-        child: MaxWidthBox(
-          alignment: Alignment.topCenter,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AuthTopBar(
+        // La lista ocupa todo el ancho (su barra va al borde en PC).
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MaxWidthBox(
+              child: AuthTopBar(
                 title: 'Administración',
                 onBack: () => context.go(AppRoutes.profile),
               ),
-              const Expanded(child: _AccountsBody()),
-            ],
-          ),
+            ),
+            const Expanded(child: _AccountsBody()),
+          ],
         ),
       ),
     );
@@ -80,53 +80,69 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
     final accounts = ref.watch(accountsViewModelProvider);
     final viewModel = ref.read(accountsViewModelProvider.notifier);
     final filter = ref.watch(accountsFilterProvider);
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-          sliver: SliverToBoxAdapter(
-            child: AppTextField(
-              label: 'Buscar por usuario o correo',
-              controller: _search,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.search,
-              onChanged: viewModel.search,
-              prefix: const Icon(Icons.search, color: AppColors.textSecondary),
+    return CenteredScrollArea(
+      builder: (context, side, _) => CustomScrollView(
+        slivers: [
+          for (final sliver in _slivers(accounts, viewModel, filter))
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: side),
+              sliver: sliver,
             ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.only(bottom: 10),
-          sliver: SliverToBoxAdapter(
-            child: AccountsFilterBar(
-              selected: filter,
-              onSelected: viewModel.filter,
-            ),
-          ),
-        ),
-        ...switch (accounts) {
-          AsyncData(:final value) => _list(value, viewModel),
-          // Al reintentar después de un error: que se vea que está cargando.
-          AsyncError() when !accounts.isLoading => [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: RetryMessage(
-                message: 'No pudimos cargar las cuentas.',
-                onRetry: viewModel.reload,
-              ),
-            ),
-          ],
-          _ => [
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: CircularProgressIndicator(semanticsLabel: 'Cargando'),
-              ),
-            ),
-          ],
-        },
-      ],
+        ],
+      ),
     );
+  }
+
+  List<Widget> _slivers(
+    AsyncValue<AccountsList> accounts,
+    AccountsViewModel viewModel,
+    AccountsFilter filter,
+  ) {
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+        sliver: SliverToBoxAdapter(
+          child: AppTextField(
+            label: 'Buscar por usuario o correo',
+            controller: _search,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.search,
+            onChanged: viewModel.search,
+            prefix: const Icon(Icons.search, color: AppColors.textSecondary),
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.only(bottom: 10),
+        sliver: SliverToBoxAdapter(
+          child: AccountsFilterBar(
+            selected: filter,
+            onSelected: viewModel.filter,
+          ),
+        ),
+      ),
+      ...switch (accounts) {
+        AsyncData(:final value) => _list(value, viewModel),
+        // Al reintentar después de un error: que se vea que está cargando.
+        AsyncError() when !accounts.isLoading => [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: RetryMessage(
+              message: 'No pudimos cargar las cuentas.',
+              onRetry: viewModel.reload,
+            ),
+          ),
+        ],
+        _ => [
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: CircularProgressIndicator(semanticsLabel: 'Cargando'),
+            ),
+          ),
+        ],
+      },
+    ];
   }
 
   List<Widget> _list(AccountsList list, AccountsViewModel viewModel) {

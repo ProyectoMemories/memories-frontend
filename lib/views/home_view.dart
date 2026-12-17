@@ -30,24 +30,34 @@ class HomeView extends StatelessWidget {
       place: AlbumNoticePlace.home,
       child: Scaffold(
         body: SafeArea(
-          child: MaxWidthBox(
-            alignment: Alignment.topCenter,
-            child: CustomScrollView(
+          // La lista ocupa todo el ancho (su barra va al borde en PC).
+          child: CenteredScrollArea(
+            builder: (context, side, _) => CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const _Greeting(),
-                        const SizedBox(height: 2),
-                        Text('Tus álbumes', style: textTheme.headlineMedium),
-                      ],
-                    ),
+                  padding: EdgeInsets.symmetric(horizontal: side),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const _Greeting(),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Tus álbumes',
+                                style: textTheme.headlineMedium,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const MyAlbumsSection(),
+                    ],
                   ),
                 ),
-                const MyAlbumsSection(),
               ],
             ),
           ),
