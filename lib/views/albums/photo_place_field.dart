@@ -57,7 +57,7 @@ class PhotoPlaceField extends StatelessWidget {
         const SizedBox(height: 6),
         PhotoPlaceCard(
           location: location,
-          mapHeight: 80,
+          mapHeight: 120,
           onChange: enabled ? () => _pick(context) : null,
           onRemove: enabled ? () => onChanged(null) : null,
         ),

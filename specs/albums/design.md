@@ -1098,3 +1098,6 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
 - "Foto": la foto ya no va pegada arriba de borde a borde. Lleva 24 px
   arriba, 20 a los lados y radio 16, en el celular y en PC (pedido de Victor
   en la prueba manual, 2026-12-17).
+- La tarjeta del lugar lleva un mapa de 120 px en "Subir fotos", "Editar
+  foto" y "Foto" (el mockup tenía 80 y 96; Victor lo vio apretado en la
+  prueba manual, 2026-12-17).
