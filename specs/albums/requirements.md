@@ -772,3 +772,78 @@ lugar":
   necesita otra dependencia (`url_launcher`); por ahora va solo el texto,
   como el mockup, y el enlace queda en "Pendientes para el lanzamiento"
   junto al proveedor de teselas.
+
+# A4d · Fecha flexible de las fotos (RF-11, RF-33, RN-55, RN-62, RN-83, RN-85, RN-86, D59, D101, D102)
+
+Estado: **borrador**, para que Victor lo revise (P1 a P5 abajo).
+
+- Fuente:
+  - Lista de requisitos: RF-11 (la fecha pide como mínimo el año) y RF-33, que entra al MVP solo para la fecha.
+  - 01: D59, D101 y D102.
+  - 05: RN-55, RN-62, RN-83 y RN-85 (reemplaza a RN-81), y RN-86 (la API guarda la foto sin los datos de la cámara).
+- Backend: `memories-backend/specs/albums` A4d (sus HU-26 a HU-29 y P1 a P5; PR #47, **fusionado**). Lo decidido allí manda aquí:
+  - `PhotoResponse` trae `date_precision` (`year`, `month` o `day`) en lugar de `day_known`;
+  - subir pide `year` y acepta `month` y `day`;
+  - el `PATCH` manda la fecha completa.
+- **Urgente:** el backend ya está en `main`, así que la app de `main` no puede leer las fotos (espera `day_known`) hasta que entre este PR.
+- Mockup: no tiene "Desde la foto", "Sin mes" ni la casilla dividida. Se usan los componentes que ya existen (design §15).
+- Fuera de A4d:
+  - leer el lugar de la foto: la app nunca lee el GPS (D59, D101);
+  - el calendario (RF-13);
+  - "Descargar" (A4c);
+  - el texto de la foto (A5).
+
+## HU-25 · La fecha sale de la foto (RF-33, D101)
+
+- **Dado** que elijo fotos en "Subir fotos", **cuando** una trae su fecha de toma (EXIF), **entonces** esa foto empieza con ese día, mes y año, y bajo la fecha dice "Desde la foto".
+- Una foto que no la trae (captura de pantalla, imagen de internet, PNG) empieza como hasta ahora: con el mes de inicio del álbum, o el mes actual si el álbum no tiene fecha o la suya todavía no llega (D102).
+- **Cuando** cambio la fecha a mano, **entonces** "Desde la foto" desaparece.
+- Una fecha de la foto que está en el futuro o es anterior a 1900 (reloj de la cámara mal puesto) no se usa: la foto empieza como si no trajera fecha.
+- La app lee solo la fecha. No lee ni guarda la ubicación ni otros datos de la cámara. El archivo que se sube puede traerlos, pero la API los quita al guardarlo (RN-86).
+- Igual en Android y en PC (P2).
+
+## HU-26 · Elegir solo el año, o mes y año (RF-11, RN-85, D102)
+
+- **Dado** que abro "Fecha de la foto" (al subir o en "Editar foto"), **entonces** la rueda del mes empieza con "Sin mes" y la del día con "Sin día".
+- Con "Sin mes", el día queda en "Sin día" y no se puede mover.
+- La vista previa dice "2024", "marzo de 2024" o "12 de marzo de 2024".
+- El año siempre va (D102): no hay "Sin año" ni "Sin fecha".
+- Bajo la fecha, en "Subir fotos": "El año es obligatorio; el mes y el día, opcionales." (o "Desde la foto", HU-25).
+- No se puede elegir una fecha futura. Con el año actual y "Sin mes" sí se puede ("2026").
+
+## HU-27 · Una casilla para la fecha y otra para el lugar (D101)
+
+- **Dado** que subo 2 o más fotos, **entonces** abajo veo dos casillas: "Usar esta fecha en las N fotos" y "Usar este lugar en las N fotos". Antes era una sola: "Usar esta fecha y lugar en las N fotos".
+- La del lugar empieza marcada, como hasta ahora.
+- La de la fecha empieza **desmarcada si alguna foto trajo su fecha**, para no pisarla, y marcada si ninguna la trajo.
+- Marcada, la fecha de la foto que se ve pasa a todas, y cambiarla las cambia a todas. Desmarcada, cada foto tiene la suya.
+- Al marcarla, las fechas leídas de las fotos se reemplazan, porque es lo que pedí.
+- Al sumar fotos con "+", cada una que trae fecha usa la suya. Las demás toman la fecha de la foto que se ve si la casilla está marcada, o la fecha inicial (HU-25) si no.
+
+## HU-28 · Ver fechas de distinto nivel (RF-11, RN-85)
+
+- **Dado** un álbum con fotos de solo año, de mes y año, y completas, **entonces**:
+  - la cuadrícula se lee "Foto de 2024", "Foto de marzo de 2024" o "Foto del 12 de marzo de 2024";
+  - "Foto" muestra "2024", "MARZO DE 2024" o "12 DE MARZO DE 2024";
+  - "Editar foto" muestra la fecha como está.
+- El orden es el de la API (D98): "2024" va donde el 1 de enero de 2024.
+
+## Accesibilidad de A4d
+
+- "Desde la foto" se lee junto con la fecha: "Fecha de la foto, 12 de marzo de 2024, desde la foto".
+- "Sin mes" y "Sin día" se leen tal cual en las ruedas. Si el día no se puede mover, se lee "no disponible".
+- Cada casilla tiene su texto completo y mide al menos 44 px de alto.
+
+## Propuestas de A4d (para que Victor decida)
+
+- **P1 · Leer la fecha con código propio, sin otro paquete.**
+  - Solo se necesita un dato: la fecha de toma (`DateTimeOriginal`; si no está, `DateTimeDigitized`) del EXIF de un JPEG. Son unas 80 líneas de Dart con sus pruebas, que no leen el GPS ni ningún otro dato.
+  - La alternativa es `exif_reader` 4.2.0 (MIT). Lee todo el EXIF, también el GPS, y tiene poco uso (9 mil descargas). Para una fecha no compensa sumar una dependencia.
+  - PNG y WebP casi nunca traen la fecha: quedan sin leer, y empiezan con la fecha inicial.
+- **P2 · Cómo se lee antes de comprimir.**
+  - **Android:** `image_picker` ya comprime y copia la fecha del EXIF a la foto comprimida (lo revisé en su código: `ExifDataCopier` copia `DateTimeOriginal`). La fecha se lee de lo que devuelve; no cambia nada más.
+  - **Web:** `image_picker` comprime con un canvas del navegador, y el canvas borra el EXIF. En web se pide el archivo original, se lee la fecha y se comprime después en el navegador, con el mismo canvas y las mismas medidas: 3840 px de lado y calidad 90. Va en un archivo solo para web (`package:web`, que ya está en el proyecto como dependencia de otra; pasa a directa en 1.1.2, publicada por dart.dev el 2026-10-23).
+  - Resultado: la foto que se sube pesa y mide lo mismo que hoy en los dos.
+- **P3 · "Desde la foto" como texto bajo la fecha.** Va donde hoy está "Mes y año son obligatorios…", con un ícono pequeño de cámara y el color del texto secundario. No es una insignia nueva: se ve como el resto de los textos de ayuda.
+- **P4 · "Sin mes" en la rueda del mes**, como el "Sin día" que ya existe. Es la forma más corta de elegir solo el año, con las mismas ruedas, en "Subir fotos" y en "Editar foto".
+- **P5 · La casilla de la fecha empieza desmarcada si alguna foto trajo su fecha** (D101 punto 5). Así nunca se pisa una fecha leída sin que la persona lo pida.

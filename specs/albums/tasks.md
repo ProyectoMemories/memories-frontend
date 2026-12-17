@@ -108,3 +108,17 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P6). Backend: PR #46, fusionado.
 - [x] Mapa y "Editar" en "Foto"; hoja "Editar foto" (P3) · widget tests
 - [x] `integration_test` (subir con lugar, ver, editar, quitar); README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
+
+## A4d · Fecha flexible de las fotos (`feat/albums-flexible-date`, RF-11, RF-33)
+
+Spec en borrador (P1 a P5). Backend: PR #47, fusionado.
+
+- [ ] Cliente regenerado (`date_precision`); `PhotoDate` con mes opcional; `PhotosRepository` · tests con un dio falso
+- [ ] `photoTakenDate` (P1) · tests con JPEG armados en la prueba
+- [ ] `PhotoPicker` lee la fecha; `shrinkPhoto` en web y `web` 1.1.2 directa (P2) · `flutter analyze`, y prueba manual en Chrome
+- [ ] `photoDateText` y `photoSpokenLabel` con los tres niveles · tests
+- [ ] "Sin mes" en `PhotoDateSheet` (P4) · widget tests
+- [ ] `UploadPhotosViewModel`: fecha leída, `fromPhoto`, `sameDate` y `samePlace` (P5) · tests
+- [ ] "Subir fotos": "Desde la foto" (P3) y las dos casillas · widget tests
+- [ ] `integration_test` (subir con solo el año); README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
