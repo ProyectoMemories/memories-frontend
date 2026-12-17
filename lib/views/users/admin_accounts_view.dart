@@ -81,7 +81,7 @@ class _AccountsBodyState extends ConsumerState<_AccountsBody> {
     final viewModel = ref.read(accountsViewModelProvider.notifier);
     final filter = ref.watch(accountsFilterProvider);
     return CenteredScrollArea(
-      builder: (context, side) => CustomScrollView(
+      builder: (context, side, _) => CustomScrollView(
         slivers: [
           for (final sliver in _slivers(accounts, viewModel, filter))
             SliverPadding(

@@ -36,6 +36,19 @@ void main() {
     expect(find.text('Perfil'), findsOneWidget);
   });
 
+  testWidgets('en PC la lista ocupa la ventana y el contenido 720 px', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await SignedInApp.pump(tester);
+
+    // La barra de desplazamiento va al borde de la ventana, no del contenido.
+    expect(tester.getSize(find.byType(Scrollable).first).width, 1200);
+    expect(tester.getTopLeft(find.text('Tus álbumes')).dx, 240 + 20);
+  });
+
   group('saludo', () {
     testWidgets('con el perfil, dice el nombre', (tester) async {
       await SignedInApp.pump(tester);

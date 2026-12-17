@@ -47,76 +47,80 @@ class ProfileView extends ConsumerWidget {
         // en un teléfono bajo o con la letra grande. Ocupa todo el ancho
         // para que en PC la barra vaya al borde de la ventana.
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+          padding: const EdgeInsets.symmetric(vertical: 24),
           child: MaxWidthBox(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Perfil',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 16),
-                const ProfileHeader(),
-                const SizedBox(height: 14),
-                _Card(
-                  child: Column(
-                    children: [
-                      OptionRow(
-                        icon: Icons.edit_outlined,
-                        label: 'Editar perfil',
-                        onTap: () => context.go(AppRoutes.editProfile),
-                      ),
-                      const Divider(height: 1, indent: 52),
-                      OptionRow(
-                        icon: Icons.lock_outline,
-                        label: 'Cambiar contraseña',
-                        onTap: () => context.go(AppRoutes.changePassword),
-                      ),
-                      if (isSuperuser) ...[
+            // El margen va adentro: el contenido sigue en 680 px en PC.
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Perfil',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  const ProfileHeader(),
+                  const SizedBox(height: 14),
+                  _Card(
+                    child: Column(
+                      children: [
+                        OptionRow(
+                          icon: Icons.edit_outlined,
+                          label: 'Editar perfil',
+                          onTap: () => context.go(AppRoutes.editProfile),
+                        ),
                         const Divider(height: 1, indent: 52),
                         OptionRow(
-                          icon: Icons.shield_outlined,
-                          label: 'Administración',
-                          subtitle: 'Solo lo ve el superusuario',
-                          onTap: () => context.go(AppRoutes.adminAccounts),
+                          icon: Icons.lock_outline,
+                          label: 'Cambiar contraseña',
+                          onTap: () => context.go(AppRoutes.changePassword),
+                        ),
+                        if (isSuperuser) ...[
+                          const Divider(height: 1, indent: 52),
+                          OptionRow(
+                            icon: Icons.shield_outlined,
+                            label: 'Administración',
+                            subtitle: 'Solo lo ve el superusuario',
+                            onTap: () => context.go(AppRoutes.adminAccounts),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _Card(
+                    child: Column(
+                      children: [
+                        OptionRow(
+                          icon: Icons.logout,
+                          label: 'Cerrar sesión',
+                          isLoading: state.isLoggingOut,
+                          loadingLabel: 'Cerrando sesión',
+                          onTap: () => ref
+                              .read(profileViewModelProvider.notifier)
+                              .logOut(),
+                        ),
+                        const Divider(height: 1, indent: 52),
+                        OptionRow(
+                          icon: Icons.dark_mode_outlined,
+                          label: 'Desactivar cuenta',
+                          subtitle: 'Vuelve cuando quieras',
+                          onTap: () => showDeactivateAccountSheet(context),
+                        ),
+                        const Divider(height: 1, indent: 52),
+                        OptionRow(
+                          icon: Icons.delete_outline,
+                          label: 'Eliminar cuenta',
+                          subtitle: 'Tienes 30 días para arrepentirte',
+                          isDanger: true,
+                          onTap: () => showDeleteAccountSheet(context),
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                _Card(
-                  child: Column(
-                    children: [
-                      OptionRow(
-                        icon: Icons.logout,
-                        label: 'Cerrar sesión',
-                        isLoading: state.isLoggingOut,
-                        loadingLabel: 'Cerrando sesión',
-                        onTap: () => ref
-                            .read(profileViewModelProvider.notifier)
-                            .logOut(),
-                      ),
-                      const Divider(height: 1, indent: 52),
-                      OptionRow(
-                        icon: Icons.dark_mode_outlined,
-                        label: 'Desactivar cuenta',
-                        subtitle: 'Vuelve cuando quieras',
-                        onTap: () => showDeactivateAccountSheet(context),
-                      ),
-                      const Divider(height: 1, indent: 52),
-                      OptionRow(
-                        icon: Icons.delete_outline,
-                        label: 'Eliminar cuenta',
-                        subtitle: 'Tienes 30 días para arrepentirte',
-                        isDanger: true,
-                        onTap: () => showDeleteAccountSheet(context),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

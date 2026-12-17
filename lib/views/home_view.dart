@@ -32,7 +32,7 @@ class HomeView extends StatelessWidget {
         body: SafeArea(
           // La lista ocupa todo el ancho (su barra va al borde en PC).
           child: CenteredScrollArea(
-            builder: (context, side) => CustomScrollView(
+            builder: (context, side, _) => CustomScrollView(
               slivers: [
                 SliverPadding(
                   padding: EdgeInsets.symmetric(horizontal: side),

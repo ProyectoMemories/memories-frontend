@@ -876,6 +876,18 @@ queda en 420 px (`narrowWidth`) bajo su polaroid. `MaxWidthBox` usa 720 por
 defecto y las hojas (`bottomSheetTheme`) también. En el teléfono no cambia
 nada: la pantalla es más angosta que los dos anchos.
 
+**Barra de desplazamiento al borde (2026-12-17, pedido de Victor).** Una
+lista nunca va dentro de `MaxWidthBox`: si no, en PC su barra queda pegada
+al contenido de 720 px. La lista ocupa toda la ventana y su contenido se
+centra con `CenteredScrollArea` (`max_width_box.dart`): el `builder` recibe
+el margen de cada lado, que se suma al padding de la lista, y el ancho de la
+ventana. Las pantallas con `SingleChildScrollView` lo ponen afuera y
+`MaxWidthBox` adentro, como las de auth. La barra de arriba, los pies y los
+estados sin lista (cargando, error, vacío) van en su propio `MaxWidthBox`.
+Las hojas miden 720 y su barra se queda en su borde. En el teléfono el
+margen es 0. Pantallas: Inicio, álbum, "Foto", "Subir fotos", "Lugar de la
+foto", "Elegir portada", Perfil, Administración y la invitación.
+
 ## 14. A4b · Lugar de las fotos y cambiar la fecha
 
 Requisitos: HU-21 a HU-24 y P1 a P6 (aprobados el 2026-12-17). Backend: PR #46,

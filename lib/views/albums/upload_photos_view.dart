@@ -156,7 +156,7 @@ class _Form extends StatelessWidget {
     final canAdd = !busy && state.items.length < maxPhotosPerUpload;
     final placeProblem = item.problem == UploadProblem.invalidLocation;
     return CenteredScrollArea(
-      builder: (context, side) => ListView(
+      builder: (context, side, _) => ListView(
         padding: EdgeInsets.fromLTRB(20 + side, 8, 20 + side, 24),
         children: [
           PickedPhotoStrip(

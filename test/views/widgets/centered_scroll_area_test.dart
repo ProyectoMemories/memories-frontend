@@ -21,7 +21,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: CenteredScrollArea(
-          builder: (context, side) => ListView(
+          builder: (context, side, _) => ListView(
             padding: EdgeInsets.symmetric(horizontal: side),
             children: const [SizedBox(key: item, height: 40)],
           ),

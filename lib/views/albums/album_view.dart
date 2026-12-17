@@ -39,12 +39,14 @@ class AlbumView extends ConsumerWidget {
         child: CircularProgressIndicator(semanticsLabel: 'Cargando el álbum'),
       );
     } else if (state.hasError) {
-      body = RetryMessage(
-        message: 'No pudimos cargar el álbum.',
-        onRetry: ref.read(albumProvider(albumId).notifier).reload,
+      body = MaxWidthBox(
+        child: RetryMessage(
+          message: 'No pudimos cargar el álbum.',
+          onRetry: ref.read(albumProvider(albumId).notifier).reload,
+        ),
       );
     } else {
-      body = const _Unavailable();
+      body = const MaxWidthBox(child: _Unavailable());
     }
     return AlbumNoticeListener(
       place: AlbumNoticePlace.album,
@@ -68,7 +70,7 @@ class AlbumView extends ConsumerWidget {
                       : null,
                 ),
               ),
-              Expanded(child: album != null ? body : MaxWidthBox(child: body)),
+              Expanded(child: body),
             ],
           ),
         ),
@@ -136,7 +138,7 @@ class _AlbumContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CenteredScrollArea(
-      builder: (context, side) => CustomScrollView(
+      builder: (context, side, _) => CustomScrollView(
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(20 + side, 0, 20 + side, 24),

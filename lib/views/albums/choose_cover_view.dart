@@ -114,7 +114,7 @@ class _Photos extends ConsumerWidget {
       );
     }
     return CenteredScrollArea(
-      builder: (context, side) => CustomScrollView(
+      builder: (context, side, _) => CustomScrollView(
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(20 + side, 8, 20 + side, 24),

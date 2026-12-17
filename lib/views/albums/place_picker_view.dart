@@ -83,9 +83,8 @@ class _PlacePickerViewState extends ConsumerState<PlacePickerView> {
               ),
             ),
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final side = centeredSide(constraints.maxWidth);
+              child: CenteredScrollArea(
+                builder: (context, side, width) {
                   return ListView(
                     padding: EdgeInsets.fromLTRB(20 + side, 8, 20 + side, 24),
                     children: [
@@ -106,7 +105,7 @@ class _PlacePickerViewState extends ConsumerState<PlacePickerView> {
                       PhotoMap(
                         point: state.pin,
                         // En PC sobra pantalla: el mapa más alto.
-                        height: constraints.maxWidth >= 600 ? 240 : 150,
+                        height: width >= 600 ? 240 : 150,
                         semanticLabel:
                             'Mapa. Toca un punto para marcar el lugar.',
                         onTap: _viewModel.pickPoint,

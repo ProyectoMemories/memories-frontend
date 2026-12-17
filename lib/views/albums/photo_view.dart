@@ -93,15 +93,24 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
     final album = albumState.value;
     final photosState = ref.watch(albumPhotosProvider(widget.albumId));
     final list = photosState.value;
+    // La foto y sus datos ocupan todo el ancho (su barra va al borde en
+    // PC); los demás estados van centrados.
+    Widget centered(Widget child) =>
+        MaxWidthBox(alignment: Alignment.topCenter, child: child);
     final Widget body;
-    var fullWidth = false;
     if (albumState.hasValue && album == null) {
       // 404 del álbum (D60): no se dice si existe.
-      body = _Gone(text: 'Este álbum ya no está disponible.', onBack: _back);
+      body = centered(
+        _Gone(text: 'Este álbum ya no está disponible.', onBack: _back),
+      );
     } else if (photosState.hasError && list == null) {
-      body = RetryMessage(
-        message: 'No pudimos cargar la foto.',
-        onRetry: ref.read(albumPhotosProvider(widget.albumId).notifier).reload,
+      body = centered(
+        RetryMessage(
+          message: 'No pudimos cargar la foto.',
+          onRetry: ref
+              .read(albumPhotosProvider(widget.albumId).notifier)
+              .reload,
+        ),
       );
     } else if (album == null || list == null) {
       body = const Center(
@@ -109,9 +118,8 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
       );
     } else {
       final index = list.items.indexWhere((photo) => photo.id == _currentId);
-      fullWidth = index >= 0;
       body = index < 0
-          ? _Gone(text: photoGoneNotice, onBack: _back)
+          ? centered(_Gone(text: photoGoneNotice, onBack: _back))
           : _content(album, list, index);
     }
     return AlbumNoticeListener(
@@ -124,15 +132,7 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
         },
         child: Focus(
           autofocus: true,
-          child: Scaffold(
-            body: SafeArea(
-              // La foto y sus datos ocupan todo el ancho (su barra va al
-              // borde en PC); los demás estados van centrados.
-              child: fullWidth
-                  ? body
-                  : MaxWidthBox(alignment: Alignment.topCenter, child: body),
-            ),
-          ),
+          child: Scaffold(body: SafeArea(child: body)),
         ),
       ),
     );
@@ -143,10 +143,9 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
     _keepPage(pages, index);
     final photo = list.items[index];
     final height = math.min(MediaQuery.sizeOf(context).height * .55, 480.0);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final wide = constraints.maxWidth >= 600;
-        final side = centeredSide(constraints.maxWidth);
+    return CenteredScrollArea(
+      builder: (context, side, width) {
+        final wide = width >= 600;
         return ListView(
           children: [
             Padding(

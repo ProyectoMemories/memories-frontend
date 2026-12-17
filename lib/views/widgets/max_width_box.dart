@@ -31,8 +31,8 @@ class MaxWidthBox extends StatelessWidget {
 }
 
 /// Una lista que ocupa todo el ancho, con el contenido centrado en
-/// [maxWidth]: [builder] recibe el margen de cada lado y lo suma a su
-/// padding. Así, en PC, la barra de desplazamiento queda en el borde de la
+/// [maxWidth]: [builder] recibe el margen de cada lado (lo suma a su
+/// padding) y el ancho de la ventana (para decidir teléfono o PC). Así, en PC, la barra de desplazamiento queda en el borde de la
 /// ventana y no pegada al contenido (pedido de Victor, 2026-12-17). En el
 /// teléfono el margen es 0.
 class CenteredScrollArea extends StatelessWidget {
@@ -43,13 +43,17 @@ class CenteredScrollArea extends StatelessWidget {
   });
 
   final double maxWidth;
-  final Widget Function(BuildContext context, double side) builder;
+  final Widget Function(BuildContext context, double side, double width)
+  builder;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, constraints) =>
-          builder(context, centeredSide(constraints.maxWidth, maxWidth)),
+      builder: (context, constraints) => builder(
+        context,
+        centeredSide(constraints.maxWidth, maxWidth),
+        constraints.maxWidth,
+      ),
     );
   }
 }
