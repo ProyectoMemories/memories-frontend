@@ -1095,3 +1095,6 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
   más continentes y es más fácil empezar a buscar el punto.
 - El recorrido de `integration_test` le pone día a la foto (subió sin día) y
   le quita el lugar en un mismo `PATCH`, contra la API real.
+- "Foto": la foto ya no va pegada arriba de borde a borde. Lleva 24 px
+  arriba, 20 a los lados y radio 16, en el celular y en PC (pedido de Victor
+  en la prueba manual, 2026-12-17).

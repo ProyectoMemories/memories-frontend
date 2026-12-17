@@ -142,36 +142,43 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
         final wide = constraints.maxWidth >= 600;
         return ListView(
           children: [
-            SizedBox(
-              height: height,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: ColoredBox(
-                      color: AppColors.textPrimary,
-                      child: PageView.builder(
-                        controller: pages,
-                        itemCount: list.items.length,
-                        onPageChanged: (page) => _onPageChanged(list, page),
-                        itemBuilder: (context, page) =>
-                            _ZoomablePhoto(album.id, list.items[page]),
+            Padding(
+              // Separada de arriba y con bordes redondos, en el celular y en PC.
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox(
+                  height: height,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ColoredBox(
+                          color: AppColors.textPrimary,
+                          child: PageView.builder(
+                            controller: pages,
+                            itemCount: list.items.length,
+                            onPageChanged: (page) => _onPageChanged(list, page),
+                            itemBuilder: (context, page) =>
+                                _ZoomablePhoto(album.id, list.items[page]),
+                          ),
+                        ),
                       ),
-                    ),
+                      Positioned(
+                        left: 12,
+                        top: 12,
+                        child: _RoundButton(
+                          icon: Icons.chevron_left,
+                          tooltip: 'Volver',
+                          onPressed: _back,
+                        ),
+                      ),
+                      if (wide && index > 0)
+                        _SideArrow(left: true, onPressed: () => _go(-1)),
+                      if (wide && index < list.items.length - 1)
+                        _SideArrow(left: false, onPressed: () => _go(1)),
+                    ],
                   ),
-                  Positioned(
-                    left: 12,
-                    top: 12,
-                    child: _RoundButton(
-                      icon: Icons.chevron_left,
-                      tooltip: 'Volver',
-                      onPressed: _back,
-                    ),
-                  ),
-                  if (wide && index > 0)
-                    _SideArrow(left: true, onPressed: () => _go(-1)),
-                  if (wide && index < list.items.length - 1)
-                    _SideArrow(left: false, onPressed: () => _go(1)),
-                ],
+                ),
               ),
             ),
             Padding(
