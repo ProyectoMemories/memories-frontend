@@ -7,11 +7,14 @@ import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/views/albums/photo_date_sheet.dart';
 import 'package:memories/views/albums/photo_grid.dart';
+import 'package:memories/views/albums/photo_place_card.dart';
 import 'package:memories/views/app_router.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
 import '../../view_models/albums/photos_fakes.dart';
+import '../../view_models/albums/places_fakes.dart' show machuPicchu;
 import '../signed_in_app.dart';
+import 'album_test_helpers.dart' show tapVisible;
 import '../widgets/birth_date_wheels.dart' show spinWheel;
 
 /// Un álbum todavía sin fotos.
@@ -67,7 +70,7 @@ void main() {
       find.text('Mes y año son obligatorios; el día es opcional.'),
       findsOneWidget,
     );
-    expect(find.text('Usar esta fecha en las 3 fotos'), findsOneWidget);
+    expect(find.text('Usar esta fecha y lugar en las 3 fotos'), findsOneWidget);
     expect(find.text('Subir 3 fotos'), findsOneWidget);
   });
 
@@ -86,7 +89,7 @@ void main() {
 
     await tapUpload(tester);
 
-    expect(find.textContaining('Usar esta fecha en'), findsNothing);
+    expect(find.textContaining('Usar esta fecha y lugar'), findsNothing);
     expect(find.text('Subir 1 foto'), findsOneWidget);
   });
 
@@ -222,7 +225,7 @@ void main() {
     final app = await openAlbum(tester);
     await tapUpload(tester);
 
-    await tester.tap(find.text('Usar esta fecha en las 3 fotos'));
+    await tester.tap(find.text('Usar esta fecha y lugar en las 3 fotos'));
     await tester.tap(find.bySemanticsLabel('Foto 2 de 3'));
     await tester.pumpAndSettle();
     expect(find.text('FOTO 2 DE 3'), findsOneWidget);
@@ -285,5 +288,68 @@ void main() {
       (days.childDelegate as ListWheelChildBuilderDelegate).childCount,
       16,
     );
+  });
+
+  group('lugar (HU-21)', () {
+    Future<void> choosePlace(WidgetTester tester) async {
+      await tapVisible(tester, find.text('Agregar lugar'));
+      await tester.enterText(find.byType(TextField), 'machu');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(machuPicchu.name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Usar este lugar'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('elegir un lugar muestra la tarjeta y sube con él', (
+      tester,
+    ) async {
+      final app = await openAlbum(tester);
+      await tapUpload(tester);
+      expect(find.text('LUGAR · OPCIONAL'), findsOneWidget);
+
+      await choosePlace(tester);
+
+      expect(find.byType(PhotoPlaceCard), findsOneWidget);
+      expect(find.text('Machu Picchu, Cusco'), findsOneWidget);
+      await tester.tap(find.text('Subir 3 fotos'));
+      await tester.pumpAndSettle();
+      expect(
+        app.photos.uploads.map((upload) => upload.$4?.name),
+        List.filled(3, 'Machu Picchu, Cusco'),
+      );
+    });
+
+    testWidgets('"Quitar lugar" vuelve a "Agregar lugar"', (tester) async {
+      await openAlbum(tester);
+      await tapUpload(tester);
+      await choosePlace(tester);
+
+      await tapVisible(tester, find.byTooltip('Quitar lugar'));
+
+      expect(find.byType(PhotoPlaceCard), findsNothing);
+      expect(find.text('Agregar lugar'), findsOneWidget);
+    });
+
+    testWidgets('un lugar rechazado se ve bajo el lugar, no bajo la fecha', (
+      tester,
+    ) async {
+      final photos = emptyAlbum()
+        ..onUpload = (_, _) async =>
+            throw const ApiError(ApiErrorCode.invalidLocation);
+      await openAlbum(tester, picked: [fakePicked('a.jpg')], photos: photos);
+      await tapUpload(tester);
+      await choosePlace(tester);
+
+      await tester.tap(find.text('Subir 1 foto'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Elige otro lugar para esta foto.'), findsOneWidget);
+      expect(
+        find.text('Mes y año son obligatorios; el día es opcional.'),
+        findsOneWidget,
+      );
+    });
   });
 }
