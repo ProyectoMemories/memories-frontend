@@ -3,7 +3,8 @@
 // (users, HU-02) → crear, editar, etiquetar y borrar un álbum (albums A1 y
 // A2), invitar y anular (A3), ver las personas (A3b), y subir fotos,
 // elegir, subir y quitar la portada, verla en Inicio y borrar una foto
-// (A4a) → cambiar
+// (A4a), ponerle lugar al subir, verlo y quitarlo con "Editar" (A4b) →
+// cambiar
 // contraseña → logout → recuperar la contraseña con
 // el enlace del correo → reusar el enlace ya no sirve → desactivar la cuenta
 // y volver a entrar (users, HU-03) → eliminarla y cancelar entrando (HU-04).
@@ -16,24 +17,33 @@
 //
 // Crea una cuenta nueva en cada corrida, con contraseñas de prueba que solo
 // existen aquí. Los enlaces de los correos se leen de Mailpit. Las fotos no
-// salen de la galería: un doble de `PhotoPicker` entrega PNG de 1 × 1.
+// salen de la galería: un doble de `PhotoPicker` entrega PNG de 1 × 1. El
+// buscador de lugares es un doble (la API real le preguntaría a Nominatim,
+// que pide un contacto propio en el `.env`), y las teselas del mapa también,
+// para no pedirle a OpenStreetMap en cada corrida.
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:memories/main.dart';
 import 'package:memories/repositories/photo.dart';
 import 'package:memories/repositories/photo_picker.dart';
+import 'package:memories/repositories/places_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/views/albums/album_card.dart';
+import 'package:memories/views/albums/map_tiles.dart';
+import 'package:memories/views/albums/photo_date_sheet.dart';
 import 'package:memories/views/albums/photo_grid.dart';
+import 'package:memories/views/albums/photo_place_card.dart';
 import 'package:memories/views/app_router.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 import 'package:memories/views/widgets/app_date_field.dart';
+import 'package:memories/views/widgets/app_picker_field.dart';
 import 'package:memories/views/widgets/app_text_field.dart';
 import 'package:memories/views/widgets/date_wheel_sheet.dart';
 
@@ -79,6 +89,30 @@ class _FakePhotoPicker implements PhotoPicker {
   Future<PickedPhoto?> pickOne() async => _photo('portada.png');
 }
 
+/// El buscador siempre encuentra Machu Picchu; la API guarda el lugar de
+/// verdad al subir.
+class _FakePlacesRepository implements PlacesRepository {
+  static const _place = Place(
+    name: 'Machu Picchu',
+    detail: 'Aguas Calientes, Cusco, Perú',
+    latitude: -13.163141,
+    longitude: -72.544963,
+  );
+
+  @override
+  Future<List<Place>> search(String query) async => const [_place];
+
+  @override
+  Future<Place?> reverse(double latitude, double longitude) async => _place;
+}
+
+/// Cada tesela es el mismo PNG de 1 × 1.
+class _FakeTileProvider extends TileProvider {
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) =>
+      MemoryImage(_png);
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -98,6 +132,8 @@ void main() {
       overrides: [
         tokenStoreProvider.overrideWithValue(_InMemoryTokenStore()),
         photoPickerProvider.overrideWithValue(_FakePhotoPicker()),
+        placesRepositoryProvider.overrideWithValue(_FakePlacesRepository()),
+        mapTilesProvider.overrideWithValue(_FakeTileProvider.new),
       ],
     );
     addTearDown(container.dispose);
@@ -355,11 +391,44 @@ Future<void> _invitations(
 /// (albums A4a, HU-17 a HU-21).
 Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.text('Subir fotos'));
+  // A4b: el lugar va a las dos fotos.
+  await _tap(tester, find.text('Agregar lugar'));
+  await _type(tester, 'Buscar un lugar', 'machu picchu');
+  await _tap(tester, find.byTooltip('Buscar'));
+  await _tap(tester, find.text('Machu Picchu'));
+  await _tap(tester, find.text('Usar este lugar'));
+  await _waitFor(tester, find.text('Machu Picchu, Cusco'));
   await _tap(tester, find.text('Subir 2 fotos'));
   await _waitFor(tester, find.text('2 fotos subidas al álbum'));
   await _waitForTiles(tester, 2);
+  await _waitFor(tester, find.text('lugar'));
 
+  // El lugar llegó de la API; "Editar" le pone día (subió sin día) y le
+  // quita el lugar en un solo PATCH.
   await _tap(tester, find.byType(PhotoTile));
+  await _waitFor(tester, find.byType(PhotoPlaceCard));
+  await _tap(tester, find.text('Editar'));
+  await _tap(
+    tester,
+    find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(AppPickerField),
+    ),
+  );
+  await _spin(tester, PhotoDateSheet.dayKey, 1);
+  await _tap(tester, find.text('Usar esta fecha'));
+  await _tap(
+    tester,
+    find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byTooltip('Quitar lugar'),
+    ),
+  );
+  await _tap(tester, find.text('Guardar cambios'));
+  await _waitFor(tester, find.text('Foto actualizada.'));
+  await _waitFor(tester, find.byType(PhotoPlaceCard), gone: true);
+  await _waitFor(tester, find.textContaining(RegExp(r'^1 DE ')));
+
   await _tap(tester, find.text('Usar como portada'));
   await _waitFor(tester, find.text('Es la portada'));
   await _tap(tester, find.text('Borrar'));

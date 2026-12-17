@@ -11,19 +11,22 @@ import '../theme/app_colors.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_toast.dart';
 import 'photo_date_text.dart';
+import 'photo_place_card.dart';
 
-/// Debajo de la foto (HU-18, V4Foto): la fecha, quién la subió y, según el
-/// rol, "Usar como portada" y "Borrar".
+/// Debajo de la foto (HU-18, HU-22, V4Foto): la fecha, quién la subió, el
+/// lugar y, según el rol, "Editar", "Borrar" y "Usar como portada".
 class PhotoDetails extends ConsumerWidget {
   const PhotoDetails({
     super.key,
     required this.album,
     required this.photo,
+    required this.onEdit,
     required this.onDelete,
   });
 
   final Album album;
   final Photo photo;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   String _uploadedBy(String? me) => switch (photo.uploadedBy) {
@@ -50,7 +53,23 @@ class PhotoDetails extends ConsumerWidget {
     final me = ref.watch(myProfileProvider).value?.username;
     final coverBusy = ref.watch(albumCoverProvider(album.id)).isSending;
     final isCover = album.cover?.photoId == photo.id;
+    final canChange = canChangePhoto(album, photo, me);
+    final location = photo.location;
+    // P3: "Editar" y "Borrar" juntos; "Usar como portada" debajo.
     final buttons = [
+      if (canChange)
+        SecondaryButton(
+          label: 'Editar',
+          icon: Icons.edit_outlined,
+          onPressed: onEdit,
+        ),
+      if (canChange)
+        SecondaryButton(
+          label: 'Borrar',
+          icon: Icons.delete_outline,
+          isDanger: true,
+          onPressed: onDelete,
+        ),
       if (album.isOwner)
         SecondaryButton(
           label: isCover ? 'Es la portada' : 'Usar como portada',
@@ -58,13 +77,6 @@ class PhotoDetails extends ConsumerWidget {
           onPressed: isCover || coverBusy
               ? null
               : () => _useAsCover(context, ref),
-        ),
-      if (canDeletePhoto(album, photo, me))
-        SecondaryButton(
-          label: 'Borrar',
-          icon: Icons.delete_outline,
-          isDanger: true,
-          onPressed: onDelete,
         ),
     ];
     return Column(
@@ -86,11 +98,36 @@ class PhotoDetails extends ConsumerWidget {
             color: AppColors.textSecondary,
           ),
         ),
+        if (location != null) ...[
+          const SizedBox(height: 16),
+          PhotoPlaceCard(location: location, mapHeight: 96),
+        ],
         if (buttons.isNotEmpty) ...[
           const SizedBox(height: 16),
+          _ButtonRows(buttons),
+        ],
+      ],
+    );
+  }
+}
+
+/// De a dos por fila; si sobra uno, va solo a todo el ancho.
+class _ButtonRows extends StatelessWidget {
+  const _ButtonRows(this.buttons);
+
+  final List<Widget> buttons;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var start = 0; start < buttons.length; start += 2) ...[
+          if (start > 0) const SizedBox(height: 8),
           Row(
             children: [
-              for (final (index, button) in buttons.indexed) ...[
+              for (final (index, button)
+                  in buttons.skip(start).take(2).indexed) ...[
                 if (index > 0) const SizedBox(width: 8),
                 Expanded(child: button),
               ],

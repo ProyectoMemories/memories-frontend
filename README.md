@@ -54,12 +54,14 @@ flutter test                          # pruebas
 → editar perfil → cambiar contraseña → salir → recuperar la contraseña con el
 enlace del correo → reusar el enlace → desactivar y volver a entrar →
 eliminar y cancelar entrando, con un álbum creado, editado, etiquetado y borrado en
-medio; antes de borrarlo, sube dos fotos, pone una de portada, la borra,
-sube una imagen de portada, la ve en Inicio y la quita)
+medio; antes de borrarlo, sube dos fotos con un lugar, le quita el lugar a
+una con "Editar", pone una de portada, la borra, sube una imagen de portada,
+la ve en Inicio y la quita)
 contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
 `it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. Las
 fotos no salen de la galería: la prueba usa un doble de `PhotoPicker` con PNG
-de 1 × 1. No toca la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
+de 1 × 1. El buscador de lugares y las teselas del mapa también son dobles
+(no se le pregunta a OpenStreetMap). No toca la sesión que tengas guardada. Las cuentas de prueba quedan en tu base local
 (no se borran solas).
 
 **En el emulador:**
@@ -297,7 +299,7 @@ en la galería.
 | Con A, en el álbum sin fotos | "FOTOS", "Todavía no hay fotos." y el botón "Subir fotos" |
 | "Subir fotos" | Se abre la galería; eliges hasta 20 (más: "Puedes subir hasta 20 fotos por vez.") |
 | En "Subir fotos" | La tira de miniaturas, "FOTO 1 DE n" y la fecha (el mes en que empieza el álbum, o el actual); el día es opcional y no deja fechas futuras |
-| "Usar esta fecha en las n fotos" y "Subir n fotos" | "Subiendo 1 de n…"; al terminar vuelves al álbum con "n fotos subidas al álbum", ordenadas de la más reciente a la más antigua |
+| "Usar esta fecha y lugar en las n fotos" y "Subir n fotos" | "Subiendo 1 de n…"; al terminar vuelves al álbum con "n fotos subidas al álbum", ordenadas de la más reciente a la más antigua |
 | Subes una de más de 5 MB o un GIF (en Chrome) | Queda marcada en la tira con el motivo y el botón dice "Reintentar 1 foto" |
 | Tocas una foto | "Foto" a pantalla completa con la fecha y "Subida por ti"; se acerca con dos dedos (o la rueda) y pasa con deslizar (en PC, flechas o teclado) |
 | "Usar como portada" | Cambia a "Es la portada" con "Portada actualizada."; en Inicio la tarjeta muestra la foto |
@@ -309,6 +311,26 @@ en la galería.
 | Con C | No ve "Subir fotos" sino la tarjeta de lector; en "Foto" no hay "Borrar" ni "Usar como portada" |
 | Con otra cuenta, abres en Chrome `/albums/<id>/photos/<idFoto>` | "Este álbum ya no está disponible." (RNF-02) |
 | Apagas MinIO (`docker compose stop minio`) y subes | La foto queda marcada con "No se pudo subir." para reintentar |
+
+**Lugar de las fotos y "Editar" (A4b).** Buscar lugares necesita tu propio
+`GEOCODER_CONTACT` en el `.env` del backend (ver su README); sin él, buscar
+dice "No pudimos buscar lugares ahora…". El mapa usa las teselas de
+OpenStreetMap: necesita internet.
+
+| Haces | Ves |
+|---|---|
+| En "Subir fotos", "Agregar lugar" | "Lugar de la foto": el campo "Buscar un lugar", el mapa del mundo y "Usar este lugar" gris |
+| Escribes "machu picchu" y Enter (o la flecha) | Hasta 5 lugares con su detalle ("Aguas Calientes, Cusco, Perú"); no busca mientras escribes |
+| Tocas un resultado y "Usar este lugar" | Vuelves con la tarjeta: mapa con el pin, "Machu Picchu, Cusco", "Cambiar" y la ✕ |
+| Con un lugar ya elegido, buscas otro en el selector | Los resultados reemplazan el lugar anterior y "Usar este lugar" queda gris hasta marcar uno ("Volver" deja el anterior) |
+| En el selector, tocas el mapa en el mar | "Buscando el nombre…" y luego "Lugar sin nombre"; "Usar este lugar" sigue gris |
+| Buscas más de 10 veces en un minuto | "Espera un momento antes de buscar otra vez." |
+| Subes con lugar | En la cuadrícula, la insignia del pin en esas fotos y "lugar" junto a "FOTOS" |
+| Abres una foto con lugar | La tarjeta con el mapa fijo, la atribución "© colaboradores de OpenStreetMap" y el nombre |
+| Con A, "Editar" en cualquier foto | La hoja "Editar foto" con la fecha y el lugar; "Guardar cambios" gris hasta cambiar algo |
+| Cambias la fecha o quitas el lugar y guardas | "Foto actualizada."; la foto cambia de lugar en la cuadrícula si cambió la fecha |
+| Con B | "Editar" solo en las fotos que subió |
+| Con C | Ve el mapa, pero no "Editar" |
 
 ## Cliente de la API
 

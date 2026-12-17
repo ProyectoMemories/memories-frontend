@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../view_models/albums/upload_photos_view_model.dart';
 import '../../view_models/auth/register_view_model.dart' show todayProvider;
 import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_checkbox_row.dart';
 import '../widgets/app_picker_field.dart';
@@ -14,6 +15,7 @@ import '../widgets/max_width_box.dart';
 import 'leave_upload_sheet.dart';
 import 'photo_date_sheet.dart';
 import 'photo_date_text.dart';
+import 'photo_place_field.dart';
 import 'picked_photo_strip.dart';
 
 /// "Subir fotos" (HU-17, V4SubirFotos, design.md §12.4). Al entrar abre la
@@ -146,6 +148,7 @@ class _Form extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final busy = state.isUploading;
     final canAdd = !busy && state.items.length < maxPhotosPerUpload;
+    final placeProblem = item.problem == UploadProblem.invalidLocation;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
@@ -179,14 +182,22 @@ class _Form extends StatelessWidget {
           icon: Icons.calendar_today_outlined,
           onTap: busy ? null : onPickDate,
           helperText: 'Mes y año son obligatorios; el día es opcional.',
-          errorText: item.problem?.message,
+          errorText: placeProblem ? null : item.problem?.message,
+        ),
+        const SizedBox(height: AppSpacing.betweenSections),
+        PhotoPlaceField(
+          location: item.location,
+          onChanged: viewModel.setLocation,
+          enabled: !busy,
+          errorText: placeProblem ? item.problem?.message : null,
         ),
       ],
     );
   }
 }
 
-/// Abajo, sobre `surface`: "Usar esta fecha en las N fotos" y el botón.
+/// Abajo, sobre `surface`: "Usar esta fecha y lugar en las N fotos" y el
+/// botón.
 class _Footer extends StatelessWidget {
   const _Footer({
     required this.state,
@@ -219,10 +230,11 @@ class _Footer extends StatelessWidget {
           children: [
             if (state.items.length > 1) ...[
               AppCheckboxRow(
-                value: state.sameDate,
-                onChanged: viewModel.setSameDate,
+                value: state.sameDetails,
+                onChanged: viewModel.setSameDetails,
                 enabled: uploading == null,
-                label: 'Usar esta fecha en las ${state.items.length} fotos',
+                label:
+                    'Usar esta fecha y lugar en las ${state.items.length} fotos',
               ),
               const SizedBox(height: 12),
             ],

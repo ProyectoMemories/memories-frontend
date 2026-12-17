@@ -36,6 +36,29 @@ class PhotoDate {
   String toString() => 'PhotoDate($year, $month, $day)';
 }
 
+/// Dónde se tomó una foto (RF-18): las tres cosas juntas o nada (RN-84).
+class PhotoLocation {
+  const PhotoLocation(this.name, this.latitude, this.longitude);
+
+  /// Lo que se guarda: el nombre corto con la región ("Machu Picchu, Cusco").
+  final String name;
+  final double latitude;
+  final double longitude;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PhotoLocation &&
+      other.name == name &&
+      other.latitude == latitude &&
+      other.longitude == longitude;
+
+  @override
+  int get hashCode => Object.hash(name, latitude, longitude);
+
+  @override
+  String toString() => 'PhotoLocation($name, $latitude, $longitude)';
+}
+
 class Photo {
   const Photo({
     required this.id,
@@ -44,6 +67,7 @@ class Photo {
     required this.height,
     required this.uploadedBy,
     required this.createdAt,
+    this.location,
   });
 
   final String id;
@@ -56,6 +80,32 @@ class Photo {
   /// Null si la cuenta que la subió ya no existe.
   final AlbumOwner? uploadedBy;
   final DateTime createdAt;
+
+  /// Null si nadie le puso lugar.
+  final PhotoLocation? location;
+
+  /// La foto con la fecha y el lugar que devolvió la API al editarla.
+  Photo withDetails(PhotoDate takenOn, PhotoLocation? location) => Photo(
+    id: id,
+    takenOn: takenOn,
+    width: width,
+    height: height,
+    uploadedBy: uploadedBy,
+    createdAt: createdAt,
+    location: location,
+  );
+}
+
+/// Lo que cambia al editar una foto (HU-24): solo va lo que no es null, y el
+/// lugar solo si [locationChanged] (con [location] null se quita).
+class PhotoChanges {
+  const PhotoChanges({this.date, this.location, this.locationChanged = false});
+
+  final PhotoDate? date;
+  final PhotoLocation? location;
+  final bool locationChanged;
+
+  bool get isEmpty => date == null && !locationChanged;
 }
 
 class PhotoPage {

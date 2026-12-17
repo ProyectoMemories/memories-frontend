@@ -190,6 +190,62 @@ void main() {
     );
   });
 
+  group('replace', () {
+    test('la foto editada cambia de lugar según su fecha nueva', () async {
+      repository.onPhotos = (_) async => PhotoPage(
+        items: [
+          fakePhoto('abril', takenOn: const PhotoDate(2026, 4, 2)),
+          fakePhoto('enero', takenOn: const PhotoDate(2026, 1, 20)),
+        ],
+        nextCursor: null,
+      );
+      final container = buildContainer();
+      await loaded(container);
+
+      notifier(container).replace(
+        fakePhoto(
+          'enero',
+          takenOn: const PhotoDate(2026, 6),
+          location: fakeCusco,
+        ),
+      );
+
+      expect(ids(container), ['enero', 'abril']);
+      final edited = container.read(albumPhotosProvider(albumId)).value!.items;
+      expect(edited.first.location, fakeCusco);
+    });
+
+    test(
+      'se queda aunque vaya después de lo cargado, y "Cargar más" no la repite',
+      () async {
+        repository.onPhotos = (cursor) async => cursor == null
+            ? PhotoPage(
+                items: [
+                  fakePhoto('abril', takenOn: const PhotoDate(2026, 4, 2)),
+                  fakePhoto('marzo', takenOn: const PhotoDate(2026, 3, 2)),
+                ],
+                nextCursor: 'c1',
+              )
+            : PhotoPage(
+                items: [
+                  fakePhoto('febrero', takenOn: const PhotoDate(2026, 2, 2)),
+                  fakePhoto('abril', takenOn: const PhotoDate(2019, 1, 1)),
+                ],
+                nextCursor: null,
+              );
+        final container = buildContainer();
+        await loaded(container);
+
+        notifier(container)
+            .replace(fakePhoto('abril', takenOn: const PhotoDate(2019, 1, 1)));
+        expect(ids(container), ['marzo', 'abril']);
+
+        await notifier(container).loadMore();
+        expect(ids(container), ['marzo', 'febrero', 'abril']);
+      },
+    );
+  });
+
   test('remove quita la foto borrada', () async {
     final container = buildContainer();
     await loaded(container);
@@ -217,6 +273,7 @@ void main() {
 
     expect(() => list.add([fakePhoto('nueva')]), returnsNormally);
     expect(() => list.remove('f1'), returnsNormally);
+    expect(() => list.replace(fakePhoto('f1')), returnsNormally);
   });
 
   test('un error al abrir queda en el estado para "Reintentar"', () async {

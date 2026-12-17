@@ -40,6 +40,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(InviterResponse.serializer)
       ..add(JoinedAlbumResponse.serializer)
       ..add(LocationInner.serializer)
+      ..add(LocationRequest.serializer)
+      ..add(LocationResponse.serializer)
       ..add(LoginRequest.serializer)
       ..add(MemberListResponse.serializer)
       ..add(MemberResponse.serializer)
@@ -48,6 +50,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(PhotoPageResponse.serializer)
       ..add(PhotoResponse.serializer)
       ..add(PhotoUploaderResponse.serializer)
+      ..add(PlaceListResponse.serializer)
+      ..add(PlaceResponse.serializer)
       ..add(PrivacyPolicyResponse.serializer)
       ..add(ProfileResponse.serializer)
       ..add(RefreshTokenRequest.serializer)
@@ -62,12 +66,15 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(
           Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.serializer)
       ..add(Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.serializer)
+      ..add(
+          Response422UpdatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch.serializer)
       ..add(Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost.serializer)
       ..add(SetCoverRequest.serializer)
       ..add(TagResponse.serializer)
       ..add(TokenResponse.serializer)
       ..add(TokenResponseTokenTypeEnum.serializer)
       ..add(UpdateAlbumRequest.serializer)
+      ..add(UpdatePhotoRequest.serializer)
       ..add(UpdateProfileRequest.serializer)
       ..add(UserResponse.serializer)
       ..add(ValidationError.serializer)
@@ -95,6 +102,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PhotoResponse)]),
           () => ListBuilder<PhotoResponse>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(PlaceResponse)]),
+          () => ListBuilder<PlaceResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(TagResponse)]),
           () => ListBuilder<TagResponse>())

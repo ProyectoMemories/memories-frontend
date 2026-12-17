@@ -610,3 +610,165 @@ En Inicio:
 - **P6 · "Foto" sin "5 / 38".** Por lo mismo, en "Foto" no hay contador;
   se pasa de una a otra deslizando y, al llegar a la última cargada, se
   piden las 30 siguientes.
+
+# A4b · Lugar de las fotos y cambiar la fecha (RF-18, RF-11, RN-34, RN-35, RN-55, RN-81, RN-83, RN-84, D59, D64, D99)
+
+Estado: **aprobada** por Victor el 2026-12-17, con P1 a P6 como se proponen
+abajo.
+
+- Fuente: Lista de requisitos (RF-18; la parte de RF-11 que faltaba: cambiar
+  la fecha después de subir), 01 (D59, D60, D64, D99), 05 (RN-05, RN-15,
+  RN-34, RN-35, RN-55, RN-58, RN-62, RN-81, RN-83, RN-84).
+- Mockup "Recuerdos 4.0 Movil": "Subir fotos" (V4SubirFotos, tarjeta
+  "LUGAR"), "Lugar de la foto" (V4CambiarLugar), "Foto" (V4Foto, tarjeta del
+  mapa) y "Álbum: contenido" (V4Album, insignia de lugar en la cuadrícula).
+  No hay pantalla para cambiar la fecha y el lugar de una foto ya subida: se
+  propone en P3. Medido en design §14.
+- Backend: `memories-backend/specs/albums` A4b (sus HU-22 a HU-25, P1 a P5,
+  PR #46, fusionado). Lo decidido allí manda aquí: la API busca en
+  OpenStreetMap (la app no habla con Nominatim), el mapa lo dibuja la app con
+  `flutter_map` y teselas de `tile.openstreetmap.org` (D99), y el nombre
+  guardado es el nombre corto con la región ("Machu Picchu, Cusco").
+- Fuera de A4b: un mapa con todas las fotos del álbum, buscar álbumes por
+  lugar (RF-19), leer el lugar de la foto (D59, RF-33: la app nunca pone un
+  lugar que la persona no eligió), "Descargar" (A4c) y la descripción (A5).
+
+## HU-21 · Ponerle lugar a las fotos al subirlas (RF-18, RN-55, RN-84)
+
+- **Dado** que estoy en "Subir fotos", **entonces** bajo la fecha veo
+  "LUGAR · OPCIONAL" con la caja "Agregar lugar" (ícono de pin).
+- **Cuando** la toco, **entonces** se abre "Lugar de la foto" (HU-23); al
+  volver con un lugar, la caja pasa a una tarjeta con un mapa pequeño con el
+  pin, el nombre ("Machu Picchu, Cusco"), "Cambiar" y una ✕ "Quitar lugar".
+- La casilla de abajo pasa a decir "Usar esta fecha y lugar en las 3 fotos":
+  marcada, el lugar elegido va a todas, como la fecha; desmarcada, cada foto
+  tiene el suyo y se elige tocando su miniatura.
+- Sin lugar, las fotos se suben igual (RN-55).
+- **Dado** que la API rechaza el lugar (422 `invalid_location`), **entonces**
+  esa foto se queda en la tira con el motivo "Elige otro lugar para esta
+  foto." y las demás siguen como en HU-17.
+
+## HU-22 · Ver el lugar de una foto (RF-18, RN-34)
+
+- **Dado** una foto con lugar, **cuando** la abro en "Foto", **entonces**
+  bajo la fecha y "Subida por…" veo una tarjeta con un mapa de
+  OpenStreetMap centrado en el punto, con el pin, la atribución "©
+  colaboradores de OpenStreetMap" y, debajo, el pin y el nombre.
+- El mapa de "Foto" no se mueve ni se acerca (es una vista del punto); no
+  hay mapa del álbum.
+- Sin lugar, no hay tarjeta.
+- En la cuadrícula del álbum, una foto con lugar lleva una insignia redonda
+  con el pin abajo a la derecha; junto a "FOTOS", la leyenda "lugar" con el
+  mismo pin (como el mockup).
+- Si el mapa no carga (sin conexión o el servidor de teselas no responde),
+  se ve el fondo del mapa con el pin y el nombre igual: el lugar nunca se
+  pierde por el mapa.
+
+## HU-23 · Elegir un lugar (RF-18, RN-35)
+
+Pantalla "Lugar de la foto", desde "Subir fotos" o desde "Cambiar fecha y
+lugar":
+
+- Arriba, el campo "Buscar un lugar" y, debajo, el mapa; abajo, "Usar este
+  lugar" (desactivado hasta tener un lugar con nombre).
+- **Cuando** escribo al menos 2 letras y toco "Buscar" (o Enter),
+  **entonces** veo hasta 5 resultados, cada uno con su nombre ("Machu
+  Picchu") y su detalle ("Aguas Calientes, Cusco, Perú"). No se busca
+  mientras escribo: la política del buscador prohíbe autocompletar (D99).
+- Con menos de 2 letras: "Escribe al menos 2 letras.".
+- Sin resultados: "No encontramos ese lugar. Prueba con otro nombre o toca
+  el mapa.".
+- **Cuando** toco un resultado, **entonces** queda marcado (✓), el mapa va
+  a ese punto con el pin y se activa "Usar este lugar".
+- **Cuando** toco el mapa, **entonces** el pin va a ese punto, se ve
+  "Buscando el nombre…" y luego el lugar con su nombre, ya marcado. Si ahí
+  no hay nada con nombre (404 `place_not_found`), veo "Lugar sin nombre" y
+  "Toca otro punto o busca el lugar." y no se puede usar (RN-35: el lugar
+  siempre tiene nombre).
+- Bajo la lista: "Resultados de OpenStreetMap. También puedes tocar el mapa
+  para marcar el punto.".
+- **Cuando** toco "Usar este lugar", **entonces** vuelvo a la pantalla de
+  antes con ese lugar. Volver sin tocarlo no cambia nada.
+- Si la foto ya tenía lugar, la pantalla empieza con ese lugar marcado y el
+  mapa en su punto.
+- Errores (el resto de la pantalla sigue andando):
+  - 429 `too_many_place_searches`: "Espera un momento antes de buscar otra
+    vez.";
+  - 503 `place_search_unavailable`, o sin conexión: "No pudimos buscar
+    lugares ahora. Intenta de nuevo o marca el punto en el mapa." (al
+    tocar el mapa, el mismo texto bajo "Lugar sin nombre").
+
+## HU-24 · Cambiar la fecha y el lugar de una foto (RF-11, RF-18, RN-83, D64)
+
+- **Dado** una foto que subí, o cualquier foto si soy el dueño (RN-83, la
+  misma regla que para borrarla), **entonces** en "Foto" veo "Editar".
+  Editores con fotos de otros y lectores no lo ven (la API les da 403).
+- **Cuando** lo toco, **entonces** una hoja "Editar foto" muestra la fecha
+  (la misma caja y ruedas de "Subir fotos") y el lugar (la misma caja o
+  tarjeta, con "Cambiar" y "Quitar lugar"), y los botones "Guardar cambios"
+  y "Cancelar".
+- "Guardar cambios" se activa solo si algo cambió y manda solo lo que
+  cambió. **Cuando** se guarda, **entonces** la hoja se cierra, "Foto" ya
+  muestra la fecha y el lugar nuevos y un aviso dice "Foto actualizada.".
+- Cambiar la fecha puede mover la foto en la cuadrícula (se ordena por
+  fecha); "Foto" se queda en la misma foto.
+- Quitar el lugar y guardar deja la foto sin lugar.
+- Errores (la hoja queda abierta con el mensaje, salvo el 404):
+  - 403: "Solo puedes cambiar las fotos que subiste.";
+  - 404 (alguien la borró): la hoja se cierra, aviso "Esa foto ya no está
+    en el álbum." y se recarga la lista;
+  - 422 `invalid_photo_date`: "Elige una fecha válida que no esté en el
+    futuro."; 422 `invalid_location`: "Elige otro lugar.";
+  - sin conexión: el mensaje de red de siempre.
+- Los recuerdos ya generados no cambian (RN-58).
+
+## Accesibilidad de A4b
+
+- El mapa de "Foto" se lee "Mapa de Machu Picchu, Cusco" y no recibe el
+  foco; la atribución se lee.
+- Tocar el mapa no es la única forma de elegir: el buscador hace todo lo
+  mismo con teclado y lector de pantalla.
+- Cada resultado es un botón que se lee "Machu Picchu, Aguas Calientes,
+  Cusco, Perú" y, si está marcado, "elegido". "Buscando…", "Buscando el
+  nombre…", los errores y los resultados ("5 lugares encontrados") se
+  anuncian (`liveRegion`).
+- La insignia de la cuadrícula suma ", con lugar" a la lectura de la
+  miniatura ("Foto del 12 de marzo de 2026, con lugar").
+- "Quitar lugar" tiene su nombre (no solo la ✕); todos los botones miden al
+  menos 44 px.
+
+## Propuestas de A4b (aprobadas el 2026-12-17)
+
+- **P1 · `flutter_map` 8.4.0 y `latlong2` 0.10.1.** Lo decidido en D99 (P3
+  del backend). `flutter_map` es el paquete de mapas más usado de Flutter,
+  funciona igual en Android y web, no pide una clave ni una cuenta y no usa
+  `dart:io` en web. 8.4.0 salió el 2026-12-01 (más de 2 semanas) y pide
+  Flutter 3.41 o más (tenemos 3.47.9). `latlong2` es el tipo de coordenadas
+  que usa su API; solo lo ven las vistas. Sus dependencias (por ejemplo
+  `proj4dart`, `dart_earcut`) quedan fijadas en `pubspec.lock`.
+- **P2 · Nombre guardado.** La API da `name` ("Machu Picchu") y `detail`
+  ("Aguas Calientes, Cusco, Perú": localidad, región y país). La app guarda
+  el nombre y el tramo antes del país ("Machu Picchu, Cusco"); si el detalle
+  tiene un solo tramo, ese ("Lima, Perú"); sin detalle, solo el nombre.
+  Hasta 150 caracteres (P5 del backend, RN-84).
+- **P3 · "Editar" en "Foto", con una hoja.** El mockup no tiene esta
+  pantalla. Se propone un botón "Editar" (ícono de lápiz) junto a "Borrar",
+  para las mismas personas, que abre la hoja "Editar foto" con la fecha y el
+  lugar y "Guardar cambios", como "Editar álbum". Con tres botones (dueño),
+  van "Editar" y "Borrar" en una fila y "Usar como portada" a todo el ancho
+  debajo.
+- **P4 · "Lugar de la foto" como pantalla sin dirección propia.** Es un
+  selector, como la galería: se abre encima y devuelve el lugar. No tiene
+  ruta en la barra de direcciones (en web, recargar en ella no tiene sentido
+  porque no sabría a qué foto volver); se abre con
+  `Navigator.push` como pantalla completa.
+- **P5 · Mapa pequeño también en "Subir fotos".** Como el mockup (80 px), en
+  la tarjeta del lugar elegido, para confirmar que el punto es el correcto
+  antes de subir. Es fijo, como el de "Foto". Victor dijo que no haya mapa
+  del álbum; este no lo es. Si prefieres solo el nombre en "Subir fotos",
+  se quita sin tocar lo demás.
+- **P6 · Atribución sin enlace.** OpenStreetMap pide la atribución visible
+  y, donde se pueda, un enlace a su página de derechos. Abrir un enlace
+  necesita otra dependencia (`url_launcher`); por ahora va solo el texto,
+  como el mockup, y el enlace queda en "Pendientes para el lanzamiento"
+  junto al proveedor de teselas.

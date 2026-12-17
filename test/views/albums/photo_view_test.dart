@@ -5,12 +5,15 @@ import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/view_models/albums/album_photos_view_model.dart';
+import 'package:memories/views/albums/edit_photo_sheet.dart';
 import 'package:memories/views/albums/photo_grid.dart';
+import 'package:memories/views/albums/photo_place_card.dart';
 import 'package:memories/views/app_router.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
 import '../../view_models/albums/photos_fakes.dart';
 import '../signed_in_app.dart';
+import 'album_test_helpers.dart' show tapVisible;
 
 void main() {
   /// Mi usuario en los tests (el perfil falso de Ana).
@@ -89,6 +92,22 @@ void main() {
     expect(find.text('Subida por ti'), findsOneWidget);
     expect(button('Usar como portada'), findsOneWidget);
     expect(button('Borrar'), findsOneWidget);
+    // P3: "Editar" y "Borrar" en una fila, "Usar como portada" debajo.
+    expect(button('Editar'), findsOneWidget);
+    expect(
+      tester.getTopLeft(button('Editar')).dy,
+      tester.getTopLeft(button('Borrar')).dy,
+    );
+    expect(
+      tester.getTopLeft(button('Usar como portada')).dy,
+      greaterThan(tester.getTopLeft(button('Borrar')).dy),
+    );
+  });
+
+  testWidgets('el dueño edita también las de otros', (tester) async {
+    await openPhoto(tester, photoId: 'f2');
+
+    expect(button('Editar'), findsOneWidget);
   });
 
   testWidgets('si ya es la portada, dice "Es la portada" desactivado', (
@@ -105,6 +124,7 @@ void main() {
   ) async {
     await openPhoto(tester, role: AlbumRole.editor);
     expect(button('Borrar'), findsOneWidget);
+    expect(button('Editar'), findsOneWidget);
     expect(button('Usar como portada'), findsNothing);
 
     await tester.fling(find.byType(PageView), const Offset(-600, 0), 2000);
@@ -113,6 +133,7 @@ void main() {
     expect(find.text('FEBRERO DE 2026'), findsOneWidget);
     expect(find.text('Subida por Ana Ríos'), findsOneWidget);
     expect(button('Borrar'), findsNothing);
+    expect(button('Editar'), findsNothing);
   });
 
   testWidgets('lector: sin botones', (tester) async {
@@ -235,5 +256,93 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Esa foto ya no está en el álbum.'), findsOneWidget);
+  });
+
+  group('lugar y editar (HU-22, HU-24)', () {
+    FakePhotosRepository withPlace() => FakePhotosRepository()
+      ..onPhotos = (_) async => PhotoPage(
+        items: [
+          fakePhoto('f3', by: me, location: fakeCusco),
+          fakePhoto('f2', by: 'luis.rios', takenOn: const PhotoDate(2026, 2)),
+        ],
+        nextCursor: null,
+      );
+
+    testWidgets('una foto con lugar muestra el mapa y el nombre', (
+      tester,
+    ) async {
+      await openPhoto(tester, photos: withPlace());
+
+      expect(find.byType(PhotoPlaceCard), findsOneWidget);
+      expect(find.text('Machu Picchu, Cusco'), findsOneWidget);
+      expect(find.text('© colaboradores de OpenStreetMap'), findsOneWidget);
+    });
+
+    testWidgets('sin lugar no hay mapa', (tester) async {
+      await openPhoto(tester);
+
+      expect(find.byType(PhotoPlaceCard), findsNothing);
+    });
+
+    testWidgets('"Editar" abre la hoja; sin cambios no se guarda', (
+      tester,
+    ) async {
+      await openPhoto(tester, photos: withPlace());
+
+      await tapVisible(tester, button('Editar'));
+
+      expect(find.text('Editar foto'), findsOneWidget);
+      expect(find.text('LUGAR · OPCIONAL'), findsOneWidget);
+      expect(find.text('12 de marzo de 2026'), findsOneWidget);
+      final save = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Guardar cambios'),
+      );
+      expect(save.onPressed, isNull);
+    });
+
+    testWidgets('quitar el lugar y guardar: se cierra, avisa y sin mapa', (
+      tester,
+    ) async {
+      final app = await openPhoto(tester, photos: withPlace());
+      await tapVisible(tester, button('Editar'));
+
+      final sheet = find.byType(EditPhotoSheet);
+      await tapVisible(
+        tester,
+        find.descendant(of: sheet, matching: find.byTooltip('Quitar lugar')),
+      );
+      await tapVisible(tester, find.text('Guardar cambios'));
+
+      final changes = app.photos.updates.single.$3;
+      expect(changes.locationChanged, isTrue);
+      expect(changes.location, isNull);
+      expect(changes.date, isNull);
+      expect(find.byType(EditPhotoSheet), findsNothing);
+      expect(find.text('Foto actualizada.'), findsOneWidget);
+      expect(find.byType(PhotoPlaceCard), findsNothing);
+    });
+
+    testWidgets('un 403 deja la hoja abierta con el motivo', (tester) async {
+      final photos = withPlace()
+        ..onUpdate = (_, _) async =>
+            throw const ApiError(ApiErrorCode.albumPermissionDenied);
+      await openPhoto(tester, photos: photos);
+      await tapVisible(tester, button('Editar'));
+      await tapVisible(
+        tester,
+        find.descendant(
+          of: find.byType(EditPhotoSheet),
+          matching: find.byTooltip('Quitar lugar'),
+        ),
+      );
+
+      await tapVisible(tester, find.text('Guardar cambios'));
+
+      expect(find.byType(EditPhotoSheet), findsOneWidget);
+      expect(
+        find.text('Solo puedes cambiar las fotos que subiste.'),
+        findsOneWidget,
+      );
+    });
   });
 }

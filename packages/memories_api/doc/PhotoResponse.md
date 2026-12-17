@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **heightPx** | **int** |  | 
 **uploadedBy** | [**PhotoUploaderResponse**](PhotoUploaderResponse.md) | null si la cuenta ya no existe (RN-15). | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
+**location** | [**LocationResponse**](LocationResponse.md) | null si la foto no tiene lugar (HU-23). | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

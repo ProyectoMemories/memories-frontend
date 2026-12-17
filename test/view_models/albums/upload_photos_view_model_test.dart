@@ -160,7 +160,7 @@ void main() {
       final container = await buildContainer();
       await vm(container).pick();
       vm(container)
-        ..setSameDate(false)
+        ..setSameDetails(false)
         ..select(1)
         ..setDate(const PhotoDate(2025, 1));
 
@@ -175,12 +175,95 @@ void main() {
       final container = await buildContainer();
       await vm(container).pick();
       vm(container)
-        ..setSameDate(false)
+        ..setSameDetails(false)
         ..select(1)
         ..setDate(const PhotoDate(2025, 1))
-        ..setSameDate(true);
+        ..setSameDetails(true);
 
       expect(dates(container), List.filled(3, const PhotoDate(2025, 1)));
+    });
+  });
+
+  group('lugar (HU-21)', () {
+    const otro = PhotoLocation('Plaza de Armas, Cusco', -13.5, -71.9);
+
+    List<PhotoLocation?> locations(ProviderContainer container) => [
+      for (final item in stateOf(container).items) item.location,
+    ];
+
+    test('empieza sin lugar', () async {
+      final container = await buildContainer();
+      await vm(container).pick();
+
+      expect(locations(container), List.filled(3, null));
+    });
+
+    test('con la casilla, el lugar va a todas; quitarlo, de todas', () async {
+      final container = await buildContainer();
+      await vm(container).pick();
+
+      vm(container).setLocation(fakeCusco);
+      expect(locations(container), List.filled(3, fakeCusco));
+
+      vm(container).setLocation(null);
+      expect(locations(container), List.filled(3, null));
+    });
+
+    test(
+      'sin la casilla, solo la elegida; volver a marcarla lo copia',
+      () async {
+        final container = await buildContainer();
+        await vm(container).pick();
+        vm(container)
+          ..setLocation(fakeCusco)
+          ..setSameDetails(false)
+          ..select(2)
+          ..setLocation(otro);
+        expect(locations(container), [fakeCusco, fakeCusco, otro]);
+
+        vm(container).setSameDetails(true);
+        expect(locations(container), List.filled(3, otro));
+      },
+    );
+
+    test('las que se suman toman el lugar de la que se ve', () async {
+      final container = await buildContainer();
+      await vm(container).pick();
+      vm(container).setLocation(fakeCusco);
+      picker.many = [fakePicked('d.jpg')];
+
+      await vm(container).pick();
+
+      expect(locations(container).last, fakeCusco);
+    });
+
+    test('sube cada foto con su lugar', () async {
+      final container = await buildContainer();
+      await vm(container).pick();
+      vm(container).setLocation(fakeCusco);
+
+      await vm(container).upload();
+
+      expect(photos.uploads.map((u) => u.$4), List.filled(3, fakeCusco));
+      final grid = container.read(albumPhotosProvider(albumId)).value!;
+      expect(grid.items.first.location, fakeCusco);
+    });
+
+    test('cambiar el lugar quita el error de lugar y deja la fecha', () async {
+      photos.onUpload = (_, _) async =>
+          throw const ApiError(ApiErrorCode.invalidLocation);
+      picker.many = [fakePicked('a.jpg')];
+      final container = await buildContainer();
+      await vm(container).pick();
+      vm(container).setLocation(fakeCusco);
+      await vm(container).upload();
+
+      vm(container).setLocation(otro);
+
+      final item = stateOf(container).items.single;
+      expect(item.problem, isNull);
+      expect(item.location, otro);
+      expect(item.date, const PhotoDate(2026, 12));
     });
   });
 
@@ -243,6 +326,7 @@ void main() {
       (ApiErrorCode.photoTooLarge, UploadProblem.tooLarge),
       (ApiErrorCode.unsupportedPhotoType, UploadProblem.unsupportedType),
       (ApiErrorCode.invalidPhotoDate, UploadProblem.invalidDate),
+      (ApiErrorCode.invalidLocation, UploadProblem.invalidLocation),
       (ApiErrorCode.network, UploadProblem.failed),
     ]) {
       test('si una falla por ${code.name}, se queda solo con esa', () async {

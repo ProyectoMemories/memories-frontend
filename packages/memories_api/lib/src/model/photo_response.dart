@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:memories_api/src/model/location_response.dart';
 import 'package:memories_api/src/model/photo_uploader_response.dart';
 import 'package:memories_api/src/model/date.dart';
 import 'package:built_value/built_value.dart';
@@ -20,6 +21,7 @@ part 'photo_response.g.dart';
 /// * [heightPx]
 /// * [uploadedBy] - null si la cuenta ya no existe (RN-15).
 /// * [createdAt]
+/// * [location] - null si la foto no tiene lugar (HU-23).
 @BuiltValue()
 abstract class PhotoResponse
     implements Built<PhotoResponse, PhotoResponseBuilder> {
@@ -46,6 +48,10 @@ abstract class PhotoResponse
 
   @BuiltValueField(wireName: r'created_at')
   DateTime get createdAt;
+
+  /// null si la foto no tiene lugar (HU-23).
+  @BuiltValueField(wireName: r'location')
+  LocationResponse? get location;
 
   PhotoResponse._();
 
@@ -109,6 +115,13 @@ class _$PhotoResponseSerializer implements PrimitiveSerializer<PhotoResponse> {
       object.createdAt,
       specifiedType: const FullType(DateTime),
     );
+    yield r'location';
+    yield object.location == null
+        ? null
+        : serializers.serialize(
+            object.location,
+            specifiedType: const FullType.nullable(LocationResponse),
+          );
   }
 
   @override
@@ -183,6 +196,14 @@ class _$PhotoResponseSerializer implements PrimitiveSerializer<PhotoResponse> {
             specifiedType: const FullType(DateTime),
           ) as DateTime;
           result.createdAt = valueDes;
+          break;
+        case r'location':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(LocationResponse),
+          ) as LocationResponse?;
+          if (valueDes == null) continue;
+          result.location.replace(valueDes);
           break;
         default:
           unhandled.add(key);

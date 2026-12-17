@@ -21,6 +21,8 @@ class _$PhotoResponse extends PhotoResponse {
   final PhotoUploaderResponse? uploadedBy;
   @override
   final DateTime createdAt;
+  @override
+  final LocationResponse? location;
 
   factory _$PhotoResponse([void Function(PhotoResponseBuilder)? updates]) =>
       (PhotoResponseBuilder()..update(updates))._build();
@@ -32,7 +34,8 @@ class _$PhotoResponse extends PhotoResponse {
       required this.widthPx,
       required this.heightPx,
       this.uploadedBy,
-      required this.createdAt})
+      required this.createdAt,
+      this.location})
       : super._();
   @override
   PhotoResponse rebuild(void Function(PhotoResponseBuilder) updates) =>
@@ -51,7 +54,8 @@ class _$PhotoResponse extends PhotoResponse {
         widthPx == other.widthPx &&
         heightPx == other.heightPx &&
         uploadedBy == other.uploadedBy &&
-        createdAt == other.createdAt;
+        createdAt == other.createdAt &&
+        location == other.location;
   }
 
   @override
@@ -64,6 +68,7 @@ class _$PhotoResponse extends PhotoResponse {
     _$hash = $jc(_$hash, heightPx.hashCode);
     _$hash = $jc(_$hash, uploadedBy.hashCode);
     _$hash = $jc(_$hash, createdAt.hashCode);
+    _$hash = $jc(_$hash, location.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -77,7 +82,8 @@ class _$PhotoResponse extends PhotoResponse {
           ..add('widthPx', widthPx)
           ..add('heightPx', heightPx)
           ..add('uploadedBy', uploadedBy)
-          ..add('createdAt', createdAt))
+          ..add('createdAt', createdAt)
+          ..add('location', location))
         .toString();
   }
 }
@@ -116,6 +122,12 @@ class PhotoResponseBuilder
   DateTime? get createdAt => _$this._createdAt;
   set createdAt(DateTime? createdAt) => _$this._createdAt = createdAt;
 
+  LocationResponseBuilder? _location;
+  LocationResponseBuilder get location =>
+      _$this._location ??= LocationResponseBuilder();
+  set location(LocationResponseBuilder? location) =>
+      _$this._location = location;
+
   PhotoResponseBuilder() {
     PhotoResponse._defaults(this);
   }
@@ -130,6 +142,7 @@ class PhotoResponseBuilder
       _heightPx = $v.heightPx;
       _uploadedBy = $v.uploadedBy?.toBuilder();
       _createdAt = $v.createdAt;
+      _location = $v.location?.toBuilder();
       _$v = null;
     }
     return this;
@@ -166,12 +179,16 @@ class PhotoResponseBuilder
             uploadedBy: _uploadedBy?.build(),
             createdAt: BuiltValueNullFieldError.checkNotNull(
                 createdAt, r'PhotoResponse', 'createdAt'),
+            location: _location?.build(),
           );
     } catch (_) {
       late String _$failedField;
       try {
         _$failedField = 'uploadedBy';
         _uploadedBy?.build();
+
+        _$failedField = 'location';
+        _location?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'PhotoResponse', _$failedField, e.toString());

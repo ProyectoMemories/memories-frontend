@@ -18,6 +18,7 @@ import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
 import 'album_notice_listener.dart';
 import 'delete_photo_sheet.dart';
+import 'edit_photo_sheet.dart';
 import 'photo_details.dart';
 
 /// "Foto" (HU-18, V4Foto, design.md §12.4): la foto completa sobre fondo
@@ -178,6 +179,11 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
               child: PhotoDetails(
                 album: album,
                 photo: photo,
+                onEdit: () => showEditPhotoSheet(
+                  context,
+                  albumId: album.id,
+                  photo: photo,
+                ),
                 onDelete: () => _delete(album, photo),
               ),
             ),

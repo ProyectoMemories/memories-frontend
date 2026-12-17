@@ -25,4 +25,30 @@ void main() {
       expect(const PhotoDate(2026, 6).isFuture(DateTime(2026, 5, 31)), isTrue);
     });
   });
+
+  group('PhotoChanges', () {
+    test('vacío si no cambia la fecha ni el lugar', () {
+      expect(const PhotoChanges().isEmpty, isTrue);
+      expect(const PhotoChanges(date: PhotoDate(2026, 3)).isEmpty, isFalse);
+      // Quitar el lugar también es un cambio.
+      expect(const PhotoChanges(locationChanged: true).isEmpty, isFalse);
+    });
+  });
+
+  test('withDetails cambia la fecha y el lugar y deja lo demás', () {
+    final photo = Photo(
+      id: 'f1',
+      takenOn: const PhotoDate(2026, 3),
+      width: 10,
+      height: 20,
+      uploadedBy: null,
+      createdAt: DateTime.utc(2026),
+      location: const PhotoLocation('Cusco', -13.5, -71.9),
+    );
+    final edited = photo.withDetails(const PhotoDate(2025, 1, 2), null);
+    expect(edited.id, 'f1');
+    expect(edited.width, 10);
+    expect(edited.takenOn, const PhotoDate(2025, 1, 2));
+    expect(edited.location, isNull);
+  });
 }

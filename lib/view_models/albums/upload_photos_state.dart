@@ -8,6 +8,7 @@ enum UploadProblem {
   tooLarge('Pesa más de 5 MB.'),
   unsupportedType('No es JPEG, PNG ni WebP.'),
   invalidDate('Elige una fecha válida que no esté en el futuro.'),
+  invalidLocation('Elige otro lugar para esta foto.'),
   failed('No se pudo subir. Intenta de nuevo.');
 
   const UploadProblem(this.message);
@@ -15,21 +16,34 @@ enum UploadProblem {
   final String message;
 }
 
-/// Una foto elegida, con su fecha y, si falló, el motivo.
+/// Una foto elegida, con su fecha, su lugar (opcional) y, si falló, el
+/// motivo.
 @immutable
 class UploadItem {
-  const UploadItem(this.photo, this.date, [this.problem]);
+  const UploadItem(this.photo, this.date, {this.location, this.problem});
 
   final PickedPhoto photo;
   final PhotoDate date;
+  final PhotoLocation? location;
   final UploadProblem? problem;
 
   UploadItem withDate(PhotoDate date) => UploadItem(
     photo,
     date,
+    location: location,
     // La fecha nueva puede arreglar ese motivo; los demás siguen.
-    problem == UploadProblem.invalidDate ? null : problem,
+    problem: problem == UploadProblem.invalidDate ? null : problem,
   );
+
+  UploadItem withLocation(PhotoLocation? location) => UploadItem(
+    photo,
+    date,
+    location: location,
+    problem: problem == UploadProblem.invalidLocation ? null : problem,
+  );
+
+  UploadItem withProblem(UploadProblem problem) =>
+      UploadItem(photo, date, location: location, problem: problem);
 }
 
 @immutable
@@ -37,7 +51,7 @@ class UploadPhotosState {
   const UploadPhotosState({
     this.items = const [],
     this.selected = 0,
-    this.sameDate = true,
+    this.sameDetails = true,
     this.uploading,
     this.tooManyPicked = false,
   });
@@ -47,8 +61,8 @@ class UploadPhotosState {
   /// La foto de la tira que se está viendo.
   final int selected;
 
-  /// "Usar esta fecha en las N fotos" (marcado al empezar).
-  final bool sameDate;
+  /// "Usar esta fecha y lugar en las N fotos" (marcado al empezar).
+  final bool sameDetails;
 
   /// Mientras sube: cuál va (desde 1) y de cuántas ("Subiendo 2 de 3…").
   final ({int current, int total})? uploading;
@@ -67,14 +81,14 @@ class UploadPhotosState {
   UploadPhotosState copyWith({
     List<UploadItem>? items,
     int? selected,
-    bool? sameDate,
+    bool? sameDetails,
     ({int current, int total})? uploading,
     bool clearUploading = false,
     bool? tooManyPicked,
   }) => UploadPhotosState(
     items: items ?? this.items,
     selected: selected ?? this.selected,
-    sameDate: sameDate ?? this.sameDate,
+    sameDetails: sameDetails ?? this.sameDetails,
     uploading: clearUploading ? null : uploading ?? this.uploading,
     tooManyPicked: tooManyPicked ?? this.tooManyPicked,
   );

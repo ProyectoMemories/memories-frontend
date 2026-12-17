@@ -22,6 +22,12 @@ abstract final class AppColors {
   static const toastIcon = Color(0xFFE2A93B);
   static const danger = Color(0xFFA3261F);
 
+  /// Fondo del mapa mientras llegan las teselas o si no cargan (A4b, V4Foto).
+  static const mapBackground = Color(0xFFE6DCC8);
+
+  /// Fondo de la atribución del mapa: `surface` al 85 %.
+  static const mapAttribution = Color(0xD9FFFBF4);
+
   /// Fotos de ejemplo de las polaroids de Iniciar sesión.
   static const polaroidPhotos = [
     Color(0xFF8B6446),
