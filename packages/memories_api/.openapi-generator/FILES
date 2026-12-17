@@ -37,6 +37,8 @@ doc/InviterResponse.md
 doc/JoinedAlbumResponse.md
 doc/LegalApi.md
 doc/LocationInner.md
+doc/LocationRequest.md
+doc/LocationResponse.md
 doc/LoginRequest.md
 doc/MemberListResponse.md
 doc/MemberResponse.md
@@ -45,6 +47,9 @@ doc/PhotoPageResponse.md
 doc/PhotoResponse.md
 doc/PhotoUploaderResponse.md
 doc/PhotosApi.md
+doc/PlaceListResponse.md
+doc/PlaceResponse.md
+doc/PlacesApi.md
 doc/PrivacyPolicyResponse.md
 doc/ProfileResponse.md
 doc/RefreshTokenRequest.md
@@ -57,11 +62,13 @@ doc/Response422CreateAlbumApiV1AlbumsPost.md
 doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md
 doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md
 doc/Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.md
+doc/Response422UpdatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch.md
 doc/Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost.md
 doc/SetCoverRequest.md
 doc/TagResponse.md
 doc/TokenResponse.md
 doc/UpdateAlbumRequest.md
+doc/UpdatePhotoRequest.md
 doc/UpdateProfileRequest.md
 doc/UserResponse.md
 doc/UsersApi.md
@@ -77,6 +84,7 @@ lib/src/api/cover_api.dart
 lib/src/api/health_api.dart
 lib/src/api/legal_api.dart
 lib/src/api/photos_api.dart
+lib/src/api/places_api.dart
 lib/src/api/users_api.dart
 lib/src/api_util.dart
 lib/src/auth/api_key_auth.dart
@@ -115,6 +123,8 @@ lib/src/model/invite_request.dart
 lib/src/model/inviter_response.dart
 lib/src/model/joined_album_response.dart
 lib/src/model/location_inner.dart
+lib/src/model/location_request.dart
+lib/src/model/location_response.dart
 lib/src/model/login_request.dart
 lib/src/model/member_list_response.dart
 lib/src/model/member_response.dart
@@ -122,6 +132,8 @@ lib/src/model/member_role_request.dart
 lib/src/model/photo_page_response.dart
 lib/src/model/photo_response.dart
 lib/src/model/photo_uploader_response.dart
+lib/src/model/place_list_response.dart
+lib/src/model/place_response.dart
 lib/src/model/privacy_policy_response.dart
 lib/src/model/profile_response.dart
 lib/src/model/refresh_token_request.dart
@@ -134,11 +146,13 @@ lib/src/model/response422_create_album_api_v1_albums_post.dart
 lib/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart
 lib/src/model/response422_remove_album_tag_api_v1_albums_album_id_tags_name_delete.dart
 lib/src/model/response422_update_album_api_v1_albums_album_id_patch.dart
+lib/src/model/response422_update_photo_api_v1_albums_album_id_photos_photo_id_patch.dart
 lib/src/model/response422_upload_photo_api_v1_albums_album_id_photos_post.dart
 lib/src/model/set_cover_request.dart
 lib/src/model/tag_response.dart
 lib/src/model/token_response.dart
 lib/src/model/update_album_request.dart
+lib/src/model/update_photo_request.dart
 lib/src/model/update_profile_request.dart
 lib/src/model/user_response.dart
 lib/src/model/validation_error.dart

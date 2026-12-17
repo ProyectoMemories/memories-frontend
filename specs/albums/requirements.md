@@ -613,7 +613,8 @@ En Inicio:
 
 # A4b · Lugar de las fotos y cambiar la fecha (RF-18, RF-11, RN-34, RN-35, RN-55, RN-81, RN-83, RN-84, D59, D64, D99)
 
-Estado: **por revisar** (Victor).
+Estado: **aprobada** por Victor el 2026-12-17, con P1 a P6 como se proponen
+abajo.
 
 - Fuente: Lista de requisitos (RF-18; la parte de RF-11 que faltaba: cambiar
   la fecha después de subir), 01 (D59, D60, D64, D99), 05 (RN-05, RN-15,
@@ -736,7 +737,7 @@ lugar":
 - "Quitar lugar" tiene su nombre (no solo la ✕); todos los botones miden al
   menos 44 px.
 
-## Propuestas de A4b (para que Victor decida)
+## Propuestas de A4b (aprobadas el 2026-12-17)
 
 - **P1 · `flutter_map` 8.4.0 y `latlong2` 0.10.1.** Lo decidido en D99 (P3
   del backend). `flutter_map` es el paquete de mapas más usado de Flutter,

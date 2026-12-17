@@ -56,6 +56,12 @@ enum ApiErrorCode {
   unsupportedPhotoType('unsupported_photo_type'),
   invalidPhotoDate('invalid_photo_date'),
 
+  /// Lugar de las fotos (A4b, RN-84, D99). El 503 `place_search_unavailable`
+  /// llega como [network]; la pantalla de lugares tiene su propio texto.
+  invalidLocation('invalid_location'),
+  placeNotFound('place_not_found'),
+  tooManyPlaceSearches('too_many_place_searches'),
+
   /// El cursor de la lista de fotos ya no sirve: se recarga desde el inicio.
   invalidCursor('invalid_cursor'),
 

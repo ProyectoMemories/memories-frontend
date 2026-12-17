@@ -878,7 +878,7 @@ nada: la pantalla es más angosta que los dos anchos.
 
 ## 14. A4b · Lugar de las fotos y cambiar la fecha
 
-Requisitos: HU-21 a HU-24 y P1 a P6 (por revisar). Backend: PR #46,
+Requisitos: HU-21 a HU-24 y P1 a P6 (aprobados el 2026-12-17). Backend: PR #46,
 fusionado. Medido en el mockup una sola vez (2026-12-17).
 
 ### 14.1 Medidas del mockup

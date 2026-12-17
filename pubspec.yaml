@@ -34,6 +34,11 @@ dependencies:
   # (transitiva), fijada solo en pubspec.lock en 1.6.0 porque 1.7.0 tenía
   # menos de dos semanas (D79). Revisa su fecha antes de un `flutter pub upgrade`.
   image_picker: 1.2.4
+  # Mapa del lugar de las fotos (A4b, D99): teselas de OpenStreetMap, sin
+  # clave ni cuenta, igual en Android y web. latlong2 es el tipo de
+  # coordenadas de su API y solo lo usan las vistas.
+  flutter_map: 8.4.0
+  latlong2: 0.10.1
   # Cliente generado de la API (D79); se regenera con
   # packages/generate_memories_api.ps1.
   memories_api:

@@ -105,7 +105,10 @@ Class | Method | HTTP request | Description
 [*PhotosApi*](doc/PhotosApi.md) | [**getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet**](doc/PhotosApi.md#getphotofileapiv1albumsalbumidphotosphotoidfileget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/file | Get Photo File
 [*PhotosApi*](doc/PhotosApi.md) | [**getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet**](doc/PhotosApi.md#getphotothumbnailapiv1albumsalbumidphotosphotoidthumbnailget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/thumbnail | Get Photo Thumbnail
 [*PhotosApi*](doc/PhotosApi.md) | [**listPhotosApiV1AlbumsAlbumIdPhotosGet**](doc/PhotosApi.md#listphotosapiv1albumsalbumidphotosget) | **GET** /api/v1/albums/{album_id}/photos | List Photos
+[*PhotosApi*](doc/PhotosApi.md) | [**updatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch**](doc/PhotosApi.md#updatephotoapiv1albumsalbumidphotosphotoidpatch) | **PATCH** /api/v1/albums/{album_id}/photos/{photo_id} | Update Photo
 [*PhotosApi*](doc/PhotosApi.md) | [**uploadPhotoApiV1AlbumsAlbumIdPhotosPost**](doc/PhotosApi.md#uploadphotoapiv1albumsalbumidphotospost) | **POST** /api/v1/albums/{album_id}/photos | Upload Photo
+[*PlacesApi*](doc/PlacesApi.md) | [**reversePlaceApiV1PlacesReverseGet**](doc/PlacesApi.md#reverseplaceapiv1placesreverseget) | **GET** /api/v1/places/reverse | Reverse Place
+[*PlacesApi*](doc/PlacesApi.md) | [**searchPlacesApiV1PlacesGet**](doc/PlacesApi.md#searchplacesapiv1placesget) | **GET** /api/v1/places | Search Places
 [*UsersApi*](doc/UsersApi.md) | [**getMyProfileApiV1UsersMeGet**](doc/UsersApi.md#getmyprofileapiv1usersmeget) | **GET** /api/v1/users/me | Get My Profile
 [*UsersApi*](doc/UsersApi.md) | [**updateMyProfileApiV1UsersMePatch**](doc/UsersApi.md#updatemyprofileapiv1usersmepatch) | **PATCH** /api/v1/users/me | Update My Profile
 
@@ -141,6 +144,8 @@ Class | Method | HTTP request | Description
  - [InviterResponse](doc/InviterResponse.md)
  - [JoinedAlbumResponse](doc/JoinedAlbumResponse.md)
  - [LocationInner](doc/LocationInner.md)
+ - [LocationRequest](doc/LocationRequest.md)
+ - [LocationResponse](doc/LocationResponse.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MemberListResponse](doc/MemberListResponse.md)
  - [MemberResponse](doc/MemberResponse.md)
@@ -148,6 +153,8 @@ Class | Method | HTTP request | Description
  - [PhotoPageResponse](doc/PhotoPageResponse.md)
  - [PhotoResponse](doc/PhotoResponse.md)
  - [PhotoUploaderResponse](doc/PhotoUploaderResponse.md)
+ - [PlaceListResponse](doc/PlaceListResponse.md)
+ - [PlaceResponse](doc/PlaceResponse.md)
  - [PrivacyPolicyResponse](doc/PrivacyPolicyResponse.md)
  - [ProfileResponse](doc/ProfileResponse.md)
  - [RefreshTokenRequest](doc/RefreshTokenRequest.md)
@@ -160,11 +167,13 @@ Class | Method | HTTP request | Description
  - [Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost](doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md)
  - [Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete](doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md)
  - [Response422UpdateAlbumApiV1AlbumsAlbumIdPatch](doc/Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.md)
+ - [Response422UpdatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch](doc/Response422UpdatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch.md)
  - [Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost](doc/Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost.md)
  - [SetCoverRequest](doc/SetCoverRequest.md)
  - [TagResponse](doc/TagResponse.md)
  - [TokenResponse](doc/TokenResponse.md)
  - [UpdateAlbumRequest](doc/UpdateAlbumRequest.md)
+ - [UpdatePhotoRequest](doc/UpdatePhotoRequest.md)
  - [UpdateProfileRequest](doc/UpdateProfileRequest.md)
  - [UserResponse](doc/UserResponse.md)
  - [ValidationError](doc/ValidationError.md)
