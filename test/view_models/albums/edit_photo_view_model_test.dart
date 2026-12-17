@@ -17,7 +17,7 @@ const albumId = 'a1';
 
 void main() {
   late FakePhotosRepository photos;
-  final photo = fakePhoto('f1', takenOn: const PhotoDate(2026, 3, 12));
+  final photo = fakePhoto('f1');
   final args = (albumId: albumId, photo: photo);
 
   Future<ProviderContainer> buildContainer() async {
