@@ -14,8 +14,8 @@ import '../../view_models/albums/albums_fakes.dart';
 import '../../view_models/albums/photos_fakes.dart';
 import '../../view_models/albums/places_fakes.dart' show machuPicchu;
 import '../signed_in_app.dart';
-import 'album_test_helpers.dart' show tapVisible;
 import '../widgets/birth_date_wheels.dart' show spinWheel;
+import 'album_test_helpers.dart' show tapVisible;
 
 /// Un álbum todavía sin fotos.
 FakePhotosRepository emptyAlbum() =>

@@ -105,6 +105,6 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P6). Backend: PR #46, fusionado.
 - [x] `PhotoMap`, `mapTilesProvider`, `PhotoPlaceCard` e insignia de la cuadrícula · widget tests
 - [x] Pantalla "Lugar de la foto" (P4) · widget tests
 - [x] Lugar en "Subir fotos" (`PhotoPlaceField`) · widget tests
-- [ ] Mapa y "Editar" en "Foto"; hoja "Editar foto" (P3) · widget tests
+- [x] Mapa y "Editar" en "Foto"; hoja "Editar foto" (P3) · widget tests
 - [ ] `integration_test` (subir con lugar, ver, editar, quitar); README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
