@@ -875,3 +875,187 @@ del álbum (720 px, `AppLayout.wideWidth`), salvo Iniciar sesión, que se
 queda en 420 px (`narrowWidth`) bajo su polaroid. `MaxWidthBox` usa 720 por
 defecto y las hojas (`bottomSheetTheme`) también. En el teléfono no cambia
 nada: la pantalla es más angosta que los dos anchos.
+
+## 14. A4b · Lugar de las fotos y cambiar la fecha
+
+Requisitos: HU-21 a HU-24 y P1 a P6 (por revisar). Backend: PR #46,
+fusionado. Medido en el mockup una sola vez (2026-12-17).
+
+### 14.1 Medidas del mockup
+
+| Pantalla | Medidas |
+|---|---|
+| Álbum (V4Album) | Insignia de lugar: círculo de 24 px `surface`, abajo a la derecha a 6 px, pin de 14 px `primary`. Leyenda junto a "FOTOS": pin de 13 px y "lugar" 700 12 px `textSecondary`. |
+| Subir fotos (V4SubirFotos) | `card` (padding 10, separación 8). Cabecera "LUGAR · opcional" (`lbl`). Mapa de 80 px, radio 12, fondo `#E6DCC8`, con pin y atribución. Fila: pin 18 px `primary`, nombre 800 15 px, chip "Cambiar" (44 px) y ✕ "Quitar lugar" de 44×44 en `danger`. Casilla "Usar esta fecha y lugar en las 3 fotos". "Desde la foto" no aplica (D59). |
+| Lugar de la foto (V4CambiarLugar) | Barra con flecha y "Lugar de la foto". Campo de 52 px, radio 14, borde 2 px `primary`, lupa de 22 px, texto 700 16 px. Mapa de 150 px, radio 12. Filas de 60 px con borde inferior `divider`: pin 20 px `primary`, nombre 800 15 px, detalle 700 12 px `textSecondary`; la elegida con un cuadro de 24 px `primary` (radio 7) con ✓. Nota 12 px `textSecondary`. Abajo, sobre `surface` con borde `divider`, el botón principal "Usar este lugar" con ✓. |
+| Foto (V4Foto) | `card` (padding 8, separación 8, radio 16). Mapa de 96 px, radio 12, fondo `#E6DCC8`; pin de 32 px `primary` con borde `surface`. Atribución abajo a la derecha: 700 10 px `textSecondary` sobre `surface` al 85 %, radio 4. Fila: pin 18 px + nombre 800 14 px. |
+
+**Ajustes para que todo sea uniforme:**
+
+- "LUGAR · OPCIONAL" en `labelMedium` y mayúsculas, como "FECHA DE LA FOTO".
+- Sin lugar, la caja "Agregar lugar" es `AppPickerField` (52 px, radio 14),
+  igual que la fecha: las dos se ven y se usan igual.
+- El campo de búsqueda usa `AppTextField` con el borde de foco de siempre
+  (2 px `primary`), no un borde fijo, y la acción "Buscar" del teclado.
+- El nombre del lugar va en 800 15 px en las tres pantallas (el mockup usa
+  14 en "Foto").
+- El fondo del mapa mientras cargan las teselas es un color nuevo del tema,
+  `AppColors.mapBackground` (`#E6DCC8`).
+- La tarjeta del lugar es un solo widget (`PhotoPlaceCard`) en "Subir
+  fotos", "Editar foto" y "Foto"; en "Foto" sin botones.
+
+### 14.2 Datos
+
+- **Cliente:** se regenera desde el backend de A4b: `PhotoResponse.location`
+  (`LocationResponse`), `UpdatePhotoRequest`, `LocationRequest`, `PlacesApi`
+  (`PlaceResponse`, `PlaceListResponse`) y los campos `location_name`,
+  `latitude` y `longitude` del multipart (el esquema se llama ahora
+  `PhotoForm`).
+- **`ApiErrorCode`:** `invalidLocation`, `placeNotFound`,
+  `tooManyPlaceSearches`. El 503 `place_search_unavailable` ya llega como
+  `network` (`fromDio` convierte todo 5xx); la pantalla de lugares tiene su
+  propio texto para ese caso.
+- **`lib/repositories/photo.dart`:** `PhotoLocation(name, latitude,
+  longitude)` (`double`), `Photo.location` (`PhotoLocation?`) y
+  `Photo.copyWith`. Sin tipos de `latlong2` fuera de las vistas.
+- **`lib/repositories/place.dart`:** `Place(name, detail, latitude,
+  longitude)` y `toLocation()`, que arma el nombre guardado (P2) y lo corta a
+  150 caracteres.
+- **`PhotosRepository`:**
+  - `upload(albumId, photo, date, {location})` suma los tres campos de
+    lugar si hay.
+  - `update(albumId, photoId, PhotoChanges)` → `PATCH`. `PhotoChanges(date?,
+    location, locationChanged)`: la fecha va con los tres campos
+    (`day: null` es "sin día"); el lugar solo si `locationChanged`, y
+    `location: null` lo quita. Como el cliente generado no distingue "no
+    mandar" de `null` en un campo opcional, se revisa al regenerar (§14.7).
+- **`lib/repositories/places_repository.dart`** (`PlacesRepository`):
+  `search(query)` → `List<Place>`; `reverse(latitude, longitude)` →
+  `Place?` (404 `place_not_found` es null).
+
+### 14.3 ViewModels (`lib/view_models/albums/`)
+
+- **`PlacePickerViewModel`** (`place_picker_view_model.dart`, autoDispose,
+  con el lugar inicial como parámetro): estado con `results`, `selected`
+  (`Place?` o el lugar inicial), `point` (el punto tocado), `status`
+  (`idle`, `searching`, `naming`, `noName`, `error`) y `message`.
+  - `search(text)`: valida 2 letras sin llamar a la API; si no, busca.
+  - `select(index)`; `pickPoint(lat, lon)` llama a `reverse`.
+  - Las respuestas viejas se descartan (un número de pedido): si toco el
+    mapa dos veces, gana el último toque.
+  - Errores a texto: 429, red/503 y el "sin resultados" de HU-23.
+- **`UploadPhotosViewModel`:** `UploadItem.location`; `setLocation(location?)`
+  sigue la casilla como `setDate` (`sameDate` pasa a `sameDetails`);
+  `upload` manda el lugar; nuevo `UploadProblem.invalidLocation` ("Elige
+  otro lugar para esta foto."), que se quita al cambiar el lugar.
+- **`EditPhotoViewModel`** (`edit_photo_view_model.dart`, autoDispose, por
+  álbum y foto): `date`, `location`, `hasChanges`, `isSaving`,
+  `errorMessage`; `setDate`, `setLocation`, `save()`. Al guardar llama a
+  `AlbumPhotosViewModel.replace(photo)` (nuevo: saca la vieja y la pone en
+  su lugar según la fecha, con la misma regla de `add`) y avisa "Foto
+  actualizada." en `AlbumNoticePlace.photo`. 404: avisa "Esa foto ya no está
+  en el álbum." y recarga la lista.
+- **`canDeletePhoto` pasa a `canChangePhoto`** (RN-83 usa la regla de
+  RN-54): un solo nombre para "Borrar" y "Editar".
+
+### 14.4 Pantallas
+
+- **`PhotoMap`** (`views/albums/photo_map.dart`): `FlutterMap` fijo
+  (`InteractionOptions(flags: InteractiveFlag.none)`, salvo en el selector),
+  `TileLayer` con `https://tile.openstreetmap.org/{z}/{x}/{y}.png` y
+  `userAgentPackageName: io.github.proyectomemories.memories`, un
+  `MarkerLayer` con el pin y la atribución propia (texto de §14.1, P6). Zoom
+  15 con un lugar; sin lugar, el mundo (zoom 2). El proveedor de teselas sale
+  de `mapTilesProvider` (`views/albums/map_tiles.dart`) para que las
+  pruebas usen uno falso sin red. El mapa tiene `Semantics(label: "Mapa de
+  …")` y `ExcludeSemantics` adentro.
+- **`PhotoPlaceCard`** (`photo_place_card.dart`): mapa (80 px en "Subir
+  fotos" y "Editar foto", 96 en "Foto") y la fila del nombre; con
+  `onChange` y `onRemove` muestra "Cambiar" y la ✕.
+- **`PhotoPlaceField`** (`photo_place_field.dart`): "LUGAR · OPCIONAL" y,
+  sin lugar, `AppPickerField` "Agregar lugar"; con lugar, `PhotoPlaceCard`.
+  Lo usan "Subir fotos" y "Editar foto". Abre el selector y devuelve lo
+  elegido.
+- **Lugar de la foto** (`place_picker_view.dart`, `Navigator.push` con
+  `fullscreenDialog`, P4): barra con flecha y título, campo, `PhotoMap`
+  interactivo (150 px; en PC 240) que mueve el pin al tocar, lista
+  (`place_result_row.dart`), nota y barra de abajo con `PrimaryButton` "Usar
+  este lugar". Devuelve `PhotoLocation`.
+- **Subir fotos:** `PhotoPlaceField` bajo la fecha; la casilla dice "Usar
+  esta fecha y lugar en las N fotos".
+- **Foto:** `PhotoDetails` suma `PhotoPlaceCard` entre "Subida por…" y los
+  botones, y "Editar" (`SecondaryButton`, ícono `edit`) junto a "Borrar"
+  (P3). "Usar como portada" pasa a su propia fila a todo el ancho cuando hay
+  tres botones.
+- **Editar foto** (`edit_photo_sheet.dart`, `showAppSheet`): título "Editar
+  foto", `AppPickerField` de la fecha (abre `photo_date_sheet`),
+  `PhotoPlaceField`, `FormMessage` con el error, `PrimaryButton` "Guardar
+  cambios" (`isBusy`, desactivado sin cambios) y "Cancelar". `PopScope`
+  mientras guarda.
+- **Cuadrícula:** `PhotoTile` suma la insignia (§14.1) si hay lugar; la
+  leyenda va a la derecha de "FOTOS" solo si alguna foto cargada tiene
+  lugar.
+- **PC (web):** todo dentro de los 720 px de §13; el mapa del selector más
+  alto (240 px) porque sobra pantalla.
+
+### 14.5 Errores
+
+| Caso | Qué pasa |
+|---|---|
+| Buscar con menos de 2 letras | "Escribe al menos 2 letras." sin llamar a la API |
+| Búsqueda sin resultados | "No encontramos ese lugar. Prueba con otro nombre o toca el mapa." |
+| 429 `too_many_place_searches` | "Espera un momento antes de buscar otra vez." |
+| 503 `place_search_unavailable`, red | "No pudimos buscar lugares ahora. Intenta de nuevo o marca el punto en el mapa." |
+| 404 `place_not_found` (tocar el mapa) | "Lugar sin nombre" y "Toca otro punto o busca el lugar."; no se puede usar |
+| 422 `invalid_location` al subir | En la foto: "Elige otro lugar para esta foto." |
+| 422 `invalid_location` al editar | En la hoja: "Elige otro lugar." |
+| 422 `invalid_photo_date` al editar | "Elige una fecha válida que no esté en el futuro." |
+| 403 al editar | "Solo puedes cambiar las fotos que subiste." |
+| 404 de la foto al editar | Aviso "Esa foto ya no está en el álbum." y se recarga la lista |
+| Teselas que no cargan | Fondo `mapBackground` con el pin; el nombre se ve igual |
+
+### 14.6 Pruebas (con `engineering:testing-strategy`)
+
+- `Place.toLocation` (P2): con tres, dos, uno y ningún tramo; nombre largo
+  cortado a 150.
+- Repositorios con un dio falso: el multipart con y sin lugar; el `PATCH`
+  manda solo lo que cambia (solo fecha, solo lugar, quitar lugar);
+  `search`, `reverse` con 404 como null, y los tres errores nuevos.
+- VMs: `PlacePickerViewModel` (validación, resultados, vacío, 429, red,
+  tocar el mapa con y sin nombre, respuesta vieja descartada, lugar
+  inicial); `UploadPhotosViewModel` (lugar en todas o en una, motivo
+  `invalidLocation`); `EditPhotoViewModel` (sin cambios no llama, guarda y
+  reemplaza en la lista, 403, 404, 422); `AlbumPhotosViewModel.replace`
+  (cambia de posición al cambiar la fecha); `canChangePhoto`.
+- Widgets (con teselas falsas): selector (buscar, elegir, "Lugar sin
+  nombre", botón desactivado); "Subir fotos" con lugar; "Foto" con y sin
+  lugar y "Editar" según rol; hoja "Editar foto"; insignia de la
+  cuadrícula.
+- `integration_test`: subir una foto con lugar elegido desde un `PlacesRepository`
+  doble (no se llama a Nominatim en las pruebas), verla en "Foto", cambiar
+  su fecha y quitarle el lugar. El buscador real solo en la prueba manual
+  (necesita `GEOCODER_CONTACT` en el `.env` de cada uno).
+- Manual: Chrome (puerto 3000) y emulador, buscando "Machu Picchu" y
+  tocando el mapa, con la segunda cuenta como editor (no ve "Editar" en
+  fotos ajenas) y como lector.
+
+### 14.7 Riesgos
+
+- **"No mandar" contra `null` en el `PATCH`:** `dart-dio` con
+  `built_value` puede no mandar un campo en null, y "quitar lugar" necesita
+  mandar `"location": null`. Si el cliente generado no lo permite, ese
+  `PATCH` se arma con el `dio` del cliente y un mapa JSON (como `ApiImage`
+  con los bytes), solo en `PhotosRepository`.
+- **Teselas de OpenStreetMap:** su política no permite uso masivo ni sirve
+  para producción con muchos usuarios; ya está en "Pendientes para el
+  lanzamiento" (D99). `flutter_map` guarda las teselas en caché y el mapa es
+  fijo en "Foto", así se piden pocas. Cambiar de proveedor es cambiar la URL
+  en `PhotoMap`.
+- **Privacidad:** el servidor de teselas ve la IP y la zona que se mira
+  (D99, pendiente legal ya abierto). La app no manda el nombre ni el usuario.
+- **Pruebas sin red:** `flutter_test` falla con pedidos HTTP reales; por eso
+  `mapTilesProvider` (§14.4).
+- **Tamaño de la app web:** `flutter_map` suma unos cientos de KB; se
+  revisa el `flutter build web` antes del PR.
+- **Tocar el mapa sin querer al desplazar** en el selector: el mapa tiene
+  alto fijo y la lista va debajo, no encima.

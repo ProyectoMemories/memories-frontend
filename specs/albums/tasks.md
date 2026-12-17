@@ -91,3 +91,20 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 - [x] Portada en `AlbumCard` (Inicio) · widget tests
 - [x] `integration_test` (subir, portada, Inicio, borrar); README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
+
+## A4b · Lugar de las fotos y cambiar la fecha (`feat/albums-location`, RF-18, RF-11)
+
+Spec por revisar (P1 a P6). Backend: PR #46, fusionado.
+
+- [ ] Cliente regenerado, tres `ApiErrorCode`, `flutter_map` 8.4.0 y `latlong2` 0.10.1 fijados (P1), `AppColors.mapBackground` · `flutter analyze` pasa
+- [ ] `PhotoLocation`, `Photo.location`, `Place.toLocation` (P2) · tests
+- [ ] `PhotosRepository.upload` con lugar y `update` (`PATCH`); `PlacesRepository` · tests con un dio falso
+- [ ] `canChangePhoto` y `AlbumPhotosViewModel.replace` · tests
+- [ ] `PlacePickerViewModel` · tests
+- [ ] Lugar en `UploadPhotosViewModel` y `EditPhotoViewModel` · tests
+- [ ] `PhotoMap`, `mapTilesProvider`, `PhotoPlaceCard` e insignia de la cuadrícula · widget tests
+- [ ] Pantalla "Lugar de la foto" (P4) · widget tests
+- [ ] Lugar en "Subir fotos" (`PhotoPlaceField`) · widget tests
+- [ ] Mapa y "Editar" en "Foto"; hoja "Editar foto" (P3) · widget tests
+- [ ] `integration_test` (subir con lugar, ver, editar, quitar); README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
