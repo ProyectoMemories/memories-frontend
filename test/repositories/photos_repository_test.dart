@@ -296,6 +296,14 @@ void main() {
       expect(photo.takenOn, const PhotoDate(2025, 1));
     });
 
+    test('un lugar que no cambió no se manda', () async {
+      await update(
+        const PhotoChanges(date: PhotoDate(2025, 1, 2), location: cusco),
+      );
+
+      expect(sentJson(), {'year': 2025, 'month': 1, 'day': 2});
+    });
+
     test('solo el lugar: no manda la fecha', () async {
       adapter.handler = (_) async =>
           jsonReply(200, photoBody(location: cuscoJson));

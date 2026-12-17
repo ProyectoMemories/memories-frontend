@@ -1062,11 +1062,11 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
 
 ### 14.8 Ajustes al implementar
 
-- **El `PATCH` se arma a mano** (riesgo de §14.7 confirmado): el
+- **El `PATCH` va por `patchWithNulls`** (riesgo de §14.7 confirmado): el
   `UpdatePhotoRequest` generado no manda los campos en null, y "sin día" y
-  "quitar el lugar" los necesitan. `PhotosRepository.update` usa el `dio` del
-  cliente con `bearerAuthExtra` y lee la respuesta con los serializadores
-  generados (`PhotoResponse`).
+  "quitar el lugar" los necesitan. Es el mismo helper que ya usan el perfil
+  y el álbum: el cuerpo sale del serializador generado y se le agregan
+  `day` o `location` en null.
 - `Photo.copyWith` quedó como `Photo.withDetails(takenOn, location)`: es lo
   único que cambia al editar.
 - `readApi` (en `api_error.dart`) reemplaza el `_call` que se repetía igual

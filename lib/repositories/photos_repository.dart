@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:memories_api/memories_api.dart' as api;
 
 import 'albums_repository.dart';
-import 'api_client.dart' show bearerAuthExtra, memoriesApiProvider;
+import 'api_client.dart' show memoriesApiProvider;
 import 'api_error.dart';
 import 'api_image.dart';
+import 'patch_with_nulls.dart';
 import 'photo.dart';
 
 export 'photo.dart';
@@ -15,16 +16,13 @@ export 'photo.dart';
 /// (design.md §12.2). Un álbum o una foto ajena llega como 404 (D60).
 class PhotosRepository {
   PhotosRepository({required api.MemoriesApi client})
-    : _dio = client.dio,
-      _readPhoto = ((data) => client.serializers.deserializeWith(
-        api.PhotoResponse.serializer,
-        data,
-      )!),
+    : _client = client,
+      _dio = client.dio,
       _photos = client.getPhotosApi(),
       _cover = client.getCoverApi();
 
+  final api.MemoriesApi _client;
   final Dio _dio;
-  final api.PhotoResponse Function(Object? data) _readPhoto;
   final api.PhotosApi _photos;
   final api.CoverApi _cover;
 
@@ -83,42 +81,47 @@ class PhotosRepository {
     return _toPhoto(body);
   }
 
-  /// Cambia la fecha, el lugar o los dos (HU-24, RN-83).
-  ///
-  /// Se arma a mano con el `dio` del cliente: el método generado no manda
-  /// los campos en null, y "sin día" (`"day": null`) y "quitar el lugar"
-  /// (`"location": null`) los necesitan (design.md §14.7).
+  /// Cambia la fecha, el lugar o los dos (HU-24, RN-83). "Sin día" y
+  /// "quitar el lugar" mandan `null` a propósito: va por [patchWithNulls],
+  /// porque el cliente generado los omite (design.md §14.8).
   Future<Photo> update(
     String albumId,
     String photoId,
     PhotoChanges changes,
   ) async {
-    final body = await readApi(
-      () => _dio.patch<Object>(
-        _photoPath(albumId, photoId),
-        data: _changesJson(changes),
-        options: Options(extra: bearerAuthExtra),
+    final date = changes.date;
+    // El lugar va solo si cambió, aunque [changes] traiga el de antes.
+    final location = changes.locationChanged ? changes.location : null;
+    final request = api.UpdatePhotoRequest(
+      (b) => b
+        ..year = date?.year
+        ..month = date?.month
+        ..day = date?.day
+        ..location = location == null
+            ? null
+            : (api.LocationRequestBuilder()
+                ..name = location.name
+                ..latitude = location.latitude
+                ..longitude = location.longitude),
+    );
+    final photo = await patchWithNulls(
+      _client,
+      path: _photoPath(albumId, photoId),
+      request: _client.serializers.serializeWith(
+        api.UpdatePhotoRequest.serializer,
+        request,
+      ),
+      nulls: [
+        if (date != null && date.day == null) 'day',
+        if (changes.locationChanged && location == null) 'location',
+      ],
+      decode: (data) => _client.serializers.deserializeWith(
+        api.PhotoResponse.serializer,
+        data,
       ),
     );
-    return _toPhoto(_readPhoto(body));
+    return _toPhoto(photo);
   }
-
-  static Map<String, Object?> _changesJson(PhotoChanges changes) => {
-    if (changes.date case final date?) ...{
-      'year': date.year,
-      'month': date.month,
-      'day': date.day,
-    },
-    if (changes.locationChanged)
-      'location': switch (changes.location) {
-        null => null,
-        final location => {
-          'name': location.name,
-          'latitude': location.latitude,
-          'longitude': location.longitude,
-        },
-      },
-  };
 
   /// Borra una foto (HU-19). Si ya no estaba, el resultado es el mismo.
   Future<void> delete(String albumId, String photoId) async {
