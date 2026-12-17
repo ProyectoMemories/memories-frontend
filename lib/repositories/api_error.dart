@@ -133,3 +133,17 @@ class ApiError implements Exception {
   @override
   String toString() => 'ApiError(${code.name})';
 }
+
+/// Hace un pedido del cliente generado y devuelve su cuerpo; un error de dio
+/// llega como [ApiError]. Lo usan los repositorios que no hacen nada más con
+/// la respuesta.
+Future<T> readApi<T>(Future<Response<T>> Function() request) async {
+  final Response<T> response;
+  try {
+    response = await request();
+  } on DioException catch (error) {
+    throw ApiError.fromDio(error);
+  }
+  // Un 200 sin cuerpo no debería llegar; si llega, es un error de la API.
+  return response.data ?? (throw const ApiError(ApiErrorCode.unknown));
+}

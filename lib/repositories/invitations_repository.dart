@@ -24,7 +24,7 @@ class InvitationsRepository {
     String email,
     AlbumRole role,
   ) async {
-    final body = await _call(
+    final body = await readApi(
       () => _api.inviteMemberApiV1AlbumsAlbumIdInvitationsPost(
         albumId: albumId,
         inviteRequest: api.InviteRequest(
@@ -39,7 +39,7 @@ class InvitationsRepository {
 
   /// Pendientes, de la más nueva a la más antigua (HU-11).
   Future<List<Invitation>> pending(String albumId) async {
-    final body = await _call(
+    final body = await readApi(
       () => _api.listInvitationsApiV1AlbumsAlbumIdInvitationsGet(
         albumId: albumId,
       ),
@@ -61,7 +61,7 @@ class InvitationsRepository {
   }
 
   Future<InvitationPreview> preview(String token) async {
-    final body = await _call(
+    final body = await readApi(
       () => _api.previewInvitationApiV1AlbumsInvitationsPreviewPost(
         invitationTokenRequest: _token(token),
       ),
@@ -83,7 +83,7 @@ class InvitationsRepository {
   }
 
   Future<JoinedAlbum> accept(String token) async {
-    final body = await _call(
+    final body = await readApi(
       () => _api.acceptInvitationApiV1AlbumsInvitationsAcceptPost(
         invitationTokenRequest: _token(token),
       ),
@@ -105,16 +105,6 @@ class InvitationsRepository {
   static AlbumRole _role(api.AlbumRole role) =>
       AlbumRole.values.where((value) => value.name == role.name).firstOrNull ??
       (throw const ApiError(ApiErrorCode.unknown));
-
-  static Future<T> _call<T>(Future<Response<T>> Function() request) async {
-    final Response<T> response;
-    try {
-      response = await request();
-    } on DioException catch (error) {
-      throw ApiError.fromDio(error);
-    }
-    return response.data ?? (throw const ApiError(ApiErrorCode.unknown));
-  }
 }
 
 final invitationsRepositoryProvider = Provider<InvitationsRepository>(

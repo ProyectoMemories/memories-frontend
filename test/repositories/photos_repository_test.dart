@@ -23,6 +23,7 @@ Map<String, Object?> photoBody({
     'paternal_surname': 'Ríos',
     'username': 'ana.rios',
   },
+  Map<String, Object?>? location,
 }) => {
   'id': id,
   'taken_on': takenOn,
@@ -31,6 +32,14 @@ Map<String, Object?> photoBody({
   'height_px': 3000,
   'uploaded_by': uploadedBy,
   'created_at': '2026-12-15T15:04:05Z',
+  'location': location,
+};
+
+const cusco = PhotoLocation('Machu Picchu, Cusco', -13.163141, -72.544963);
+const cuscoJson = {
+  'name': 'Machu Picchu, Cusco',
+  'latitude': -13.163141,
+  'longitude': -72.544963,
 };
 
 final picked = PickedPhoto(
@@ -117,6 +126,27 @@ void main() {
       expect(photo.id, photoId);
     });
 
+    test('con lugar manda el nombre y las coordenadas', () async {
+      adapter.handler = (_) async =>
+          jsonReply(201, photoBody(location: cuscoJson));
+
+      final photo = await buildRepository().upload(
+        albumId,
+        picked,
+        const PhotoDate(2026, 3),
+        location: cusco,
+      );
+
+      expect(formFields(), {
+        'year': '2026',
+        'month': '3',
+        'location_name': 'Machu Picchu, Cusco',
+        'latitude': '-13.163141',
+        'longitude': '-72.544963',
+      });
+      expect(photo.location, cusco);
+    });
+
     test('sin día no manda el campo', () async {
       await buildRepository().upload(albumId, picked, const PhotoDate(2026, 3));
 
@@ -127,6 +157,7 @@ void main() {
       (413, 'photo_too_large', ApiErrorCode.photoTooLarge),
       (422, 'unsupported_photo_type', ApiErrorCode.unsupportedPhotoType),
       (422, 'invalid_photo_date', ApiErrorCode.invalidPhotoDate),
+      (422, 'invalid_location', ApiErrorCode.invalidLocation),
       (403, 'album_permission_denied', ApiErrorCode.albumPermissionDenied),
     ]) {
       test('pasa $wire', () async {
@@ -243,5 +274,61 @@ void main() {
         throwsApiError(ApiErrorCode.albumPermissionDenied),
       );
     });
+  });
+
+  group('update', () {
+    Future<Photo> update(PhotoChanges changes) =>
+        buildRepository().update(albumId, photoId, changes);
+
+    Object? sentJson() => adapter.requests.single.data;
+
+    test('solo la fecha: manda los tres campos, el día en null', () async {
+      adapter.handler = (_) async =>
+          jsonReply(200, photoBody(takenOn: '2025-01-01', dayKnown: false));
+
+      final photo = await update(const PhotoChanges(date: PhotoDate(2025, 1)));
+
+      final request = adapter.requests.single;
+      expect(request.method, 'PATCH');
+      expect(request.path, '/api/v1/albums/$albumId/photos/$photoId');
+      expect(sentJson(), {'year': 2025, 'month': 1, 'day': null});
+      expect(request.extra['secure'], isNotEmpty);
+      expect(photo.takenOn, const PhotoDate(2025, 1));
+    });
+
+    test('solo el lugar: no manda la fecha', () async {
+      adapter.handler = (_) async =>
+          jsonReply(200, photoBody(location: cuscoJson));
+
+      final photo = await update(
+        const PhotoChanges(location: cusco, locationChanged: true),
+      );
+
+      expect(sentJson(), {'location': cuscoJson});
+      expect(photo.location, cusco);
+    });
+
+    test('quitar el lugar manda location en null', () async {
+      final photo = await update(const PhotoChanges(locationChanged: true));
+
+      expect(sentJson(), {'location': null});
+      expect(photo.location, isNull);
+    });
+
+    for (final (status, wire, code) in [
+      (403, 'album_permission_denied', ApiErrorCode.albumPermissionDenied),
+      (404, 'not_found', ApiErrorCode.notFound),
+      (422, 'invalid_location', ApiErrorCode.invalidLocation),
+      (422, 'invalid_photo_date', ApiErrorCode.invalidPhotoDate),
+    ]) {
+      test('pasa $wire', () async {
+        adapter.handler = (_) async => apiError(status, wire);
+
+        await expectLater(
+          update(const PhotoChanges(locationChanged: true)),
+          throwsApiError(code),
+        );
+      });
+    }
   });
 }

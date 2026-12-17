@@ -19,7 +19,7 @@ class MembersRepository {
 
   /// El dueño primero y después los miembros por nombre (HU-13).
   Future<List<AlbumMember>> members(String albumId) async {
-    final body = await _call(
+    final body = await readApi(
       () => _api.listMembersApiV1AlbumsAlbumIdMembersGet(albumId: albumId),
     );
     return [for (final item in body.items) _toMember(item)];
@@ -31,7 +31,7 @@ class MembersRepository {
     String userId,
     AlbumRole role,
   ) async {
-    final body = await _call(
+    final body = await readApi(
       () => _api.changeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch(
         albumId: albumId,
         userId: userId,
@@ -74,16 +74,6 @@ class MembersRepository {
     } on DioException catch (error) {
       throw ApiError.fromDio(error);
     }
-  }
-
-  static Future<T> _call<T>(Future<Response<T>> Function() request) async {
-    final Response<T> response;
-    try {
-      response = await request();
-    } on DioException catch (error) {
-      throw ApiError.fromDio(error);
-    }
-    return response.data ?? (throw const ApiError(ApiErrorCode.unknown));
   }
 }
 

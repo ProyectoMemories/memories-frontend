@@ -24,7 +24,7 @@ class AlbumsRepository {
 
   /// Una página de los álbumes que veo, del más nuevo al más antiguo (HU-01).
   Future<AlbumPage> myAlbums({String? cursor}) async {
-    final body = await _call(
+    final body = await readApi(
       () => _api.listMyAlbumsApiV1AlbumsGet(cursor: cursor),
     );
     return AlbumPage(
@@ -34,7 +34,7 @@ class AlbumsRepository {
   }
 
   Future<Album> album(String id) async => toAlbum(
-    await _call(() => _api.getAlbumApiV1AlbumsAlbumIdGet(albumId: id)),
+    await readApi(() => _api.getAlbumApiV1AlbumsAlbumIdGet(albumId: id)),
   );
 
   Future<Album> create(AlbumDraft draft) async {
@@ -48,7 +48,7 @@ class AlbumsRepository {
         ..dateEnd = _toDate(draft.dates?.end),
     );
     return toAlbum(
-      await _call(
+      await readApi(
         () => _api.createAlbumApiV1AlbumsPost(createAlbumRequest: request),
       ),
     );
@@ -105,7 +105,7 @@ class AlbumsRepository {
   /// Pone una etiqueta (HU-07). La API la normaliza y devuelve todas las del
   /// álbum; si ya estaba, la respuesta es la misma.
   Future<List<AlbumTag>> addTag(String albumId, String name) async {
-    final body = await _call(
+    final body = await readApi(
       () => _api.addAlbumTagApiV1AlbumsAlbumIdTagsPost(
         albumId: albumId,
         addTagRequest: api.AddTagRequest((b) => b..name = name),
@@ -125,17 +125,6 @@ class AlbumsRepository {
     } on DioException catch (error) {
       throw ApiError.fromDio(error);
     }
-  }
-
-  static Future<T> _call<T>(Future<Response<T>> Function() request) async {
-    final Response<T> response;
-    try {
-      response = await request();
-    } on DioException catch (error) {
-      throw ApiError.fromDio(error);
-    }
-    // Un 200 sin cuerpo no debería llegar; si llega, es un error de la API.
-    return response.data ?? (throw const ApiError(ApiErrorCode.unknown));
   }
 
   /// Traduce un álbum de la API. Lo usa también `PhotosRepository`: las

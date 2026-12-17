@@ -13,6 +13,7 @@ Photo fakePhoto(
   PhotoDate takenOn = const PhotoDate(2026, 3, 12),
   String? by = 'ana.rios',
   DateTime? createdAt,
+  PhotoLocation? location,
 }) => Photo(
   id: id,
   takenOn: takenOn,
@@ -22,7 +23,10 @@ Photo fakePhoto(
       ? null
       : AlbumOwner(firstName: 'Ana', paternalSurname: 'Ríos', username: by),
   createdAt: createdAt ?? DateTime.utc(2026, 12, 15),
+  location: location,
 );
+
+const fakeCusco = PhotoLocation('Machu Picchu, Cusco', -13.163141, -72.544963);
 
 PickedPhoto fakePicked(String name) =>
     PickedPhoto(name: name, bytes: Uint8List.fromList([1, 2, 3]));
@@ -56,6 +60,14 @@ class FakePhotosRepository implements PhotosRepository {
     photo,
     date,
   ) async => fakePhoto('subida-${photo.name}', takenOn: date);
+
+  /// Por defecto devuelve la foto con la fecha y el lugar pedidos.
+  Future<Photo> Function(String photoId, PhotoChanges changes) onUpdate =
+      (photoId, changes) async => fakePhoto(
+        photoId,
+        takenOn: changes.date ?? const PhotoDate(2026, 3, 12),
+        location: changes.location,
+      );
   Future<void> Function(String photoId) onDelete = (_) async {};
   Future<Album> Function(String photoId) onSetCover = (photoId) async =>
       throw UnimplementedError('onSetCover');
@@ -68,7 +80,8 @@ class FakePhotosRepository implements PhotosRepository {
   Uint8List? imageBytes;
 
   final List<(String, String?)> photoCalls = [];
-  final List<(String, PickedPhoto, PhotoDate)> uploads = [];
+  final List<(String, PickedPhoto, PhotoDate, PhotoLocation?)> uploads = [];
+  final List<(String, String, PhotoChanges)> updates = [];
   final List<(String, String)> deletes = [];
   final List<(String, String)> coverChoices = [];
   final List<(String, PickedPhoto)> coverUploads = [];
@@ -81,9 +94,21 @@ class FakePhotosRepository implements PhotosRepository {
   }
 
   @override
-  Future<Photo> upload(String albumId, PickedPhoto photo, PhotoDate date) {
-    uploads.add((albumId, photo, date));
-    return onUpload(photo, date);
+  Future<Photo> upload(
+    String albumId,
+    PickedPhoto photo,
+    PhotoDate date, {
+    PhotoLocation? location,
+  }) async {
+    uploads.add((albumId, photo, date, location));
+    final uploaded = await onUpload(photo, date);
+    return uploaded.withDetails(uploaded.takenOn, location);
+  }
+
+  @override
+  Future<Photo> update(String albumId, String photoId, PhotoChanges changes) {
+    updates.add((albumId, photoId, changes));
+    return onUpdate(photoId, changes);
   }
 
   @override
