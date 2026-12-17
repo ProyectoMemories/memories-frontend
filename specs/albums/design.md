@@ -1059,3 +1059,27 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
   revisa el `flutter build web` antes del PR.
 - **Tocar el mapa sin querer al desplazar** en el selector: el mapa tiene
   alto fijo y la lista va debajo, no encima.
+
+### 14.8 Ajustes al implementar
+
+- **El `PATCH` se arma a mano** (riesgo de §14.7 confirmado): el
+  `UpdatePhotoRequest` generado no manda los campos en null, y "sin día" y
+  "quitar el lugar" los necesitan. `PhotosRepository.update` usa el `dio` del
+  cliente con `bearerAuthExtra` y lee la respuesta con los serializadores
+  generados (`PhotoResponse`).
+- `Photo.copyWith` quedó como `Photo.withDetails(takenOn, location)`: es lo
+  único que cambia al editar.
+- `readApi` (en `api_error.dart`) reemplaza el `_call` que se repetía igual
+  en cinco repositorios.
+- `PhotoMap` crea **un** proveedor de teselas por mapa y lo guarda:
+  `TileLayer` lo cierra al salir, y crear uno en cada `build` dejaba
+  conexiones abiertas. Tiene su propio `MapController` y se mueve solo
+  cuando cambia el punto (en el selector, sin cambiar el acercamiento que
+  eligió la persona), así que no recibe un controlador de afuera.
+- `AlbumPhotosViewModel.replace` deja la foto editada en la lista aunque
+  su fecha nueva la mande después de la última cargada (si no, "Foto" diría
+  que ya no está); `loadMore` junta las páginas sin repetir ids.
+- Las tarjetas del lugar no llevan sombra, como `ViewerNoticeCard`: en la
+  app ninguna tarjeta la tiene.
+- `integration_test` usa un `PlacesRepository` doble y teselas falsas: el
+  recorrido no le pregunta a Nominatim ni a OpenStreetMap.
