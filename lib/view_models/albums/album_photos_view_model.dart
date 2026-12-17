@@ -85,7 +85,7 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
       error != null || next == null
           ? current.copyWith(isLoadingMore: false, loadMoreFailed: true)
           : PhotoList(
-              items: [...current.items, ...next.items],
+              items: _merge(current.items, next.items),
               nextCursor: next.nextCursor,
             ),
     );
@@ -110,6 +110,16 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     state = AsyncData(current.copyWith(items: items));
   }
 
+  /// Pone la foto editada (HU-24) en su lugar según su fecha nueva. Se queda
+  /// en la lista aunque ahora vaya después de la última cargada, para que
+  /// "Foto" la siga mostrando; "Cargar más" no la repite (`_merge`).
+  void replace(Photo photo) {
+    if (!ref.mounted) return;
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(items: _merge(current.items, [photo])));
+  }
+
   /// Quita una foto borrada.
   void remove(String photoId) {
     if (!ref.mounted) return;
@@ -128,6 +138,17 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
   /// "Reintentar", o una foto que ya no está (design.md §12.5).
   void reload() {
     if (ref.mounted) ref.invalidateSelf();
+  }
+
+  /// Junta dos listas en el orden de la API; una foto que está en las dos
+  /// queda una vez, con los datos de [incoming].
+  static List<Photo> _merge(List<Photo> items, List<Photo> incoming) {
+    final ids = {for (final photo in incoming) photo.id};
+    return [
+      for (final photo in items)
+        if (!ids.contains(photo.id)) photo,
+      ...incoming,
+    ]..sort(_compare);
   }
 
   // El mismo orden que la API: fecha (día 1 si no se sabe), subida e id, de

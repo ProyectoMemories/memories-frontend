@@ -59,7 +59,7 @@ class PhotoDetails extends ConsumerWidget {
               ? null
               : () => _useAsCover(context, ref),
         ),
-      if (canDeletePhoto(album, photo, me))
+      if (canChangePhoto(album, photo, me))
         SecondaryButton(
           label: 'Borrar',
           icon: Icons.delete_outline,
