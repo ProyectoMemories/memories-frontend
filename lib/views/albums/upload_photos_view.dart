@@ -219,8 +219,8 @@ class _Footer extends StatelessWidget {
           children: [
             if (state.items.length > 1) ...[
               AppCheckboxRow(
-                value: state.sameDate,
-                onChanged: viewModel.setSameDate,
+                value: state.sameDetails,
+                onChanged: viewModel.setSameDetails,
                 enabled: uploading == null,
                 label: 'Usar esta fecha en las ${state.items.length} fotos',
               ),

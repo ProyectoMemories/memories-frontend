@@ -59,3 +59,4 @@ const photoDeletedNotice = 'Foto borrada.';
 const coverUpdatedNotice = 'Portada actualizada.';
 const coverRemovedNotice = 'Portada quitada.';
 const photoGoneNotice = 'Esa foto ya no está en el álbum.';
+const photoUpdatedNotice = 'Foto actualizada.';

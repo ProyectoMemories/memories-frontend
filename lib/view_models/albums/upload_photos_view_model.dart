@@ -12,8 +12,8 @@ import 'upload_photos_state.dart';
 
 export 'upload_photos_state.dart';
 
-/// "Subir fotos" (HU-17, design.md §12.3): elegir, poner la fecha y subir de
-/// a una (RN-39).
+/// "Subir fotos" (HU-17, HU-21, design.md §12.3 y §14.3): elegir, poner la
+/// fecha y el lugar, y subir de a una (RN-39).
 class UploadPhotosViewModel extends Notifier<UploadPhotosState>
     with SetIfMounted {
   UploadPhotosViewModel(this._albumId);
@@ -35,11 +35,14 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
     if (!ref.mounted || picked.isEmpty) return;
     // En web el selector no respeta el límite: se quedan las primeras.
     final date = state.selectedItem?.date ?? _initialDate();
+    // Las que se suman toman el lugar de la que se ve, como la fecha.
+    final location = state.selectedItem?.location;
     setIfMounted(
       state.copyWith(
         items: [
           ...state.items,
-          for (final photo in picked.take(room)) UploadItem(photo, date),
+          for (final photo in picked.take(room))
+            UploadItem(photo, date, location: location),
         ],
         tooManyPicked: picked.length > room,
       ),
@@ -63,25 +66,33 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
     );
   }
 
-  /// Cambia la fecha de la foto elegida, o de todas con "Usar esta fecha".
-  void setDate(PhotoDate date) {
+  /// Cambia la fecha de la foto elegida, o de todas con la casilla.
+  void setDate(PhotoDate date) => _change((item) => item.withDate(date));
+
+  /// Pone o quita (null) el lugar de la foto elegida, o de todas con la
+  /// casilla (HU-21).
+  void setLocation(PhotoLocation? location) =>
+      _change((item) => item.withLocation(location));
+
+  /// Al marcar "Usar esta fecha y lugar", todas toman los de la elegida.
+  void setSameDetails(bool sameDetails) {
+    if (state.isUploading) return;
+    state = state.copyWith(sameDetails: sameDetails);
+    final selected = state.selectedItem;
+    if (!sameDetails || selected == null) return;
+    _change(
+      (item) => item.withDate(selected.date).withLocation(selected.location),
+    );
+  }
+
+  void _change(UploadItem Function(UploadItem item) change) {
     if (state.isUploading) return;
     state = state.copyWith(
       items: [
         for (final (index, item) in state.items.indexed)
-          state.sameDate || index == state.selected
-              ? item.withDate(date)
-              : item,
+          state.sameDetails || index == state.selected ? change(item) : item,
       ],
     );
-  }
-
-  /// Al marcar "Usar esta fecha", todas toman la de la foto elegida.
-  void setSameDate(bool sameDate) {
-    if (state.isUploading) return;
-    state = state.copyWith(sameDate: sameDate);
-    final date = state.selectedItem?.date;
-    if (sameDate && date != null) setDate(date);
   }
 
   /// Sube de a una. Las que suben pasan a la cuadrícula al momento; si la
@@ -100,7 +111,12 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
       );
       Photo? uploaded;
       final error = await callApi(() async {
-        uploaded = await repository.upload(_albumId, item.photo, item.date);
+        uploaded = await repository.upload(
+          _albumId,
+          item.photo,
+          item.date,
+          location: item.location,
+        );
       }, 'al subir una foto');
       // Aunque haya salido de la pantalla, la que terminó ya está en el
       // álbum: va a la cuadrícula (su ViewModel se leyó antes del await).
@@ -109,7 +125,7 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
       if (!ref.mounted) return (outcome: UploadOutcome.stopped, notice: null);
       if (error == null) continue;
       if (_stops(error)) return _stop(error);
-      failed.add(UploadItem(item.photo, item.date, _problem(error)));
+      failed.add(item.withProblem(_problem(error)));
     }
     return _finish(failed, items.length);
   }
@@ -150,6 +166,7 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
     ApiErrorCode.photoTooLarge => UploadProblem.tooLarge,
     ApiErrorCode.unsupportedPhotoType => UploadProblem.unsupportedType,
     ApiErrorCode.invalidPhotoDate => UploadProblem.invalidDate,
+    ApiErrorCode.invalidLocation => UploadProblem.invalidLocation,
     _ => UploadProblem.failed,
   };
 
