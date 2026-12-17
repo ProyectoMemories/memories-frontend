@@ -102,7 +102,7 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P6). Backend: PR #46, fusionado.
 - [x] `canChangePhoto` y `AlbumPhotosViewModel.replace` · tests
 - [x] `PlacePickerViewModel` · tests
 - [x] Lugar en `UploadPhotosViewModel` y `EditPhotoViewModel` · tests
-- [ ] `PhotoMap`, `mapTilesProvider`, `PhotoPlaceCard` e insignia de la cuadrícula · widget tests
+- [x] `PhotoMap`, `mapTilesProvider`, `PhotoPlaceCard` e insignia de la cuadrícula · widget tests
 - [ ] Pantalla "Lugar de la foto" (P4) · widget tests
 - [ ] Lugar en "Subir fotos" (`PhotoPlaceField`) · widget tests
 - [ ] Mapa y "Editar" en "Foto"; hoja "Editar foto" (P3) · widget tests

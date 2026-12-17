@@ -9,6 +9,7 @@ import 'package:memories/repositories/legal_repository.dart';
 import 'package:memories/repositories/members_repository.dart';
 import 'package:memories/repositories/photo_picker.dart';
 import 'package:memories/repositories/photos_repository.dart';
+import 'package:memories/repositories/places_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/repositories/users_repository.dart';
 import 'package:memories/views/app_router.dart';
@@ -21,10 +22,12 @@ import '../view_models/albums/invitations_fakes.dart'
 import '../view_models/albums/members_fakes.dart' show FakeMembersRepository;
 import '../view_models/albums/photos_fakes.dart'
     show FakePhotoPicker, FakePhotosRepository;
+import '../view_models/albums/places_fakes.dart' show FakePlacesRepository;
 import '../view_models/auth/session_notifier_test.dart' show FakeAuthRepository;
 import '../view_models/legal/legal_fakes.dart' show FakeLegalRepository;
 import '../view_models/users/admin_fakes.dart' show FakeAdminRepository;
 import '../view_models/users/users_fakes.dart' show FakeUsersRepository;
+import 'albums/map_fakes.dart' show fakeMapTiles;
 
 /// La app completa con una sesión ya guardada, un repositorio de auth falso
 /// que cuenta los logout, uno de users que responde con [users] (por
@@ -40,6 +43,7 @@ class SignedInApp {
     this.members,
     this.photos,
     this.picker,
+    this.places,
   );
 
   final ProviderContainer container;
@@ -51,6 +55,7 @@ class SignedInApp {
   final FakeMembersRepository members;
   final FakePhotosRepository photos;
   final FakePhotoPicker picker;
+  final FakePlacesRepository places;
   int logouts = 0;
 
   static Future<SignedInApp> pump(
@@ -62,6 +67,7 @@ class SignedInApp {
     FakeMembersRepository? members,
     FakePhotosRepository? photos,
     FakePhotoPicker? picker,
+    FakePlacesRepository? places,
     bool settle = true,
     String? startAt,
   }) async {
@@ -73,6 +79,7 @@ class SignedInApp {
     final membersRepository = members ?? FakeMembersRepository();
     final photosRepository = photos ?? FakePhotosRepository();
     final photoPicker = picker ?? FakePhotoPicker();
+    final placesRepository = places ?? FakePlacesRepository();
     final container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
@@ -83,6 +90,8 @@ class SignedInApp {
         membersRepositoryProvider.overrideWithValue(membersRepository),
         photosRepositoryProvider.overrideWithValue(photosRepository),
         photoPickerProvider.overrideWithValue(photoPicker),
+        placesRepositoryProvider.overrideWithValue(placesRepository),
+        fakeMapTiles,
         legalRepositoryProvider.overrideWithValue(FakeLegalRepository()),
         tokenStoreProvider.overrideWithValue(
           InMemoryTokenStore(const SessionTokens(accessToken: 'acceso')),
@@ -100,6 +109,7 @@ class SignedInApp {
       membersRepository,
       photosRepository,
       photoPicker,
+      placesRepository,
     );
     repository.onLogout = () async => app.logouts++;
     await tester.pumpWidget(

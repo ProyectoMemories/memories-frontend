@@ -58,6 +58,53 @@ void main() {
     });
   }
 
+  testWidgets('una foto con lugar lleva la insignia y la leyenda', (
+    tester,
+  ) async {
+    await openAlbum(
+      tester,
+      photos: FakePhotosRepository()
+        ..onPhotos = (_) async => PhotoPage(
+          items: [
+            fakePhoto('f2', location: fakeCusco),
+            fakePhoto('f1'),
+          ],
+          nextCursor: null,
+        ),
+    );
+
+    expect(find.text('lugar'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PhotoTile).first,
+        matching: find.byIcon(Icons.location_on_outlined),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(PhotoTile).last,
+        matching: find.byIcon(Icons.location_on_outlined),
+      ),
+      findsNothing,
+    );
+    expect(
+      tester.getSemantics(find.byType(PhotoTile).first),
+      isSemantics(
+        label: 'Foto del 12 de marzo de 2026, con lugar, 1 de 2',
+        isButton: true,
+        hasTapAction: true,
+        onTapHint: 'Abrir',
+      ),
+    );
+  });
+
+  testWidgets('sin fotos con lugar no hay leyenda', (tester) async {
+    await openAlbum(tester);
+
+    expect(find.text('lugar'), findsNothing);
+  });
+
   testWidgets('lector: la tarjeta y sin "Subir fotos"', (tester) async {
     await openAlbum(tester, role: AlbumRole.viewer);
 

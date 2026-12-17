@@ -99,7 +99,11 @@ class PhotoTile extends ConsumerWidget {
     final image = ref.watch(photoImagesProvider).thumbnail(albumId, photo.id);
     return Semantics(
       button: true,
-      label: [photoSpokenLabel(photo.takenOn), ?position].join(', '),
+      label: [
+        photoSpokenLabel(photo.takenOn),
+        if (photo.location != null) 'con lugar',
+        ?position,
+      ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       onTapHint: tapHint,
@@ -121,12 +125,68 @@ class PhotoTile extends ConsumerWidget {
                 ),
               ),
             ),
+            if (photo.location != null)
+              const Positioned(right: 6, bottom: 6, child: _PlaceBadge()),
             Material(
               type: MaterialType.transparency,
               child: InkWell(onTap: onTap),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Insignia de una foto con lugar (HU-22, V4Album): círculo de 24 px con el
+/// pin.
+class _PlaceBadge extends StatelessWidget {
+  const _PlaceBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        Icons.location_on_outlined,
+        size: 14,
+        color: AppColors.primary,
+      ),
+    );
+  }
+}
+
+/// "lugar" junto a "FOTOS": explica la insignia de la cuadrícula.
+class PlaceLegend extends StatelessWidget {
+  const PlaceLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // El lector ya dice "con lugar" en cada foto.
+    return ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.location_on_outlined,
+            size: 13,
+            color: AppColors.textSecondary,
+          ),
+          const SizedBox(width: 3),
+          Text(
+            'lugar',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }
