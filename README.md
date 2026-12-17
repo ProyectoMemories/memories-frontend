@@ -206,6 +206,7 @@ Mailpit, http://localhost:8025):
 | Iniciar sesión → "¿No te llegó el correo de verificación?" | "Revisa tu correo" te pide el correo; "Reenviar correo" manda otro enlace (míralo en Mailpit) |
 | Solo web: abres la política en una ventana ancha | El texto ocupa hasta 720 px, centrado; en el teléfono se ve igual que antes |
 | Solo web: abres cualquier otra pantalla u hoja en una ventana ancha (Crear cuenta, Miembros, Invitar…) | Usa el mismo ancho de 720 px que Inicio; solo Iniciar sesión queda en 420 px |
+| Solo web: en una ventana ancha, bajas en Inicio, un álbum con muchas fotos o "Foto" | La barra de desplazamiento va en el borde derecho de la ventana, no pegada al contenido de 720 px |
 
 **9. Revisa Administración (solo el superusuario), en Chrome y en el emulador.**
 Entra con una cuenta de tu `superusers.json` (ver el README del backend) y
