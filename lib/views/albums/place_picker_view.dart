@@ -72,19 +72,22 @@ class _PlacePickerViewState extends ConsumerState<PlacePickerView> {
     final chosen = state.chosen;
     return Scaffold(
       body: SafeArea(
-        child: MaxWidthBox(
-          alignment: Alignment.topCenter,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AuthTopBar(
+        // La lista ocupa todo el ancho (su barra va al borde en PC).
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MaxWidthBox(
+              child: AuthTopBar(
                 title: 'Lugar de la foto',
                 onBack: () => Navigator.of(context).pop(),
               ),
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final side = centeredSide(constraints.maxWidth);
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(20 + side, 8, 20 + side, 24),
                     children: [
                       AppTextField(
                         label: 'Buscar un lugar',
@@ -120,10 +123,12 @@ class _PlacePickerViewState extends ConsumerState<PlacePickerView> {
                         ),
                       ),
                     ],
-                  ),
-                ),
+                  );
+                },
               ),
-              DecoratedBox(
+            ),
+            MaxWidthBox(
+              child: DecoratedBox(
                 decoration: const BoxDecoration(
                   color: AppColors.surface,
                   border: Border(top: BorderSide(color: AppColors.divider)),
@@ -139,8 +144,8 @@ class _PlacePickerViewState extends ConsumerState<PlacePickerView> {
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

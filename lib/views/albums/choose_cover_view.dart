@@ -42,30 +42,30 @@ class ChooseCoverView extends ConsumerWidget {
       canPop: !busy,
       child: Scaffold(
         body: SafeArea(
-          child: MaxWidthBox(
-            alignment: Alignment.topCenter,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AuthTopBar(
+          // La cuadrícula ocupa todo el ancho (su barra va al borde en PC).
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MaxWidthBox(
+                child: AuthTopBar(
                   title: 'Elegir portada',
                   onBack: busy ? null : () => _back(context),
                 ),
-                if (busy)
-                  const LinearProgressIndicator(
-                    semanticsLabel: 'Cambiando la portada',
-                  ),
-                Expanded(
-                  child: AbsorbPointer(
-                    absorbing: busy,
-                    child: _Photos(
-                      albumId: albumId,
-                      onTap: (photo) => _choose(context, ref, photo),
-                    ),
+              ),
+              if (busy)
+                const LinearProgressIndicator(
+                  semanticsLabel: 'Cambiando la portada',
+                ),
+              Expanded(
+                child: AbsorbPointer(
+                  absorbing: busy,
+                  child: _Photos(
+                    albumId: albumId,
+                    onTap: (photo) => _choose(context, ref, photo),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -87,9 +87,11 @@ class _Photos extends ConsumerWidget {
     final list = state.value;
     final textTheme = Theme.of(context).textTheme;
     if (state.hasError && list == null) {
-      return RetryMessage(
-        message: 'No pudimos cargar las fotos.',
-        onRetry: viewModel.reload,
+      return MaxWidthBox(
+        child: RetryMessage(
+          message: 'No pudimos cargar las fotos.',
+          onRetry: viewModel.reload,
+        ),
       );
     }
     if (album == null || list == null) {
@@ -98,56 +100,61 @@ class _Photos extends ConsumerWidget {
       );
     }
     if (list.items.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          'Todavía no hay fotos. Sube alguna o usa «Subir una imagen» en '
-          '«Portada».',
-          style: textTheme.bodyMedium,
-          textAlign: TextAlign.center,
+      return MaxWidthBox(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Todavía no hay fotos. Sube alguna o usa «Subir una imagen» en '
+            '«Portada».',
+            style: textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
         ),
       );
     }
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    'Toca la foto que quieres de portada.',
-                    style: textTheme.bodyMedium,
+    return CenteredScrollArea(
+      builder: (context, side) => CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(20 + side, 8, 20 + side, 24),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      'Toca la foto que quieres de portada.',
+                      style: textTheme.bodyMedium,
+                    ),
                   ),
                 ),
-              ),
-              SliverPhotoGrid(
-                albumId: albumId,
-                photos: list.items,
-                placeholder: albumCoverColor(album.category),
-                hasMore: list.hasMore,
-                tapHint: 'Elegir de portada',
-                onTap: onTap,
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: LoadMore(
-                    hasMore: list.hasMore,
-                    isLoading: list.isLoadingMore,
-                    failed: list.loadMoreFailed,
-                    onLoadMore: viewModel.loadMore,
-                    loadingLabel: 'Cargando más fotos',
-                    failedMessage: 'No pudimos cargar más fotos.',
+                SliverPhotoGrid(
+                  albumId: albumId,
+                  photos: list.items,
+                  placeholder: albumCoverColor(album.category),
+                  hasMore: list.hasMore,
+                  tapHint: 'Elegir de portada',
+                  onTap: onTap,
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: LoadMore(
+                      hasMore: list.hasMore,
+                      isLoading: list.isLoadingMore,
+                      failed: list.loadMoreFailed,
+                      onLoadMore: viewModel.loadMore,
+                      loadingLabel: 'Cargando más fotos',
+                      failedMessage: 'No pudimos cargar más fotos.',
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

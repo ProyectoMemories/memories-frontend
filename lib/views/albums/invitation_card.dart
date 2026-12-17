@@ -36,13 +36,14 @@ class InvitationCard extends StatelessWidget {
       onBack: onBack,
       child: Scaffold(
         body: SafeArea(
-          child: MaxWidthBox(
-            child: CustomScrollView(
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 40, 24, 28),
+          // Ocupa todo el ancho para que en PC la barra vaya al borde.
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 40, 24, 28),
+                  child: MaxWidthBox(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -85,8 +86,8 @@ class InvitationCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

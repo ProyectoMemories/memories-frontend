@@ -50,12 +50,13 @@ class AlbumView extends ConsumerWidget {
       place: AlbumNoticePlace.album,
       child: Scaffold(
         body: SafeArea(
-          child: MaxWidthBox(
-            alignment: Alignment.topCenter,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _TopBar(
+          // La lista ocupa todo el ancho (su barra va al borde en PC); la
+          // barra de arriba y los avisos van centrados.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MaxWidthBox(
+                child: _TopBar(
                   onBack: () => _back(context),
                   // Miembros los ve todo el que tiene acceso (RN-78, P1 de
                   // A3b); las opciones son solo del dueño (RN-05).
@@ -66,9 +67,9 @@ class AlbumView extends ConsumerWidget {
                       ? () => showAlbumOptionsSheet(context, album)
                       : null,
                 ),
-                Expanded(child: body),
-              ],
-            ),
+              ),
+              Expanded(child: album != null ? body : MaxWidthBox(child: body)),
+            ],
           ),
         ),
       ),
@@ -134,38 +135,40 @@ class _AlbumContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          sliver: SliverMainAxisGroup(
-            slivers: [
-              SliverToBoxAdapter(
-                child: AlbumHeader(
-                  album: album,
-                  action: album.canUpload
-                      ? SecondaryButton(
-                          label: 'Subir fotos',
-                          icon: Icons.upload,
-                          onPressed: () =>
-                              context.push(AppRoutes.uploadPhotos(album.id)),
-                        )
-                      : null,
-                ),
-              ),
-              if (album.role == AlbumRole.viewer)
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 16),
-                    child: ViewerNoticeCard(),
+    return CenteredScrollArea(
+      builder: (context, side) => CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(20 + side, 0, 20 + side, 24),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: AlbumHeader(
+                    album: album,
+                    action: album.canUpload
+                        ? SecondaryButton(
+                            label: 'Subir fotos',
+                            icon: Icons.upload,
+                            onPressed: () =>
+                                context.push(AppRoutes.uploadPhotos(album.id)),
+                          )
+                        : null,
                   ),
                 ),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              AlbumPhotosSection(album: album),
-            ],
+                if (album.role == AlbumRole.viewer)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 16),
+                      child: ViewerNoticeCard(),
+                    ),
+                  ),
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                AlbumPhotosSection(album: album),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

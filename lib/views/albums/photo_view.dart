@@ -94,6 +94,7 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
     final photosState = ref.watch(albumPhotosProvider(widget.albumId));
     final list = photosState.value;
     final Widget body;
+    var fullWidth = false;
     if (albumState.hasValue && album == null) {
       // 404 del álbum (D60): no se dice si existe.
       body = _Gone(text: 'Este álbum ya no está disponible.', onBack: _back);
@@ -108,6 +109,7 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
       );
     } else {
       final index = list.items.indexWhere((photo) => photo.id == _currentId);
+      fullWidth = index >= 0;
       body = index < 0
           ? _Gone(text: photoGoneNotice, onBack: _back)
           : _content(album, list, index);
@@ -124,7 +126,11 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
           autofocus: true,
           child: Scaffold(
             body: SafeArea(
-              child: MaxWidthBox(alignment: Alignment.topCenter, child: body),
+              // La foto y sus datos ocupan todo el ancho (su barra va al
+              // borde en PC); los demás estados van centrados.
+              child: fullWidth
+                  ? body
+                  : MaxWidthBox(alignment: Alignment.topCenter, child: body),
             ),
           ),
         ),
@@ -140,11 +146,12 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= 600;
+        final side = centeredSide(constraints.maxWidth);
         return ListView(
           children: [
             Padding(
               // Separada de arriba y con bordes redondos, en el celular y en PC.
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              padding: EdgeInsets.fromLTRB(20 + side, 24, 20 + side, 0),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: SizedBox(
@@ -182,7 +189,7 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              padding: EdgeInsets.fromLTRB(20 + side, 16, 20 + side, 24),
               child: PhotoDetails(
                 album: album,
                 photo: photo,

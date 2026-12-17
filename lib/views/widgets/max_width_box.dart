@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../theme/app_layout.dart';
@@ -27,3 +29,32 @@ class MaxWidthBox extends StatelessWidget {
     );
   }
 }
+
+/// Una lista que ocupa todo el ancho, con el contenido centrado en
+/// [maxWidth]: [builder] recibe el margen de cada lado y lo suma a su
+/// padding. Así, en PC, la barra de desplazamiento queda en el borde de la
+/// ventana y no pegada al contenido (pedido de Victor, 2026-12-17). En el
+/// teléfono el margen es 0.
+class CenteredScrollArea extends StatelessWidget {
+  const CenteredScrollArea({
+    super.key,
+    this.maxWidth = AppLayout.wideWidth,
+    required this.builder,
+  });
+
+  final double maxWidth;
+  final Widget Function(BuildContext context, double side) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          builder(context, centeredSide(constraints.maxWidth, maxWidth)),
+    );
+  }
+}
+
+/// El margen de cada lado que deja el contenido en [maxWidth] dentro de
+/// [width]; 0 si no sobra espacio.
+double centeredSide(double width, [double maxWidth = AppLayout.wideWidth]) =>
+    math.max(0, (width - maxWidth) / 2);

@@ -99,30 +99,36 @@ class _UploadPhotosViewState extends ConsumerState<UploadPhotosView> {
       },
       child: Scaffold(
         body: SafeArea(
-          child: MaxWidthBox(
-            alignment: Alignment.topCenter,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AuthTopBar(title: 'Subir fotos', isClose: true, onBack: _close),
-                Expanded(
-                  child: item == null
-                      ? const SizedBox.shrink()
-                      : _Form(
-                          state: state,
-                          item: item,
-                          viewModel: _viewModel,
-                          onPickDate: () => _pickDate(item),
-                        ),
+          // La lista ocupa todo el ancho (su barra va al borde en PC).
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MaxWidthBox(
+                child: AuthTopBar(
+                  title: 'Subir fotos',
+                  isClose: true,
+                  onBack: _close,
                 ),
-                if (state.items.isNotEmpty)
-                  _Footer(
+              ),
+              Expanded(
+                child: item == null
+                    ? const SizedBox.shrink()
+                    : _Form(
+                        state: state,
+                        item: item,
+                        viewModel: _viewModel,
+                        onPickDate: () => _pickDate(item),
+                      ),
+              ),
+              if (state.items.isNotEmpty)
+                MaxWidthBox(
+                  child: _Footer(
                     state: state,
                     viewModel: _viewModel,
                     onUpload: _upload,
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
@@ -149,49 +155,53 @@ class _Form extends StatelessWidget {
     final busy = state.isUploading;
     final canAdd = !busy && state.items.length < maxPhotosPerUpload;
     final placeProblem = item.problem == UploadProblem.invalidLocation;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      children: [
-        PickedPhotoStrip(
-          items: state.items,
-          selected: state.selected,
-          onSelect: viewModel.select,
-          onRemove: busy ? null : viewModel.remove,
-          onAdd: canAdd ? viewModel.pick : null,
-        ),
-        if (state.tooManyPicked) ...[
-          const SizedBox(height: 6),
-          Text(
-            maxPhotosNotice,
-            style: textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+    return CenteredScrollArea(
+      builder: (context, side) => ListView(
+        padding: EdgeInsets.fromLTRB(20 + side, 8, 20 + side, 24),
+        children: [
+          PickedPhotoStrip(
+            items: state.items,
+            selected: state.selected,
+            onSelect: viewModel.select,
+            onRemove: busy ? null : viewModel.remove,
+            onAdd: canAdd ? viewModel.pick : null,
+          ),
+          if (state.tooManyPicked) ...[
+            const SizedBox(height: 6),
+            Text(
+              maxPhotosNotice,
+              style: textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Semantics(
+            header: true,
+            child: Text(
+              'FOTO ${state.selected + 1} DE ${state.items.length}',
+              style: textTheme.labelMedium,
+            ),
+          ),
+          const SizedBox(height: 12),
+          AppPickerField(
+            label: 'Fecha de la foto',
+            valueText: photoDateText(item.date),
+            placeholder: '',
+            icon: Icons.calendar_today_outlined,
+            onTap: busy ? null : onPickDate,
+            helperText: 'Mes y año son obligatorios; el día es opcional.',
+            errorText: placeProblem ? null : item.problem?.message,
+          ),
+          const SizedBox(height: AppSpacing.betweenSections),
+          PhotoPlaceField(
+            location: item.location,
+            onChanged: viewModel.setLocation,
+            enabled: !busy,
+            errorText: placeProblem ? item.problem?.message : null,
           ),
         ],
-        const SizedBox(height: 16),
-        Semantics(
-          header: true,
-          child: Text(
-            'FOTO ${state.selected + 1} DE ${state.items.length}',
-            style: textTheme.labelMedium,
-          ),
-        ),
-        const SizedBox(height: 12),
-        AppPickerField(
-          label: 'Fecha de la foto',
-          valueText: photoDateText(item.date),
-          placeholder: '',
-          icon: Icons.calendar_today_outlined,
-          onTap: busy ? null : onPickDate,
-          helperText: 'Mes y año son obligatorios; el día es opcional.',
-          errorText: placeProblem ? null : item.problem?.message,
-        ),
-        const SizedBox(height: AppSpacing.betweenSections),
-        PhotoPlaceField(
-          location: item.location,
-          onChanged: viewModel.setLocation,
-          enabled: !busy,
-          errorText: placeProblem ? item.problem?.message : null,
-        ),
-      ],
+      ),
     );
   }
 }

@@ -43,12 +43,12 @@ class ProfileView extends ConsumerWidget {
     };
     return Scaffold(
       body: SafeArea(
-        child: MaxWidthBox(
-          alignment: Alignment.topCenter,
-          // Con desplazamiento: con "Administración" (U5) las filas no caben
-          // en un teléfono bajo o con la letra grande.
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+        // Con desplazamiento: con "Administración" (U5) las filas no caben
+        // en un teléfono bajo o con la letra grande. Ocupa todo el ancho
+        // para que en PC la barra vaya al borde de la ventana.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+          child: MaxWidthBox(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
