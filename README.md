@@ -322,6 +322,7 @@ OpenStreetMap: necesita internet.
 | En "Subir fotos", "Agregar lugar" | "Lugar de la foto": el campo "Buscar un lugar", el mapa del mundo y "Usar este lugar" gris |
 | Escribes "machu picchu" y Enter (o la flecha) | Hasta 5 lugares con su detalle ("Aguas Calientes, Cusco, Perú"); no busca mientras escribes |
 | Tocas un resultado y "Usar este lugar" | Vuelves con la tarjeta: mapa con el pin, "Machu Picchu, Cusco", "Cambiar" y la ✕ |
+| Con un lugar ya elegido, buscas otro en el selector | Los resultados reemplazan el lugar anterior y "Usar este lugar" queda gris hasta marcar uno ("Volver" deja el anterior) |
 | En el selector, tocas el mapa en el mar | "Buscando el nombre…" y luego "Lugar sin nombre"; "Usar este lugar" sigue gris |
 | Buscas más de 10 veces en un minuto | "Espera un momento antes de buscar otra vez." |
 | Subes con lugar | En la cuadrícula, la insignia del pin en esas fotos y "lugar" junto a "FOTOS" |
