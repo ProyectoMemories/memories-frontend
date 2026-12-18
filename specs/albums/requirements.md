@@ -685,8 +685,9 @@ lugar":
   no hay nada con nombre (404 `place_not_found`), veo "Lugar sin nombre" y
   "Toca otro punto o busca el lugar." y no se puede usar (RN-35: el lugar
   siempre tiene nombre).
-- Bajo la lista: "Resultados de OpenStreetMap. También puedes tocar el mapa
-  para marcar el punto.".
+- Bajo la lista: "También puedes tocar el mapa para marcar el punto.". La
+  atribución que pide OpenStreetMap ya está en el mapa (P6); no se repite
+  (pedido de Victor, 2026-12-17).
 - **Cuando** toco "Usar este lugar", **entonces** vuelvo a la pantalla de
   antes con ese lugar. Volver sin tocarlo no cambia nada.
 - Si la foto ya tenía lugar, la pantalla empieza con ese lugar marcado y el

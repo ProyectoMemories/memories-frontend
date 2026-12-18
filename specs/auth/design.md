@@ -39,7 +39,7 @@ como `ThemeData` y constantes; ninguna pantalla escribe un color suelto.
 | Token | Color | Uso |
 |---|---|---|
 | `background` | `#F4ECDF` | Fondo de las pantallas |
-| `surface` | `#FFFBF4` | Campos, tarjetas, barra inferior, pie con el botón principal |
+| `surface` | `#FFFBF4` | Campos, tarjetas y barra inferior. El pie con el botón principal ya no lleva fondo propio: va sobre `background` (`BottomActions`, 2026-12-17) |
 | `primary` | `#7A2E2A` | Botón principal, enlaces, barra de progreso activa, casilla marcada |
 | `primaryPressed` | `#5E2220` | Botón principal y enlaces al pasar el mouse o presionar |
 | `onPrimary` | `#FFFBF4` | Texto del botón principal |

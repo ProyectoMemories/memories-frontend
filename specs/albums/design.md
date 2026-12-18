@@ -888,6 +888,15 @@ Las hojas miden 720 y su barra se queda en su borde. En el teléfono el
 margen es 0. Pantallas: Inicio, álbum, "Foto", "Subir fotos", "Lugar de la
 foto", "Elegir portada", Perfil, Administración y la invitación.
 
+**Pie sin franja (2026-12-17, pedido de Victor).** El pie con el botón
+principal ya no tiene fondo `surface` ni borde arriba: la franja de otro
+color se veía suelta. Va sobre el fondo de la pantalla con `BottomActions`
+(`widgets/bottom_actions.dart`: `SafeArea`, padding 20/12/20/20 y
+`MaxWidthBox`). Lo usan `AuthFormScaffold` (todos sus formularios), "Subir
+fotos" y "Lugar de la foto"; toda pantalla nueva con botón abajo lo usa. La
+barra inferior de Inicio y Perfil sí conserva su fondo: es navegación, no un
+pie.
+
 ## 14. A4b · Lugar de las fotos y cambiar la fecha
 
 Requisitos: HU-21 a HU-24 y P1 a P6 (aprobados el 2026-12-17). Backend: PR #46,
