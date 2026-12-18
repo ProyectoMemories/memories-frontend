@@ -58,7 +58,7 @@ void main() {
     });
   }
 
-  testWidgets('una foto con lugar lleva la insignia y la leyenda', (
+  testWidgets('una foto con lugar lleva la insignia, sin leyenda', (
     tester,
   ) async {
     await openAlbum(
@@ -73,7 +73,7 @@ void main() {
         ),
     );
 
-    expect(find.text('lugar'), findsOneWidget);
+    expect(find.text('lugar'), findsNothing);
     expect(
       find.descendant(
         of: find.byType(PhotoTile).first,
@@ -91,18 +91,12 @@ void main() {
     expect(
       tester.getSemantics(find.byType(PhotoTile).first),
       isSemantics(
-        label: 'Foto del 12 de marzo de 2026, con lugar, 1 de 2',
+        label: 'Foto del 12 de marzo de 2026, con lugar guardado, 1 de 2',
         isButton: true,
         hasTapAction: true,
         onTapHint: 'Abrir',
       ),
     );
-  });
-
-  testWidgets('sin fotos con lugar no hay leyenda', (tester) async {
-    await openAlbum(tester);
-
-    expect(find.text('lugar'), findsNothing);
   });
 
   testWidgets('lector: la tarjeta y sin "Subir fotos"', (tester) async {

@@ -101,7 +101,7 @@ class PhotoTile extends ConsumerWidget {
       button: true,
       label: [
         photoSpokenLabel(photo.takenOn),
-        if (photo.location != null) 'con lugar',
+        if (photo.location != null) 'con lugar guardado',
         ?position,
       ].join(', '),
       excludeSemantics: true,
@@ -156,37 +156,6 @@ class _PlaceBadge extends StatelessWidget {
         Icons.location_on_outlined,
         size: 14,
         color: AppColors.primary,
-      ),
-    );
-  }
-}
-
-/// "lugar" junto a "FOTOS": explica la insignia de la cuadrícula.
-class PlaceLegend extends StatelessWidget {
-  const PlaceLegend({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    // El lector ya dice "con lugar" en cada foto.
-    return ExcludeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.location_on_outlined,
-            size: 13,
-            color: AppColors.textSecondary,
-          ),
-          const SizedBox(width: 3),
-          Text(
-            'lugar',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
       ),
     );
   }
