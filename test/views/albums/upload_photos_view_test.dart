@@ -231,7 +231,8 @@ void main() {
     expect(find.text('FOTO 2 DE 3'), findsOneWidget);
     await tester.tap(find.text('julio de 2024'));
     await tester.pumpAndSettle();
-    await spinWheel(tester, PhotoDateSheet.monthKey, 2);
+    // 0 es "Sin mes": marzo es el 3.
+    await spinWheel(tester, PhotoDateSheet.monthKey, 3);
     await tester.tap(find.text('Usar esta fecha'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Subir 3 fotos'));
@@ -279,9 +280,10 @@ void main() {
         matching: find.byType(ListWheelScrollView),
       ),
     );
+    // "Sin mes" y de enero a diciembre.
     expect(
       (months.childDelegate as ListWheelChildBuilderDelegate).childCount,
-      12,
+      13,
     );
     // "Sin día" y del 1 al 15.
     expect(

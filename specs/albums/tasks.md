@@ -117,7 +117,7 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P5). Backend: PR #47, fusionado.
 - [x] `photoTakenDate` (P1) · tests con JPEG armados en la prueba
 - [x] `PhotoPicker` lee la fecha; `shrinkPhoto` en web y `web` 1.1.2 directa (P2) · `flutter analyze`, y prueba manual en Chrome
 - [x] `photoDateText` y `photoSpokenLabel` con los tres niveles · tests
-- [ ] "Sin mes" en `PhotoDateSheet` (P4) · widget tests
+- [x] "Sin mes" en `PhotoDateSheet` (P4) · widget tests
 - [ ] `UploadPhotosViewModel`: fecha leída, `fromPhoto`, `sameDate` y `samePlace` (P5) · tests
 - [ ] "Subir fotos": "Desde la foto" (P3) y las dos casillas · widget tests
 - [ ] `integration_test` (subir con solo el año); README, guía del frontend en Drive y Lista de requisitos
