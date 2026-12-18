@@ -906,7 +906,7 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
 
 | Pantalla | Medidas |
 |---|---|
-| Álbum (V4Album) | Insignia de lugar: círculo de 24 px `surface`, abajo a la derecha a 6 px, pin de 14 px `primary`. Leyenda junto a "FOTOS": pin de 13 px y "lugar" 700 12 px `textSecondary`. |
+| Álbum (V4Album) | Insignia de lugar: círculo de 24 px `surface`, abajo a la derecha a 6 px, pin de 14 px `primary`. Sin leyenda junto a "FOTOS" (se quitó el 2026-12-17). |
 | Subir fotos (V4SubirFotos) | `card` (padding 10, separación 8). Cabecera "LUGAR · opcional" (`lbl`). Mapa de 80 px, radio 12, fondo `#E6DCC8`, con pin y atribución. Fila: pin 18 px `primary`, nombre 800 15 px, chip "Cambiar" (44 px) y ✕ "Quitar lugar" de 44×44 en `danger`. Casilla "Usar esta fecha y lugar en las 3 fotos". "Desde la foto" no aplica (D59). |
 | Lugar de la foto (V4CambiarLugar) | Barra con flecha y "Lugar de la foto". Campo de 52 px, radio 14, borde 2 px `primary`, lupa de 22 px, texto 700 16 px. Mapa de 150 px, radio 12. Filas de 60 px con borde inferior `divider`: pin 20 px `primary`, nombre 800 15 px, detalle 700 12 px `textSecondary`; la elegida con un cuadro de 24 px `primary` (radio 7) con ✓. Nota 12 px `textSecondary`. Abajo, en `BottomActions` (sin franja desde 2026-12-17, §13), el botón principal "Usar este lugar" con ✓. |
 | Foto (V4Foto) | `card` (padding 8, separación 8, radio 16). Mapa de 96 px, radio 12, fondo `#E6DCC8`; pin de 32 px `primary` con borde `surface`. Atribución abajo a la derecha: 700 10 px `textSecondary` sobre `surface` al 85 %, radio 4. Fila: pin 18 px + nombre 800 14 px. |
@@ -1013,9 +1013,9 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
   `PhotoPlaceField`, `FormMessage` con el error, `PrimaryButton` "Guardar
   cambios" (`isBusy`, desactivado sin cambios) y "Cancelar". `PopScope`
   mientras guarda.
-- **Cuadrícula:** `PhotoTile` suma la insignia (§14.1) si hay lugar; la
-  leyenda va a la derecha de "FOTOS" solo si alguna foto cargada tiene
-  lugar.
+- **Cuadrícula:** `PhotoTile` suma la insignia (§14.1) si hay lugar y el
+  lector dice "con lugar guardado". La leyenda "lugar" junto a "FOTOS" se
+  quitó el 2026-12-17 (no se entendía).
 - **PC (web):** todo dentro de los 720 px de §13; el mapa del selector más
   alto (240 px) porque sobra pantalla.
 

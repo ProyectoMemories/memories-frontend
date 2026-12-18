@@ -326,7 +326,7 @@ OpenStreetMap: necesita internet.
 | Con un lugar ya elegido, buscas otro en el selector | Los resultados reemplazan el lugar anterior y "Usar este lugar" queda gris hasta marcar uno ("Volver" deja el anterior) |
 | En el selector, tocas el mapa en el mar | "Buscando el nombre…" y luego "Lugar sin nombre"; "Usar este lugar" sigue gris |
 | Buscas más de 10 veces en un minuto | "Espera un momento antes de buscar otra vez." |
-| Subes con lugar | En la cuadrícula, la insignia del pin en esas fotos y "lugar" junto a "FOTOS" |
+| Subes con lugar | En la cuadrícula, la insignia del pin en esas fotos (sin leyenda junto a "FOTOS") |
 | Abres una foto con lugar | La tarjeta con el mapa fijo, la atribución "© colaboradores de OpenStreetMap" y el nombre |
 | Con A, "Editar" en cualquier foto | La hoja "Editar foto" con la fecha y el lugar; "Guardar cambios" gris hasta cambiar algo |
 | Cambias la fecha o quitas el lugar y guardas | "Foto actualizada."; la foto cambia de lugar en la cuadrícula si cambió la fecha |

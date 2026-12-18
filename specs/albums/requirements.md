@@ -658,8 +658,9 @@ abajo.
   hay mapa del álbum.
 - Sin lugar, no hay tarjeta.
 - En la cuadrícula del álbum, una foto con lugar lleva una insignia redonda
-  con el pin abajo a la derecha; junto a "FOTOS", la leyenda "lugar" con el
-  mismo pin (como el mockup).
+  con el pin abajo a la derecha, y el lector dice "con lugar guardado". Sin
+  leyenda junto a "FOTOS" (el mockup la tenía; se quitó a pedido de Victor
+  el 2026-12-17 porque no se entendía).
 - Si el mapa no carga (sin conexión o el servidor de teselas no responde),
   se ve el fondo del mapa con el pin y el nombre igual: el lugar nunca se
   pierde por el mapa.

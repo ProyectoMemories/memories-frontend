@@ -27,21 +27,14 @@ class AlbumPhotosSection extends ConsumerWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      'FOTOS',
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
-                  ),
-                ),
-                // La leyenda de la insignia, solo si alguna la tiene (V4Album).
-                if (list?.items.any((photo) => photo.location != null) ?? false)
-                  const PlaceLegend(),
-              ],
+            // Sin leyenda: el pin sobre la miniatura se entiende solo y el
+            // lector dice "con lugar guardado" (pedido de Victor, 2026-12-17).
+            child: Semantics(
+              header: true,
+              child: Text(
+                'FOTOS',
+                style: Theme.of(context).textTheme.labelMedium,
+              ),
             ),
           ),
         ),
