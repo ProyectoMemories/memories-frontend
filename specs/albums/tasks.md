@@ -114,7 +114,7 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P6). Backend: PR #46, fusionado.
 Spec aprobada por Victor el 2026-12-17 (P1 a P5). Backend: PR #47, fusionado.
 
 - [x] Cliente regenerado (`date_precision`); `PhotoDate` con mes opcional; `PhotosRepository` · tests con un dio falso
-- [ ] `photoTakenDate` (P1) · tests con JPEG armados en la prueba
+- [x] `photoTakenDate` (P1) · tests con JPEG armados en la prueba
 - [ ] `PhotoPicker` lee la fecha; `shrinkPhoto` en web y `web` 1.1.2 directa (P2) · `flutter analyze`, y prueba manual en Chrome
 - [x] `photoDateText` y `photoSpokenLabel` con los tres niveles · tests
 - [ ] "Sin mes" en `PhotoDateSheet` (P4) · widget tests
