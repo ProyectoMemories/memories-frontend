@@ -34,20 +34,36 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
     final picked = await ref.read(photoPickerProvider).pickMany(limit: room);
     if (!ref.mounted || picked.isEmpty) return;
     // En web el selector no respeta el límite: se quedan las primeras.
-    final date = state.selectedItem?.date ?? _initialDate();
-    // Las que se suman toman el lugar de la que se ve, como la fecha.
-    final location = state.selectedItem?.location;
+    final added = [for (final photo in picked.take(room)) _newItem(photo)];
+    // P5: si alguna trajo su fecha, "Usar esta fecha" se desmarca para no
+    // pisarla; si ninguna, se queda como estaba.
+    final anyFromPhoto = added.any((item) => item.fromPhoto);
     setIfMounted(
       state.copyWith(
-        items: [
-          ...state.items,
-          for (final photo in picked.take(room))
-            UploadItem(photo, date, location: location),
-        ],
+        items: [...state.items, ...added],
+        sameDate: (state.items.isEmpty || state.sameDate) && !anyFromPhoto,
         tooManyPicked: picked.length > room,
       ),
     );
   }
+
+  /// Con la fecha de la foto si es válida (HU-25); si no, la de la que se ve
+  /// con "Usar esta fecha", o la inicial. El lugar es el de la que se ve.
+  UploadItem _newItem(PickedPhoto photo) {
+    final location = state.selectedItem?.location;
+    final taken = photo.takenOn;
+    if (taken != null && _isValid(taken)) {
+      return UploadItem(photo, taken, location: location, fromPhoto: true);
+    }
+    final shown = state.sameDate ? state.selectedItem?.date : null;
+    return UploadItem(photo, shown ?? _initialDate(), location: location);
+  }
+
+  /// Una fecha leída fuera de 1900 al día de hoy no se usa (RN-85).
+  bool _isValid(PhotoDate date) =>
+      date.year >= _firstYear && !date.isFuture(ref.read(todayProvider)());
+
+  static const _firstYear = 1900;
 
   void select(int index) {
     if (index < state.items.length) {
@@ -66,31 +82,51 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
     );
   }
 
-  /// Cambia la fecha de la foto elegida, o de todas con la casilla.
-  void setDate(PhotoDate date) => _change((item) => item.withDate(date));
+  /// Cambia la fecha de la foto elegida, o de todas con "Usar esta fecha".
+  void setDate(PhotoDate date) =>
+      _change(state.sameDate, (item) => item.withDate(date));
 
-  /// Pone o quita (null) el lugar de la foto elegida, o de todas con la
-  /// casilla (HU-21).
+  /// Pone o quita (null) el lugar de la foto elegida, o de todas con "Usar
+  /// este lugar" (HU-21).
   void setLocation(PhotoLocation? location) =>
-      _change((item) => item.withLocation(location));
+      _change(state.samePlace, (item) => item.withLocation(location));
 
-  /// Al marcar "Usar esta fecha y lugar", todas toman los de la elegida.
-  void setSameDetails(bool sameDetails) {
+  /// Al marcar "Usar esta fecha", las demás toman la de la que se ve.
+  void setSameDate(bool sameDate) {
     if (state.isUploading) return;
-    state = state.copyWith(sameDetails: sameDetails);
+    state = state.copyWith(sameDate: sameDate);
     final selected = state.selectedItem;
-    if (!sameDetails || selected == null) return;
-    _change(
-      (item) => item.withDate(selected.date).withLocation(selected.location),
-    );
+    if (sameDate && selected != null) {
+      _changeOthers((item) => item.withDate(selected.date));
+    }
   }
 
-  void _change(UploadItem Function(UploadItem item) change) {
+  /// Al marcar "Usar este lugar", las demás toman el de la que se ve.
+  void setSamePlace(bool samePlace) {
+    if (state.isUploading) return;
+    state = state.copyWith(samePlace: samePlace);
+    final selected = state.selectedItem;
+    if (samePlace && selected != null) {
+      _changeOthers((item) => item.withLocation(selected.location));
+    }
+  }
+
+  void _change(bool all, UploadItem Function(UploadItem item) change) {
     if (state.isUploading) return;
     state = state.copyWith(
       items: [
         for (final (index, item) in state.items.indexed)
-          state.sameDetails || index == state.selected ? change(item) : item,
+          all || index == state.selected ? change(item) : item,
+      ],
+    );
+  }
+
+  /// La que se ve queda igual: así no pierde "Desde la foto".
+  void _changeOthers(UploadItem Function(UploadItem item) change) {
+    state = state.copyWith(
+      items: [
+        for (final (index, item) in state.items.indexed)
+          index == state.selected ? item : change(item),
       ],
     );
   }

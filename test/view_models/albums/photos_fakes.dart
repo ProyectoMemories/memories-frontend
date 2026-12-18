@@ -28,8 +28,11 @@ Photo fakePhoto(
 
 const fakeCusco = PhotoLocation('Machu Picchu, Cusco', -13.163141, -72.544963);
 
-PickedPhoto fakePicked(String name) =>
-    PickedPhoto(name: name, bytes: Uint8List.fromList([1, 2, 3]));
+PickedPhoto fakePicked(String name, {PhotoDate? takenOn}) => PickedPhoto(
+  name: name,
+  bytes: Uint8List.fromList([1, 2, 3]),
+  takenOn: takenOn,
+);
 
 /// PNG de 1 × 1 píxel, para las imágenes que el test quiere ver cargadas.
 final onePixelPng = base64Decode(

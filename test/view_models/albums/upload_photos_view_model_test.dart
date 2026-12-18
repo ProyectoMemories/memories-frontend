@@ -160,7 +160,7 @@ void main() {
       final container = await buildContainer();
       await vm(container).pick();
       vm(container)
-        ..setSameDetails(false)
+        ..setSameDate(false)
         ..select(1)
         ..setDate(const PhotoDate(2025, 1));
 
@@ -175,13 +175,156 @@ void main() {
       final container = await buildContainer();
       await vm(container).pick();
       vm(container)
-        ..setSameDetails(false)
+        ..setSameDate(false)
         ..select(1)
         ..setDate(const PhotoDate(2025, 1))
-        ..setSameDetails(true);
+        ..setSameDate(true);
 
       expect(dates(container), List.filled(3, const PhotoDate(2025, 1)));
     });
+  });
+
+  group('fecha desde la foto (HU-25, P5)', () {
+    const taken = PhotoDate(2019, 7, 28);
+
+    test('la foto con fecha la usa; las demás, la inicial', () async {
+      picker.many = [fakePicked('a.jpg', takenOn: taken), fakePicked('b.jpg')];
+      final container = await buildContainer(
+        dates: AlbumDates(DateTime(2024, 7, 20)),
+      );
+
+      await vm(container).pick();
+
+      final [first, second] = stateOf(container).items;
+      expect((first.date, first.fromPhoto), (taken, true));
+      expect(
+        (second.date, second.fromPhoto),
+        (const PhotoDate(2024, 7), false),
+      );
+    });
+
+    test(
+      'si alguna trajo fecha, "Usar esta fecha" empieza desmarcada',
+      () async {
+        picker.many = [
+          fakePicked('a.jpg'),
+          fakePicked('b.jpg', takenOn: taken),
+        ];
+        final container = await buildContainer();
+
+        await vm(container).pick();
+
+        expect(stateOf(container).sameDate, isFalse);
+        expect(stateOf(container).samePlace, isTrue);
+      },
+    );
+
+    test('si ninguna trajo fecha, empieza marcada', () async {
+      final container = await buildContainer();
+
+      await vm(container).pick();
+
+      expect(stateOf(container).sameDate, isTrue);
+    });
+
+    test('una fecha futura o de antes de 1900 no se usa', () async {
+      picker.many = [
+        fakePicked('a.jpg', takenOn: const PhotoDate(2026, 12, 16)),
+        fakePicked('b.jpg', takenOn: const PhotoDate(1899, 12, 31)),
+      ];
+      final container = await buildContainer();
+
+      await vm(container).pick();
+
+      expect(dates(container), List.filled(2, const PhotoDate(2026, 12)));
+      expect(stateOf(container).items.any((i) => i.fromPhoto), isFalse);
+      expect(stateOf(container).sameDate, isTrue);
+    });
+
+    test('cambiar la fecha deja de ser "Desde la foto"', () async {
+      picker.many = [fakePicked('a.jpg', takenOn: taken)];
+      final container = await buildContainer();
+      await vm(container).pick();
+
+      vm(container).setDate(const PhotoDate(2020));
+
+      expect(stateOf(container).items.single.fromPhoto, isFalse);
+      expect(dates(container), [const PhotoDate(2020)]);
+    });
+
+    test('poner un lugar no cambia "Desde la foto"', () async {
+      picker.many = [fakePicked('a.jpg', takenOn: taken)];
+      final container = await buildContainer();
+      await vm(container).pick();
+
+      vm(container).setLocation(fakeCusco);
+
+      expect(stateOf(container).items.single.fromPhoto, isTrue);
+    });
+
+    test('cada casilla va por su lado', () async {
+      final container = await buildContainer();
+      await vm(container).pick();
+      vm(container)
+        ..setSameDate(false)
+        ..setLocation(fakeCusco)
+        ..setDate(const PhotoDate(2020));
+
+      expect(dates(container), [
+        const PhotoDate(2020),
+        const PhotoDate(2026, 12),
+        const PhotoDate(2026, 12),
+      ]);
+      expect(stateOf(container).items.map((i) => i.location), [
+        fakeCusco,
+        fakeCusco,
+        fakeCusco,
+      ]);
+    });
+
+    test(
+      'marcar "Usar esta fecha" copia la de la que se ve a las demás',
+      () async {
+        picker.many = [
+          fakePicked('a.jpg', takenOn: taken),
+          fakePicked('b.jpg'),
+        ];
+        final container = await buildContainer();
+        await vm(container).pick();
+
+        vm(container).setSameDate(true);
+
+        final [first, second] = stateOf(container).items;
+        expect((first.date, first.fromPhoto), (taken, true));
+        expect((second.date, second.fromPhoto), (taken, false));
+      },
+    );
+
+    test('al sumar con "+", sin fecha toman la de la que se ve', () async {
+      final container = await buildContainer();
+      await vm(container).pick();
+      vm(container).setDate(const PhotoDate(2020, 5));
+      picker.many = [fakePicked('d.jpg')];
+
+      await vm(container).pick();
+
+      expect(dates(container).last, const PhotoDate(2020, 5));
+      expect(stateOf(container).sameDate, isTrue);
+    });
+
+    test(
+      'al sumar con "+" una con fecha, la usa y desmarca la casilla',
+      () async {
+        final container = await buildContainer();
+        await vm(container).pick();
+        picker.many = [fakePicked('d.jpg', takenOn: taken)];
+
+        await vm(container).pick();
+
+        expect(dates(container).last, taken);
+        expect(stateOf(container).sameDate, isFalse);
+      },
+    );
   });
 
   group('lugar (HU-21)', () {
@@ -216,12 +359,12 @@ void main() {
         await vm(container).pick();
         vm(container)
           ..setLocation(fakeCusco)
-          ..setSameDetails(false)
+          ..setSamePlace(false)
           ..select(2)
           ..setLocation(otro);
         expect(locations(container), [fakeCusco, fakeCusco, otro]);
 
-        vm(container).setSameDetails(true);
+        vm(container).setSamePlace(true);
         expect(locations(container), List.filled(3, otro));
       },
     );

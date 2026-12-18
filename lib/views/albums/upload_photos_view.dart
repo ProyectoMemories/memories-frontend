@@ -18,6 +18,11 @@ import 'photo_date_text.dart';
 import 'photo_place_field.dart';
 import 'picked_photo_strip.dart';
 
+/// Bajo la fecha: de dónde salió o qué se puede dejar sin elegir (HU-25,
+/// HU-26).
+const fromPhotoHint = 'Desde la foto';
+const dateHint = 'El año es obligatorio; el mes y el día, opcionales.';
+
 /// "Subir fotos" (HU-17, V4SubirFotos, design.md §12.4). Al entrar abre la
 /// galería; si se cancela sin elegir, vuelve al álbum.
 class UploadPhotosView extends ConsumerStatefulWidget {
@@ -190,7 +195,8 @@ class _Form extends StatelessWidget {
             placeholder: '',
             icon: Icons.calendar_today_outlined,
             onTap: busy ? null : onPickDate,
-            helperText: 'Mes y año son obligatorios; el día es opcional.',
+            helperText: item.fromPhoto ? fromPhotoHint : dateHint,
+            helperIcon: item.fromPhoto ? Icons.photo_camera_outlined : null,
             errorText: placeProblem ? null : item.problem?.message,
           ),
           const SizedBox(height: AppSpacing.betweenSections),
@@ -206,8 +212,8 @@ class _Form extends StatelessWidget {
   }
 }
 
-/// Abajo, sobre `surface`: "Usar esta fecha y lugar en las N fotos" y el
-/// botón.
+/// Abajo, sobre `surface`: "Usar esta fecha en las N fotos", "Usar este
+/// lugar en las N fotos" y el botón (P5 de A4d).
 class _Footer extends StatelessWidget {
   const _Footer({
     required this.state,
@@ -240,11 +246,17 @@ class _Footer extends StatelessWidget {
           children: [
             if (state.items.length > 1) ...[
               AppCheckboxRow(
-                value: state.sameDetails,
-                onChanged: viewModel.setSameDetails,
+                value: state.sameDate,
+                onChanged: viewModel.setSameDate,
                 enabled: uploading == null,
-                label:
-                    'Usar esta fecha y lugar en las ${state.items.length} fotos',
+                label: 'Usar esta fecha en las ${state.items.length} fotos',
+              ),
+              const SizedBox(height: 4),
+              AppCheckboxRow(
+                value: state.samePlace,
+                onChanged: viewModel.setSamePlace,
+                enabled: uploading == null,
+                label: 'Usar este lugar en las ${state.items.length} fotos',
               ),
               const SizedBox(height: 12),
             ],

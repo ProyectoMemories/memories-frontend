@@ -1155,6 +1155,8 @@ Requisitos: HU-25 a HU-28 y P1 a P5. El mockup no tiene estas piezas: se usan
 - **`UploadPhotosViewModel`:**
   - **`pick()`:** cada foto con `takenOn` válida (no futura, desde 1900) empieza con esa fecha y `fromPhoto: true`. Las demás toman la fecha de la foto que se ve si `sameDate` está marcada, o la fecha inicial de hoy si no.
   - **La primera vez que se eligen fotos:** `sameDate` empieza en false si alguna trajo fecha (P5), y en true si ninguna.
+  - **Al sumar con "+":** si alguna de las nuevas trajo fecha, `sameDate` se desmarca, para no mostrar "Usar esta fecha" marcada con fechas distintas. El lugar nuevo es el de la que se ve, como antes.
+  - "Desde la foto" sale con un ícono antes del texto: `AppPickerField.helperIcon` (nuevo).
   - **`setSameDate(bool)` y `setSamePlace(bool)`:** al marcar, copian la fecha o el lugar de la que se ve a todas.
   - **`setDate` y `setLocation`:** cada uno sigue su propia casilla.
 - **`EditPhotoViewModel`:** sin cambios de lógica. Usa el `PhotoDate` nuevo.
