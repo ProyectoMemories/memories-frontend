@@ -8,10 +8,12 @@ import 'photo.dart';
 /// GPS ni lee otros datos de la cámara. Ante cualquier byte raro devuelve
 /// null: una foto sin fecha empieza con la fecha inicial, sin error.
 PhotoDate? photoTakenDate(Uint8List bytes) {
+  // En web, ByteData no revisa los límites en Dart: un byte fuera del
+  // archivo llega como ArgumentError, no como RangeError (que lo extiende).
   try {
     final tiff = _findExifTiff(ByteData.sublistView(bytes));
     return tiff == null ? null : _readDate(tiff);
-  } on RangeError {
+  } on ArgumentError {
     return null;
   } on FormatException {
     return null;
@@ -31,6 +33,11 @@ ByteData? _findExifTiff(ByteData data) {
   var offset = 2;
   while (offset + 4 <= data.lengthInBytes) {
     if (data.getUint8(offset) != 0xFF) return null;
+    // Los 0xFF de relleno antes de un marcador son válidos.
+    if (data.getUint8(offset + 1) == 0xFF) {
+      offset++;
+      continue;
+    }
     final marker = data.getUint8(offset + 1);
     // SOS: empieza la imagen; EOI: terminó. Ya no hay metadatos.
     if (marker == 0xDA || marker == 0xD9) return null;

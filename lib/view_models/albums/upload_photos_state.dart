@@ -36,14 +36,16 @@ class UploadItem {
   /// La fecha salió de la foto ("Desde la foto", HU-25).
   final bool fromPhoto;
 
-  /// Elegir otra fecha la deja de tomar de la foto.
-  UploadItem withDate(PhotoDate date) => UploadItem(
-    photo,
-    date,
-    location: location,
-    // La fecha nueva puede arreglar ese motivo; los demás siguen.
-    problem: problem == UploadProblem.invalidDate ? null : problem,
-  );
+  /// Elegir otra fecha la deja de tomar de la foto; confirmar la misma, no.
+  UploadItem withDate(PhotoDate date) => date == this.date
+      ? this
+      : UploadItem(
+          photo,
+          date,
+          location: location,
+          // La fecha nueva puede arreglar ese motivo; los demás siguen.
+          problem: problem == UploadProblem.invalidDate ? null : problem,
+        );
 
   UploadItem withLocation(PhotoLocation? location) => UploadItem(
     photo,

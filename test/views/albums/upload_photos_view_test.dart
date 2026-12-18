@@ -259,6 +259,13 @@ void main() {
     expect(find.text('28 de julio de 2019'), findsOneWidget);
     expect(find.text(fromPhotoHint), findsOneWidget);
     expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
+    // Se lee junto con la fecha: "Fecha de la foto, 28 de julio de 2019,
+    // Desde la foto".
+    expect(find.bySemanticsLabel('Fecha de la foto'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Fecha de la foto')),
+      isSemantics(value: '28 de julio de 2019', hint: fromPhotoHint),
+    );
     expect(
       tester.getSemantics(
         find.ancestor(

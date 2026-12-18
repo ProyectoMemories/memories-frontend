@@ -96,4 +96,18 @@ void main() {
 
     expect(results, [const PhotoDate(1998, 5)]);
   });
+
+  testWidgets('con día, "Sin mes" y otro mes: la rueda del día vuelve en '
+      '"Sin día"', (tester) async {
+    final results = await openSheet(tester, const PhotoDate(2024, 3, 12));
+
+    await spinWheel(tester, PhotoDateSheet.monthKey, 0);
+    await spinWheel(tester, PhotoDateSheet.monthKey, 4);
+
+    final days = tester.widget<ListWheelScrollView>(dayWheelScroll());
+    expect((days.controller! as FixedExtentScrollController).selectedItem, 0);
+    await tester.tap(find.text('Usar esta fecha'));
+    await tester.pumpAndSettle();
+    expect(results, [const PhotoDate(2024, 4)]);
+  });
 }

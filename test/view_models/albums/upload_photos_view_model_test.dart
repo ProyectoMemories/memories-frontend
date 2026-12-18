@@ -252,6 +252,16 @@ void main() {
       expect(dates(container), [const PhotoDate(2020)]);
     });
 
+    test('confirmar la misma fecha sigue siendo "Desde la foto"', () async {
+      picker.many = [fakePicked('a.jpg', takenOn: taken)];
+      final container = await buildContainer();
+      await vm(container).pick();
+
+      vm(container).setDate(taken);
+
+      expect(stateOf(container).items.single.fromPhoto, isTrue);
+    });
+
     test('poner un lugar no cambia "Desde la foto"', () async {
       picker.many = [fakePicked('a.jpg', takenOn: taken)];
       final container = await buildContainer();

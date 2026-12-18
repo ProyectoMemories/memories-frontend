@@ -52,7 +52,8 @@ class AppPickerField extends StatelessWidget {
           button: true,
           label: label,
           value: current ?? 'Sin elegir',
-          hint: errorText,
+          // El texto de ayuda se lee con el campo ("…, Desde la foto").
+          hint: errorText ?? helperText,
           child: ExcludeSemantics(
             child: InkWell(
               onTap: onTap,
@@ -90,7 +91,6 @@ class AppPickerField extends StatelessWidget {
         if (errorText ?? helperText case final text?) ...[
           const SizedBox(height: 6),
           ExcludeSemantics(
-            excluding: hasError,
             child: Row(
               children: [
                 if (helperIcon case final icon? when !hasError) ...[

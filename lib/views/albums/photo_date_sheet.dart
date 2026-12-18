@@ -47,7 +47,9 @@ class _PhotoDateSheetState extends State<PhotoDateSheet> {
   /// 0 es "Sin día".
   late int _day = widget.initial.day ?? 0;
 
-  late final _days = FixedExtentScrollController(initialItem: _day);
+  // Se cambia al volver de "Sin mes": la rueda del día se vuelve a armar y
+  // debe nacer en "Sin día", no en el día con que se abrió la hoja.
+  late var _days = FixedExtentScrollController(initialItem: _day);
   late final _months = FixedExtentScrollController(initialItem: _month);
   late final _years = FixedExtentScrollController(
     initialItem: _year - PhotoDateSheet.firstYear,
@@ -78,8 +80,13 @@ class _PhotoDateSheetState extends State<PhotoDateSheet> {
   /// Ajusta mes y día si ya no caben (31 de febrero, o un día futuro).
   void _update({int? year, int? month, int? day}) {
     setState(() {
+      final wasWithoutMonth = _month == 0;
       _year = year ?? _year;
       _month = (month ?? _month).clamp(0, _lastMonth(_year));
+      if (wasWithoutMonth && _month != 0) {
+        _days.dispose();
+        _days = FixedExtentScrollController();
+      }
       _day = (day ?? _day).clamp(0, _lastDay(_year, _month));
     });
     // Después del cuadro, para no mover una rueda mientras se dibuja.

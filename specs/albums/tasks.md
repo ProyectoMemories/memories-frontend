@@ -58,7 +58,7 @@ Spec aprobada por Victor el 2026-12-11. Backend: PR #43, fusionado.
 - [x] Pantalla Invitar al álbum · widget tests
 - [x] Pantalla Aceptar invitación (con y sin sesión, errores) y línea de P2 en "Revisa tu correo" · widget tests
 - [x] `integration_test` (invitar, abrir el enlace con la cuenta equivocada y anular; aceptar con la segunda cuenta queda en la prueba manual); README, guía del frontend en Drive y Lista de requisitos
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una foto del celular de más de 3840 px para `shrinkPhoto`
 
 ## A3b · Miembros (`feat/albums-members-manage`, RF-07, RF-27, RF-32)
 
@@ -71,7 +71,7 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P4 en su mejor versión). Backend: 
 - [x] Hoja del miembro, confirmar sacar y confirmar salir · widget tests
 - [x] "De … · Editor" en "COMPARTIDOS CONMIGO" · widget test
 - [x] `integration_test` (Miembros por el ícono); README, guía del frontend en Drive y Lista de requisitos
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una foto del celular de más de 3840 px para `shrinkPhoto`
 
 ## A4a · Fotos y portada (`feat/albums-photos`, RF-11, RF-06)
 
@@ -90,7 +90,7 @@ Spec aprobada por Victor el 2026-12-15 (P1 a P6). Backend: PR #45, fusionado.
 - [x] Fila "Portada" en "⋯", hoja "Portada" y "Elegir portada" · widget tests
 - [x] Portada en `AlbumCard` (Inicio) · widget tests
 - [x] `integration_test` (subir, portada, Inicio, borrar); README, guía del frontend en Drive y Lista de requisitos
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una foto del celular de más de 3840 px para `shrinkPhoto`, con dos cuentas
 
 ## A4b · Lugar de las fotos y cambiar la fecha (`feat/albums-location`, RF-18, RF-11)
 
@@ -107,7 +107,7 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P6). Backend: PR #46, fusionado.
 - [x] Lugar en "Subir fotos" (`PhotoPlaceField`) · widget tests
 - [x] Mapa y "Editar" en "Foto"; hoja "Editar foto" (P3) · widget tests
 - [x] `integration_test` (subir con lugar, ver, editar, quitar); README, guía del frontend en Drive y Lista de requisitos
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con dos cuentas
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una foto del celular de más de 3840 px para `shrinkPhoto`, con dos cuentas
 
 ## A4d · Fecha flexible de las fotos (`feat/albums-flexible-date`, RF-11, RF-33)
 
@@ -115,10 +115,10 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P5). Backend: PR #47, fusionado.
 
 - [x] Cliente regenerado (`date_precision`); `PhotoDate` con mes opcional; `PhotosRepository` · tests con un dio falso
 - [x] `photoTakenDate` (P1) · tests con JPEG armados en la prueba
-- [x] `PhotoPicker` lee la fecha; `shrinkPhoto` en web y `web` 1.1.2 directa (P2) · `flutter analyze`, y prueba manual en Chrome
+- [x] `PhotoPicker` lee la fecha; `shrinkPhoto` en web y `web` 1.1.2 directa (P2) · `flutter analyze` y `flutter build web` (la prueba manual va en la última tarea)
 - [x] `photoDateText` y `photoSpokenLabel` con los tres niveles · tests
 - [x] "Sin mes" en `PhotoDateSheet` (P4) · widget tests
 - [x] `UploadPhotosViewModel`: fecha leída, `fromPhoto`, `sameDate` y `samePlace` (P5) · tests
 - [x] "Subir fotos": "Desde la foto" (P3) y las dos casillas · widget tests
-- [ ] `integration_test` (subir con solo el año); README, guía del frontend en Drive y Lista de requisitos
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [ ] `integration_test` (subir con solo el año); README, guía del frontend en Drive y Lista de requisitos · README y guía hechos; el recorrido está escrito pero falta correrlo (el emulador no arrancó)
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una foto del celular de más de 3840 px para `shrinkPhoto`

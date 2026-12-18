@@ -32,6 +32,10 @@ Future<Uint8List> shrinkPhoto(Uint8List bytes) async {
     final shrunk = await _draw(bitmap, scale, type);
     // Un JPEG ya comprimido puede crecer al volver a guardarlo.
     return scale == 1 && shrunk.length >= bytes.length ? bytes : shrunk;
+  } on Object {
+    // Sin canvas o sin memoria: sube el original y la API pone el tope de
+    // 5 MB ("Pesa más de 5 MB.").
+    return bytes;
   } finally {
     bitmap.close();
   }
@@ -56,10 +60,14 @@ Future<Uint8List> _draw(web.ImageBitmap bitmap, num scale, String type) async {
 
 /// El tipo por los primeros bytes, no por el nombre del archivo.
 String? _imageType(Uint8List bytes) {
-  bool startsWith(List<int> magic, [int at = 0]) =>
-      bytes.length >= at + magic.length &&
-      [for (var i = 0; i < magic.length; i++) bytes[at + i]].join(',') ==
-          magic.join(',');
+  bool startsWith(List<int> magic, [int at = 0]) {
+    if (bytes.length < at + magic.length) return false;
+    for (var i = 0; i < magic.length; i++) {
+      if (bytes[at + i] != magic[i]) return false;
+    }
+    return true;
+  }
+
   if (startsWith([0xFF, 0xD8, 0xFF])) return 'image/jpeg';
   if (startsWith([0x89, 0x50, 0x4E, 0x47])) return 'image/png';
   if (startsWith([0x52, 0x49, 0x46, 0x46]) &&
