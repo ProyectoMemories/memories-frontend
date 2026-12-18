@@ -151,8 +151,8 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     ]..sort(_compare);
   }
 
-  // El mismo orden que la API: fecha (día 1 si no se sabe), subida e id, de
-  // más nuevo a más viejo. Negativo si [a] va antes.
+  // El mismo orden que la API: fecha (enero y día 1 si no se saben),
+  // subida e id, de más nuevo a más viejo. Negativo si [a] va antes.
   static int _compare(Photo a, Photo b) {
     final byDate = _day(b).compareTo(_day(a));
     if (byDate != 0) return byDate;
@@ -162,7 +162,7 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
 
   static DateTime _day(Photo photo) {
     final date = photo.takenOn;
-    return DateTime.utc(date.year, date.month, date.day ?? 1);
+    return DateTime.utc(date.year, date.month ?? 1, date.day ?? 1);
   }
 }
 

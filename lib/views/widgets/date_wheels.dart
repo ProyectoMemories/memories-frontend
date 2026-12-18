@@ -80,6 +80,7 @@ class DateWheel extends StatelessWidget {
     required this.selected,
     required this.itemLabel,
     required this.onSelected,
+    this.enabled = true,
   });
 
   final String label;
@@ -89,6 +90,10 @@ class DateWheel extends StatelessWidget {
   final int selected;
   final String Function(int index) itemLabel;
   final ValueChanged<int> onSelected;
+
+  /// Apagada no se mueve ni toma el foco, y el lector la anuncia como no
+  /// disponible (el día de una foto con "Sin mes").
+  final bool enabled;
 
   void _moveTo(int index) {
     // Tocar el valor que ya está al centro no mueve la rueda ni avisa:
@@ -123,6 +128,7 @@ class DateWheel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!enabled) return _disabledWheel(Theme.of(context).textTheme);
     final textTheme = Theme.of(context).textTheme;
     final hasNext = selected + 1 < itemCount;
     final hasPrevious = selected > 0;
@@ -141,6 +147,24 @@ class DateWheel extends StatelessWidget {
             ),
           ),
           child: _semanticWheel(textTheme, hasNext, hasPrevious),
+        ),
+      ),
+    );
+  }
+
+  Widget _disabledWheel(TextTheme textTheme) {
+    return Semantics(
+      label: label,
+      value: 'no disponible',
+      enabled: false,
+      child: ExcludeSemantics(
+        child: Center(
+          child: Text(
+            itemLabel(selected),
+            style: textTheme.bodyLarge?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
         ),
       ),
     );

@@ -20,30 +20,48 @@ enum UploadProblem {
 /// motivo.
 @immutable
 class UploadItem {
-  const UploadItem(this.photo, this.date, {this.location, this.problem});
+  const UploadItem(
+    this.photo,
+    this.date, {
+    this.location,
+    this.problem,
+    this.fromPhoto = false,
+  });
 
   final PickedPhoto photo;
   final PhotoDate date;
   final PhotoLocation? location;
   final UploadProblem? problem;
 
-  UploadItem withDate(PhotoDate date) => UploadItem(
-    photo,
-    date,
-    location: location,
-    // La fecha nueva puede arreglar ese motivo; los demás siguen.
-    problem: problem == UploadProblem.invalidDate ? null : problem,
-  );
+  /// La fecha salió de la foto ("Desde la foto", HU-25).
+  final bool fromPhoto;
+
+  /// Elegir otra fecha la deja de tomar de la foto; confirmar la misma, no.
+  UploadItem withDate(PhotoDate date) => date == this.date
+      ? this
+      : UploadItem(
+          photo,
+          date,
+          location: location,
+          // La fecha nueva puede arreglar ese motivo; los demás siguen.
+          problem: problem == UploadProblem.invalidDate ? null : problem,
+        );
 
   UploadItem withLocation(PhotoLocation? location) => UploadItem(
     photo,
     date,
     location: location,
     problem: problem == UploadProblem.invalidLocation ? null : problem,
+    fromPhoto: fromPhoto,
   );
 
-  UploadItem withProblem(UploadProblem problem) =>
-      UploadItem(photo, date, location: location, problem: problem);
+  UploadItem withProblem(UploadProblem problem) => UploadItem(
+    photo,
+    date,
+    location: location,
+    problem: problem,
+    fromPhoto: fromPhoto,
+  );
 }
 
 @immutable
@@ -51,7 +69,8 @@ class UploadPhotosState {
   const UploadPhotosState({
     this.items = const [],
     this.selected = 0,
-    this.sameDetails = true,
+    this.sameDate = true,
+    this.samePlace = true,
     this.uploading,
     this.tooManyPicked = false,
   });
@@ -61,8 +80,12 @@ class UploadPhotosState {
   /// La foto de la tira que se está viendo.
   final int selected;
 
-  /// "Usar esta fecha y lugar en las N fotos" (marcado al empezar).
-  final bool sameDetails;
+  /// "Usar esta fecha en las N fotos". Empieza desmarcada si alguna foto
+  /// trajo su fecha (P5 de A4d).
+  final bool sameDate;
+
+  /// "Usar este lugar en las N fotos" (marcado al empezar).
+  final bool samePlace;
 
   /// Mientras sube: cuál va (desde 1) y de cuántas ("Subiendo 2 de 3…").
   final ({int current, int total})? uploading;
@@ -81,14 +104,16 @@ class UploadPhotosState {
   UploadPhotosState copyWith({
     List<UploadItem>? items,
     int? selected,
-    bool? sameDetails,
+    bool? sameDate,
+    bool? samePlace,
     ({int current, int total})? uploading,
     bool clearUploading = false,
     bool? tooManyPicked,
   }) => UploadPhotosState(
     items: items ?? this.items,
     selected: selected ?? this.selected,
-    sameDetails: sameDetails ?? this.sameDetails,
+    sameDate: sameDate ?? this.sameDate,
+    samePlace: samePlace ?? this.samePlace,
     uploading: clearUploading ? null : uploading ?? this.uploading,
     tooManyPicked: tooManyPicked ?? this.tooManyPicked,
   );

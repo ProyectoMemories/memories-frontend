@@ -39,6 +39,10 @@ dependencies:
   # coordenadas de su API y solo lo usan las vistas.
   flutter_map: 8.4.0
   latlong2: 0.10.1
+  # APIs del navegador para achicar las fotos en web sin perder su fecha
+  # (A4d P2). Publicado por dart.dev; ya venía como transitiva de
+  # image_picker y flutter_secure_storage con la misma versión.
+  web: 1.1.2
   # Cliente generado de la API (D79); se regenera con
   # packages/generate_memories_api.ps1.
   memories_api:

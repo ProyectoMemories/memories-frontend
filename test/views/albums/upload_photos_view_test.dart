@@ -8,6 +8,7 @@ import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/views/albums/photo_date_sheet.dart';
 import 'package:memories/views/albums/photo_grid.dart';
 import 'package:memories/views/albums/photo_place_card.dart';
+import 'package:memories/views/albums/upload_photos_view.dart';
 import 'package:memories/views/app_router.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
@@ -66,11 +67,10 @@ void main() {
     expect(find.text('FOTO 1 DE 3'), findsOneWidget);
     // P3: el mes de inicio del álbum, sin día.
     expect(find.text('julio de 2024'), findsOneWidget);
-    expect(
-      find.text('Mes y año son obligatorios; el día es opcional.'),
-      findsOneWidget,
-    );
-    expect(find.text('Usar esta fecha y lugar en las 3 fotos'), findsOneWidget);
+    expect(find.text(dateHint), findsOneWidget);
+    expect(find.text(fromPhotoHint), findsNothing);
+    expect(find.text('Usar esta fecha en las 3 fotos'), findsOneWidget);
+    expect(find.text('Usar este lugar en las 3 fotos'), findsOneWidget);
     expect(find.text('Subir 3 fotos'), findsOneWidget);
   });
 
@@ -89,7 +89,7 @@ void main() {
 
     await tapUpload(tester);
 
-    expect(find.textContaining('Usar esta fecha y lugar'), findsNothing);
+    expect(find.textContaining('Usar est'), findsNothing);
     expect(find.text('Subir 1 foto'), findsOneWidget);
   });
 
@@ -225,13 +225,14 @@ void main() {
     final app = await openAlbum(tester);
     await tapUpload(tester);
 
-    await tester.tap(find.text('Usar esta fecha y lugar en las 3 fotos'));
+    await tester.tap(find.text('Usar esta fecha en las 3 fotos'));
     await tester.tap(find.bySemanticsLabel('Foto 2 de 3'));
     await tester.pumpAndSettle();
     expect(find.text('FOTO 2 DE 3'), findsOneWidget);
     await tester.tap(find.text('julio de 2024'));
     await tester.pumpAndSettle();
-    await spinWheel(tester, PhotoDateSheet.monthKey, 2);
+    // 0 es "Sin mes": marzo es el 3.
+    await spinWheel(tester, PhotoDateSheet.monthKey, 3);
     await tester.tap(find.text('Usar esta fecha'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Subir 3 fotos'));
@@ -240,6 +241,50 @@ void main() {
     expect(app.photos.uploads.map((u) => u.$3), [
       const PhotoDate(2024, 7),
       const PhotoDate(2024, 3),
+      const PhotoDate(2024, 7),
+    ]);
+  });
+
+  testWidgets('la foto con fecha dice "Desde la foto" y la casilla empieza '
+      'desmarcada', (tester) async {
+    final app = await openAlbum(
+      tester,
+      picked: [
+        fakePicked('a.jpg', takenOn: const PhotoDate(2019, 7, 28)),
+        fakePicked('b.jpg'),
+      ],
+    );
+    await tapUpload(tester);
+
+    expect(find.text('28 de julio de 2019'), findsOneWidget);
+    expect(find.text(fromPhotoHint), findsOneWidget);
+    expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
+    // Se lee junto con la fecha: "Fecha de la foto, 28 de julio de 2019,
+    // Desde la foto".
+    expect(find.bySemanticsLabel('Fecha de la foto'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Fecha de la foto')),
+      isSemantics(value: '28 de julio de 2019', hint: fromPhotoHint),
+    );
+    expect(
+      tester.getSemantics(
+        find.ancestor(
+          of: find.text('Usar esta fecha en las 2 fotos'),
+          matching: find.byType(InkWell),
+        ),
+      ),
+      isSemantics(hasCheckedState: true, isChecked: false),
+    );
+
+    await tester.tap(find.bySemanticsLabel('Foto 2 de 2'));
+    await tester.pumpAndSettle();
+    expect(find.text('julio de 2024'), findsOneWidget);
+    expect(find.text(dateHint), findsOneWidget);
+
+    await tester.tap(find.text('Subir 2 fotos'));
+    await tester.pumpAndSettle();
+    expect(app.photos.uploads.map((u) => u.$3), [
+      const PhotoDate(2019, 7, 28),
       const PhotoDate(2024, 7),
     ]);
   });
@@ -279,9 +324,10 @@ void main() {
         matching: find.byType(ListWheelScrollView),
       ),
     );
+    // "Sin mes" y de enero a diciembre.
     expect(
       (months.childDelegate as ListWheelChildBuilderDelegate).childCount,
-      12,
+      13,
     );
     // "Sin día" y del 1 al 15.
     expect(
@@ -346,10 +392,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Elige otro lugar para esta foto.'), findsOneWidget);
-      expect(
-        find.text('Mes y año son obligatorios; el día es opcional.'),
-        findsOneWidget,
-      );
+      expect(find.text(dateHint), findsOneWidget);
     });
   });
 }

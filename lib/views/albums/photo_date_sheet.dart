@@ -8,9 +8,10 @@ import '../widgets/date_wheels.dart';
 import '../widgets/spanish_dates.dart';
 import 'photo_date_text.dart';
 
-/// Hoja con las ruedas de día, mes y año de una foto (HU-17, RN-81), igual
-/// que la del álbum, pero el día empieza con "Sin día". No deja elegir una
-/// fecha futura. Devuelve la fecha o null si se cancela.
+/// Hoja con las ruedas de día, mes y año de una foto (HU-17, HU-26, RN-85),
+/// igual que la del álbum, pero el mes empieza con "Sin mes" y el día con
+/// "Sin día": basta con el año. No deja elegir una fecha futura. Devuelve la
+/// fecha o null si se cancela.
 Future<PhotoDate?> showPhotoDateSheet(
   BuildContext context, {
   required PhotoDate initial,
@@ -39,13 +40,17 @@ class PhotoDateSheet extends StatefulWidget {
 
 class _PhotoDateSheetState extends State<PhotoDateSheet> {
   late int _year = widget.initial.year;
-  late int _month = widget.initial.month;
+
+  /// 0 es "Sin mes".
+  late int _month = widget.initial.month ?? 0;
 
   /// 0 es "Sin día".
   late int _day = widget.initial.day ?? 0;
 
-  late final _days = FixedExtentScrollController(initialItem: _day);
-  late final _months = FixedExtentScrollController(initialItem: _month - 1);
+  // Se cambia al volver de "Sin mes": la rueda del día se vuelve a armar y
+  // debe nacer en "Sin día", no en el día con que se abrió la hoja.
+  late var _days = FixedExtentScrollController(initialItem: _day);
+  late final _months = FixedExtentScrollController(initialItem: _month);
   late final _years = FixedExtentScrollController(
     initialItem: _year - PhotoDateSheet.firstYear,
   );
@@ -60,26 +65,34 @@ class _PhotoDateSheetState extends State<PhotoDateSheet> {
     super.dispose();
   }
 
-  PhotoDate get _date => PhotoDate(_year, _month, _day == 0 ? null : _day);
+  PhotoDate get _date =>
+      PhotoDate(_year, _month == 0 ? null : _month, _day == 0 ? null : _day);
 
   int _lastMonth(int year) => year == _today.year ? _today.month : 12;
 
-  int _lastDay(int year, int month) =>
-      year == _today.year && month == _today.month
+  /// Sin mes no hay día: la rueda queda en "Sin día".
+  int _lastDay(int year, int month) => month == 0
+      ? 0
+      : year == _today.year && month == _today.month
       ? _today.day
       : DateTime(year, month + 1, 0).day;
 
   /// Ajusta mes y día si ya no caben (31 de febrero, o un día futuro).
   void _update({int? year, int? month, int? day}) {
     setState(() {
+      final wasWithoutMonth = _month == 0;
       _year = year ?? _year;
-      _month = (month ?? _month).clamp(1, _lastMonth(_year));
+      _month = (month ?? _month).clamp(0, _lastMonth(_year));
+      if (wasWithoutMonth && _month != 0) {
+        _days.dispose();
+        _days = FixedExtentScrollController();
+      }
       _day = (day ?? _day).clamp(0, _lastDay(_year, _month));
     });
     // Después del cuadro, para no mover una rueda mientras se dibuja.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _settle(_months, _month - 1);
+      _settle(_months, _month);
       _settle(_days, _day);
     });
   }
@@ -117,16 +130,18 @@ class _PhotoDateSheetState extends State<PhotoDateSheet> {
               selected: _day,
               itemLabel: (index) => index == 0 ? 'Sin día' : '$index',
               onSelected: (index) => _update(day: index),
+              enabled: _month != 0,
             ),
             DateWheel(
               key: PhotoDateSheet.monthKey,
               label: 'Mes',
               flex: 4,
               controller: _months,
-              itemCount: _lastMonth(_year),
-              selected: _month - 1,
-              itemLabel: (index) => spanishMonths[index],
-              onSelected: (index) => _update(month: index + 1),
+              itemCount: _lastMonth(_year) + 1,
+              selected: _month,
+              itemLabel: (index) =>
+                  index == 0 ? 'Sin mes' : spanishMonths[index - 1],
+              onSelected: (index) => _update(month: index),
             ),
             DateWheel(
               key: PhotoDateSheet.yearKey,

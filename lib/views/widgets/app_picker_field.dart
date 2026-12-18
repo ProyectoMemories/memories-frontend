@@ -15,6 +15,7 @@ class AppPickerField extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.helperText,
+    this.helperIcon,
     this.errorText,
   });
 
@@ -28,6 +29,10 @@ class AppPickerField extends StatelessWidget {
   /// null: desactivado.
   final VoidCallback? onTap;
   final String? helperText;
+
+  /// Ícono de 14 px antes de [helperText] ("Desde la foto"); no va con un
+  /// error.
+  final IconData? helperIcon;
   final String? errorText;
 
   @override
@@ -47,7 +52,8 @@ class AppPickerField extends StatelessWidget {
           button: true,
           label: label,
           value: current ?? 'Sin elegir',
-          hint: errorText,
+          // El texto de ayuda se lee con el campo ("…, Desde la foto").
+          hint: errorText ?? helperText,
           child: ExcludeSemantics(
             child: InkWell(
               onTap: onTap,
@@ -85,12 +91,23 @@ class AppPickerField extends StatelessWidget {
         if (errorText ?? helperText case final text?) ...[
           const SizedBox(height: 6),
           ExcludeSemantics(
-            excluding: hasError,
-            child: Text(
-              text,
-              style: textTheme.labelSmall?.copyWith(
-                color: hasError ? AppColors.danger : AppColors.textSecondary,
-              ),
+            child: Row(
+              children: [
+                if (helperIcon case final icon? when !hasError) ...[
+                  Icon(icon, size: 14, color: AppColors.textSecondary),
+                  const SizedBox(width: 4),
+                ],
+                Expanded(
+                  child: Text(
+                    text,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: hasError
+                          ? AppColors.danger
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -1113,3 +1113,109 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
 - La tarjeta del lugar lleva un mapa de 120 px en "Subir fotos", "Editar
   foto" y "Foto" (el mockup tenía 80 y 96; Victor lo vio apretado en la
   prueba manual, 2026-12-17).
+
+## 15. A4d · Fecha flexible de las fotos
+
+Requisitos: HU-25 a HU-28 y P1 a P5. El mockup no tiene estas piezas: se usan
+`AppPickerField`, `DateWheels` y `AppCheckboxRow`, que ya existen.
+
+### 15.1 Datos
+
+- **Cliente:** se regenera desde el backend de A4d (PR #47).
+  - `PhotoResponse.datePrecision` (`year`, `month` o `day`) reemplaza a `dayKnown`.
+  - En el multipart, `month` pasa a ser opcional.
+  - `UpdatePhotoRequest` no cambia.
+- **`PhotoDate`** (`lib/repositories/photo.dart`) pasa a `PhotoDate(year, [month, day])`, con `month` y `day` opcionales.
+  - Un día sin mes no se puede crear: lo impide un `assert`, y las ruedas no lo permiten.
+  - `isFuture` compara solo lo que se sabe: "2026" no es futuro en 2026.
+- **`PhotosRepository`:**
+  - `upload` manda `month` y `day` solo si los hay.
+  - `_toPhoto` arma la fecha según `datePrecision`.
+  - `update` sigue con `patchWithNulls`: "Sin mes" manda `month: null` y `day: null`.
+- **`lib/repositories/photo_taken_date.dart`** (P1): `photoTakenDate(Uint8List bytes) → PhotoDate?`.
+  - Lee solo el JPEG: el segmento APP1 `Exif`, el IFD0, el puntero al IFD de EXIF y las etiquetas `0x9003` (`DateTimeOriginal`) o `0x9004` (`DateTimeDigitized`). Su formato es `AAAA:MM:DD HH:MM:SS`.
+  - Lee el orden de bytes `II` o `MM` y revisa cada largo antes de leer. Ante cualquier cosa rara, devuelve null, nunca un error.
+  - No sigue el puntero al IFD del GPS.
+- **`PickedPhoto`** suma `takenOn` (`PhotoDate?`), la fecha leída.
+- **`PhotoPicker`** (P2):
+  - **Android:** como hoy; lee la fecha de los bytes que devuelve `image_picker`.
+  - **Web:** `pickMultiImage` y `pickImage` sin `maxWidth`, `maxHeight` ni `imageQuality`, así llega el original. Lee la fecha y llama a `shrinkPhoto(bytes)`.
+  - `shrinkPhoto(bytes)` vive en `lib/repositories/photo_shrink_web.dart`, con un `photo_shrink.dart` que la importa según la plataforma; en Android no hace nada.
+    - Decodifica con `createImageBitmap`.
+    - Si un lado pasa de 3840 px, la achica.
+    - La guarda en su mismo formato, con calidad 90 en JPEG y WebP (`OffscreenCanvas.convertToBlob`), como hace `image_picker_for_web`: un PNG no pierde su transparencia.
+    - Un PNG o WebP sin nada que achicar queda como está. Un JPEG sin nada que achicar se vuelve a guardar y se usa el más liviano de los dos.
+    - Si el navegador no abre la imagen, queda como está y la API decide.
+- **`pubspec.yaml`:** `web: 1.1.2` pasa de transitiva a directa, con su comentario.
+
+### 15.2 ViewModels
+
+- **`UploadItem`** suma `fromPhoto` (`bool`): la fecha salió de la foto. `withDate` lo apaga.
+- **`UploadPhotosState`**: `sameDetails` se divide en `sameDate` y `samePlace`.
+- **`UploadPhotosViewModel`:**
+  - **`pick()`:** cada foto con `takenOn` válida (no futura, desde 1900) empieza con esa fecha y `fromPhoto: true`. Las demás toman la fecha de la foto que se ve si `sameDate` está marcada, o la fecha inicial de hoy si no.
+  - **La primera vez que se eligen fotos:** `sameDate` empieza en false si alguna trajo fecha (P5), y en true si ninguna.
+  - **Al sumar con "+":** si alguna de las nuevas trajo fecha, `sameDate` se desmarca, para no mostrar "Usar esta fecha" marcada con fechas distintas. El lugar nuevo es el de la que se ve, como antes.
+  - "Desde la foto" sale con un ícono antes del texto: `AppPickerField.helperIcon` (nuevo).
+  - **`setSameDate(bool)` y `setSamePlace(bool)`:** al marcar, copian la fecha o el lugar de la que se ve a todas.
+  - **`setDate` y `setLocation`:** cada uno sigue su propia casilla.
+- **`EditPhotoViewModel`:** sin cambios de lógica. Usa el `PhotoDate` nuevo.
+
+### 15.3 Pantallas
+
+- **`PhotoDateSheet`:**
+  - La rueda del mes tiene 13 opciones: "Sin mes" y los 12 meses.
+  - Con "Sin mes", la rueda del día muestra solo "Sin día" y no se mueve (`DateWheel.enabled`, nuevo, con `ExcludeSemantics` y la lectura "no disponible").
+  - Elegir un mes desde "Sin mes" deja el día en "Sin día".
+  - Con el año actual, los meses llegan hasta el actual, como hoy.
+- **`photo_date_text.dart`:**
+  - `photoDateText` da "2024", "marzo de 2024" o "12 de marzo de 2024".
+  - `photoSpokenLabel` da "Foto de 2024", "Foto de marzo de 2024" o "Foto del 12 de marzo de 2024".
+- **"Subir fotos":**
+  - El texto bajo "Fecha de la foto" es "Desde la foto", con `Icons.photo_camera_outlined` de 14 px, si `fromPhoto`; si no, "El año es obligatorio; el mes y el día, opcionales."
+  - Abajo, dos `AppCheckboxRow` separadas por 4 px: "Usar esta fecha en las N fotos" y "Usar este lugar en las N fotos".
+- **Ancho:** nada cambia. Todo sigue en 720 px en PC, con la barra de desplazamiento al borde (§13).
+
+### 15.4 Errores
+
+Sin códigos nuevos. 422 `invalid_photo_date` sigue siendo "Elige una fecha
+válida que no esté en el futuro.". Si leer la fecha falla, la foto empieza con
+la fecha inicial, sin mensaje.
+
+### 15.5 Pruebas (con `engineering:testing-strategy`)
+
+- **`photoTakenDate`:** con JPEG armados en la prueba:
+  - con `DateTimeOriginal`, en orden `II` y en `MM`;
+  - solo con `DateTimeDigitized`;
+  - sin EXIF;
+  - cortado a la mitad;
+  - con largos falsos;
+  - con una fecha imposible ("0000:00:00");
+  - un PNG.
+  
+  En ningún caso lanza un error.
+- **`PhotoDate`, `isFuture` y `photoDateText`:** los tres niveles.
+- **`PhotosRepository`:** con un dio falso, `upload` sin mes, y `_toPhoto` con cada `date_precision`.
+- **`UploadPhotosViewModel`:**
+  - fecha leída o fecha inicial;
+  - una fecha futura no se usa;
+  - `sameDate` empieza desmarcada si alguna foto trajo fecha;
+  - cada casilla por su lado;
+  - `fromPhoto` se apaga al cambiar la fecha;
+  - sumar fotos con "+".
+- **Widget:**
+  - "Sin mes" en la hoja (el día no se mueve; la vista previa dice "2024");
+  - "Desde la foto" en "Subir fotos";
+  - las dos casillas.
+- **`shrinkPhoto`:** sin prueba automática, porque necesita el navegador. Se prueba a mano en Chrome con una foto del celular de más de 3840 px: debe subir con su fecha y pesar menos de 5 MB.
+- **`integration_test`:** subir una foto con solo el año y verla como "2024".
+
+### 15.6 Riesgos
+
+- **El contrato se rompe:** hasta que entre este PR, `main` no lee las fotos. Va lo antes posible después del #47.
+- **Base local:** la `0001` cambió. Cada integrante recrea su base (README del backend).
+- **Fechas mal leídas:**
+  - Algunas apps guardan `DateTimeOriginal` en la hora local sin zona; se usa tal cual, porque solo importa el día.
+  - Un reloj mal puesto puede dar una fecha falsa pero válida: por eso se marca "Desde la foto" y se puede cambiar.
+- **Web, fotos HEIC** (iPhone pasado a la PC): el navegador casi nunca las abre y la API no las acepta. Siguen fuera, como hoy ("No es JPEG, PNG ni WebP.").
+- **Web, memoria:** se lee el original completo (hasta unos 20 MB por foto). Con 20 fotos, el navegador las procesa de a una.

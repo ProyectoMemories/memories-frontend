@@ -21,6 +21,11 @@ void main() {
       expect(const PhotoDate(2026, 12).isFuture(now), isFalse);
     });
 
+    test('sin mes, el año actual no es futuro y el siguiente sí', () {
+      expect(const PhotoDate(2026).isFuture(now), isFalse);
+      expect(const PhotoDate(2027).isFuture(now), isTrue);
+    });
+
     test('un mes futuro del año actual sí lo es', () {
       expect(const PhotoDate(2026, 6).isFuture(DateTime(2026, 5, 31)), isTrue);
     });
