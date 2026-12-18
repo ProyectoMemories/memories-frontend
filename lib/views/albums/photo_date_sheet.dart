@@ -39,7 +39,7 @@ class PhotoDateSheet extends StatefulWidget {
 
 class _PhotoDateSheetState extends State<PhotoDateSheet> {
   late int _year = widget.initial.year;
-  late int _month = widget.initial.month;
+  late int _month = widget.initial.month ?? 1;
 
   /// 0 es "Sin día".
   late int _day = widget.initial.day ?? 0;

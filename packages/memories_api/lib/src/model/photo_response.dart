@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:built_collection/built_collection.dart';
 import 'package:memories_api/src/model/location_response.dart';
 import 'package:memories_api/src/model/photo_uploader_response.dart';
 import 'package:memories_api/src/model/date.dart';
@@ -15,8 +16,8 @@ part 'photo_response.g.dart';
 ///
 /// Properties:
 /// * [id]
-/// * [takenOn] - Fecha de la foto; si day_known es false, el día es 1 (RN-62).
-/// * [dayKnown] - Si se conoce el día (RN-81).
+/// * [takenOn] - Fecha de la foto. Con date_precision year es el 1 de enero; con month, el día 1 (RN-62, RN-85).
+/// * [datePrecision] - Qué se conoce de la fecha: el año, mes y año, o el día (RN-85).
 /// * [widthPx]
 /// * [heightPx]
 /// * [uploadedBy] - null si la cuenta ya no existe (RN-15).
@@ -28,13 +29,14 @@ abstract class PhotoResponse
   @BuiltValueField(wireName: r'id')
   String get id;
 
-  /// Fecha de la foto; si day_known es false, el día es 1 (RN-62).
+  /// Fecha de la foto. Con date_precision year es el 1 de enero; con month, el día 1 (RN-62, RN-85).
   @BuiltValueField(wireName: r'taken_on')
   Date get takenOn;
 
-  /// Si se conoce el día (RN-81).
-  @BuiltValueField(wireName: r'day_known')
-  bool get dayKnown;
+  /// Qué se conoce de la fecha: el año, mes y año, o el día (RN-85).
+  @BuiltValueField(wireName: r'date_precision')
+  PhotoResponseDatePrecisionEnum get datePrecision;
+  // enum datePrecisionEnum {  year,  month,  day,  };
 
   @BuiltValueField(wireName: r'width_px')
   int get widthPx;
@@ -88,10 +90,10 @@ class _$PhotoResponseSerializer implements PrimitiveSerializer<PhotoResponse> {
       object.takenOn,
       specifiedType: const FullType(Date),
     );
-    yield r'day_known';
+    yield r'date_precision';
     yield serializers.serialize(
-      object.dayKnown,
-      specifiedType: const FullType(bool),
+      object.datePrecision,
+      specifiedType: const FullType(PhotoResponseDatePrecisionEnum),
     );
     yield r'width_px';
     yield serializers.serialize(
@@ -161,12 +163,12 @@ class _$PhotoResponseSerializer implements PrimitiveSerializer<PhotoResponse> {
           ) as Date;
           result.takenOn = valueDes;
           break;
-        case r'day_known':
+        case r'date_precision':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(bool),
-          ) as bool;
-          result.dayKnown = valueDes;
+            specifiedType: const FullType(PhotoResponseDatePrecisionEnum),
+          ) as PhotoResponseDatePrecisionEnum;
+          result.datePrecision = valueDes;
           break;
         case r'width_px':
           final valueDes = serializers.deserialize(
@@ -232,4 +234,27 @@ class _$PhotoResponseSerializer implements PrimitiveSerializer<PhotoResponse> {
     );
     return result.build();
   }
+}
+
+/// Qué se conoce de la fecha: el año, mes y año, o el día (RN-85).
+class PhotoResponseDatePrecisionEnum extends EnumClass {
+  @BuiltValueEnumConst(wireName: r'year')
+  static const PhotoResponseDatePrecisionEnum year =
+      _$photoResponseDatePrecisionEnum_year;
+  @BuiltValueEnumConst(wireName: r'month')
+  static const PhotoResponseDatePrecisionEnum month =
+      _$photoResponseDatePrecisionEnum_month;
+  @BuiltValueEnumConst(wireName: r'day')
+  static const PhotoResponseDatePrecisionEnum day =
+      _$photoResponseDatePrecisionEnum_day;
+
+  static Serializer<PhotoResponseDatePrecisionEnum> get serializer =>
+      _$photoResponseDatePrecisionEnumSerializer;
+
+  const PhotoResponseDatePrecisionEnum._(String name) : super(name);
+
+  static BuiltSet<PhotoResponseDatePrecisionEnum> get values =>
+      _$photoResponseDatePrecisionEnumValues;
+  static PhotoResponseDatePrecisionEnum valueOf(String name) =>
+      _$photoResponseDatePrecisionEnumValueOf(name);
 }

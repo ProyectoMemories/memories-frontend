@@ -6,13 +6,78 @@ part of 'photo_response.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const PhotoResponseDatePrecisionEnum _$photoResponseDatePrecisionEnum_year =
+    const PhotoResponseDatePrecisionEnum._('year');
+const PhotoResponseDatePrecisionEnum _$photoResponseDatePrecisionEnum_month =
+    const PhotoResponseDatePrecisionEnum._('month');
+const PhotoResponseDatePrecisionEnum _$photoResponseDatePrecisionEnum_day =
+    const PhotoResponseDatePrecisionEnum._('day');
+
+PhotoResponseDatePrecisionEnum _$photoResponseDatePrecisionEnumValueOf(
+    String name) {
+  switch (name) {
+    case 'year':
+      return _$photoResponseDatePrecisionEnum_year;
+    case 'month':
+      return _$photoResponseDatePrecisionEnum_month;
+    case 'day':
+      return _$photoResponseDatePrecisionEnum_day;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<PhotoResponseDatePrecisionEnum>
+    _$photoResponseDatePrecisionEnumValues = BuiltSet<
+        PhotoResponseDatePrecisionEnum>(const <PhotoResponseDatePrecisionEnum>[
+  _$photoResponseDatePrecisionEnum_year,
+  _$photoResponseDatePrecisionEnum_month,
+  _$photoResponseDatePrecisionEnum_day,
+]);
+
+Serializer<PhotoResponseDatePrecisionEnum>
+    _$photoResponseDatePrecisionEnumSerializer =
+    _$PhotoResponseDatePrecisionEnumSerializer();
+
+class _$PhotoResponseDatePrecisionEnumSerializer
+    implements PrimitiveSerializer<PhotoResponseDatePrecisionEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'year': 'year',
+    'month': 'month',
+    'day': 'day',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'year': 'year',
+    'month': 'month',
+    'day': 'day',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[PhotoResponseDatePrecisionEnum];
+  @override
+  final String wireName = 'PhotoResponseDatePrecisionEnum';
+
+  @override
+  Object serialize(
+          Serializers serializers, PhotoResponseDatePrecisionEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  PhotoResponseDatePrecisionEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      PhotoResponseDatePrecisionEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
+
 class _$PhotoResponse extends PhotoResponse {
   @override
   final String id;
   @override
   final Date takenOn;
   @override
-  final bool dayKnown;
+  final PhotoResponseDatePrecisionEnum datePrecision;
   @override
   final int widthPx;
   @override
@@ -30,7 +95,7 @@ class _$PhotoResponse extends PhotoResponse {
   _$PhotoResponse._(
       {required this.id,
       required this.takenOn,
-      required this.dayKnown,
+      required this.datePrecision,
       required this.widthPx,
       required this.heightPx,
       this.uploadedBy,
@@ -50,7 +115,7 @@ class _$PhotoResponse extends PhotoResponse {
     return other is PhotoResponse &&
         id == other.id &&
         takenOn == other.takenOn &&
-        dayKnown == other.dayKnown &&
+        datePrecision == other.datePrecision &&
         widthPx == other.widthPx &&
         heightPx == other.heightPx &&
         uploadedBy == other.uploadedBy &&
@@ -63,7 +128,7 @@ class _$PhotoResponse extends PhotoResponse {
     var _$hash = 0;
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, takenOn.hashCode);
-    _$hash = $jc(_$hash, dayKnown.hashCode);
+    _$hash = $jc(_$hash, datePrecision.hashCode);
     _$hash = $jc(_$hash, widthPx.hashCode);
     _$hash = $jc(_$hash, heightPx.hashCode);
     _$hash = $jc(_$hash, uploadedBy.hashCode);
@@ -78,7 +143,7 @@ class _$PhotoResponse extends PhotoResponse {
     return (newBuiltValueToStringHelper(r'PhotoResponse')
           ..add('id', id)
           ..add('takenOn', takenOn)
-          ..add('dayKnown', dayKnown)
+          ..add('datePrecision', datePrecision)
           ..add('widthPx', widthPx)
           ..add('heightPx', heightPx)
           ..add('uploadedBy', uploadedBy)
@@ -100,9 +165,10 @@ class PhotoResponseBuilder
   Date? get takenOn => _$this._takenOn;
   set takenOn(Date? takenOn) => _$this._takenOn = takenOn;
 
-  bool? _dayKnown;
-  bool? get dayKnown => _$this._dayKnown;
-  set dayKnown(bool? dayKnown) => _$this._dayKnown = dayKnown;
+  PhotoResponseDatePrecisionEnum? _datePrecision;
+  PhotoResponseDatePrecisionEnum? get datePrecision => _$this._datePrecision;
+  set datePrecision(PhotoResponseDatePrecisionEnum? datePrecision) =>
+      _$this._datePrecision = datePrecision;
 
   int? _widthPx;
   int? get widthPx => _$this._widthPx;
@@ -137,7 +203,7 @@ class PhotoResponseBuilder
     if ($v != null) {
       _id = $v.id;
       _takenOn = $v.takenOn;
-      _dayKnown = $v.dayKnown;
+      _datePrecision = $v.datePrecision;
       _widthPx = $v.widthPx;
       _heightPx = $v.heightPx;
       _uploadedBy = $v.uploadedBy?.toBuilder();
@@ -170,8 +236,8 @@ class PhotoResponseBuilder
                 id, r'PhotoResponse', 'id'),
             takenOn: BuiltValueNullFieldError.checkNotNull(
                 takenOn, r'PhotoResponse', 'takenOn'),
-            dayKnown: BuiltValueNullFieldError.checkNotNull(
-                dayKnown, r'PhotoResponse', 'dayKnown'),
+            datePrecision: BuiltValueNullFieldError.checkNotNull(
+                datePrecision, r'PhotoResponse', 'datePrecision'),
             widthPx: BuiltValueNullFieldError.checkNotNull(
                 widthPx, r'PhotoResponse', 'widthPx'),
             heightPx: BuiltValueNullFieldError.checkNotNull(

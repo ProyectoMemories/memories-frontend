@@ -17,7 +17,7 @@ const photoId = '0193a7e2-0000-7000-8000-0000000000f1';
 Map<String, Object?> photoBody({
   String id = photoId,
   String takenOn = '2026-03-12',
-  bool dayKnown = true,
+  String datePrecision = 'day',
   Map<String, Object?>? uploadedBy = const {
     'first_name': 'Ana',
     'paternal_surname': 'Ríos',
@@ -27,7 +27,7 @@ Map<String, Object?> photoBody({
 }) => {
   'id': id,
   'taken_on': takenOn,
-  'day_known': dayKnown,
+  'date_precision': datePrecision,
   'width_px': 4000,
   'height_px': 3000,
   'uploaded_by': uploadedBy,
@@ -73,9 +73,10 @@ void main() {
           photoBody(
             id: 'otra',
             takenOn: '2026-03-01',
-            dayKnown: false,
+            datePrecision: 'month',
             uploadedBy: null,
           ),
+          photoBody(id: 'vieja', takenOn: '1998-01-01', datePrecision: 'year'),
         ],
         'next_cursor': 'cursor-1',
       });
@@ -87,15 +88,16 @@ void main() {
       expect(request.path, '/api/v1/albums/$albumId/photos');
       expect(request.queryParameters, {'cursor': 'c-0'});
       expect(page.nextCursor, 'cursor-1');
-      final [first, second] = page.items;
+      final [first, second, third] = page.items;
       expect(first.id, photoId);
       expect(first.takenOn, const PhotoDate(2026, 3, 12));
       expect((first.width, first.height), (4000, 3000));
       expect(first.uploadedBy?.username, 'ana.rios');
       expect(first.createdAt, DateTime.utc(2026, 12, 15, 15, 4, 5));
-      // Sin día conocido, el día que guarda la API no se muestra (RN-81).
+      // Lo que no se sabe no se muestra, aunque la API guarde el 1 (RN-85).
       expect(second.takenOn, const PhotoDate(2026, 3));
       expect(second.uploadedBy, isNull);
+      expect(third.takenOn, const PhotoDate(1998));
     });
 
     test('pasa invalid_cursor', () async {
@@ -151,6 +153,12 @@ void main() {
       await buildRepository().upload(albumId, picked, const PhotoDate(2026, 3));
 
       expect(formFields(), {'year': '2026', 'month': '3'});
+    });
+
+    test('solo con el año no manda el mes ni el día', () async {
+      await buildRepository().upload(albumId, picked, const PhotoDate(2024));
+
+      expect(formFields(), {'year': '2024'});
     });
 
     for (final (status, wire, code) in [
@@ -283,8 +291,10 @@ void main() {
     Object? sentJson() => adapter.requests.single.data;
 
     test('solo la fecha: manda los tres campos, el día en null', () async {
-      adapter.handler = (_) async =>
-          jsonReply(200, photoBody(takenOn: '2025-01-01', dayKnown: false));
+      adapter.handler = (_) async => jsonReply(
+        200,
+        photoBody(takenOn: '2025-01-01', datePrecision: 'month'),
+      );
 
       final photo = await update(const PhotoChanges(date: PhotoDate(2025, 1)));
 
@@ -294,6 +304,18 @@ void main() {
       expect(sentJson(), {'year': 2025, 'month': 1, 'day': null});
       expect(request.extra['secure'], isNotEmpty);
       expect(photo.takenOn, const PhotoDate(2025, 1));
+    });
+
+    test('solo el año: manda el mes y el día en null', () async {
+      adapter.handler = (_) async => jsonReply(
+        200,
+        photoBody(takenOn: '2024-01-01', datePrecision: 'year'),
+      );
+
+      final photo = await update(const PhotoChanges(date: PhotoDate(2024)));
+
+      expect(sentJson(), {'year': 2024, 'month': null, 'day': null});
+      expect(photo.takenOn, const PhotoDate(2024));
     });
 
     test('un lugar que no cambió no se manda', () async {

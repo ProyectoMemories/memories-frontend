@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 
 part 'update_photo_request.g.dart';
 
-/// `year`, `month` y `day` van juntos (`day` null: sin día, RN-81). `location` null quita el lugar.
+/// La fecha va completa (P4 de A4d): si llega `year`, `month` o `day`, la fecha nueva son los tres y los que faltan cuentan como null (`month` null: solo el año; `day` null: mes y año, RN-85). Sin año: invalid_photo_date. `location` null quita el lugar.
 ///
 /// Properties:
 /// * [year]

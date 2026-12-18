@@ -7,8 +7,13 @@ void main() {
     expect(photoDateText(const PhotoDate(2026, 3, 12)), '12 de marzo de 2026');
   });
 
-  test('sin día: "marzo de 2026" (RN-81)', () {
+  test('sin día: "marzo de 2026" (RN-85)', () {
     expect(photoDateText(const PhotoDate(2026, 3)), 'marzo de 2026');
+  });
+
+  test('solo el año: "2024" (RN-85)', () {
+    expect(photoDateText(const PhotoDate(2024)), '2024');
+    expect(photoDateLabel(const PhotoDate(2024)), '2024');
   });
 
   test('la etiqueta va en mayúsculas', () {
@@ -22,5 +27,6 @@ void main() {
       'Foto del 12 de marzo de 2026',
     );
     expect(photoSpokenLabel(const PhotoDate(2026, 3)), 'Foto de marzo de 2026');
+    expect(photoSpokenLabel(const PhotoDate(2024)), 'Foto de 2024');
   });
 }

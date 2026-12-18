@@ -255,9 +255,9 @@ import 'package:memories_api/api.dart';
 final api = MemoriesApi().getPhotosApi();
 final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 final MultipartFile file = BINARY_DATA_HERE; // MultipartFile | JPEG, PNG o WebP de hasta 5 MB
-final int year = 56; // int | 
-final int month = 56; // int | 1 a 12
-final int day = 56; // int | Opcional (RN-55)
+final int year = 56; // int | Obligatorio, de 1900 al actual (RN-85)
+final int month = 56; // int | 1 a 12; sin mes, solo el año (RN-85)
+final int day = 56; // int | Opcional; pide el mes
 final String locationName = locationName_example; // String | Lugar (HU-22): los tres campos juntos o ninguno (RN-84)
 final num latitude = 8.14; // num | -90 a 90
 final num longitude = 8.14; // num | -180 a 180
@@ -276,9 +276,9 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **albumId** | **String**|  | 
  **file** | **MultipartFile**| JPEG, PNG o WebP de hasta 5 MB | 
- **year** | **int**|  | 
- **month** | **int**| 1 a 12 | 
- **day** | **int**| Opcional (RN-55) | [optional] 
+ **year** | **int**| Obligatorio, de 1900 al actual (RN-85) | 
+ **month** | **int**| 1 a 12; sin mes, solo el año (RN-85) | [optional] 
+ **day** | **int**| Opcional; pide el mes | [optional] 
  **locationName** | **String**| Lugar (HU-22): los tres campos juntos o ninguno (RN-84) | [optional] 
  **latitude** | **num**| -90 a 90 | [optional] 
  **longitude** | **num**| -180 a 180 | [optional] 

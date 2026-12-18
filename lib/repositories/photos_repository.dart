@@ -59,7 +59,7 @@ class PhotosRepository {
   }
 
   /// Sube una foto con su fecha (HU-17) y, si se eligió, su lugar (HU-21).
-  /// El día va solo si se eligió (RN-81).
+  /// El mes y el día van solo si se eligieron (RN-85).
   Future<Photo> upload(
     String albumId,
     PickedPhoto photo,
@@ -81,8 +81,8 @@ class PhotosRepository {
     return _toPhoto(body);
   }
 
-  /// Cambia la fecha, el lugar o los dos (HU-24, RN-83). "Sin día" y
-  /// "quitar el lugar" mandan `null` a propósito: va por [patchWithNulls],
+  /// Cambia la fecha, el lugar o los dos (HU-24, RN-83). "Sin mes", "Sin
+  /// día" y "quitar el lugar" mandan `null` a propósito: va por [patchWithNulls],
   /// porque el cliente generado los omite (design.md §14.8).
   Future<Photo> update(
     String albumId,
@@ -112,6 +112,7 @@ class PhotosRepository {
         request,
       ),
       nulls: [
+        if (date != null && date.month == null) 'month',
         if (date != null && date.day == null) 'day',
         if (changes.locationChanged && location == null) 'location',
       ],
@@ -171,15 +172,25 @@ class PhotosRepository {
   static MultipartFile _toFile(PickedPhoto photo) =>
       MultipartFile.fromBytes(photo.bytes, filename: photo.name);
 
+  // La API guarda el 1 de enero o el día 1 cuando no se sabe (RN-62):
+  // date_precision dice qué partes son de verdad.
+  static PhotoDate _toDate(
+    api.Date date,
+    api.PhotoResponseDatePrecisionEnum precision,
+  ) => switch (precision) {
+    api.PhotoResponseDatePrecisionEnum.year => PhotoDate(date.year),
+    api.PhotoResponseDatePrecisionEnum.month => PhotoDate(
+      date.year,
+      date.month,
+    ),
+    _ => PhotoDate(date.year, date.month, date.day),
+  };
+
   static Photo _toPhoto(api.PhotoResponse body) {
     final uploader = body.uploadedBy;
     return Photo(
       id: body.id,
-      takenOn: PhotoDate(
-        body.takenOn.year,
-        body.takenOn.month,
-        body.dayKnown ? body.takenOn.day : null,
-      ),
+      takenOn: _toDate(body.takenOn, body.datePrecision),
       width: body.widthPx,
       height: body.heightPx,
       uploadedBy: uploader == null

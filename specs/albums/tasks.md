@@ -111,12 +111,12 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P6). Backend: PR #46, fusionado.
 
 ## A4d · Fecha flexible de las fotos (`feat/albums-flexible-date`, RF-11, RF-33)
 
-Spec en borrador (P1 a P5). Backend: PR #47, fusionado.
+Spec aprobada por Victor el 2026-12-17 (P1 a P5). Backend: PR #47, fusionado.
 
-- [ ] Cliente regenerado (`date_precision`); `PhotoDate` con mes opcional; `PhotosRepository` · tests con un dio falso
+- [x] Cliente regenerado (`date_precision`); `PhotoDate` con mes opcional; `PhotosRepository` · tests con un dio falso
 - [ ] `photoTakenDate` (P1) · tests con JPEG armados en la prueba
 - [ ] `PhotoPicker` lee la fecha; `shrinkPhoto` en web y `web` 1.1.2 directa (P2) · `flutter analyze`, y prueba manual en Chrome
-- [ ] `photoDateText` y `photoSpokenLabel` con los tres niveles · tests
+- [x] `photoDateText` y `photoSpokenLabel` con los tres niveles · tests
 - [ ] "Sin mes" en `PhotoDateSheet` (P4) · widget tests
 - [ ] `UploadPhotosViewModel`: fecha leída, `fromPhoto`, `sameDate` y `samePlace` (P5) · tests
 - [ ] "Subir fotos": "Desde la foto" (P3) y las dos casillas · widget tests

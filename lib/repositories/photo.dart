@@ -6,19 +6,23 @@ import 'dart:typed_data';
 
 import 'album.dart';
 
-/// Fecha de una foto: año y mes siempre, el día solo si se sabe (RN-81).
+/// Fecha de una foto: el año siempre; el mes y el día solo si se saben
+/// (RN-85). Un día sin mes no existe.
 class PhotoDate {
-  const PhotoDate(this.year, this.month, [this.day]);
+  const PhotoDate(this.year, [this.month, this.day])
+    : assert(day == null || month != null, 'Un día pide su mes');
 
   final int year;
-  final int month;
+  final int? month;
   final int? day;
 
-  /// Se compara con lo que se sabe: sin día, basta con que el mes no haya
-  /// empezado todavía.
+  /// Se compara con lo que se sabe: "2026" no es futuro en 2026, y sin día
+  /// basta con que el mes no haya empezado todavía.
   bool isFuture(DateTime now) {
     if (year != now.year) return year > now.year;
-    if (month != now.month) return month > now.month;
+    final knownMonth = month;
+    if (knownMonth == null) return false;
+    if (knownMonth != now.month) return knownMonth > now.month;
     return day != null && day! > now.day;
   }
 
@@ -72,7 +76,7 @@ class Photo {
 
   final String id;
 
-  /// Lleva el día solo si quien la subió lo eligió (`day_known`).
+  /// Lleva el mes y el día solo si se saben (`date_precision`).
   final PhotoDate takenOn;
   final int width;
   final int height;

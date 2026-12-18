@@ -775,7 +775,7 @@ lugar":
 
 # A4d · Fecha flexible de las fotos (RF-11, RF-33, RN-55, RN-62, RN-83, RN-85, RN-86, D59, D101, D102)
 
-Estado: **borrador**, para que Victor lo revise (P1 a P5 abajo).
+Estado: **aprobada** por Victor el 2026-12-17, con P1 a P5 como se proponen.
 
 - Fuente:
   - Lista de requisitos: RF-11 (la fecha pide como mínimo el año) y RF-33, que entra al MVP solo para la fecha.

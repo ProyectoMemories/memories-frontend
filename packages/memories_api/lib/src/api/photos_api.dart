@@ -429,9 +429,9 @@ class PhotosApi {
   /// Parameters:
   /// * [albumId]
   /// * [file] - JPEG, PNG o WebP de hasta 5 MB
-  /// * [year]
-  /// * [month] - 1 a 12
-  /// * [day] - Opcional (RN-55)
+  /// * [year] - Obligatorio, de 1900 al actual (RN-85)
+  /// * [month] - 1 a 12; sin mes, solo el año (RN-85)
+  /// * [day] - Opcional; pide el mes
   /// * [locationName] - Lugar (HU-22): los tres campos juntos o ninguno (RN-84)
   /// * [latitude] - -90 a 90
   /// * [longitude] - -180 a 180
@@ -448,7 +448,7 @@ class PhotosApi {
     required String albumId,
     required MultipartFile file,
     required int year,
-    required int month,
+    int? month,
     int? day,
     String? locationName,
     num? latitude,
@@ -489,7 +489,9 @@ class PhotosApi {
       _bodyData = FormData.fromMap(<String, dynamic>{
         r'file': file,
         r'year': encodeFormParameter(_serializers, year, const FullType(int)),
-        r'month': encodeFormParameter(_serializers, month, const FullType(int)),
+        if (month != null)
+          r'month':
+              encodeFormParameter(_serializers, month, const FullType(int)),
         if (day != null)
           r'day': encodeFormParameter(_serializers, day, const FullType(int)),
         if (locationName != null)
