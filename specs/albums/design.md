@@ -125,7 +125,7 @@ rutas `/albums/new` y `/albums/:id/edit`):
   siguiente (aprobado: Drive no fija límites; así se puede crear el álbum
   de un viaje que viene).
 - Descripción de varias líneas (4 líneas visibles), con contador.
-- Botón fijo abajo sobre `surface` con borde superior `divider`: "Crear
+- Botón fijo abajo (desde 2026-12-17 sin franja: `BottomActions`, §13): "Crear
   álbum" o "Guardar cambios" (ícono ✓).
 - Ancho máximo `AppLayout.wideWidth` (el de todas las pantallas, §13).
 
@@ -600,7 +600,7 @@ requirements.
 | Álbum (V4Album) | Botones "Subir fotos" y "Escribir" en 2 columnas, `btn2` (borde 2 px `primary`, radio 16) de 48 px y 15 px, separación 8. Etiqueta `lbl` (800, 12 px, .05em). Cuadrícula de 3 columnas, separación 5, celdas de 104 px de alto, radio 6. |
 | Lector (V4AlbumLector) | Tarjeta `card` (radio 16, padding 12/14) con ícono de ojo `primary` 18 px y texto 700 13 px, interlineado 1.45. Sin botones. |
 | PC (W4Album) | Botones a la derecha del título (48 px, ancho según texto). Cuadrícula `auto-fill` de 150 px mínimo, celdas de 150 px, separación 8. |
-| Subir fotos (V4SubirFotos) | Barra con ✕ y "Subir fotos" (800 15 px). Tira de miniaturas de 64 px, radio 8, separación 10; la elegida con contorno 3 px `primary` a 2 px; las otras con opacidad .75; "+" con borde punteado 2 px `#B9A88F`. Selectores `sel` (52 px, borde 1.5 `#DCCDB8`, radio 14) en columnas 1 : 1.4 : 1.1. Ayuda 700 12 px `textSecondary`. Abajo sobre `surface` con borde `divider`: casilla de 24 px (radio 7, `primary`) y el botón principal. |
+| Subir fotos (V4SubirFotos) | Barra con ✕ y "Subir fotos" (800 15 px). Tira de miniaturas de 64 px, radio 8, separación 10; la elegida con contorno 3 px `primary` a 2 px; las otras con opacidad .75; "+" con borde punteado 2 px `#B9A88F`. Selectores `sel` (52 px, borde 1.5 `#DCCDB8`, radio 14) en columnas 1 : 1.4 : 1.1. Ayuda 700 12 px `textSecondary`. Abajo, en `BottomActions` (sin franja desde 2026-12-17, §13): casilla de 24 px (radio 7, `primary`) y el botón principal. |
 | Fotos subidas (V4FotosSubidas) | Aviso oscuro (`textPrimary`, radio 14) con ✓ `toastIcon`: el `AppToast` de siempre. |
 | Foto (V4Foto) | Foto arriba de 330 px; "Volver" (46 px) sobre fondo `surface` al 92 %. Fecha con `lbl`; "Subida por" 700 13 px `textSecondary`. Botones `btn2` de 50 px en 2 columnas; "Borrar" en `danger`. |
 | Borrar foto (V4BorrarFoto) | Hoja con miniatura de 64 px (radio 8) junto al título Fraunces 700 24 px; puntos de 15 px; botón `danger` y "Cancelar". |
@@ -908,7 +908,7 @@ fusionado. Medido en el mockup una sola vez (2026-12-17).
 |---|---|
 | Álbum (V4Album) | Insignia de lugar: círculo de 24 px `surface`, abajo a la derecha a 6 px, pin de 14 px `primary`. Leyenda junto a "FOTOS": pin de 13 px y "lugar" 700 12 px `textSecondary`. |
 | Subir fotos (V4SubirFotos) | `card` (padding 10, separación 8). Cabecera "LUGAR · opcional" (`lbl`). Mapa de 80 px, radio 12, fondo `#E6DCC8`, con pin y atribución. Fila: pin 18 px `primary`, nombre 800 15 px, chip "Cambiar" (44 px) y ✕ "Quitar lugar" de 44×44 en `danger`. Casilla "Usar esta fecha y lugar en las 3 fotos". "Desde la foto" no aplica (D59). |
-| Lugar de la foto (V4CambiarLugar) | Barra con flecha y "Lugar de la foto". Campo de 52 px, radio 14, borde 2 px `primary`, lupa de 22 px, texto 700 16 px. Mapa de 150 px, radio 12. Filas de 60 px con borde inferior `divider`: pin 20 px `primary`, nombre 800 15 px, detalle 700 12 px `textSecondary`; la elegida con un cuadro de 24 px `primary` (radio 7) con ✓. Nota 12 px `textSecondary`. Abajo, sobre `surface` con borde `divider`, el botón principal "Usar este lugar" con ✓. |
+| Lugar de la foto (V4CambiarLugar) | Barra con flecha y "Lugar de la foto". Campo de 52 px, radio 14, borde 2 px `primary`, lupa de 22 px, texto 700 16 px. Mapa de 150 px, radio 12. Filas de 60 px con borde inferior `divider`: pin 20 px `primary`, nombre 800 15 px, detalle 700 12 px `textSecondary`; la elegida con un cuadro de 24 px `primary` (radio 7) con ✓. Nota 12 px `textSecondary`. Abajo, en `BottomActions` (sin franja desde 2026-12-17, §13), el botón principal "Usar este lugar" con ✓. |
 | Foto (V4Foto) | `card` (padding 8, separación 8, radio 16). Mapa de 96 px, radio 12, fondo `#E6DCC8`; pin de 32 px `primary` con borde `surface`. Atribución abajo a la derecha: 700 10 px `textSecondary` sobre `surface` al 85 %, radio 4. Fila: pin 18 px + nombre 800 14 px. |
 
 **Ajustes para que todo sea uniforme:**
