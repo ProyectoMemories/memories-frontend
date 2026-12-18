@@ -1228,3 +1228,61 @@ la fecha inicial, sin mensaje.
   - Un reloj mal puesto puede dar una fecha falsa pero válida: por eso se marca "Desde la foto" y se puede cambiar.
 - **Web, fotos HEIC** (iPhone pasado a la PC): el navegador casi nunca las abre y la API no las acepta. Siguen fuera, como hoy ("No es JPEG, PNG ni WebP.").
 - **Web, memoria:** se lee el original completo (hasta unos 20 MB por foto). Con 20 fotos, el navegador las procesa de a una.
+
+## 16. A4e · Orden de las fotos
+
+Requisitos: HU-29 a HU-31 y P1 a P5 (**borrador**). Depende del backend A4e
+(PR aparte, primero) y de regenerar el cliente.
+
+### 16.1 Repositorios
+
+- `Album` suma `photoOrder` (`PhotoOrder`: `takenDesc`, `takenAsc`,
+  `uploadedDesc`, `custom`). `AlbumChanges` suma `photoOrder` para el
+  `PATCH`.
+- `PhotosRepository.arrange(albumId, List<String> photoIds)`: `PUT
+  …/photos/order`. `ApiErrorCode` suma `photoOrderOutdated`,
+  `photoOrderChanged` e `invalidPhotoOrder`.
+
+### 16.2 ViewModels
+
+- `AlbumPhotosViewModel`: con 409 `photo_order_changed` en "Cargar más",
+  vuelve a la primera página sin error.
+- `PhotoOrderViewModel` (nuevo, hoja): cambia el modo con
+  `AlbumsRepository.update`, recarga el álbum y las fotos.
+- `ArrangePhotosViewModel` (nuevo, pantalla "Ordenar fotos"): carga todas
+  las páginas, `move(from, to)`, `moveBefore`/`moveAfter`, `isDirty`,
+  `save()`. Traduce 409 `photo_order_outdated` (recarga), 403 (el dueño
+  cambió el modo: vuelve al álbum) y 404 (álbum no disponible).
+- `canArrange(album)` en `photo_rules.dart`: dueño siempre; editor si
+  `photoOrder == custom`.
+
+### 16.3 Vistas
+
+- `album_photos_section.dart`: a la derecha de "FOTOS", `PhotoOrderButton`
+  (dueño: texto + ▾, abre la hoja; demás: solo texto).
+- `photo_order_sheet.dart`: `showAppSheet` con las cuatro `OptionRow` (la
+  elegida con ✓) y "Ordenar a mano" debajo si `canArrange`.
+- `arrange_photos_view.dart` (ruta `/albums/:id/photos/arrange`): barra con
+  ✕ y "Ordenar fotos", `CenteredScrollArea` con la cuadrícula arrastrable
+  (`ReorderablePhotoGrid` en `reorderable_photo_grid.dart`, P3), y
+  `BottomActions` con "Guardar orden" (desactivado sin cambios). Salir con
+  cambios pide confirmar (hoja como `leave_upload_sheet.dart`).
+- Teléfono: 3 columnas; PC: 5, como el álbum.
+
+### 16.4 Pruebas
+
+- Repositorios: `arrange` manda la lista; `photoOrder` se lee y se manda.
+- ViewModels: `move`, `moveBefore`/`moveAfter` en los bordes, `isDirty`,
+  guardar con 204, 409 (recarga), 403 (sale) y 404; "Cargar más" con 409
+  `photo_order_changed`; `canArrange` por rol y modo (RNF-02).
+- Widgets: la hoja por rol, arrastrar una foto en "Ordenar fotos", las
+  acciones del lector y confirmar al salir.
+- `integration_test`: el dueño cambia a "Más antiguas primero" y ordena a
+  mano dos fotos.
+
+### 16.5 Riesgos
+
+- **Arrastrar sin paquete (P3)** puede costar más de lo esperado en PC y
+  con scroll largo; si pasa, se propone un paquete aparte.
+- **Álbumes grandes**: "Ordenar fotos" carga todas las miniaturas. Con
+  cientos de fotos puede tardar; se muestra el avance.

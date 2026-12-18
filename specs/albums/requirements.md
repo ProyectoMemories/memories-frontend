@@ -849,3 +849,64 @@ Estado: **aprobada** por Victor el 2026-12-17, con P1 a P5 como se proponen.
 - **P3 · "Desde la foto" como texto bajo la fecha.** Va donde hoy está "Mes y año son obligatorios…", con un ícono pequeño de cámara y el color del texto secundario. No es una insignia nueva: se ve como el resto de los textos de ayuda.
 - **P4 · "Sin mes" en la rueda del mes**, como el "Sin día" que ya existe. Es la forma más corta de elegir solo el año, con las mismas ruedas, en "Subir fotos" y en "Editar foto".
 - **P5 · La casilla de la fecha empieza desmarcada si alguna foto trajo su fecha** (D101 punto 5). Así nunca se pisa una fecha leída sin que la persona lo pida.
+
+# A4e · Orden de las fotos (RF-34, RN-05, RN-87, RN-88, D93, D98)
+
+Estado: **borrador**, para revisar con Victor.
+
+- Fuente:
+  - Lista de requisitos: **RF-34 nuevo** ("Ordenar las fotos del álbum"), que pidió Victor el 2026-12-17. Entra al MVP cuando lo confirman Joey y Victor Avalos (D49).
+  - 01: D93 y D98 (4). Al aprobar, **D103**.
+  - 05: RN-05. Al aprobar, **RN-87** (el modo de orden es del álbum y lo elige el dueño) y **RN-88** (el orden a mano lo cambian el dueño y los editores; las fotos nuevas van al final).
+- Backend: `memories-backend/specs/albums` A4e (HU-30 a HU-33 y P1 a P7), que se hace primero. Lo que decida allí manda aquí:
+  - el álbum trae `photo_order` (`taken_desc`, `taken_asc`, `uploaded_desc` o `custom`) y el dueño lo cambia con `PATCH`;
+  - el orden a mano se guarda entero con `PUT …/photos/order`;
+  - la lista de fotos llega en el orden del álbum.
+- Mockup: no tiene orden de fotos. Se usan los componentes que ya existen (hojas, `OptionRow`, `BottomActions`) y la cuadrícula del álbum.
+- Fuera de A4e:
+  - un orden distinto para cada persona (Victor eligió que sea del álbum);
+  - ordenar el recuerdo (RF-08) o el calendario (RF-13).
+
+## HU-29 · Elegir el orden del álbum (RF-34, RN-87)
+
+- **Dado** que soy el dueño, **cuando** toco el orden junto a "FOTOS" (por ejemplo "Más recientes ▾"), **entonces** sube la hoja "Ordenar fotos" con:
+  - "Fecha de la foto: más recientes primero";
+  - "Fecha de la foto: más antiguas primero";
+  - "Últimas subidas primero";
+  - "Personalizado";
+  - "Ordenar a mano".
+- **Cuando** elijo un modo, **entonces** la hoja se cierra, la cuadrícula vuelve a cargar en ese orden y todos los miembros la ven así.
+- **Dado** que soy editor o lector, **entonces** veo el modo junto a "FOTOS" como texto, sin poder cambiarlo. El editor, si el modo es "Personalizado", ve además "Ordenar a mano" (HU-30).
+
+## HU-30 · Ordenar a mano arrastrando (RF-34, RN-88)
+
+- **Dado** que soy el dueño, o el editor de un álbum en "Personalizado", **cuando** toco "Ordenar a mano", **entonces** se abre la pantalla "Ordenar fotos" con todas las fotos del álbum en el orden que se ve. Si son muchas, carga todas antes de dejar arrastrar ("Cargando las fotos…").
+- **Teléfono:** mantengo apretada una foto, la arrastro y la suelto en otro lugar; las demás se corren.
+- **PC:** la arrastro con el mouse.
+- **Lector de pantalla y teclado:** cada foto tiene las acciones "Mover antes" y "Mover después" (P4).
+- **Cuando** toco "Guardar orden", **entonces** vuelvo al álbum con "Orden guardado", y el álbum pasa a "Personalizado".
+- **Cuando** salgo sin guardar habiendo movido algo, **entonces** me pregunta si descarto los cambios, como "Subir fotos".
+- **Si alguien subió o borró fotos mientras ordenaba**, sale "Las fotos del álbum cambiaron mientras ordenabas. Vuelve a intentarlo." y la pantalla vuelve a cargar.
+- **Si el dueño cambió el modo mientras un editor ordenaba**, sale "El dueño cambió el orden del álbum." y vuelve al álbum.
+
+## HU-31 · Las fotos en el orden del álbum (RF-34, D98)
+
+- La cuadrícula, "Foto" (deslizar entre fotos) y "Elegir portada" siguen el orden del álbum.
+- Si el modo cambia mientras paso las páginas ("Cargar más"), la lista vuelve a empezar sin mostrar un error.
+- En "Personalizado", las fotos que se suben quedan al final.
+
+## Accesibilidad de A4e
+
+- El orden junto a "FOTOS" se lee "Orden: más recientes primero, botón" para el dueño, y como texto para los demás.
+- En "Ordenar fotos", cada foto se lee "Foto del 12 de marzo de 2026, 3 de 20", con "Mover antes" y "Mover después". Al moverla se anuncia la nueva posición ("Ahora es la 2 de 20").
+- Arrastrar no es la única forma de ordenar (WCAG 2.5.7).
+
+## Propuestas de A4e (para que Victor decida)
+
+- **P1 · Dónde se elige.** [PROPUESTA] El orden va a la derecha de "FOTOS", donde estaba la leyenda: se ve el modo actual y el dueño lo toca para cambiarlo. Es más rápido de encontrar que una fila más en "⋯".
+- **P2 · Pantalla aparte para ordenar.** [PROPUESTA] Se ordena en "Ordenar fotos" y no arrastrando directo en el álbum:
+  - en el álbum, tocar una foto la abre, y en el teléfono mantener apretado y deslizar se confundiría con el scroll;
+  - la pantalla aparte carga todas las fotos (el álbum las trae de a 30) y guarda una sola vez, como pide la API (P4 del backend).
+- **P3 · Sin dependencias nuevas.** [PROPUESTA] La cuadrícula que se arrastra se arma con `LongPressDraggable` y `DragTarget` de Flutter (en PC con `Draggable` del mouse), sin paquetes de terceros. Si no queda fluida, se propone un paquete aparte con su versión fijada.
+- **P4 · Accesibilidad.** [PROPUESTA] "Mover antes" y "Mover después" como acciones del lector (`customSemanticsActions`). En PC, con una foto enfocada, Ctrl + ← y Ctrl + → hacen lo mismo.
+- **P5 · Editores.** [PROPUESTA] Si el álbum no está en "Personalizado", el editor no ve "Ordenar a mano". Así no ordena algo que nadie vería (lo decidió Victor: el modo lo elige el dueño).

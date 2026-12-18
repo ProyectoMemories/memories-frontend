@@ -122,3 +122,16 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P5). Backend: PR #47, fusionado.
 - [x] "Subir fotos": "Desde la foto" (P3) y las dos casillas · widget tests
 - [ ] `integration_test` (subir con solo el año); README, guía del frontend en Drive y Lista de requisitos · README y guía hechos; el recorrido está escrito pero falta correrlo (el emulador no arrancó)
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una foto del celular de más de 3840 px para `shrinkPhoto`
+
+## A4e · Orden de las fotos (`feat/albums-photo-order`, RF-34)
+
+**Borrador**: espera la aprobación de P1 a P5 y el backend A4e.
+
+- [ ] Regenerar el cliente; `photoOrder` en `Album` y `AlbumChanges`; `PhotosRepository.arrange` · tests de repositorios
+- [ ] `canArrange` y `AlbumPhotosViewModel` con 409 `photo_order_changed` · tests
+- [ ] `PhotoOrderViewModel` y la hoja "Ordenar fotos" junto a "FOTOS" (P1) · tests de ViewModel y widget por rol
+- [ ] `ArrangePhotosViewModel` (cargar todo, mover, guardar, errores) · tests
+- [ ] `ReorderablePhotoGrid` y la pantalla "Ordenar fotos" (P2 a P4) · widget tests de arrastrar y del lector
+- [ ] `integration_test`; README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+
