@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/auth_top_bar.dart';
+import '../widgets/bottom_actions.dart';
 import '../widgets/max_width_box.dart';
 import 'photo_map.dart';
 import 'place_result_row.dart';
@@ -31,9 +32,7 @@ class PlacePickerView extends ConsumerStatefulWidget {
 
   final PhotoLocation? initial;
 
-  static const note =
-      'Resultados de OpenStreetMap. También puedes tocar el mapa para marcar '
-      'el punto.';
+  static const note = 'También puedes tocar el mapa para marcar el punto.';
 
   @override
   ConsumerState<PlacePickerView> createState() => _PlacePickerViewState();
@@ -126,22 +125,13 @@ class _PlacePickerViewState extends ConsumerState<PlacePickerView> {
                 },
               ),
             ),
-            MaxWidthBox(
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.divider)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                  child: PrimaryButton(
-                    label: 'Usar este lugar',
-                    icon: Icons.check,
-                    onPressed: chosen == null
-                        ? null
-                        : () => Navigator.of(context).pop(chosen),
-                  ),
-                ),
+            BottomActions(
+              child: PrimaryButton(
+                label: 'Usar este lugar',
+                icon: Icons.check,
+                onPressed: chosen == null
+                    ? null
+                    : () => Navigator.of(context).pop(chosen),
               ),
             ),
           ],

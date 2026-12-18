@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import 'auth_top_bar.dart';
+import 'bottom_actions.dart';
 import 'form_error_text.dart';
 import 'max_width_box.dart';
 import 'system_back.dart';
@@ -85,19 +85,7 @@ class AuthFormScaffold extends StatelessWidget {
                   ),
                 ),
               ),
-              DecoratedBox(
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.divider)),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
-                    child: MaxWidthBox(child: footer),
-                  ),
-                ),
-              ),
+              BottomActions(child: footer),
             ],
           ),
         ),

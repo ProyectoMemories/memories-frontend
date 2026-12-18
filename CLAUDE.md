@@ -73,7 +73,9 @@ que ampliar.
 
 **Fuera del MVP (no lo construyas aunque parezca fácil):** IA, integraciones con
 Google Photos o iCloud, video y audio, funciones sociales, todo lo comercial,
-**iOS**, secciones dentro del álbum (D32) y leer EXIF de las fotos (D59, RF-33).
+**iOS**, secciones dentro del álbum (D32) y leer de las fotos algo más que la
+fecha (D59, RF-33; D101: la app lee solo la fecha y la API guarda la foto sin
+EXIF, RN-86).
 Una idea nueva entra a la Lista de requisitos como "No MVP" y solo pasa al MVP si
 los tres lo deciden.
 
@@ -222,7 +224,8 @@ Specify (`requirements.md`: **qué**, no cómo) → Plan (`design.md`) → Tasks
     y error), `FormMessage`, `announceIfFieldErrors` y `NameFields`.
   - Diseño: `MaxWidthBox`, `CenteredScrollArea` (listas: la barra al
     borde de la ventana en PC), `AppLayout` y `AppSpacing`
-    (`theme/app_layout.dart`); `RetryMessage`. Nada de anchos, espacios
+    (`theme/app_layout.dart`); `RetryMessage`; `BottomActions` (pie con el
+    botón principal, sin franja de color). Nada de anchos, espacios
     repetidos ni colores escritos a mano en una pantalla.
 - `flutter analyze` usa reglas más estrictas que `flutter_lints`
   (`analysis_options.yaml`): se corrigen, no se silencian.

@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../view_models/albums/upload_photos_view_model.dart';
 import '../../view_models/auth/register_view_model.dart' show todayProvider;
-import '../theme/app_colors.dart';
 import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_checkbox_row.dart';
 import '../widgets/app_picker_field.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/auth_top_bar.dart';
+import '../widgets/bottom_actions.dart';
 import '../widgets/max_width_box.dart';
 import 'leave_upload_sheet.dart';
 import 'photo_date_sheet.dart';
@@ -126,7 +126,7 @@ class _UploadPhotosViewState extends ConsumerState<UploadPhotosView> {
                       ),
               ),
               if (state.items.isNotEmpty)
-                MaxWidthBox(
+                BottomActions(
                   child: _Footer(
                     state: state,
                     viewModel: _viewModel,
@@ -212,7 +212,7 @@ class _Form extends StatelessWidget {
   }
 }
 
-/// Abajo, sobre `surface`: "Usar esta fecha en las N fotos", "Usar este
+/// Abajo, en `BottomActions`: "Usar esta fecha en las N fotos", "Usar este
 /// lugar en las N fotos" y el botón (P5 de A4d).
 class _Footer extends StatelessWidget {
   const _Footer({
@@ -234,44 +234,35 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final uploading = state.uploading;
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.divider)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (state.items.length > 1) ...[
-              AppCheckboxRow(
-                value: state.sameDate,
-                onChanged: viewModel.setSameDate,
-                enabled: uploading == null,
-                label: 'Usar esta fecha en las ${state.items.length} fotos',
-              ),
-              const SizedBox(height: 4),
-              AppCheckboxRow(
-                value: state.samePlace,
-                onChanged: viewModel.setSamePlace,
-                enabled: uploading == null,
-                label: 'Usar este lugar en las ${state.items.length} fotos',
-              ),
-              const SizedBox(height: 12),
-            ],
-            PrimaryButton(
-              label: _label,
-              icon: Icons.upload,
-              isLoading: uploading != null,
-              loadingLabel: uploading == null
-                  ? null
-                  : 'Subiendo ${uploading.current} de ${uploading.total}…',
-              onPressed: onUpload,
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.items.length > 1) ...[
+          AppCheckboxRow(
+            value: state.sameDate,
+            onChanged: viewModel.setSameDate,
+            enabled: uploading == null,
+            label: 'Usar esta fecha en las ${state.items.length} fotos',
+          ),
+          const SizedBox(height: 4),
+          AppCheckboxRow(
+            value: state.samePlace,
+            onChanged: viewModel.setSamePlace,
+            enabled: uploading == null,
+            label: 'Usar este lugar en las ${state.items.length} fotos',
+          ),
+          const SizedBox(height: 12),
+        ],
+        PrimaryButton(
+          label: _label,
+          icon: Icons.upload,
+          isLoading: uploading != null,
+          loadingLabel: uploading == null
+              ? null
+              : 'Subiendo ${uploading.current} de ${uploading.total}…',
+          onPressed: onUpload,
         ),
-      ),
+      ],
     );
   }
 }
