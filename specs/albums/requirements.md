@@ -734,8 +734,8 @@ lugar":
   Cusco, Perú" y, si está marcado, "elegido". "Buscando…", "Buscando el
   nombre…", los errores y los resultados ("5 lugares encontrados") se
   anuncian (`liveRegion`).
-- La insignia de la cuadrícula suma ", con lugar" a la lectura de la
-  miniatura ("Foto del 12 de marzo de 2026, con lugar").
+- La insignia de la cuadrícula suma ", con lugar guardado" a la lectura de
+  la miniatura ("Foto del 12 de marzo de 2026, con lugar guardado").
 - "Quitar lugar" tiene su nombre (no solo la ✕); todos los botones miden al
   menos 44 px.
 

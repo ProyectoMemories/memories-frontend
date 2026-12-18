@@ -412,7 +412,14 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.text('Subir 2 fotos'));
   await _waitFor(tester, find.text('2 fotos subidas al álbum'));
   await _waitForTiles(tester, 2);
-  await _waitFor(tester, find.text('lugar'));
+  // La insignia del pin: la foto con lugar ya llegó de la API.
+  await _waitFor(
+    tester,
+    find.descendant(
+      of: find.byType(PhotoTile),
+      matching: find.byIcon(Icons.location_on_outlined),
+    ),
+  );
 
   // El lugar y la fecha con solo el año llegaron de la API; "Editar" le
   // pone marzo y el día 1 y le quita el lugar en un solo PATCH.
