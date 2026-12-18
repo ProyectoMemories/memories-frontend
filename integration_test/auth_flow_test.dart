@@ -398,15 +398,27 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.text('Machu Picchu'));
   await _tap(tester, find.text('Usar este lugar'));
   await _waitFor(tester, find.text('Machu Picchu, Cusco'));
+  // A4d: solo el año, también para las dos ("Usar esta fecha" está marcada:
+  // los PNG no traen fecha).
+  await _tap(
+    tester,
+    find.byWidgetPredicate(
+      (widget) =>
+          widget is AppPickerField && widget.label == 'Fecha de la foto',
+    ),
+  );
+  await _spin(tester, PhotoDateSheet.monthKey, 0);
+  await _tap(tester, find.text('Usar esta fecha'));
   await _tap(tester, find.text('Subir 2 fotos'));
   await _waitFor(tester, find.text('2 fotos subidas al álbum'));
   await _waitForTiles(tester, 2);
   await _waitFor(tester, find.text('lugar'));
 
-  // El lugar llegó de la API; "Editar" le pone día (subió sin día) y le
-  // quita el lugar en un solo PATCH.
+  // El lugar y la fecha con solo el año llegaron de la API; "Editar" le
+  // pone marzo y el día 1 y le quita el lugar en un solo PATCH.
   await _tap(tester, find.byType(PhotoTile));
   await _waitFor(tester, find.byType(PhotoPlaceCard));
+  await _waitFor(tester, find.textContaining(RegExp(r'^\d{4}$')));
   await _tap(tester, find.text('Editar'));
   await _tap(
     tester,
@@ -415,6 +427,7 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
       matching: find.byType(AppPickerField),
     ),
   );
+  await _spin(tester, PhotoDateSheet.monthKey, 3);
   await _spin(tester, PhotoDateSheet.dayKey, 1);
   await _tap(tester, find.text('Usar esta fecha'));
   await _tap(

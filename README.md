@@ -299,8 +299,8 @@ en la galería.
 |---|---|
 | Con A, en el álbum sin fotos | "FOTOS", "Todavía no hay fotos." y el botón "Subir fotos" |
 | "Subir fotos" | Se abre la galería; eliges hasta 20 (más: "Puedes subir hasta 20 fotos por vez.") |
-| En "Subir fotos" | La tira de miniaturas, "FOTO 1 DE n" y la fecha (el mes en que empieza el álbum, o el actual); el día es opcional y no deja fechas futuras |
-| "Usar esta fecha y lugar en las n fotos" y "Subir n fotos" | "Subiendo 1 de n…"; al terminar vuelves al álbum con "n fotos subidas al álbum", ordenadas de la más reciente a la más antigua |
+| En "Subir fotos" | La tira de miniaturas, "FOTO 1 DE n" y la fecha (la de la foto, o el mes en que empieza el álbum, o el actual); el mes y el día son opcionales y no deja fechas futuras |
+| "Usar esta fecha en las n fotos", "Usar este lugar en las n fotos" y "Subir n fotos" | "Subiendo 1 de n…"; al terminar vuelves al álbum con "n fotos subidas al álbum", ordenadas de la más reciente a la más antigua |
 | Subes una de más de 5 MB o un GIF (en Chrome) | Queda marcada en la tira con el motivo y el botón dice "Reintentar 1 foto" |
 | Tocas una foto | "Foto" a pantalla completa con la fecha y "Subida por ti"; se acerca con dos dedos (o la rueda) y pasa con deslizar (en PC, flechas o teclado) |
 | "Usar como portada" | Cambia a "Es la portada" con "Portada actualizada."; en Inicio la tarjeta muestra la foto |
@@ -332,6 +332,22 @@ OpenStreetMap: necesita internet.
 | Cambias la fecha o quitas el lugar y guardas | "Foto actualizada."; la foto cambia de lugar en la cuadrícula si cambió la fecha |
 | Con B | "Editar" solo en las fotos que subió |
 | Con C | Ve el mapa, pero no "Editar" |
+
+**Fecha flexible y leída de la foto (A4d).** Primero recrea tu base local
+(README del backend, "Fecha flexible…"): la `0001` cambió. Para fotos con
+fecha usa las de la cámara del celular o del emulador (en Chrome, pásalas
+a la PC sin editarlas: WhatsApp y las capturas no traen la fecha).
+
+| Haces | Ves |
+|---|---|
+| Subes una foto de la cámara | Su fecha de toma y, debajo, el ícono de cámara con "Desde la foto" |
+| Subes una captura de pantalla o un PNG | La fecha inicial y "El año es obligatorio; el mes y el día, opcionales." |
+| Eliges varias y alguna trae fecha | "Usar esta fecha en las n fotos" desmarcada y "Usar este lugar en las n fotos" marcada |
+| Cambias la fecha de una "Desde la foto" | Ya no dice "Desde la foto" |
+| En la hoja de la fecha, "Sin mes" | El día queda en "Sin día" y gris; la fecha se ve como "2024" |
+| Subes con solo el año | En "Foto" dice "2024"; el lector de pantalla lee "Foto de 2024" |
+| "Editar" en una foto con solo el año | La hoja abre en "Sin mes" y "Sin día" |
+| En Chrome, una foto del celular de más de 3840 px | Sube con su fecha y pesa menos de 5 MB |
 
 ## Cliente de la API
 
