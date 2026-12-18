@@ -1143,8 +1143,9 @@ Requisitos: HU-25 a HU-28 y P1 a P5. El mockup no tiene estas piezas: se usan
   - `shrinkPhoto(bytes)` vive en `lib/repositories/photo_shrink_web.dart`, con un `photo_shrink.dart` que la importa según la plataforma; en Android no hace nada.
     - Decodifica con `createImageBitmap`.
     - Si un lado pasa de 3840 px, la achica.
-    - La guarda en JPEG con calidad 90 (`OffscreenCanvas.convertToBlob`), como hace `image_picker_for_web`.
-    - Un PNG o WebP sin nada que achicar queda como está.
+    - La guarda en su mismo formato, con calidad 90 en JPEG y WebP (`OffscreenCanvas.convertToBlob`), como hace `image_picker_for_web`: un PNG no pierde su transparencia.
+    - Un PNG o WebP sin nada que achicar queda como está. Un JPEG sin nada que achicar se vuelve a guardar y se usa el más liviano de los dos.
+    - Si el navegador no abre la imagen, queda como está y la API decide.
 - **`pubspec.yaml`:** `web: 1.1.2` pasa de transitiva a directa, con su comentario.
 
 ### 15.2 ViewModels

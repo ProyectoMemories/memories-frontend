@@ -123,8 +123,11 @@ class PhotoPage {
 
 /// Una imagen elegida en el teléfono o la PC, lista para subir.
 class PickedPhoto {
-  const PickedPhoto({required this.name, required this.bytes});
+  const PickedPhoto({required this.name, required this.bytes, this.takenOn});
 
   final String name;
   final Uint8List bytes;
+
+  /// La fecha de toma que trae la foto, sin revisar si es futura (HU-25).
+  final PhotoDate? takenOn;
 }
