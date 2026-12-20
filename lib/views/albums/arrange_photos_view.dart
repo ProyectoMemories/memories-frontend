@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -42,7 +43,10 @@ class _ArrangePhotosViewState extends ConsumerState<ArrangePhotosView> {
 
   /// Con cambios sin guardar, salir pide confirmar.
   Future<void> _close() async {
-    final state = ref.read(arrangePhotosProvider(widget.albumId)).value;
+    final async = ref.read(arrangePhotosProvider(widget.albumId));
+    // Lo mismo que muestra la pantalla: recargando o con error no hay
+    // cambios que perder.
+    final state = async.isLoading || async.hasError ? null : async.value;
     if (state != null && state.isSaving) return;
     if (state != null && state.isDirty) {
       final leave = await confirmLeaveArrange(context);
@@ -61,7 +65,10 @@ class _ArrangePhotosViewState extends ConsumerState<ArrangePhotosView> {
         if (outcome != null) _back();
       },
     );
-    final state = ref.watch(arrangePhotosProvider(widget.albumId)).value;
+    final async = ref.watch(arrangePhotosProvider(widget.albumId));
+    // Mientras recarga (por ejemplo, después de un 409) o si falló, no hay
+    // nada que guardar y la ✕ funciona.
+    final state = async.isLoading || async.hasError ? null : async.value;
     final saving = state?.isSaving ?? false;
     return PopScope(
       canPop: _leaving || !(state?.isDirty ?? false),
@@ -88,30 +95,76 @@ class _ArrangePhotosViewState extends ConsumerState<ArrangePhotosView> {
               Expanded(child: _Body(albumId: widget.albumId)),
               if (state != null && state.photos.length > 1)
                 BottomActions(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      PrimaryButton(
-                        label: 'Guardar orden',
-                        isLoading: saving,
-                        loadingLabel: 'Guardando el orden',
-                        onPressed: state.isDirty
-                            ? ref
-                                  .read(
-                                    arrangePhotosProvider(widget.albumId)
-                                        .notifier,
-                                  )
-                                  .save
-                            : null,
-                      ),
-                      FormMessage(state.errorMessage),
-                    ],
-                  ),
+                  child: _Footer(albumId: widget.albumId, state: state),
                 ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Mover antes" y "Mover después" (con una foto elegida) y "Guardar orden".
+class _Footer extends ConsumerWidget {
+  const _Footer({required this.albumId, required this.state});
+
+  final String albumId;
+  final ArrangeState state;
+
+  void _step(BuildContext context, WidgetRef ref, int delta) {
+    final viewModel = ref.read(arrangePhotosProvider(albumId).notifier);
+    final index = viewModel.moveSelected(delta);
+    if (index == null) return;
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      'Ahora es la ${index + 1} de ${state.photos.length}',
+      Directionality.of(context),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final viewModel = ref.read(arrangePhotosProvider(albumId).notifier);
+    final index = state.selectedIndex;
+    final enabled = !state.isSaving;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (index != null) ...[
+          Row(
+            children: [
+              Expanded(
+                child: SecondaryButton(
+                  label: 'Mover antes',
+                  icon: Icons.arrow_back,
+                  onPressed: enabled && index > 0
+                      ? () => _step(context, ref, -1)
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: SecondaryButton(
+                  label: 'Mover después',
+                  icon: Icons.arrow_forward,
+                  onPressed: enabled && index < state.photos.length - 1
+                      ? () => _step(context, ref, 1)
+                      : null,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        PrimaryButton(
+          label: 'Guardar orden',
+          isLoading: state.isSaving,
+          loadingLabel: 'Guardando el orden',
+          onPressed: state.isDirty ? viewModel.save : null,
+        ),
+        FormMessage(state.errorMessage),
+      ],
     );
   }
 }
@@ -182,8 +235,9 @@ class _Body extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
-                      'Arrastra cada foto a su lugar. En el teléfono, '
-                      'mantenla apretada primero.',
+                      'Arrastra cada foto a su lugar (en el teléfono, '
+                      'mantenla apretada primero) o tócala y usa «Mover '
+                      'antes» y «Mover después».',
                       style: textTheme.bodyMedium,
                     ),
                   ),
@@ -195,6 +249,8 @@ class _Body extends ConsumerWidget {
                       ? AppColors.iconTile
                       : albumCoverColor(album.category),
                   enabled: !state.isSaving,
+                  selectedId: state.selectedId,
+                  onSelect: viewModel.select,
                   onMove: viewModel.move,
                 ),
               ],

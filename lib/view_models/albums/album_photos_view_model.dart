@@ -92,11 +92,12 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     if (!ref.mounted || generation != _generation || state.isLoading) return;
     // El cursor ya no sirve (por ejemplo, se borró esa foto): desde el inicio.
     if (error?.code == ApiErrorCode.invalidCursor) return reload();
-    // El dueño cambió el modo (HU-31): se recarga el álbum y, con el modo
-    // nuevo, las fotos desde el inicio, sin error.
+    // El dueño cambió el modo (HU-31): se recarga el álbum y las fotos desde
+    // el inicio, sin error. También las fotos: si el modo volvió a ser el
+    // mismo, el álbum no avisaría y "Cargar más" quedaría girando.
     if (error?.code == ApiErrorCode.photoOrderChanged) {
       ref.invalidate(albumProvider(_albumId));
-      return;
+      return reload();
     }
     final next = page;
     state = AsyncData(

@@ -884,6 +884,7 @@ Estado: **aprobada** por Victor el 2026-12-20 (P1 a P5 tal como están).
 - **Teléfono:** mantengo apretada una foto, la arrastro y la suelto en otro lugar; las demás se corren.
 - **PC:** la arrastro con el mouse.
 - **Lector de pantalla y teclado:** cada foto tiene las acciones "Mover antes" y "Mover después" (P4).
+- **Sin arrastrar:** toco una foto y uso los botones "Mover antes" y "Mover después" del pie (WCAG 2.5.7; ajuste a P4 del 2026-12-20).
 - **Cuando** toco "Guardar orden", **entonces** vuelvo al álbum con "Orden guardado", y el álbum pasa a "Personalizado".
 - **Cuando** salgo sin guardar habiendo movido algo, **entonces** me pregunta si descarto los cambios, como "Subir fotos".
 - **Si alguien subió o borró fotos mientras ordenaba**, sale "Las fotos del álbum cambiaron mientras ordenabas. Vuelve a intentarlo." y la pantalla vuelve a cargar.

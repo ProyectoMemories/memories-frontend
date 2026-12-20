@@ -361,6 +361,7 @@ fotos con fechas distintas en un álbum de A, con B de editor y C de lector.
 | Con A, "Ordenar a mano" | "Ordenar fotos" con todas las fotos; "Guardar orden" gris hasta mover algo |
 | En el teléfono, mantienes apretada una foto y la arrastras | Las demás se corren; al soltar queda en su lugar nuevo |
 | En Chrome, la arrastras con el mouse | Igual, sin esperar |
+| Tocas una foto | Queda con borde y abajo salen "Mover antes" y "Mover después" |
 | Con una foto enfocada (Tab), Ctrl + → | Se mueve un lugar; el lector dice "Ahora es la 2 de n" |
 | "Guardar orden" | Vuelve al álbum con "Orden guardado."; el modo dice "Personalizado" |
 | Con B, ya en "Personalizado" | "Personalizado ▾" abre la hoja solo con "Ordenar a mano" |

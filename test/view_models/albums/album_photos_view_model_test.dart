@@ -445,6 +445,22 @@ void main() {
       expect(albums.albumCalls, hasLength(2));
     });
 
+    test('photo_order_changed con el mismo modo al recargar: vuelve a pedir las fotos y no se queda cargando', () async {
+      repository.onPhotos = (cursor) async => cursor == null
+          ? PhotoPage(items: [old], nextCursor: 'c1')
+          : throw const ApiError(ApiErrorCode.photoOrderChanged);
+      final container = buildContainer();
+      await loaded(container);
+
+      await notifier(container).loadMore();
+      await container.read(albumProvider(albumId).future);
+      final list = await loaded(container);
+
+      expect(list.isLoadingMore, isFalse);
+      expect(list.loadMoreFailed, isFalse);
+      expect(repository.photoCalls.map((call) => call.$2), [null, 'c1', null]);
+    });
+
     test('un álbum que ya no está no pide fotos', () async {
       albums.onAlbum = (_) async => throw const ApiError(ApiErrorCode.notFound);
 

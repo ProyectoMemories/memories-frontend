@@ -1315,4 +1315,29 @@ backend A4e (PR #49, fusionado) con el cliente regenerado.
   nuevo hasta tres veces. Una foto repetida entre páginas queda una vez. Se
   ve "Cargando las fotos…", sin el avance: la API no da el total.
 - **Con 0 o 1 foto** no hay nada que ordenar: se dice así y no hay botón.
+- **Ordenar sin arrastrar (ajuste a P4, después del `reviewer`).** En la
+  web, Flutter no pasa las `customSemanticsActions` a los lectores de
+  pantalla, y el teclado no cuenta como alternativa a arrastrar con un solo
+  puntero (WCAG 2.5.7). Por eso tocar una foto la elige (borde de 3 px) y el
+  pie muestra "Mover antes" y "Mover después", que también anuncian la
+  posición nueva. Sirve con el dedo, el mouse y el lector, en Android y en
+  web.
+- **Después de un 409 al guardar**, el estado deja de estar "guardando"
+  antes de recargar: si la recarga falla, la ✕ y el atrás siguen sacando de
+  la pantalla. El aviso del 409 se guarda hasta que una carga sale bien.
+- **`photo_order_changed` en "Cargar más"** recarga el álbum y también las
+  fotos: si el modo vuelve a ser el mismo, el álbum no avisaría.
+
+### 16.7 Riesgos que quedan (anotados, sin cambio)
+
+- Si una recarga del álbum falla y después vuelve con el mismo modo, la
+  cuadrícula sigue en "No pudimos cargar las fotos" hasta "Reintentar".
+- Al arrastrar hasta el fondo de un álbum muy largo, la miniatura de
+  origen puede salir de la caché de la lista; el orden queda bien (se mueve
+  por id). Se prueba a mano con 60 fotos o más.
+- Un 403 por cambio de rol (y no de modo) dice "El dueño cambió el orden
+  del álbum.": impreciso, pero vuelve al álbum, que muestra el rol nuevo.
+- En la web, `DateTime` tiene milisegundos y la API microsegundos: dos fotos
+  subidas en el mismo milisegundo pueden quedar en otro orden hasta
+  recargar (solo al ponerlas en su lugar en el cliente).
 

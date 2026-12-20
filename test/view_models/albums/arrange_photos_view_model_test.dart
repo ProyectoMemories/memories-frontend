@@ -134,6 +134,45 @@ void main() {
     });
   });
 
+  group('elegir y mover sin arrastrar (WCAG 2.5.7)', () {
+    test(
+      'select elige la foto y moveSelected la mueve y dice dónde quedó',
+      () async {
+        final container = buildContainer();
+        await loaded(container);
+
+        vm(container).select('a');
+        expect(stateOf(container).selectedIndex, 0);
+        expect(vm(container).moveSelected(1), 1);
+        expect(vm(container).moveSelected(1), 2);
+
+        expect(stateOf(container).ids, ['b', 'c', 'a']);
+        expect(stateOf(container).selectedId, 'a');
+      },
+    );
+
+    test('en el borde o sin foto elegida no se mueve', () async {
+      final container = buildContainer();
+      await loaded(container);
+
+      expect(vm(container).moveSelected(1), isNull);
+      vm(container).select('a');
+      expect(vm(container).moveSelected(-1), isNull);
+      expect(stateOf(container).ids, ['a', 'b', 'c']);
+    });
+
+    test('tocar la misma foto la suelta', () async {
+      final container = buildContainer();
+      await loaded(container);
+
+      vm(container)
+        ..select('a')
+        ..select('a');
+
+      expect(stateOf(container).selectedId, isNull);
+    });
+  });
+
   group('guardar', () {
     test('sin cambios no llama a la API', () async {
       final container = buildContainer();
@@ -201,6 +240,35 @@ void main() {
       expect(state.errorMessage, photosChangedWhileArranging);
       expect(state.outcome, isNull);
     });
+
+    test(
+      '409 y la recarga falla: ya no está "guardando" y el aviso sale después',
+      () async {
+        final container = buildContainer();
+        await loaded(container);
+        photos
+          ..onArrange = ((_) async =>
+              throw const ApiError(ApiErrorCode.photoOrderOutdated))
+          ..onPhotos = ((_) async =>
+              throw const ApiError(ApiErrorCode.network));
+        vm(container).move(0, 1);
+
+        await vm(container).save();
+        await expectLater(loaded(container), throwsA(isA<ApiError>()));
+
+        final async = container.read(arrangePhotosProvider(albumId));
+        expect(async.hasError, isTrue);
+        expect(async.value?.isSaving, isFalse);
+
+        photos.onPhotos = (_) async =>
+            PhotoPage(items: [fakePhoto('a')], nextCursor: null);
+        container.invalidate(arrangePhotosProvider(albumId));
+        expect(
+          (await loaded(container)).errorMessage,
+          photosChangedWhileArranging,
+        );
+      },
+    );
 
     test('403: el dueño cambió el orden; vuelve al álbum con aviso', () async {
       final container = buildContainer();

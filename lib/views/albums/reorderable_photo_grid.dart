@@ -16,6 +16,8 @@ import 'photo_grid.dart';
 /// - PC: arrastrar con el mouse, sin esperar.
 /// - Lector de pantalla: "Mover antes" y "Mover después".
 /// - Teclado: con la foto enfocada, Ctrl + ← y Ctrl + →.
+/// - Sin arrastrar: tocarla la elige ([selectedId]) y la pantalla muestra
+///   los botones "Mover antes" y "Mover después" (WCAG 2.5.7).
 class SliverReorderablePhotoGrid extends StatefulWidget {
   const SliverReorderablePhotoGrid({
     super.key,
@@ -23,6 +25,8 @@ class SliverReorderablePhotoGrid extends StatefulWidget {
     required this.photos,
     required this.placeholder,
     required this.onMove,
+    required this.onSelect,
+    this.selectedId,
     this.enabled = true,
   });
 
@@ -32,6 +36,10 @@ class SliverReorderablePhotoGrid extends StatefulWidget {
 
   /// Lleva la foto de `from` a `to`; quien la usa cambia [photos].
   final void Function(int from, int to) onMove;
+
+  /// Tocar una foto: la elige o la suelta.
+  final void Function(String photoId) onSelect;
+  final String? selectedId;
 
   /// false mientras se guarda.
   final bool enabled;
@@ -67,7 +75,10 @@ class _SliverReorderablePhotoGridState
     );
   }
 
-  // La lista baja o sube sola si la foto se arrastra cerca del borde.
+  // La lista baja o sube sola si la foto se arrastra cerca del borde. Uno
+  // nuevo en cada arrastre: el Scrollable pudo cambiar.
+  void _startDrag() => _autoScroller = null;
+
   void _scrollNear(Offset pointer) {
     final scroller = _autoScroller ??= EdgeDraggingAutoScroller(
       Scrollable.of(context),
@@ -99,11 +110,14 @@ class _SliverReorderablePhotoGridState
             placeholder: widget.placeholder,
             position: '${index + 1} de ${photos.length}',
             enabled: widget.enabled,
+            selected: photo.id == widget.selectedId,
+            onSelect: () => widget.onSelect(photo.id),
             onHover: (draggedId) => _hover(draggedId, index),
             onMoveBefore: index > 0 ? () => _step(index, -1) : null,
             onMoveAfter: index < photos.length - 1
                 ? () => _step(index, 1)
                 : null,
+            onDragStarted: _startDrag,
             onDragUpdate: _scrollNear,
             onDragEnd: _stopScroll,
           );
@@ -129,9 +143,12 @@ class _ArrangeTile extends StatefulWidget {
     required this.placeholder,
     required this.position,
     required this.enabled,
+    required this.selected,
+    required this.onSelect,
     required this.onHover,
     required this.onMoveBefore,
     required this.onMoveAfter,
+    required this.onDragStarted,
     required this.onDragUpdate,
     required this.onDragEnd,
   });
@@ -141,11 +158,14 @@ class _ArrangeTile extends StatefulWidget {
   final Color placeholder;
   final String position;
   final bool enabled;
+  final bool selected;
+  final VoidCallback onSelect;
   final bool Function(String draggedId) onHover;
 
   /// null en el borde.
   final VoidCallback? onMoveBefore;
   final VoidCallback? onMoveAfter;
+  final VoidCallback onDragStarted;
   final void Function(Offset pointer) onDragUpdate;
   final VoidCallback onDragEnd;
 
@@ -174,6 +194,10 @@ class _ArrangeTileState extends State<_ArrangeTile> {
       albumId: widget.albumId,
       photo: widget.photo,
       placeholder: widget.placeholder,
+      overlay: Material(
+        type: MaterialType.transparency,
+        child: InkWell(onTap: widget.enabled ? widget.onSelect : null),
+      ),
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -189,6 +213,10 @@ class _ArrangeTileState extends State<_ArrangeTile> {
               widget.position,
             ].join(', '),
             excludeSemantics: true,
+            button: true,
+            selected: widget.selected,
+            onTap: widget.enabled ? widget.onSelect : null,
+            onTapHint: widget.selected ? 'Soltar' : 'Elegir para mover',
             customSemanticsActions: {
               if (widget.enabled && widget.onMoveBefore != null)
                 const CustomSemanticsAction(label: 'Mover antes'):
@@ -204,7 +232,7 @@ class _ArrangeTileState extends State<_ArrangeTile> {
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
-                  border: _focused
+                  border: _focused || widget.selected
                       ? Border.all(color: AppColors.primary, width: 3)
                       : null,
                 ),
@@ -237,15 +265,19 @@ class _ArrangeTileState extends State<_ArrangeTile> {
       data: widget.photo.id,
       feedback: feedback,
       childWhenDragging: dragging,
+      onDragStarted: widget.onDragStarted,
       onDragUpdate: update,
       onDragEnd: (_) => end(),
+      onDragCompleted: end,
       onDraggableCanceled: (_, _) => end(),
       child: _MouseDraggable(
         data: widget.photo.id,
         feedback: feedback,
         childWhenDragging: dragging,
+        onDragStarted: widget.onDragStarted,
         onDragUpdate: update,
         onDragEnd: (_) => end(),
+        onDragCompleted: end,
         onDraggableCanceled: (_, _) => end(),
         child: MouseRegion(cursor: SystemMouseCursors.grab, child: thumbnail),
       ),
@@ -269,8 +301,10 @@ class _TouchDraggable extends LongPressDraggable<String> {
     required super.feedback,
     super.data,
     super.childWhenDragging,
+    super.onDragStarted,
     super.onDragUpdate,
     super.onDragEnd,
+    super.onDragCompleted,
     super.onDraggableCanceled,
   });
 
@@ -296,8 +330,10 @@ class _MouseDraggable extends Draggable<String> {
     required super.feedback,
     super.data,
     super.childWhenDragging,
+    super.onDragStarted,
     super.onDragUpdate,
     super.onDragEnd,
+    super.onDragCompleted,
     super.onDraggableCanceled,
   });
 

@@ -120,13 +120,13 @@ void main() {
     final node = tester.getSemantics(
       find.descendant(of: tile('a'), matching: find.byType(Semantics)).first,
     );
-    expect(
-      node.getSemanticsData().customSemanticsActionIds,
-      hasLength(1), // solo "Mover después"
+    int id(String label) => CustomSemanticsAction.getIdentifier(
+      CustomSemanticsAction(label: label),
     );
-    final action = CustomSemanticsAction.getIdentifier(
-      const CustomSemanticsAction(label: 'Mover después'),
-    );
+    final actions = node.getSemanticsData().customSemanticsActionIds!;
+    expect(actions, contains(id('Mover después')));
+    expect(actions, isNot(contains(id('Mover antes'))));
+    final action = id('Mover después');
     node.owner!.performAction(node.id, SemanticsAction.customAction, action);
     await tester.pumpAndSettle();
 
@@ -239,5 +239,48 @@ void main() {
 
     expect(find.byType(ArrangePhotosView), findsNothing);
     expect(find.text('¿Descartar los cambios?'), findsNothing);
+  });
+
+  testWidgets('sin arrastrar: tocar una foto y "Mover después"', (
+    tester,
+  ) async {
+    await openArrange(tester);
+    expect(find.text('Mover después'), findsNothing);
+
+    await tester.tap(tile('a'));
+    await tester.pump();
+    await tester.tap(find.text('Mover después'));
+    await tester.pump();
+
+    expect(spoken(tester, 'a'), 'Foto del 12 de marzo de 2026, 2 de 3');
+    expect(saveEnabled(tester), isTrue);
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Mover antes'),
+          )
+          .onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets('409 y la recarga falla: la ✕ sigue cerrando', (tester) async {
+    photos.onArrange = (_) async =>
+        throw const ApiError(ApiErrorCode.photoOrderOutdated);
+    await openArrange(tester);
+    await tester.tap(tile('a'));
+    await tester.pump();
+    await tester.tap(find.text('Mover después'));
+    await tester.pump();
+    photos.onPhotos = (_) async => throw const ApiError(ApiErrorCode.network);
+
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(find.text('No pudimos cargar las fotos.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Guardando el orden'), findsNothing);
+
+    await tester.tap(find.byTooltip('Cerrar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ArrangePhotosView), findsNothing);
   });
 }

@@ -25,6 +25,7 @@ class ArrangeState {
     this.isSaving = false,
     this.errorMessage,
     this.outcome,
+    this.selectedId,
   });
 
   /// En el orden que se está armando.
@@ -38,6 +39,16 @@ class ArrangeState {
   /// No null: la pantalla vuelve al álbum.
   final ArrangeOutcome? outcome;
 
+  /// La foto tocada para moverla con "Mover antes" y "Mover después": la
+  /// forma de ordenar sin arrastrar (WCAG 2.5.7, design.md §16.6).
+  final String? selectedId;
+
+  /// Dónde está la foto elegida; null si no hay.
+  int? get selectedIndex {
+    final index = ids.indexOf(selectedId ?? '');
+    return index < 0 ? null : index;
+  }
+
   List<String> get ids => [for (final photo in photos) photo.id];
 
   bool get isDirty => !listEquals(ids, savedIds);
@@ -47,12 +58,14 @@ class ArrangeState {
     bool? isSaving,
     String? errorMessage,
     ArrangeOutcome? outcome,
+    ({String? value})? selected,
   }) => ArrangeState(
     photos: photos ?? this.photos,
     savedIds: savedIds,
     isSaving: isSaving ?? this.isSaving,
     errorMessage: errorMessage,
     outcome: outcome ?? this.outcome,
+    selectedId: selected == null ? selectedId : selected.value,
   );
 }
 
@@ -72,9 +85,10 @@ class ArrangePhotosViewModel extends AsyncNotifier<ArrangeState> {
 
   @override
   Future<ArrangeState> build() async {
+    final photos = await _loadAll();
+    // Se borra solo si la carga salió bien: si falla, sale en la siguiente.
     final message = _reloadMessage;
     _reloadMessage = null;
-    final photos = await _loadAll();
     return ArrangeState(
       photos: photos,
       savedIds: [for (final photo in photos) photo.id],
@@ -127,6 +141,26 @@ class ArrangePhotosViewModel extends AsyncNotifier<ArrangeState> {
 
   void moveAfter(int index) => move(index, index + 1);
 
+  /// Elige la foto para moverla con los botones; tocarla otra vez la suelta.
+  void select(String photoId) {
+    final current = state.value;
+    if (current == null || current.isSaving) return;
+    final again = current.selectedId == photoId;
+    state = AsyncData(
+      current.copyWith(selected: (value: again ? null : photoId)),
+    );
+  }
+
+  /// Mueve la foto elegida un lugar ([delta] -1 o 1). Devuelve su lugar
+  /// nuevo, o null si no se movió.
+  int? moveSelected(int delta) {
+    final index = state.value?.selectedIndex;
+    if (index == null) return null;
+    move(index, index + delta);
+    final moved = state.value?.selectedIndex;
+    return moved == index ? null : moved;
+  }
+
   /// Guarda el orden. Sin cambios no llama a la API.
   Future<void> save() async {
     final current = state.value;
@@ -152,6 +186,8 @@ class ArrangePhotosViewModel extends AsyncNotifier<ArrangeState> {
     switch (error.code) {
       case ApiErrorCode.photoOrderOutdated:
         _reloadMessage = photosChangedWhileArranging;
+        // Sin "guardando": mientras recarga (o si falla) se puede salir.
+        state = AsyncData(current);
         ref.invalidateSelf();
       // 403: el dueño sacó el álbum de "Personalizado" (P5) o cambió el rol.
       case ApiErrorCode.albumPermissionDenied:
