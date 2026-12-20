@@ -1231,8 +1231,8 @@ la fecha inicial, sin mensaje.
 
 ## 16. A4e · Orden de las fotos
 
-Requisitos: HU-29 a HU-31 y P1 a P5 (**borrador**). Depende del backend A4e
-(PR aparte, primero) y de regenerar el cliente.
+Requisitos: HU-29 a HU-31 y P1 a P5 (**aprobados** el 2026-12-20). Usa el
+backend A4e (PR #49, fusionado) con el cliente regenerado.
 
 ### 16.1 Repositorios
 

@@ -125,7 +125,7 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P5). Backend: PR #47, fusionado.
 
 ## A4e · Orden de las fotos (`feat/albums-photo-order`, RF-34)
 
-**Borrador**: espera la aprobación de P1 a P5 y el backend A4e.
+Spec aprobada el 2026-12-20; backend A4e fusionado (PR #49).
 
 - [ ] Regenerar el cliente; `photoOrder` en `Album` y `AlbumChanges`; `PhotosRepository.arrange` · tests de repositorios
 - [ ] `canArrange` y `AlbumPhotosViewModel` con 409 `photo_order_changed` · tests

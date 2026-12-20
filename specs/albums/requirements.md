@@ -852,13 +852,13 @@ Estado: **aprobada** por Victor el 2026-12-17, con P1 a P5 como se proponen.
 
 # A4e · Orden de las fotos (RF-34, RN-05, RN-87, RN-88, D93, D98)
 
-Estado: **borrador**, para revisar con Victor.
+Estado: **aprobada** por Victor el 2026-12-20 (P1 a P5 tal como están).
 
 - Fuente:
-  - Lista de requisitos: **RF-34 nuevo** ("Ordenar las fotos del álbum"), que pidió Victor el 2026-12-17. Entra al MVP cuando lo confirman Joey y Victor Avalos (D49).
-  - 01: D93 y D98 (4). Al aprobar, **D103**.
-  - 05: RN-05. Al aprobar, **RN-87** (el modo de orden es del álbum y lo elige el dueño) y **RN-88** (el orden a mano lo cambian el dueño y los editores; las fotos nuevas van al final).
-- Backend: `memories-backend/specs/albums` A4e (HU-30 a HU-33 y P1 a P7), que se hace primero. Lo que decida allí manda aquí:
+  - Lista de requisitos: **RF-34** ("Ordenar las fotos del álbum"), MVP; lo confirmaron Joey y Victor Avalos (D49).
+  - 01: D93, D98 (4) y **D103**.
+  - 05: RN-05, **RN-87** (el modo de orden es del álbum y lo elige el dueño) y **RN-88** (el orden a mano lo cambian el dueño y los editores; las fotos nuevas van al final).
+- Backend: `memories-backend/specs/albums` A4e (HU-30 a HU-33 y P1 a P7), fusionado en el PR #49. Lo que decida allí manda aquí:
   - el álbum trae `photo_order` (`taken_desc`, `taken_asc`, `uploaded_desc` o `custom`) y el dueño lo cambia con `PATCH`;
   - el orden a mano se guarda entero con `PUT …/photos/order`;
   - la lista de fotos llega en el orden del álbum.
@@ -901,12 +901,12 @@ Estado: **borrador**, para revisar con Victor.
 - En "Ordenar fotos", cada foto se lee "Foto del 12 de marzo de 2026, 3 de 20", con "Mover antes" y "Mover después". Al moverla se anuncia la nueva posición ("Ahora es la 2 de 20").
 - Arrastrar no es la única forma de ordenar (WCAG 2.5.7).
 
-## Propuestas de A4e (para que Victor decida)
+## Decisiones de A4e (aprobadas el 2026-12-20)
 
-- **P1 · Dónde se elige.** [PROPUESTA] El orden va a la derecha de "FOTOS", donde estaba la leyenda: se ve el modo actual y el dueño lo toca para cambiarlo. Es más rápido de encontrar que una fila más en "⋯".
-- **P2 · Pantalla aparte para ordenar.** [PROPUESTA] Se ordena en "Ordenar fotos" y no arrastrando directo en el álbum:
+- **P1 · Dónde se elige.** El orden va a la derecha de "FOTOS", donde estaba la leyenda: se ve el modo actual y el dueño lo toca para cambiarlo. Es más rápido de encontrar que una fila más en "⋯".
+- **P2 · Pantalla aparte para ordenar.** Se ordena en "Ordenar fotos" y no arrastrando directo en el álbum:
   - en el álbum, tocar una foto la abre, y en el teléfono mantener apretado y deslizar se confundiría con el scroll;
   - la pantalla aparte carga todas las fotos (el álbum las trae de a 30) y guarda una sola vez, como pide la API (P4 del backend).
-- **P3 · Sin dependencias nuevas.** [PROPUESTA] La cuadrícula que se arrastra se arma con `LongPressDraggable` y `DragTarget` de Flutter (en PC con `Draggable` del mouse), sin paquetes de terceros. Si no queda fluida, se propone un paquete aparte con su versión fijada.
-- **P4 · Accesibilidad.** [PROPUESTA] "Mover antes" y "Mover después" como acciones del lector (`customSemanticsActions`). En PC, con una foto enfocada, Ctrl + ← y Ctrl + → hacen lo mismo.
-- **P5 · Editores.** [PROPUESTA] Si el álbum no está en "Personalizado", el editor no ve "Ordenar a mano". Así no ordena algo que nadie vería (lo decidió Victor: el modo lo elige el dueño).
+- **P3 · Sin dependencias nuevas.** La cuadrícula que se arrastra se arma con `LongPressDraggable` y `DragTarget` de Flutter (en PC con `Draggable` del mouse), sin paquetes de terceros. Si no queda fluida, se propone un paquete aparte con su versión fijada.
+- **P4 · Accesibilidad.** "Mover antes" y "Mover después" como acciones del lector (`customSemanticsActions`). En PC, con una foto enfocada, Ctrl + ← y Ctrl + → hacen lo mismo.
+- **P5 · Editores.** Si el álbum no está en "Personalizado", el editor no ve "Ordenar a mano". Así no ordena algo que nadie vería (lo decidió Victor: el modo lo elige el dueño).
