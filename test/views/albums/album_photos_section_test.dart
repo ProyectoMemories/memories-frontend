@@ -18,6 +18,8 @@ void main() {
     AlbumRole role = AlbumRole.owner,
     FakePhotosRepository? photos,
     Size? screen,
+    PhotoOrder order = PhotoOrder.takenDesc,
+    FakeAlbumsRepository? albums,
   }) async {
     if (screen != null) {
       tester.view
@@ -25,8 +27,9 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
     }
-    final albums = FakeAlbumsRepository()
-      ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, role: role);
+    albums ??= FakeAlbumsRepository();
+    albums.onAlbum = (id) async =>
+        fakeAlbum('Viaje', id: id, role: role, photoOrder: order);
     final app = await SignedInApp.pump(tester, albums: albums, photos: photos);
     app.container.read(routerProvider).go(AppRoutes.album('a1'));
     await tester.pumpAndSettle();
@@ -189,5 +192,87 @@ void main() {
     final button = tester.getCenter(subirFotos);
     expect(button.dy, closeTo(title.dy, 20));
     expect(button.dx, greaterThan(title.dx));
+  });
+
+  group('orden de las fotos (A4e, HU-29)', () {
+    final orderButton = find.widgetWithText(TextButton, 'Más recientes');
+
+    testWidgets('dueño: toca el orden, ve los cuatro modos y elige otro', (
+      tester,
+    ) async {
+      final albums = FakeAlbumsRepository();
+      await openAlbum(tester, albums: albums);
+      albums.onUpdate = (id, changes) async =>
+          fakeAlbum('Viaje', id: id, photoOrder: changes.photoOrder!);
+
+      expect(
+        tester.getSemantics(orderButton),
+        isSemantics(label: 'Orden: más recientes', isButton: true),
+      );
+      await tester.tap(orderButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ordenar fotos'), findsOneWidget);
+      for (final order in PhotoOrder.values) {
+        expect(find.text(order.label), findsOneWidget);
+      }
+      expect(find.text('Ordenar a mano'), findsOneWidget);
+      expect(
+        tester.getSemantics(
+          find
+              .ancestor(
+                of: find.text(PhotoOrder.takenDesc.label),
+                matching: find.byType(Semantics),
+              )
+              .first,
+        ),
+        isSemantics(isSelected: true, isInMutuallyExclusiveGroup: true),
+      );
+
+      albums.onAlbum = (id) async =>
+          fakeAlbum('Viaje', id: id, photoOrder: PhotoOrder.takenAsc);
+      await tester.tap(find.text(PhotoOrder.takenAsc.label));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ordenar fotos'), findsNothing);
+      expect(albums.updates.single.$2.photoOrder, PhotoOrder.takenAsc);
+      expect(find.widgetWithText(TextButton, 'Más antiguas'), findsOneWidget);
+      expect(find.text('Orden de las fotos cambiado.'), findsOneWidget);
+    });
+
+    testWidgets('editor sin "Personalizado": el orden es solo texto', (
+      tester,
+    ) async {
+      await openAlbum(tester, role: AlbumRole.editor);
+
+      expect(orderButton, findsNothing);
+      expect(find.text('Más recientes'), findsOneWidget);
+      expect(find.bySemanticsLabel('Orden: más recientes'), findsOneWidget);
+    });
+
+    testWidgets('editor en "Personalizado": solo "Ordenar a mano" (P5)', (
+      tester,
+    ) async {
+      await openAlbum(tester, role: AlbumRole.editor, order: PhotoOrder.custom);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Personalizado'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ordenar a mano'), findsOneWidget);
+      expect(find.text(PhotoOrder.takenAsc.label), findsNothing);
+      expect(
+        find.text('El dueño eligió el orden «Personalizado».'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('lector: el orden es solo texto, aun en "Personalizado"', (
+      tester,
+    ) async {
+      await openAlbum(tester, role: AlbumRole.viewer, order: PhotoOrder.custom);
+
+      expect(find.byType(TextButton), findsNothing);
+      expect(find.text('Personalizado'), findsOneWidget);
+    });
   });
 }

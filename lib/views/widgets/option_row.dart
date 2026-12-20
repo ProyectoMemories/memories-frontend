@@ -48,7 +48,8 @@ class _RowText extends StatelessWidget {
 }
 
 /// Fila con ícono, título, subtítulo opcional y flecha (58 px de alto en el
-/// mockup): las tarjetas de Perfil y "Opciones del álbum".
+/// mockup): las tarjetas de Perfil y "Opciones del álbum". Con [selected] es
+/// una opción entre varias ("Ordenar fotos"): ✓ en la elegida, sin flecha.
 class OptionRow extends StatelessWidget {
   const OptionRow({
     super.key,
@@ -59,6 +60,7 @@ class OptionRow extends StatelessWidget {
     this.isLoading = false,
     this.loadingLabel,
     this.isDanger = false,
+    this.selected,
   });
 
   final IconData icon;
@@ -77,10 +79,14 @@ class OptionRow extends StatelessWidget {
   /// Ícono y título en rojo ("Eliminar cuenta"); el subtítulo no cambia.
   final bool isDanger;
 
+  /// null: fila que lleva a otra parte (con flecha).
+  final bool? selected;
+
   @override
   Widget build(BuildContext context) {
     final color = isDanger ? AppColors.danger : AppColors.textPrimary;
-    return InkWell(
+    final selected = this.selected;
+    final row = InkWell(
       onTap: isLoading ? null : onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 58),
@@ -101,12 +107,26 @@ class OptionRow extends StatelessWidget {
                     semanticsLabel: loadingLabel,
                   ),
                 )
+              else if (selected == null)
+                const Icon(Icons.chevron_right, color: AppColors.textSecondary)
               else
-                const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+                // El mismo ancho con y sin ✓: los títulos no se mueven.
+                SizedBox.square(
+                  dimension: 24,
+                  child: selected
+                      ? const Icon(Icons.check, color: AppColors.primary)
+                      : null,
+                ),
             ],
           ),
         ),
       ),
+    );
+    if (selected == null) return row;
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: row,
     );
   }
 }

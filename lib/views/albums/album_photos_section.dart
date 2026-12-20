@@ -9,6 +9,7 @@ import '../widgets/load_more.dart';
 import '../widgets/retry_message.dart';
 import 'album_card.dart' show albumCoverColor;
 import 'photo_grid.dart';
+import 'photo_order_button.dart';
 
 /// "FOTOS" y la cuadrícula del álbum, o carga, error o vacío (HU-18,
 /// design.md §12.4). El encabezado sigue visible aunque esto falle.
@@ -28,13 +29,20 @@ class AlbumPhotosSection extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 10),
             // Sin leyenda: el pin sobre la miniatura se entiende solo y el
-            // lector dice "con lugar guardado".
-            child: Semantics(
-              header: true,
-              child: Text(
-                'FOTOS',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
+            // lector dice "con lugar guardado". A la derecha, el orden (P1).
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      'FOTOS',
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ),
+                ),
+                PhotoOrderButton(album: album),
+              ],
             ),
           ),
         ),

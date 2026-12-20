@@ -56,6 +56,7 @@ abstract final class AppRoutes {
   static String albumPhoto(String id, String photoId) =>
       '/albums/$id/photos/$photoId';
   static String chooseCover(String id) => '/albums/$id/cover';
+  static String arrangePhotos(String id) => '/albums/$id/photos/arrange';
 }
 
 /// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
