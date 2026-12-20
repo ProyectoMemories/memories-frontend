@@ -127,8 +127,8 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P5). Backend: PR #47, fusionado.
 
 Spec aprobada el 2026-12-20; backend A4e fusionado (PR #49).
 
-- [ ] Regenerar el cliente; `photoOrder` en `Album` y `AlbumChanges`; `PhotosRepository.arrange` · tests de repositorios
-- [ ] `canArrange` y `AlbumPhotosViewModel` con 409 `photo_order_changed` · tests
+- [x] Regenerar el cliente; `photoOrder` en `Album` y `AlbumChanges`; `PhotosRepository.arrange` · tests de repositorios
+- [x] `canArrange` y `AlbumPhotosViewModel` con 409 `photo_order_changed` · tests
 - [ ] `PhotoOrderViewModel` y la hoja "Ordenar fotos" junto a "FOTOS" (P1) · tests de ViewModel y widget por rol
 - [ ] `ArrangePhotosViewModel` (cargar todo, mover, guardar, errores) · tests
 - [ ] `ReorderablePhotoGrid` y la pantalla "Ordenar fotos" (P2 a P4) · widget tests de arrastrar y del lector

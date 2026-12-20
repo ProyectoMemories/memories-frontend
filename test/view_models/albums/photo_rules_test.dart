@@ -3,14 +3,16 @@ import 'package:memories/repositories/album.dart';
 import 'package:memories/repositories/photo.dart';
 import 'package:memories/view_models/albums/photo_rules.dart';
 
-Album _album(AlbumRole role) => Album(
-  id: 'a1',
-  name: 'Viaje',
-  category: const AlbumCategory.base(AlbumBaseCategory.travel),
-  description: null,
-  dates: null,
-  role: role,
-);
+Album _album(AlbumRole role, [PhotoOrder order = PhotoOrder.takenDesc]) =>
+    Album(
+      id: 'a1',
+      name: 'Viaje',
+      category: const AlbumCategory.base(AlbumBaseCategory.travel),
+      description: null,
+      dates: null,
+      role: role,
+      photoOrder: order,
+    );
 
 Photo _photo({String? by}) => Photo(
   id: 'f1',
@@ -54,5 +56,28 @@ void main() {
       canChangePhoto(_album(AlbumRole.editor), _photo(by: 'yo'), null),
       isFalse,
     );
+  });
+
+  group('canArrange (RN-88, P5)', () {
+    test('el dueño ordena a mano en cualquier modo', () {
+      for (final order in PhotoOrder.values) {
+        expect(canArrange(_album(AlbumRole.owner, order)), isTrue);
+      }
+    });
+
+    test('el editor solo en "Personalizado"', () {
+      for (final order in PhotoOrder.values) {
+        expect(
+          canArrange(_album(AlbumRole.editor, order)),
+          order == PhotoOrder.custom,
+        );
+      }
+    });
+
+    test('el lector nunca', () {
+      for (final order in PhotoOrder.values) {
+        expect(canArrange(_album(AlbumRole.viewer, order)), isFalse);
+      }
+    });
   });
 }

@@ -2,18 +2,22 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/view_models/albums/album_photos_view_model.dart';
+import 'package:memories/view_models/albums/album_view_model.dart';
 import 'package:memories/view_models/auth/session_notifier.dart';
 
 import '../../views/app_router_test.dart' show FakeSessionNotifier;
+import 'albums_fakes.dart';
 import 'photos_fakes.dart';
 
 const albumId = 'a1';
 
 void main() {
   late FakePhotosRepository repository;
+  late FakeAlbumsRepository albums;
 
   ProviderContainer buildContainer([
     SessionStatus session = SessionStatus.signedIn,
@@ -21,6 +25,7 @@ void main() {
     final container = ProviderContainer.test(
       overrides: [
         photosRepositoryProvider.overrideWithValue(repository),
+        albumsRepositoryProvider.overrideWithValue(albums),
         sessionProvider.overrideWith(() => FakeSessionNotifier(session)),
       ],
     );
@@ -40,7 +45,10 @@ void main() {
       photo.id,
   ];
 
-  setUp(() => repository = FakePhotosRepository());
+  setUp(() {
+    repository = FakePhotosRepository();
+    albums = FakeAlbumsRepository();
+  });
 
   test('pide la primera página del álbum', () async {
     final list = await loaded(buildContainer());
@@ -259,6 +267,7 @@ void main() {
     final container = ProviderContainer.test(
       overrides: [
         photosRepositoryProvider.overrideWithValue(repository),
+        albumsRepositoryProvider.overrideWithValue(albums),
         sessionProvider.overrideWith(
           () => FakeSessionNotifier(SessionStatus.signedIn),
         ),
@@ -288,5 +297,161 @@ void main() {
     notifier(container).reload();
 
     expect((await loaded(container)).items.map((p) => p.id), ['f1']);
+  });
+
+  group('orden del álbum (A4e, RN-87)', () {
+    final old = fakePhoto('vieja', takenOn: const PhotoDate(2020));
+    final recent = fakePhoto('nueva', takenOn: const PhotoDate(2026));
+
+    void albumIn(PhotoOrder order) =>
+        albums.onAlbum = (id) async =>
+            fakeAlbum('Viaje', id: id, photoOrder: order);
+
+    test(
+      '"más antiguas primero" pone las subidas por fecha ascendente',
+      () async {
+        albumIn(PhotoOrder.takenAsc);
+        repository.onPhotos = (_) async => PhotoPage(
+          items: [fakePhoto('medio', takenOn: const PhotoDate(2023))],
+          nextCursor: null,
+        );
+        final container = buildContainer();
+        await loaded(container);
+
+        notifier(container).add([recent, old]);
+
+        expect(ids(container), ['vieja', 'medio', 'nueva']);
+      },
+    );
+
+    test('"últimas subidas primero" pone la subida al inicio', () async {
+      albumIn(PhotoOrder.uploadedDesc);
+      final container = buildContainer();
+      await loaded(container);
+
+      notifier(container).add([
+        fakePhoto(
+          'recien',
+          takenOn: const PhotoDate(1999),
+          createdAt: DateTime.utc(2027),
+        ),
+      ]);
+
+      expect(ids(container), ['recien', 'f2', 'f1']);
+    });
+
+    test('"personalizado": la subida va al final, sin reordenar', () async {
+      albumIn(PhotoOrder.custom);
+      repository.onPhotos = (_) async =>
+          PhotoPage(items: [old, recent], nextCursor: null);
+      final container = buildContainer();
+      await loaded(container);
+
+      notifier(container)
+          .add([fakePhoto('subida', takenOn: const PhotoDate(2010))]);
+
+      expect(ids(container), ['vieja', 'nueva', 'subida']);
+    });
+
+    test(
+      '"personalizado" con más páginas: la subida llega con "Cargar más"',
+      () async {
+        albumIn(PhotoOrder.custom);
+        repository.onPhotos = (_) async =>
+            PhotoPage(items: [old], nextCursor: 'c1');
+        final container = buildContainer();
+        await loaded(container);
+
+        notifier(container).add([recent]);
+
+        expect(ids(container), ['vieja']);
+      },
+    );
+
+    test('"personalizado": la foto editada se queda en su lugar', () async {
+      albumIn(PhotoOrder.custom);
+      repository.onPhotos = (_) async =>
+          PhotoPage(items: [old, recent], nextCursor: null);
+      final container = buildContainer();
+      await loaded(container);
+
+      notifier(container)
+          .replace(fakePhoto('vieja', takenOn: const PhotoDate(2027)));
+
+      expect(ids(container), ['vieja', 'nueva']);
+      expect(
+        container.read(albumPhotosProvider(albumId)).value!.items.first.takenOn,
+        const PhotoDate(2027),
+      );
+    });
+
+    test('"personalizado": "Cargar más" suma al final sin reordenar', () async {
+      albumIn(PhotoOrder.custom);
+      repository.onPhotos = (cursor) async => cursor == null
+          ? PhotoPage(items: [old], nextCursor: 'c1')
+          : PhotoPage(items: [recent, old], nextCursor: null);
+      final container = buildContainer();
+      await loaded(container);
+
+      await notifier(container).loadMore();
+
+      expect(ids(container), ['vieja', 'nueva']);
+    });
+
+    test('si el dueño cambia el modo, las fotos se piden de nuevo', () async {
+      final container = buildContainer();
+      await loaded(container);
+      expect(repository.photoCalls, hasLength(1));
+
+      albumIn(PhotoOrder.takenAsc);
+      container.invalidate(albumProvider(albumId));
+      await container.read(albumProvider(albumId).future);
+      await loaded(container);
+
+      expect(repository.photoCalls, hasLength(2));
+    });
+
+    test(
+      'un cambio del álbum que no es el modo no vuelve a pedirlas',
+      () async {
+        final container = buildContainer();
+        await loaded(container);
+
+        container.invalidate(albumProvider(albumId));
+        await container.read(albumProvider(albumId).future);
+        await loaded(container);
+
+        expect(repository.photoCalls, hasLength(1));
+      },
+    );
+
+    test('photo_order_changed en "Cargar más" recarga el álbum y empieza de nuevo, sin error', () async {
+      repository.onPhotos = (cursor) async => cursor == null
+          ? PhotoPage(items: [old], nextCursor: 'c1')
+          : throw const ApiError(ApiErrorCode.photoOrderChanged);
+      final container = buildContainer();
+      await loaded(container);
+
+      albumIn(PhotoOrder.takenAsc);
+      repository.onPhotos = (cursor) async => cursor == null
+          ? PhotoPage(items: [old, recent], nextCursor: null)
+          : throw const ApiError(ApiErrorCode.photoOrderChanged);
+      await notifier(container).loadMore();
+      await container.read(albumProvider(albumId).future);
+      final list = await loaded(container);
+
+      expect(list.items.map((p) => p.id), ['vieja', 'nueva']);
+      expect(list.loadMoreFailed, isFalse);
+      expect(albums.albumCalls, hasLength(2));
+    });
+
+    test('un álbum que ya no está no pide fotos', () async {
+      albums.onAlbum = (_) async => throw const ApiError(ApiErrorCode.notFound);
+
+      final list = await loaded(buildContainer());
+
+      expect(list.items, isEmpty);
+      expect(repository.photoCalls, isEmpty);
+    });
   });
 }

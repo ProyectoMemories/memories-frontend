@@ -5,9 +5,11 @@ import '../../repositories/api_error.dart';
 import '../../repositories/photos_repository.dart';
 import '../auth/session_notifier.dart';
 import '../form_status.dart';
+import 'album_view_model.dart';
+import 'photo_sorting.dart';
 
-/// Fotos de un álbum (HU-18, design.md §12.3), en el orden de la API: de la
-/// fecha más nueva a la más vieja.
+/// Fotos de un álbum (HU-18, design.md §12.3), en el orden que eligió el
+/// dueño (RN-87, design.md §16.2).
 @immutable
 class PhotoList {
   const PhotoList({
@@ -46,14 +48,24 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
   /// Sube en cada build: una página pedida antes de recargar se descarta.
   int _generation = 0;
 
+  /// Null en "Personalizado" (`photoComparator`).
+  Comparator<Photo>? _compare;
+
   @override
   Future<PhotoList> build() async {
-    _generation++;
+    final generation = ++_generation;
     // Al cambiar de cuenta se vuelve a pedir: nunca quedan las fotos de la
     // anterior (RNF-02).
     if (ref.watch(sessionProvider) != SessionStatus.signedIn) {
       return const PhotoList();
     }
+    // Vuelve a pedir las fotos solo si cambia el modo, no con cada cambio
+    // del álbum (etiquetas, portada).
+    final order = await ref.watch(
+      albumProvider(_albumId).selectAsync((album) => album?.photoOrder),
+    );
+    if (order == null || generation != _generation) return const PhotoList();
+    _compare = photoComparator(order);
     final page = await ref.read(photosRepositoryProvider).photos(_albumId);
     return PhotoList(items: page.items, nextCursor: page.nextCursor);
   }
@@ -80,6 +92,12 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     if (!ref.mounted || generation != _generation || state.isLoading) return;
     // El cursor ya no sirve (por ejemplo, se borró esa foto): desde el inicio.
     if (error?.code == ApiErrorCode.invalidCursor) return reload();
+    // El dueño cambió el modo (HU-31): se recarga el álbum y, con el modo
+    // nuevo, las fotos desde el inicio, sin error.
+    if (error?.code == ApiErrorCode.photoOrderChanged) {
+      ref.invalidate(albumProvider(_albumId));
+      return;
+    }
     final next = page;
     state = AsyncData(
       error != null || next == null
@@ -100,17 +118,22 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     if (!ref.mounted) return;
     final current = state.value;
     if (current == null || photos.isEmpty) return;
+    final compare = _compare;
     final last = current.items.lastOrNull;
+    // En "Personalizado" van al final: solo se ven si ya está todo cargado.
     final fits = [
       for (final photo in photos)
-        if (!current.hasMore || last == null || _compare(photo, last) <= 0)
+        if (!current.hasMore ||
+            (compare != null && (last == null || compare(photo, last) <= 0)))
           photo,
     ];
-    final items = [...current.items, ...fits]..sort(_compare);
+    final items = [...current.items, ...fits];
+    if (compare != null) items.sort(compare);
     state = AsyncData(current.copyWith(items: items));
   }
 
-  /// Pone la foto editada (HU-24) en su lugar según su fecha nueva. Se queda
+  /// Pone la foto editada (HU-24) en su lugar según su fecha nueva (en
+  /// "Personalizado", donde estaba). Se queda
   /// en la lista aunque ahora vaya después de la última cargada, para que
   /// "Foto" la siga mostrando; "Cargar más" no la repite (`_merge`).
   void replace(Photo photo) {
@@ -140,29 +163,23 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     if (ref.mounted) ref.invalidateSelf();
   }
 
-  /// Junta dos listas en el orden de la API; una foto que está en las dos
-  /// queda una vez, con los datos de [incoming].
-  static List<Photo> _merge(List<Photo> items, List<Photo> incoming) {
-    final ids = {for (final photo in incoming) photo.id};
+  /// Junta dos listas en el orden del álbum; una foto que está en las dos
+  /// queda una vez, con los datos de [incoming]. En "Personalizado" se
+  /// queda en su lugar y lo nuevo va al final, como llega de la API.
+  List<Photo> _merge(List<Photo> items, List<Photo> incoming) {
+    final byId = {for (final photo in incoming) photo.id: photo};
+    final compare = _compare;
+    if (compare == null) {
+      final merged = [
+        for (final photo in items) byId.remove(photo.id) ?? photo,
+      ];
+      return [...merged, ...byId.values];
+    }
     return [
       for (final photo in items)
-        if (!ids.contains(photo.id)) photo,
+        if (!byId.containsKey(photo.id)) photo,
       ...incoming,
-    ]..sort(_compare);
-  }
-
-  // El mismo orden que la API: fecha (enero y día 1 si no se saben),
-  // subida e id, de más nuevo a más viejo. Negativo si [a] va antes.
-  static int _compare(Photo a, Photo b) {
-    final byDate = _day(b).compareTo(_day(a));
-    if (byDate != 0) return byDate;
-    final byUpload = b.createdAt.compareTo(a.createdAt);
-    return byUpload != 0 ? byUpload : b.id.compareTo(a.id);
-  }
-
-  static DateTime _day(Photo photo) {
-    final date = photo.takenOn;
-    return DateTime.utc(date.year, date.month ?? 1, date.day ?? 1);
+    ]..sort(compare);
   }
 }
 
