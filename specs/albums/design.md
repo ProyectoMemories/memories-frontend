@@ -1286,3 +1286,33 @@ backend A4e (PR #49, fusionado) con el cliente regenerado.
   con scroll largo; si pasa, se propone un paquete aparte.
 - **Álbumes grandes**: "Ordenar fotos" carga todas las miniaturas. Con
   cientos de fotos puede tardar; se muestra el avance.
+
+### 16.6 Ajustes al implementar (2026-12-20)
+
+- **La cuadrícula sigue el modo.** La API no manda la posición, así que
+  `AlbumPhotosViewModel` lee el modo con
+  `albumProvider(id).selectAsync((a) => a?.photoOrder)`: vuelve a pedir las
+  fotos solo si cambia el modo, no con cada cambio del álbum (etiquetas,
+  portada). Los comparadores por modo están en `photo_sorting.dart`; en
+  "Personalizado" no hay comparador: lo subido va al final y lo editado se
+  queda en su lugar.
+- **`OptionRow.selected`**: ✓ en la opción elegida (y `selected` e
+  `inMutuallyExclusiveGroup` para el lector), sin flecha. Las filas de
+  siempre no cambian.
+- **El editor en "Personalizado"** toca "Personalizado ▾" y la hoja trae
+  "El dueño eligió el orden «Personalizado»." y solo "Ordenar a mano".
+- **Lector junto a "FOTOS"**: "Orden: más recientes" (botón para quien puede
+  tocarlo; texto para los demás).
+- **`PhotoThumbnail` y `photoGridDelegate`** salen de `photo_grid.dart`:
+  los usan la cuadrícula del álbum, "Elegir portada" y "Ordenar fotos".
+- **Arrastrar sin paquete (P3)**: cada miniatura es un `DragTarget` y,
+  anidados, un `LongPressDraggable` solo para el dedo y un `Draggable`
+  inmediato solo para el mouse (cada uno con su `supportedDevices`). Las
+  demás se corren al pasar por encima; la lista baja o sube sola cerca del
+  borde con `EdgeDraggingAutoScroller` de Flutter.
+- **Cargar todas las fotos**: si alguien reordena mientras se piden las
+  páginas (409 `photo_order_changed` o `invalid_cursor`), se empieza de
+  nuevo hasta tres veces. Una foto repetida entre páginas queda una vez. Se
+  ve "Cargando las fotos…", sin el avance: la API no da el total.
+- **Con 0 o 1 foto** no hay nada que ordenar: se dice así y no hay botón.
+

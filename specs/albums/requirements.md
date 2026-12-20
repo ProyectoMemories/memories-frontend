@@ -897,7 +897,7 @@ Estado: **aprobada** por Victor el 2026-12-20 (P1 a P5 tal como están).
 
 ## Accesibilidad de A4e
 
-- El orden junto a "FOTOS" se lee "Orden: más recientes primero, botón" para el dueño, y como texto para los demás.
+- El orden junto a "FOTOS" se lee "Orden: más recientes, botón" para quien puede tocarlo, y como texto para los demás.
 - En "Ordenar fotos", cada foto se lee "Foto del 12 de marzo de 2026, 3 de 20", con "Mover antes" y "Mover después". Al moverla se anuncia la nueva posición ("Ahora es la 2 de 20").
 - Arrastrar no es la única forma de ordenar (WCAG 2.5.7).
 

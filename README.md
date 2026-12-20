@@ -349,6 +349,26 @@ a la PC sin editarlas: WhatsApp y las capturas no traen la fecha).
 | "Editar" en una foto con solo el año | La hoja abre en "Sin mes" y "Sin día" |
 | En Chrome, una foto del celular de más de 3840 px | Sube con su fecha y pesa menos de 5 MB |
 
+**Orden de las fotos (A4e).** Primero recrea tu base local (README del
+backend, "Orden de las fotos (A4e)"): la `0001` cambió. Sube al menos tres
+fotos con fechas distintas en un álbum de A, con B de editor y C de lector.
+
+| Haces | Ves |
+|---|---|
+| Con A, tocas "Más recientes ▾" junto a FOTOS | La hoja "Ordenar fotos" con los cuatro modos (✓ en el actual) y "Ordenar a mano" |
+| Eliges "Fecha de la foto: más antiguas primero" | "Orden de las fotos cambiado."; la cuadrícula vuelve a cargar de la más antigua a la más nueva |
+| Con B o C | El modo junto a FOTOS es solo texto, sin ▾ |
+| Con A, "Ordenar a mano" | "Ordenar fotos" con todas las fotos; "Guardar orden" gris hasta mover algo |
+| En el teléfono, mantienes apretada una foto y la arrastras | Las demás se corren; al soltar queda en su lugar nuevo |
+| En Chrome, la arrastras con el mouse | Igual, sin esperar |
+| Con una foto enfocada (Tab), Ctrl + → | Se mueve un lugar; el lector dice "Ahora es la 2 de n" |
+| "Guardar orden" | Vuelve al álbum con "Orden guardado."; el modo dice "Personalizado" |
+| Con B, ya en "Personalizado" | "Personalizado ▾" abre la hoja solo con "Ordenar a mano" |
+| Mueves algo y tocas la ✕ | "¿Descartar los cambios?"; "Seguir ordenando" te deja donde estabas |
+| Con A en "Personalizado", subes una foto | Queda al final |
+| B ordena mientras A sube una foto, y B guarda | "Las fotos del álbum cambiaron mientras ordenabas…" y la pantalla vuelve a cargar |
+| B ordena mientras A cambia el modo, y B guarda | Vuelve al álbum con "El dueño cambió el orden del álbum." |
+
 ## Cliente de la API
 
 El cliente vive en `packages/memories_api`. Se genera desde el OpenAPI del

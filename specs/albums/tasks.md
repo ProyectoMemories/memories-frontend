@@ -132,6 +132,6 @@ Spec aprobada el 2026-12-20; backend A4e fusionado (PR #49).
 - [x] `PhotoOrderViewModel` y la hoja "Ordenar fotos" junto a "FOTOS" (P1) · tests de ViewModel y widget por rol
 - [x] `ArrangePhotosViewModel` (cargar todo, mover, guardar, errores) · tests
 - [x] `ReorderablePhotoGrid` y la pantalla "Ordenar fotos" (P2 a P4) · widget tests de arrastrar y del lector
-- [ ] `integration_test`; README, guía del frontend en Drive y Lista de requisitos
+- [x] `integration_test`; README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
 

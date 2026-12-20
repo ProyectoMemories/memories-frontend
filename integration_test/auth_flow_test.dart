@@ -25,6 +25,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -421,6 +422,8 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
     ),
   );
 
+  await _arrange(tester);
+
   // El lugar y la fecha con solo el año llegaron de la API; "Editar" le
   // pone marzo y el día 1 y le quita el lugar en un solo PATCH.
   await _tap(tester, find.byType(PhotoTile));
@@ -478,6 +481,30 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.text('Quitar portada'));
   await _waitFor(tester, find.text('Portada quitada.'));
   await _waitFor(tester, find.text('Portada quitada.'), gone: true);
+}
+
+/// En el álbum con dos fotos: el dueño cambia a "Más antiguas primero",
+/// abre "Ordenar a mano", lleva la segunda foto al primer lugar y guarda; el
+/// álbum queda en "Personalizado" (albums A4e, HU-29 y HU-30).
+Future<void> _arrange(WidgetTester tester) async {
+  await _tap(tester, find.widgetWithText(TextButton, 'Más recientes'));
+  await _tap(tester, find.text('Fecha de la foto: más antiguas primero'));
+  await _waitFor(tester, find.text('Orden de las fotos cambiado.'));
+  await _tap(tester, find.widgetWithText(TextButton, 'Más antiguas'));
+  await _tap(tester, find.text('Ordenar a mano'));
+  await _waitFor(tester, find.byType(PhotoThumbnail).at(1));
+  // Mantener apretada (en Chrome también sirve: el dedo simulado es táctil).
+  final gesture = await tester.startGesture(
+    tester.getCenter(find.byType(PhotoThumbnail).at(1)),
+  );
+  await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+  await gesture.moveTo(tester.getCenter(find.byType(PhotoThumbnail).at(0)));
+  await tester.pump();
+  await gesture.up();
+  await tester.pumpAndSettle();
+  await _tap(tester, find.text('Guardar orden'));
+  await _waitFor(tester, find.text('Orden guardado.'));
+  await _waitFor(tester, find.widgetWithText(TextButton, 'Personalizado'));
 }
 
 /// Desde Inicio: Perfil → la fila → la hoja con la contraseña → el aviso del
