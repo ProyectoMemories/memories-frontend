@@ -1365,4 +1365,9 @@ corrigen en el mismo PR (CLAUDE.md §14):
 - El paso `_arrange` de `integration_test` ordena con tocar y "Mover antes":
   en el navegador `pump` no espera de verdad el tiempo de mantener
   apretado, y el arrastre ya lo cubren los tests de widget.
+- **El aviso del álbum tapaba "Guardar orden".** El recorrido en Chrome lo
+  encontró: al cambiar el modo sale "Orden de las fotos cambiado." y, si se
+  abre "Ordenar a mano" enseguida, el `ScaffoldMessenger` lo pasa a la
+  pantalla nueva, encima del pie, hasta que se va solo (unos 4 s).
+  `ArrangePhotosView` cierra ese aviso al abrirse.
 

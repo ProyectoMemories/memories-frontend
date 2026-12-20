@@ -36,6 +36,7 @@ import 'package:memories/repositories/photo_picker.dart';
 import 'package:memories/repositories/places_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/views/albums/album_card.dart';
+import 'package:memories/views/albums/arrange_photos_view.dart';
 import 'package:memories/views/albums/map_tiles.dart';
 import 'package:memories/views/albums/photo_date_sheet.dart';
 import 'package:memories/views/albums/photo_grid.dart';
@@ -492,11 +493,16 @@ Future<void> _arrange(WidgetTester tester) async {
   await _waitFor(tester, find.text('Orden de las fotos cambiado.'));
   await _tap(tester, find.widgetWithText(TextButton, 'Más antiguas'));
   await _tap(tester, find.text('Ordenar a mano'));
-  await _waitFor(tester, find.byType(PhotoThumbnail).at(1));
+  // Solo las de "Ordenar fotos": las del álbum siguen debajo.
+  final tiles = find.descendant(
+    of: find.byType(ArrangePhotosView),
+    matching: find.byType(PhotoThumbnail),
+  );
+  await _waitFor(tester, tiles.at(1));
   // Sin arrastrar (WCAG 2.5.7): tocar la segunda y "Mover antes". El
   // arrastre lo cubren los tests de widget: en el navegador, `pump` no
   // espera de verdad el tiempo de mantener apretado.
-  await _tap(tester, find.byType(PhotoThumbnail).at(1));
+  await _tap(tester, tiles.at(1));
   await _tap(tester, find.text('Mover antes'));
   await _tap(tester, find.text('Guardar orden'));
   await _waitFor(tester, find.text('Orden guardado.'));

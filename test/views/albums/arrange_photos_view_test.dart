@@ -68,6 +68,24 @@ void main() {
     expect(saveEnabled(tester), isFalse);
   });
 
+  testWidgets('el aviso del álbum no tapa "Guardar orden"', (tester) async {
+    final albums = FakeAlbumsRepository()
+      ..onAlbum = (id) async => fakeAlbum('Viaje', id: id);
+    final app = await SignedInApp.pump(tester, albums: albums, photos: photos);
+    final router = app.container.read(routerProvider)
+      ..go(AppRoutes.album('a1'));
+    await tester.pumpAndSettle();
+    ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+        .showSnackBar(
+          const SnackBar(content: Text('Orden de las fotos cambiado.')),
+        );
+    await tester.pump();
+    router.push(AppRoutes.arrangePhotos('a1'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Orden de las fotos cambiado.'), findsNothing);
+  });
+
   testWidgets('arrastrar con el dedo: mantener, mover y soltar', (
     tester,
   ) async {

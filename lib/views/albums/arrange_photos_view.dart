@@ -33,6 +33,16 @@ class _ArrangePhotosViewState extends ConsumerState<ArrangePhotosView> {
   /// Ya se decidió salir: el PopScope deja pasar el pop.
   bool _leaving = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Un aviso del álbum ("Orden de las fotos cambiado.") pasaría a esta
+    // pantalla y taparía "Guardar orden" hasta irse solo.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+    });
+  }
+
   void _back() {
     setState(() => _leaving = true);
     // Si se abrió directo por la ruta, no hay a dónde volver.
