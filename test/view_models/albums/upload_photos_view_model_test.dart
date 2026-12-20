@@ -120,6 +120,28 @@ void main() {
       expect(stateOf(container).tooManyPicked, isTrue);
     });
 
+    test(
+      'lo que no es JPEG, PNG ni WebP no se agrega y dice por qué',
+      () async {
+        picker
+          ..many = [fakePicked('a.jpg')]
+          ..rejected = ['logo.svg'];
+        final container = await buildContainer();
+
+        await vm(container).pick();
+
+        expect(stateOf(container).items.map((i) => i.photo.name), ['a.jpg']);
+        expect(stateOf(container).rejected, ['logo.svg']);
+        expect(
+          rejectedPhotosNotice(stateOf(container).rejected),
+          '«logo.svg» no se agregó: solo se aceptan fotos JPEG, PNG o WebP.',
+        );
+
+        vm(container).select(0);
+        expect(stateOf(container).rejected, isEmpty);
+      },
+    );
+
     test('con 20 ya elegidas no abre la galería y avisa', () async {
       picker.many = [for (var i = 0; i < 20; i++) fakePicked('$i.jpg')];
       final container = await buildContainer();

@@ -163,18 +163,21 @@ class FakePhotosRepository implements PhotosRepository {
 class FakePhotoPicker implements PhotoPicker {
   List<PickedPhoto> many = [];
   PickedPhoto? one;
+
+  /// Nombres de archivos que no son JPEG, PNG ni WebP.
+  List<String> rejected = [];
   final List<int> limits = [];
   int oneCalls = 0;
 
   @override
-  Future<List<PickedPhoto>> pickMany({int limit = PhotoPicker.maxPerBatch}) {
+  Future<PhotoPick> pickMany({int limit = PhotoPicker.maxPerBatch}) {
     limits.add(limit);
-    return Future.value(many);
+    return Future.value(PhotoPick(many, rejected));
   }
 
   @override
-  Future<PickedPhoto?> pickOne() {
+  Future<PhotoPick> pickOne() {
     oneCalls++;
-    return Future.value(one);
+    return Future.value(PhotoPick([?one], rejected));
   }
 }

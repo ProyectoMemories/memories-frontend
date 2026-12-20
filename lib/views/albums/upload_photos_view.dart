@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../view_models/albums/upload_photos_view_model.dart';
 import '../../view_models/auth/register_view_model.dart' show todayProvider;
+import '../theme/app_colors.dart';
 import '../theme/app_layout.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_checkbox_row.dart';
@@ -171,6 +172,16 @@ class _Form extends StatelessWidget {
             onRemove: busy ? null : viewModel.remove,
             onAdd: canAdd ? viewModel.pick : null,
           ),
+          if (state.rejected.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              rejectedPhotosNotice(state.rejected),
+              style: textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: AppColors.danger,
+              ),
+            ),
+          ],
           if (state.tooManyPicked) ...[
             const SizedBox(height: 6),
             Text(

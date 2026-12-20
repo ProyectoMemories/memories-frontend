@@ -1341,3 +1341,28 @@ backend A4e (PR #49, fusionado) con el cliente regenerado.
   subidas en el mismo milisegundo pueden quedar en otro orden hasta
   recargar (solo al ponerlas en su lugar en el cliente).
 
+### 16.8 Arreglos de "Subir fotos" en la prueba manual (2026-12-20)
+
+Victor encontró dos fallas en "Subir fotos" (A4a y A4d) al probar A4e; se
+corrigen en el mismo PR (CLAUDE.md §14):
+
+- **Se podía elegir un SVG.** En web `image_picker` abre el selector con
+  `image/*`, y un SVG cuenta como imagen; la API lo rechazaba recién al
+  subir ("No es JPEG, PNG ni WebP."). Ahora:
+  - en web, `photo_files_web.dart` abre el selector solo con `.jpg`,
+    `.jpeg`, `.png` y `.webp` (con `package:web`, que ya es dependencia
+    directa); en Android sigue `image_picker`, cuya galería solo muestra
+    fotos;
+  - como el diálogo igual deja elegir "Todos los archivos", `PhotoPicker`
+    mira los primeros bytes (`photo_type.dart`, el mismo chequeo que ya
+    usaba `shrinkPhoto`). Lo que no es JPEG, PNG ni WebP no se agrega y
+    vuelve en `PhotoPick.rejected`: "«logo.svg» no se agregó: solo se
+    aceptan fotos JPEG, PNG o WebP." en "Subir fotos" y en la hoja
+    "Portada".
+- **La casilla no estaba centrada** en su zona de toque (44 px): el cuadro y
+  el texto iban arriba. `AppCheckboxRow` ahora los centra; también cambia
+  la casilla de la política en Registro 2.
+- El paso `_arrange` de `integration_test` ordena con tocar y "Mover antes":
+  en el navegador `pump` no espera de verdad el tiempo de mantener
+  apretado, y el arrastre ya lo cubren los tests de widget.
+

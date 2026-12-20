@@ -132,6 +132,19 @@ void main() {
     expect(container.read(albumCoverProvider(albumId)).errorMessage, isNull);
   });
 
+  test('un SVG no se sube: la hoja dice por qué', () async {
+    picker.rejected = ['logo.svg'];
+    final container = await buildContainer();
+
+    expect(await vm(container).upload(), isFalse);
+
+    expect(photos.coverUploads, isEmpty);
+    expect(
+      container.read(albumCoverProvider(albumId)).errorMessage,
+      '«logo.svg» no se agregó: solo se aceptan fotos JPEG, PNG o WebP.',
+    );
+  });
+
   test('quitar: sin confirmar, recarga y avisa', () async {
     final container = await buildContainer();
     final (albumCalls, listCalls) = (

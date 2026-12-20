@@ -25,7 +25,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,12 +81,13 @@ class _FakePhotoPicker implements PhotoPicker {
       PickedPhoto(name: name, bytes: Uint8List.fromList(_png));
 
   @override
-  Future<List<PickedPhoto>> pickMany({
-    int limit = PhotoPicker.maxPerBatch,
-  }) async => [_photo('playa.png'), _photo('cerro.png')].take(limit).toList();
+  Future<PhotoPick> pickMany({int limit = PhotoPicker.maxPerBatch}) async =>
+      PhotoPick(
+        [_photo('playa.png'), _photo('cerro.png')].take(limit).toList(),
+      );
 
   @override
-  Future<PickedPhoto?> pickOne() async => _photo('portada.png');
+  Future<PhotoPick> pickOne() async => PhotoPick([_photo('portada.png')]);
 }
 
 /// El buscador siempre encuentra Machu Picchu; la API guarda el lugar de
@@ -484,7 +484,7 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
 }
 
 /// En el álbum con dos fotos: el dueño cambia a "Más antiguas primero",
-/// abre "Ordenar a mano", lleva la segunda foto al primer lugar y guarda; el
+/// abre "Ordenar a mano", toca la segunda foto, "Mover antes" y guarda; el
 /// álbum queda en "Personalizado" (albums A4e, HU-29 y HU-30).
 Future<void> _arrange(WidgetTester tester) async {
   await _tap(tester, find.widgetWithText(TextButton, 'Más recientes'));
@@ -493,15 +493,11 @@ Future<void> _arrange(WidgetTester tester) async {
   await _tap(tester, find.widgetWithText(TextButton, 'Más antiguas'));
   await _tap(tester, find.text('Ordenar a mano'));
   await _waitFor(tester, find.byType(PhotoThumbnail).at(1));
-  // Mantener apretada (en Chrome también sirve: el dedo simulado es táctil).
-  final gesture = await tester.startGesture(
-    tester.getCenter(find.byType(PhotoThumbnail).at(1)),
-  );
-  await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
-  await gesture.moveTo(tester.getCenter(find.byType(PhotoThumbnail).at(0)));
-  await tester.pump();
-  await gesture.up();
-  await tester.pumpAndSettle();
+  // Sin arrastrar (WCAG 2.5.7): tocar la segunda y "Mover antes". El
+  // arrastre lo cubren los tests de widget: en el navegador, `pump` no
+  // espera de verdad el tiempo de mantener apretado.
+  await _tap(tester, find.byType(PhotoThumbnail).at(1));
+  await _tap(tester, find.text('Mover antes'));
   await _tap(tester, find.text('Guardar orden'));
   await _waitFor(tester, find.text('Orden guardado.'));
   await _waitFor(tester, find.widgetWithText(TextButton, 'Personalizado'));

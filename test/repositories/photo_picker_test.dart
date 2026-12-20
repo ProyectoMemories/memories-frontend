@@ -52,6 +52,12 @@ class _FakeImagePicker extends ImagePicker {
 XFile _file(String name, List<int> bytes) =>
     XFile.fromData(Uint8List.fromList(bytes), name: name, path: name);
 
+// Las primeras bytes de cada formato: con eso basta para reconocerlo.
+const _jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1];
+const _png = [0x89, 0x50, 0x4E, 0x47, 2, 3];
+const _webp = [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50];
+final _svg = '<?xml version="1.0"?><svg></svg>'.codeUnits;
+
 void main() {
   late _FakeImagePicker picker;
 
@@ -59,12 +65,10 @@ void main() {
 
   group('pickMany', () {
     test('reduce a 3840 px con calidad 90, hasta 20 (P2)', () async {
-      picker.files = [
-        _file('a.jpg', [1]),
-        _file('b.png', [2, 3]),
-      ];
+      picker.files = [_file('a.jpg', _jpeg), _file('b.png', _png)];
 
-      final photos = await PhotoPicker(picker).pickMany();
+      final pick = await PhotoPicker(picker).pickMany();
+      final photos = pick.photos;
 
       expect(picker.calls.single, {
         'maxWidth': 3840.0,
@@ -74,7 +78,22 @@ void main() {
         'requestFullMetadata': false,
       });
       expect(photos.map((photo) => photo.name), ['a.jpg', 'b.png']);
-      expect(photos.last.bytes, [2, 3]);
+      expect(photos.last.bytes, _png);
+      expect(pick.rejected, isEmpty);
+    });
+
+    test('acepta WebP; lo que no es JPEG, PNG ni WebP no se agrega', () async {
+      picker.files = [
+        _file('logo.svg', _svg),
+        _file('c.webp', _webp),
+        // El nombre no engaña: se miran los bytes.
+        _file('pagina.jpg', '<html></html>'.codeUnits),
+      ];
+
+      final pick = await PhotoPicker(picker).pickMany();
+
+      expect(pick.photos.map((photo) => photo.name), ['c.webp']);
+      expect(pick.rejected, ['logo.svg', 'pagina.jpg']);
     });
 
     test('pasa el límite pedido', () async {
@@ -84,17 +103,15 @@ void main() {
     });
 
     test('si se cancela, la lista queda vacía', () async {
-      expect(await PhotoPicker(picker).pickMany(), isEmpty);
+      expect((await PhotoPicker(picker).pickMany()).isEmpty, isTrue);
     });
   });
 
   group('pickOne', () {
     test('elige de la galería con el mismo tamaño y calidad', () async {
-      picker.files = [
-        _file('portada.jpg', [9]),
-      ];
+      picker.files = [_file('portada.jpg', _jpeg)];
 
-      final photo = await PhotoPicker(picker).pickOne();
+      final photo = (await PhotoPicker(picker).pickOne()).photos.single;
 
       expect(picker.calls.single, {
         'source': ImageSource.gallery,
@@ -103,12 +120,21 @@ void main() {
         'imageQuality': 90,
         'requestFullMetadata': false,
       });
-      expect(photo?.name, 'portada.jpg');
-      expect(photo?.bytes, [9]);
+      expect(photo.name, 'portada.jpg');
+      expect(photo.bytes, _jpeg);
     });
 
-    test('si se cancela, devuelve null', () async {
-      expect(await PhotoPicker(picker).pickOne(), isNull);
+    test('un SVG no se elige: vuelve con su nombre', () async {
+      picker.files = [_file('logo.svg', _svg)];
+
+      final pick = await PhotoPicker(picker).pickOne();
+
+      expect(pick.photos, isEmpty);
+      expect(pick.rejected, ['logo.svg']);
+    });
+
+    test('si se cancela, queda vacía', () async {
+      expect((await PhotoPicker(picker).pickOne()).isEmpty, isTrue);
     });
   });
 }

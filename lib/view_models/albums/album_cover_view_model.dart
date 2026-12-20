@@ -9,7 +9,7 @@ import 'album_notice.dart';
 import 'album_photos_view_model.dart';
 import 'album_view_model.dart';
 import 'my_albums_view_model.dart';
-import 'upload_photos_state.dart' show UploadProblem;
+import 'upload_photos_state.dart' show UploadProblem, rejectedPhotosNotice;
 
 /// La hoja "Portada" no tiene campos: solo los botones y su mensaje.
 enum AlbumCoverField { none }
@@ -43,8 +43,14 @@ class AlbumCoverViewModel extends Notifier<AlbumCoverState> with SetIfMounted {
   /// false si la persona cancela o falla.
   Future<bool> upload() async {
     if (state.isSending) return false;
-    final photo = await ref.read(photoPickerProvider).pickOne();
-    if (photo == null || !ref.mounted) return false;
+    final pick = await ref.read(photoPickerProvider).pickOne();
+    if (!ref.mounted) return false;
+    if (pick.rejected.isNotEmpty) {
+      state = AlbumCoverState.failed(rejectedPhotosNotice(pick.rejected));
+      return false;
+    }
+    final photo = pick.photos.firstOrNull;
+    if (photo == null) return false;
     return _change(
       () => ref.read(photosRepositoryProvider).uploadCover(_albumId, photo),
       coverUpdatedNotice,
