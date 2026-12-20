@@ -47,6 +47,14 @@ class _FakeImagePicker extends ImagePicker {
   }
 }
 
+/// Un archivo que ya no se puede leer (se borró después de elegirlo).
+class _GoneFile extends XFile {
+  _GoneFile(super.path);
+
+  @override
+  Future<Uint8List> readAsBytes() => Future.error(Exception('no existe'));
+}
+
 // En Android el nombre sale de la ruta; sin ella, fuera de la web, queda
 // vacío.
 XFile _file(String name, List<int> bytes) =>
@@ -100,6 +108,31 @@ void main() {
       await PhotoPicker(picker).pickMany(limit: 5);
 
       expect(picker.calls.single['limit'], 5);
+    });
+
+    test('corta en el límite antes de leer y avisa que sobraron', () async {
+      picker.files = [
+        _file('a.jpg', _jpeg),
+        _file('b.jpg', _jpeg),
+        _GoneFile('c.jpg'),
+      ];
+
+      final pick = await PhotoPicker(picker).pickMany(limit: 2);
+
+      // c.jpg no se leyó: si se hubiera leído, estaría en rejected.
+      expect(pick.photos.map((photo) => photo.name), ['a.jpg', 'b.jpg']);
+      expect(pick.rejected, isEmpty);
+      expect(pick.tooMany, isTrue);
+    });
+
+    test('un archivo que no se puede leer no rompe la elección', () async {
+      picker.files = [_GoneFile('borrada.jpg'), _file('a.jpg', _jpeg)];
+
+      final pick = await PhotoPicker(picker).pickMany();
+
+      expect(pick.photos.map((photo) => photo.name), ['a.jpg']);
+      expect(pick.rejected, ['borrada.jpg']);
+      expect(pick.tooMany, isFalse);
     });
 
     test('si se cancela, la lista queda vacía', () async {

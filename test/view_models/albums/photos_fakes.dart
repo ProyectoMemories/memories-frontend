@@ -166,13 +166,16 @@ class FakePhotoPicker implements PhotoPicker {
 
   /// Nombres de archivos que no son JPEG, PNG ni WebP.
   List<String> rejected = [];
+
+  /// Se eligieron más que el límite (en web el selector no lo respeta).
+  bool tooMany = false;
   final List<int> limits = [];
   int oneCalls = 0;
 
   @override
   Future<PhotoPick> pickMany({int limit = PhotoPicker.maxPerBatch}) {
     limits.add(limit);
-    return Future.value(PhotoPick(many, rejected));
+    return Future.value(PhotoPick(many, rejected, tooMany));
   }
 
   @override

@@ -59,5 +59,3 @@ Future<Uint8List> _draw(web.ImageBitmap bitmap, num scale, String type) async {
       .toDart;
   return (await blob.arrayBuffer().toDart).toDart.asUint8List();
 }
-
-/// El tipo por los primeros bytes, no por el nombre del archivo.

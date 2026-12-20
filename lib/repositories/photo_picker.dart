@@ -9,12 +9,20 @@ import 'photo_taken_date.dart';
 import 'photo_type.dart';
 
 /// Lo que la persona eligió: las fotos que se pueden subir y el nombre de
-/// los archivos que no son JPEG, PNG ni WebP (RN-37), que no se agregan.
+/// los archivos que no son JPEG, PNG ni WebP (RN-37) o que no se pudieron
+/// leer, que no se agregan.
 class PhotoPick {
-  const PhotoPick(this.photos, [this.rejected = const []]);
+  const PhotoPick(
+    this.photos, [
+    this.rejected = const [],
+    this.tooMany = false,
+  ]);
 
   final List<PickedPhoto> photos;
   final List<String> rejected;
+
+  /// Se eligieron más que el límite: las de más no se leyeron.
+  final bool tooMany;
 
   bool get isEmpty => photos.isEmpty && rejected.isEmpty;
 }
@@ -43,7 +51,8 @@ class PhotoPicker {
 
   /// Varias fotos para subir al álbum; vacía si la persona cancela.
   Future<PhotoPick> pickMany({int limit = maxPerBatch}) async {
-    if (kIsWeb) return _check(await pickPhotoFiles(multiple: true));
+    // En web el selector no tiene límite: se corta antes de leer.
+    if (kIsWeb) return _check(await pickPhotoFiles(multiple: true), limit);
     final files = await _picker.pickMultiImage(
       maxWidth: _maxSide,
       maxHeight: _maxSide,
@@ -52,12 +61,12 @@ class PhotoPicker {
       // La fecha se lee de los bytes (D101): no hace falta pedir más permisos.
       requestFullMetadata: false,
     );
-    return _check(await _read(files));
+    return _check(_lazy(files), limit);
   }
 
   /// Una imagen para la portada; vacía si la persona cancela.
   Future<PhotoPick> pickOne() async {
-    if (kIsWeb) return _check(await pickPhotoFiles(multiple: false));
+    if (kIsWeb) return _check(await pickPhotoFiles(multiple: false), 1);
     final file = await _picker.pickImage(
       source: ImageSource.gallery,
       maxWidth: _maxSide,
@@ -65,36 +74,41 @@ class PhotoPicker {
       imageQuality: _quality,
       requestFullMetadata: false,
     );
-    return _check(await _read([?file]));
+    return _check(_lazy([?file]), 1);
   }
 
-  static Future<List<({String name, Uint8List bytes})>> _read(
-    List<XFile> files,
-  ) async => [
-    for (final file in files)
-      (name: file.name, bytes: await file.readAsBytes()),
+  static List<PhotoFile> _lazy(List<XFile> files) => [
+    for (final file in files) (name: file.name, read: file.readAsBytes),
   ];
 
-  // De a una: en web cada original puede pesar 20 MB.
-  static Future<PhotoPick> _check(
-    List<({String name, Uint8List bytes})> files,
-  ) async {
+  // De a una: en web cada original puede pesar 20 MB, y se suelta apenas
+  // se achica.
+  static Future<PhotoPick> _check(List<PhotoFile> files, int limit) async {
     final photos = <PickedPhoto>[];
     final rejected = <String>[];
-    for (final file in files) {
-      if (supportedPhotoType(file.bytes) == null) {
-        rejected.add(file.name);
-        continue;
-      }
-      photos.add(
-        PickedPhoto(
-          name: file.name,
-          bytes: await shrinkPhoto(file.bytes),
-          takenOn: photoTakenDate(file.bytes),
-        ),
-      );
+    for (final file in files.take(limit)) {
+      final photo = await _photo(file);
+      photo == null ? rejected.add(file.name) : photos.add(photo);
     }
-    return PhotoPick(photos, rejected);
+    return PhotoPick(photos, rejected, files.length > limit);
+  }
+
+  /// Null si no es JPEG, PNG ni WebP, o si no se pudo leer (por ejemplo, se
+  /// borró entre elegirlo y leerlo).
+  static Future<PickedPhoto?> _photo(PhotoFile file) async {
+    final Uint8List bytes;
+    try {
+      bytes = await file.read();
+    } on Exception catch (error) {
+      debugPrint('No se pudo leer «${file.name}»: $error');
+      return null;
+    }
+    if (supportedPhotoType(bytes) == null) return null;
+    return PickedPhoto(
+      name: file.name,
+      bytes: await shrinkPhoto(bytes),
+      takenOn: photoTakenDate(bytes),
+    );
   }
 }
 

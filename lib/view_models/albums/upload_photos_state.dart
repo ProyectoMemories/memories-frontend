@@ -149,12 +149,16 @@ const maxPhotosPerUpload = PhotoPicker.maxPerBatch;
 
 const maxPhotosNotice = 'Puedes subir hasta 20 fotos por vez.';
 
-/// Por qué no se agregó un archivo elegido (RN-37), con su nombre.
-String rejectedPhotosNotice(List<String> names) => names.length == 1
-    ? '«${names.single}» no se agregó: solo se aceptan fotos JPEG, PNG o '
-          'WebP.'
-    : '${names.length} archivos no se agregaron (${names.join(', ')}): '
-          'solo se aceptan fotos JPEG, PNG o WebP.';
+/// Por qué no se agregó un archivo elegido (RN-37), con su nombre; con
+/// muchos, solo los tres primeros para que el aviso no ocupe la pantalla.
+String rejectedPhotosNotice(List<String> names) {
+  const reason = 'solo se aceptan fotos JPEG, PNG o WebP.';
+  if (names.length == 1) return '«${names.single}» no se agregó: $reason';
+  final shown = names.take(3).join(', ');
+  final rest = names.length > 3 ? ' y ${names.length - 3} más' : '';
+  return '${names.length} archivos no se agregaron ($shown$rest): $reason';
+}
+
 const uploadDeniedNotice = 'Solo el dueño y los editores pueden subir fotos.';
 
 /// "3 fotos subidas al álbum" o "1 foto subida al álbum".

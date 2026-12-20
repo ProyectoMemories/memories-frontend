@@ -34,7 +34,12 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
     final pick = await ref.read(photoPickerProvider).pickMany(limit: room);
     if (!ref.mounted || pick.isEmpty) return;
     final picked = pick.photos;
-    // En web el selector no respeta el límite: se quedan las primeras.
+    final tooMany = pick.tooMany || picked.length > room;
+    if (picked.isEmpty) {
+      // Nada se agregó: no se toca "Usar esta fecha".
+      state = state.copyWith(rejected: pick.rejected, tooManyPicked: tooMany);
+      return;
+    }
     final added = [for (final photo in picked.take(room)) _newItem(photo)];
     // P5: si alguna trajo su fecha, "Usar esta fecha" se desmarca para no
     // pisarla; si ninguna, se queda como estaba.
@@ -43,7 +48,7 @@ class UploadPhotosViewModel extends Notifier<UploadPhotosState>
       state.copyWith(
         items: [...state.items, ...added],
         sameDate: (state.items.isEmpty || state.sameDate) && !anyFromPhoto,
-        tooManyPicked: picked.length > room,
+        tooManyPicked: tooMany,
         rejected: pick.rejected,
       ),
     );

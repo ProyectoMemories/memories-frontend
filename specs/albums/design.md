@@ -1369,5 +1369,21 @@ corrigen en el mismo PR (CLAUDE.md §14):
   encontró: al cambiar el modo sale "Orden de las fotos cambiado." y, si se
   abre "Ordenar a mano" enseguida, el `ScaffoldMessenger` lo pasa a la
   pantalla nueva, encima del pie, hasta que se va solo (unos 4 s).
-  `ArrangePhotosView` cierra ese aviso al abrirse.
+  `ArrangePhotosView` cierra ese aviso al abrirse. Si en el álbum acababa
+  de salir otro aviso (por ejemplo, un error al cambiar el modo), también se
+  cierra antes de tiempo: es lo esperado, la persona ya pasó a otra acción.
+- **Ajustes del `reviewer`** al selector de web:
+  - `pickPhotoFiles` devuelve los archivos sin leer (`PhotoFile`, con su
+    `read`). `PhotoPicker` corta en el límite **antes** de leer
+    (`PhotoPick.tooMany` avisa que sobraron) y lee y achica de a uno, así
+    que nunca tiene todos los originales en memoria (60 fotos de 20 MB eran
+    más de 1 GB).
+  - El `<input>` va oculto dentro del documento y se quita al terminar. El
+    evento `cancel` existe desde Chrome 113, Firefox 91 y Safari 16.4; en
+    navegadores más viejos, cerrar el diálogo sin elegir deja la elección
+    esperando, sin trabar la pantalla (no hay estado "eligiendo").
+  - Un archivo que no se puede leer (se borró entre elegirlo y leerlo) no
+    rompe la elección: queda entre los rechazados.
+  - Si todo lo elegido se rechaza, "Usar esta fecha" no cambia; el aviso
+    nombra hasta tres archivos ("y N más").
 
