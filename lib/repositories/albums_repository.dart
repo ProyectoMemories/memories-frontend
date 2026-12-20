@@ -66,7 +66,8 @@ class AlbumsRepository {
         ..customCategory = category?.custom
         ..description = changes.description?.value
         ..dateStart = _toDate(dates?.start)
-        ..dateEnd = _toDate(dates?.end),
+        ..dateEnd = _toDate(dates?.end)
+        ..photoOrder = _toOrder(changes.photoOrder),
     );
     final album = await patchWithNulls(
       _client,
@@ -139,6 +140,7 @@ class AlbumsRepository {
     end: body.dateEnd,
     role: body.role,
     cover: _toCover(body.cover?.name, body.coverPhotoId),
+    photoOrder: _byName(PhotoOrder.values, body.photoOrder.name),
   ).withTags(_toTags(body.tags));
 
   static List<AlbumTag> _toTags(Iterable<api.TagResponse> tags) => [
@@ -176,6 +178,7 @@ class AlbumsRepository {
     required api.AlbumRole role,
     required AlbumCover? cover,
     AlbumOwner? owner,
+    PhotoOrder photoOrder = PhotoOrder.takenDesc,
   }) => Album(
     id: id,
     name: name,
@@ -189,6 +192,7 @@ class AlbumsRepository {
     role: _byName(AlbumRole.values, role.name),
     owner: owner,
     cover: cover,
+    photoOrder: photoOrder,
   );
 
   // El detalle y el resumen tienen cada uno su enum de portada, con los
@@ -207,6 +211,9 @@ class AlbumsRepository {
 
   static api.BaseCategory? _toBase(AlbumBaseCategory? base) =>
       base == null ? null : api.BaseCategory.valueOf(base.name);
+
+  static api.PhotoOrder? _toOrder(PhotoOrder? order) =>
+      order == null ? null : api.PhotoOrder.valueOf(order.name);
 
   static api.Date? _toDate(DateTime? date) =>
       date == null ? null : api.Date(date.year, date.month, date.day);

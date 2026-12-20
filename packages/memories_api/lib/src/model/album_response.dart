@@ -6,6 +6,7 @@
 import 'package:built_collection/built_collection.dart';
 import 'package:memories_api/src/model/album_role.dart';
 import 'package:memories_api/src/model/base_category.dart';
+import 'package:memories_api/src/model/photo_order.dart';
 import 'package:memories_api/src/model/date.dart';
 import 'package:memories_api/src/model/tag_response.dart';
 import 'package:built_value/built_value.dart';
@@ -29,6 +30,7 @@ part 'album_response.g.dart';
 /// * [createdAt]
 /// * [updatedAt]
 /// * [tags]
+/// * [photoOrder] - En qué orden se ven sus fotos; lo elige el dueño (RN-87).
 @BuiltValue()
 abstract class AlbumResponse
     implements Built<AlbumResponse, AlbumResponseBuilder> {
@@ -80,6 +82,11 @@ abstract class AlbumResponse
 
   @BuiltValueField(wireName: r'tags')
   BuiltList<TagResponse> get tags;
+
+  /// En qué orden se ven sus fotos; lo elige el dueño (RN-87).
+  @BuiltValueField(wireName: r'photo_order')
+  PhotoOrder get photoOrder;
+  // enum photoOrderEnum {  taken_desc,  taken_asc,  uploaded_desc,  custom,  };
 
   AlbumResponse._();
 
@@ -184,6 +191,11 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
     yield serializers.serialize(
       object.tags,
       specifiedType: const FullType(BuiltList, [FullType(TagResponse)]),
+    );
+    yield r'photo_order';
+    yield serializers.serialize(
+      object.photoOrder,
+      specifiedType: const FullType(PhotoOrder),
     );
   }
 
@@ -307,6 +319,13 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
             specifiedType: const FullType(BuiltList, [FullType(TagResponse)]),
           ) as BuiltList<TagResponse>;
           result.tags.replace(valueDes);
+          break;
+        case r'photo_order':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(PhotoOrder),
+          ) as PhotoOrder;
+          result.photoOrder = valueDes;
           break;
         default:
           unhandled.add(key);

@@ -65,6 +65,16 @@ enum ApiErrorCode {
   /// El cursor de la lista de fotos ya no sirve: se recarga desde el inicio.
   invalidCursor('invalid_cursor'),
 
+  /// Orden de las fotos (A4e, RN-87, RN-88). Cambió el modo mientras se
+  /// pasaban las páginas: la lista vuelve a empezar sin error.
+  photoOrderChanged('photo_order_changed'),
+
+  /// Alguien subió o borró fotos mientras se ordenaba: se recarga.
+  photoOrderOutdated('photo_order_outdated'),
+
+  /// La lista mandada repite fotos: no debería pasar.
+  invalidPhotoOrder('invalid_photo_order'),
+
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),
 

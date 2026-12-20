@@ -19,6 +19,8 @@ class _$UpdateAlbumRequest extends UpdateAlbumRequest {
   final Date? dateStart;
   @override
   final Date? dateEnd;
+  @override
+  final PhotoOrder? photoOrder;
 
   factory _$UpdateAlbumRequest(
           [void Function(UpdateAlbumRequestBuilder)? updates]) =>
@@ -30,7 +32,8 @@ class _$UpdateAlbumRequest extends UpdateAlbumRequest {
       this.customCategory,
       this.description,
       this.dateStart,
-      this.dateEnd})
+      this.dateEnd,
+      this.photoOrder})
       : super._();
   @override
   UpdateAlbumRequest rebuild(
@@ -50,7 +53,8 @@ class _$UpdateAlbumRequest extends UpdateAlbumRequest {
         customCategory == other.customCategory &&
         description == other.description &&
         dateStart == other.dateStart &&
-        dateEnd == other.dateEnd;
+        dateEnd == other.dateEnd &&
+        photoOrder == other.photoOrder;
   }
 
   @override
@@ -62,6 +66,7 @@ class _$UpdateAlbumRequest extends UpdateAlbumRequest {
     _$hash = $jc(_$hash, description.hashCode);
     _$hash = $jc(_$hash, dateStart.hashCode);
     _$hash = $jc(_$hash, dateEnd.hashCode);
+    _$hash = $jc(_$hash, photoOrder.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -74,7 +79,8 @@ class _$UpdateAlbumRequest extends UpdateAlbumRequest {
           ..add('customCategory', customCategory)
           ..add('description', description)
           ..add('dateStart', dateStart)
-          ..add('dateEnd', dateEnd))
+          ..add('dateEnd', dateEnd)
+          ..add('photoOrder', photoOrder))
         .toString();
   }
 }
@@ -109,6 +115,10 @@ class UpdateAlbumRequestBuilder
   Date? get dateEnd => _$this._dateEnd;
   set dateEnd(Date? dateEnd) => _$this._dateEnd = dateEnd;
 
+  PhotoOrder? _photoOrder;
+  PhotoOrder? get photoOrder => _$this._photoOrder;
+  set photoOrder(PhotoOrder? photoOrder) => _$this._photoOrder = photoOrder;
+
   UpdateAlbumRequestBuilder() {
     UpdateAlbumRequest._defaults(this);
   }
@@ -122,6 +132,7 @@ class UpdateAlbumRequestBuilder
       _description = $v.description;
       _dateStart = $v.dateStart;
       _dateEnd = $v.dateEnd;
+      _photoOrder = $v.photoOrder;
       _$v = null;
     }
     return this;
@@ -149,6 +160,7 @@ class UpdateAlbumRequestBuilder
           description: description,
           dateStart: dateStart,
           dateEnd: dateEnd,
+          photoOrder: photoOrder,
         );
     replace(_$result);
     return _$result;

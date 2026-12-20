@@ -9,6 +9,7 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut**](PhotosApi.md#arrangephotosapiv1albumsalbumidphotosorderput) | **PUT** /api/v1/albums/{album_id}/photos/order | Arrange Photos
 [**deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete**](PhotosApi.md#deletephotoapiv1albumsalbumidphotosphotoiddelete) | **DELETE** /api/v1/albums/{album_id}/photos/{photo_id} | Delete Photo
 [**getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet**](PhotosApi.md#getphotofileapiv1albumsalbumidphotosphotoidfileget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/file | Get Photo File
 [**getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet**](PhotosApi.md#getphotothumbnailapiv1albumsalbumidphotosphotoidthumbnailget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/thumbnail | Get Photo Thumbnail
@@ -16,6 +17,50 @@ Method | HTTP request | Description
 [**updatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch**](PhotosApi.md#updatephotoapiv1albumsalbumidphotosphotoidpatch) | **PATCH** /api/v1/albums/{album_id}/photos/{photo_id} | Update Photo
 [**uploadPhotoApiV1AlbumsAlbumIdPhotosPost**](PhotosApi.md#uploadphotoapiv1albumsalbumidphotospost) | **POST** /api/v1/albums/{album_id}/photos | Upload Photo
 
+
+# **arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut**
+> arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut(albumId, arrangePhotosRequest)
+
+Arrange Photos
+
+Guarda el orden a mano (HU-31, RN-88). Si lo guarda el dueño, el álbum pasa a `custom`; un editor solo puede si ya está en `custom`.
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getPhotosApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final ArrangePhotosRequest arrangePhotosRequest = ; // ArrangePhotosRequest | 
+
+try {
+    api.arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut(albumId, arrangePhotosRequest);
+} on DioException catch (e) {
+    print('Exception when calling PhotosApi->arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **arrangePhotosRequest** | [**ArrangePhotosRequest**](ArrangePhotosRequest.md)|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete**
 > deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete(albumId, photoId)
@@ -154,7 +199,7 @@ void (empty response body)
 
 List Photos
 
-De la más reciente a la más antigua por su fecha, de 30 en 30 (HU-18).
+En el orden del álbum (`photo_order`), de 30 en 30 (HU-18, HU-33).
 
 ### Example
 ```dart

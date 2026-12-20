@@ -19,6 +19,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AlbumResponseCoverEnum.serializer)
       ..add(AlbumRole.serializer)
       ..add(AlbumTagsResponse.serializer)
+      ..add(ArrangePhotosRequest.serializer)
       ..add(BaseCategory.serializer)
       ..add(ChangePasswordRequest.serializer)
       ..add(ChangeUsernameRequest.serializer)
@@ -47,6 +48,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(MemberResponse.serializer)
       ..add(MemberRoleRequest.serializer)
       ..add(MemberRoleRequestRoleEnum.serializer)
+      ..add(PhotoOrder.serializer)
       ..add(PhotoPageResponse.serializer)
       ..add(PhotoResponse.serializer)
       ..add(PhotoResponseDatePrecisionEnum.serializer)
@@ -60,6 +62,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ResendVerificationRequest.serializer)
       ..add(ResetPasswordRequest.serializer)
       ..add(Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.serializer)
+      ..add(Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut.serializer)
       ..add(Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch
           .serializer)
       ..add(Response422CreateAlbumApiV1AlbumsPost.serializer)
@@ -106,6 +109,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PlaceResponse)]),
           () => ListBuilder<PlaceResponse>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(TagResponse)]),
           () => ListBuilder<TagResponse>())

@@ -12,6 +12,7 @@ Album fakeAlbum(
   List<AlbumTag> tags = const [],
   AlbumOwner? owner,
   AlbumCover? cover,
+  PhotoOrder photoOrder = PhotoOrder.takenDesc,
 }) => Album(
   id: id ?? 'id-$name',
   name: name,
@@ -22,6 +23,7 @@ Album fakeAlbum(
   tags: tags,
   owner: owner,
   cover: cover,
+  photoOrder: photoOrder,
 );
 
 /// Doble del repositorio: responde lo que el test indique y guarda los

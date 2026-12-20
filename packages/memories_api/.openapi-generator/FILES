@@ -14,6 +14,7 @@ doc/AlbumResponse.md
 doc/AlbumRole.md
 doc/AlbumTagsResponse.md
 doc/AlbumsApi.md
+doc/ArrangePhotosRequest.md
 doc/AuthApi.md
 doc/BaseCategory.md
 doc/ChangePasswordRequest.md
@@ -43,6 +44,7 @@ doc/LoginRequest.md
 doc/MemberListResponse.md
 doc/MemberResponse.md
 doc/MemberRoleRequest.md
+doc/PhotoOrder.md
 doc/PhotoPageResponse.md
 doc/PhotoResponse.md
 doc/PhotoUploaderResponse.md
@@ -57,6 +59,7 @@ doc/RegisterRequest.md
 doc/ResendVerificationRequest.md
 doc/ResetPasswordRequest.md
 doc/Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.md
+doc/Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut.md
 doc/Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch.md
 doc/Response422CreateAlbumApiV1AlbumsPost.md
 doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md
@@ -103,6 +106,7 @@ lib/src/model/album_page_response.dart
 lib/src/model/album_response.dart
 lib/src/model/album_role.dart
 lib/src/model/album_tags_response.dart
+lib/src/model/arrange_photos_request.dart
 lib/src/model/base_category.dart
 lib/src/model/change_password_request.dart
 lib/src/model/change_username_request.dart
@@ -129,6 +133,7 @@ lib/src/model/login_request.dart
 lib/src/model/member_list_response.dart
 lib/src/model/member_response.dart
 lib/src/model/member_role_request.dart
+lib/src/model/photo_order.dart
 lib/src/model/photo_page_response.dart
 lib/src/model/photo_response.dart
 lib/src/model/photo_uploader_response.dart
@@ -141,6 +146,7 @@ lib/src/model/register_request.dart
 lib/src/model/resend_verification_request.dart
 lib/src/model/reset_password_request.dart
 lib/src/model/response422_add_album_tag_api_v1_albums_album_id_tags_post.dart
+lib/src/model/response422_arrange_photos_api_v1_albums_album_id_photos_order_put.dart
 lib/src/model/response422_change_member_role_api_v1_albums_album_id_members_user_id_patch.dart
 lib/src/model/response422_create_album_api_v1_albums_post.dart
 lib/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart

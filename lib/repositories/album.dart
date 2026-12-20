@@ -116,6 +116,23 @@ class AlbumCover {
   int get hashCode => photoId.hashCode;
 }
 
+/// En qué orden se ven las fotos del álbum (RF-34, RN-87). Es del álbum:
+/// lo elige el dueño y todos lo ven igual.
+enum PhotoOrder {
+  takenDesc('Fecha de la foto: más recientes primero', 'Más recientes'),
+  takenAsc('Fecha de la foto: más antiguas primero', 'Más antiguas'),
+  uploadedDesc('Últimas subidas primero', 'Últimas subidas'),
+  custom('Personalizado', 'Personalizado');
+
+  const PhotoOrder(this.label, this.shortLabel);
+
+  /// En la hoja "Ordenar fotos".
+  final String label;
+
+  /// Junto a "FOTOS".
+  final String shortLabel;
+}
+
 class Album {
   const Album({
     required this.id,
@@ -127,6 +144,7 @@ class Album {
     this.tags = const [],
     this.owner,
     this.cover,
+    this.photoOrder = PhotoOrder.takenDesc,
   });
 
   final String id;
@@ -144,6 +162,9 @@ class Album {
 
   /// Null si no tiene portada: se ve el color de la categoría.
   final AlbumCover? cover;
+
+  /// La lista de Inicio no lo trae: ahí queda el de por defecto.
+  final PhotoOrder photoOrder;
 
   bool get isOwner => role == AlbumRole.owner;
 
@@ -163,6 +184,7 @@ class Album {
     tags: tags,
     owner: owner,
     cover: cover,
+    photoOrder: photoOrder,
   );
 }
 
@@ -194,13 +216,26 @@ class AlbumDraft {
 /// van envueltas para distinguir "no cambia" (null) de "quitarla"
 /// (`(value: null)`), como `ProfileChanges`.
 class AlbumChanges {
-  const AlbumChanges({this.name, this.category, this.description, this.dates});
+  const AlbumChanges({
+    this.name,
+    this.category,
+    this.description,
+    this.dates,
+    this.photoOrder,
+  });
 
   final String? name;
   final AlbumCategory? category;
   final ({String? value})? description;
   final ({AlbumDates? value})? dates;
 
+  /// Solo el dueño lo cambia (RN-87).
+  final PhotoOrder? photoOrder;
+
   bool get isEmpty =>
-      name == null && category == null && description == null && dates == null;
+      name == null &&
+      category == null &&
+      description == null &&
+      dates == null &&
+      photoOrder == null;
 }
