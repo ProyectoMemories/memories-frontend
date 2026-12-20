@@ -6,6 +6,7 @@ import '../view_models/auth/session_notifier.dart';
 import 'albums/album_form_view.dart';
 import 'albums/album_members_view.dart';
 import 'albums/album_view.dart';
+import 'albums/arrange_photos_view.dart';
 import 'albums/choose_cover_view.dart';
 import 'albums/invitation_view.dart';
 import 'albums/invite_view.dart';
@@ -260,11 +261,17 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          // "new" antes que ":photoId", para no leerse como el id de una foto.
+          // "new" y "arrange" antes que ":photoId", para no leerse como el
+          // id de una foto.
           GoRoute(
             path: 'photos/new',
             builder: (context, state) =>
                 UploadPhotosView(albumId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'photos/arrange',
+            builder: (context, state) =>
+                ArrangePhotosView(albumId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: 'cover',
