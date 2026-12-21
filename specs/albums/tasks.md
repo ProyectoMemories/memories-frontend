@@ -133,7 +133,7 @@ Spec aprobada el 2026-12-20; backend A4e fusionado (PR #49).
 - [x] `ArrangePhotosViewModel` (cargar todo, mover, guardar, errores) · tests
 - [x] `ReorderablePhotoGrid` y la pantalla "Ordenar fotos" (P2 a P4) · widget tests de arrastrar y del lector
 - [x] `integration_test`; README, guía del frontend en Drive y Lista de requisitos
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [x] Prueba manual: ya no aplica, la reemplazó la A4e revisada (D104)
 
 ### A4e revisada · Un solo orden, arrastrando en el álbum (D104)
 
@@ -144,6 +144,7 @@ Backend A4e revisado: PR #50.
 - [x] `AlbumPhotosViewModel` en el orden de llegada (subidas al final, editar no mueve) · tests
 - [x] `PhotoArrangementViewModel` (borrador, mover, descartar, guardar todo, errores) · tests
 - [x] Cuadrícula arrastrable en el álbum (toque abre la foto), pie "Guardar orden"/"Descartar" y confirmar al salir · widget tests
-- [x] `integration_test` con teclado; README
-- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+- [x] `integration_test` con teclado; README · el recorrido pasó en Chrome el 2026-12-21
+- [x] Prueba manual en Chrome (puerto 3000): Victor, 2026-12-21
+- [ ] Prueba manual en el emulador (no arranca todavía)
 
