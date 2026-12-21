@@ -16,7 +16,7 @@ export 'photo_files.dart' show PhotoFile;
 ///
 /// Devuelve los archivos sin leer: `PhotoPicker` corta en el límite y los
 /// lee de a uno.
-Future<List<PhotoFile>> pickPhotoFiles({required bool multiple}) {
+Future<List<PhotoFile>> pickPhotoFiles({required bool multiple}) async {
   final input = web.HTMLInputElement()
     ..type = 'file'
     ..accept = [
@@ -44,7 +44,11 @@ Future<List<PhotoFile>> pickPhotoFiles({required bool multiple}) {
       if (!chosen.isCompleted) chosen.complete(const []);
     }).toJS
     ..click();
-  return chosen.future.whenComplete(() => input.remove());
+  try {
+    return await chosen.future;
+  } finally {
+    input.remove();
+  }
 }
 
 PhotoFile _lazy(web.File file) => (
