@@ -145,5 +145,6 @@ Backend A4e revisado: PR #50.
 - [x] `PhotoArrangementViewModel` (borrador, mover, descartar, guardar todo, errores) · tests
 - [x] Cuadrícula arrastrable en el álbum (toque abre la foto), pie "Guardar orden"/"Descartar" y confirmar al salir · widget tests
 - [x] `integration_test` con teclado; README · el recorrido pasó en Chrome el 2026-12-21
-- [x] Prueba manual en Chrome (puerto 3000): Victor, 2026-12-21. El emulador sigue sin arrancar: falta probarlo en Android
+- [x] Prueba manual en Chrome (puerto 3000): Victor, 2026-12-21
+- [ ] Prueba manual en el emulador (no arranca todavía)
 
