@@ -128,6 +128,34 @@ void main() {
     expect(find.byType(PhotoView), findsOneWidget);
   });
 
+  testWidgets('teclado: una sola parada por foto y Enter la abre', (
+    tester,
+  ) async {
+    await openAlbum(tester);
+    final focus = Focus.of(
+      tester.element(
+        find.descendant(of: tile('a'), matching: find.byType(PhotoThumbnail)),
+      ),
+    )..requestFocus();
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    final next = FocusManager.instance.primaryFocus!.context!;
+    expect(
+      find
+          .ancestor(of: find.byWidget(next.widget), matching: tile('b'))
+          .evaluate(),
+      isNotEmpty,
+    );
+    expect(focus.hasFocus, isFalse);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PhotoView), findsOneWidget);
+  });
+
   testWidgets('"Descartar" vuelve al orden guardado', (tester) async {
     await openAlbum(tester);
     await mouseDrag(tester, 'c', 'a');

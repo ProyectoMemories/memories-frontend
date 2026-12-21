@@ -1259,8 +1259,12 @@ fotos") se quitó entera.
   borrador se borra), `discard()` y `save()`:
   - pide todas las páginas de nuevo (si alguien reordena mientras tanto,
     reintenta hasta 3 veces) y manda lo movido y después el resto;
-  - bien: aviso "Orden guardado.", borra el borrador y recarga las fotos;
-  - 409 `photo_order_outdated`: mensaje y el borrador sigue;
+  - bien: aviso "Orden guardado." y `AlbumPhotosViewModel.applyOrder` deja
+    lo cargado en el orden nuevo sin volver a pedirlo (así no se ve un
+    momento el de antes); si faltan páginas, "Cargar más" recibe 409 y
+    vuelve a empezar;
+  - 409 `photo_order_outdated` (solo si alguien sube o borra entre la carga
+    y el `PUT`, una carrera muy corta): mensaje y el borrador sigue;
   - 403: aviso "Ya no puedes ordenar…", recarga el álbum y las fotos;
   - 404: recarga el álbum (dice "no disponible").
 
@@ -1270,8 +1274,10 @@ fotos") se quitó entera.
   el texto de ayuda y `SliverReorderablePhotoGrid` con lo que da
   `arrange`; si no, `SliverPhotoGrid`. Un toque abre la foto en las dos.
 - `reorderable_photo_grid.dart`: cada miniatura es `DragTarget` y se
-  arrastra con el dedo (mantener) o el mouse (después de moverse un poco);
-  Ctrl + ←/→ con foco y las acciones del lector "Mover antes/después".
+  arrastra con el dedo (mantener) o el mouse (después de moverse un poco;
+  los dos gestos en `photo_draggables.dart`); una parada de Tab por foto,
+  Enter la abre, Ctrl + ←/→ la mueve, y las acciones del lector "Mover
+  antes/después" (en la web Flutter no las pasa al lector: ahí, teclado).
 - `arrange_footer.dart`: `ArrangeFooter` ("Guardar orden", "Descartar" y el
   mensaje de error) en `bottomNavigationBar` del álbum, para que los
   avisos salgan encima y no lo tapen. `BottomActions` mide solo lo que
@@ -1282,12 +1288,12 @@ fotos") se quitó entera.
 ### 16.4 Pruebas
 
 - `photo_arrangement_view_model_test`: mover, descartar, `arrange`, guardar
-  con varias páginas, reintento con `photo_order_changed`, 409, 403, sin
-  conexión.
+  con varias páginas (sin volver a pedir lo cargado), reintento con
+  `photo_order_changed` y su tope, 409, 403, 404, sin conexión.
 - `album_arrange_test` (widget): dueño y editor arrastran con el mouse y
   guardan; lector sin arrastre; dedo; toque abre la foto; descartar;
-  lector de pantalla; teclado; páginas que faltaban; 409; 403; salir con
-  cambios.
+  lector de pantalla; teclado (Ctrl + →, una sola parada de Tab por foto y
+  Enter la abre); páginas que faltaban; 409; 403; salir con cambios.
 - `integration_test`: `_arrange` mueve con Ctrl + → y guarda (en el
   navegador `pump` no espera el tiempo de mantener apretado).
 
@@ -1297,6 +1303,12 @@ fotos") se quitó entera.
   en el teléfono: el arrastre solo empieza después de la pausa.
 - El borrador vive mientras el álbum está abierto (también al abrir una
   foto encima); "Foto" sigue mostrando el orden guardado.
+- Mientras se guarda, "Volver" no hace nada (el botón ya muestra que
+  carga). En la web, el Atrás del navegador no pasa por `PopScope`: sale
+  sin preguntar y el borrador se pierde.
+- Si la lista vuelve a empezar con un borrador puesto (otro guardó un orden
+  y "Cargar más" recibe 409), las fotos del borrador que no están en la
+  página 1 no se ven hasta "Cargar más". Guardar igual funciona.
 
 ### 16.8 Arreglos de "Subir fotos" en la prueba manual (2026-12-20)
 

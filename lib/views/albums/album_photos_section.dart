@@ -7,6 +7,7 @@ import '../../repositories/photo.dart';
 import '../../view_models/albums/album_photos_view_model.dart';
 import '../../view_models/albums/photo_arrangement_view_model.dart';
 import '../app_router.dart';
+import '../theme/app_layout.dart';
 import '../widgets/load_more.dart';
 import '../widgets/retry_message.dart';
 import 'album_card.dart' show albumCoverColor;
@@ -112,7 +113,7 @@ class _ArrangeableGrid extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: AppSpacing.betweenFields),
             child: Text(
               'Arrastra una foto para cambiarla de lugar (en el teléfono, '
               'mantenla apretada primero).',

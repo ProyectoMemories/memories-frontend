@@ -16,6 +16,7 @@ import 'album_notice_listener.dart';
 import 'album_options_sheet.dart';
 import 'album_photos_section.dart';
 import 'arrange_footer.dart';
+import 'leave_arrange_sheet.dart';
 import 'viewer_notice_card.dart';
 
 /// El álbum (HU-03, HU-18, design.md §4 y §12.4): el encabezado y, debajo,

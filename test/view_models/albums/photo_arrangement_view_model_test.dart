@@ -5,6 +5,7 @@ import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/view_models/albums/album_notice.dart';
 import 'package:memories/view_models/albums/album_photos_view_model.dart';
+import 'package:memories/view_models/albums/album_view_model.dart';
 import 'package:memories/view_models/albums/photo_arrangement_view_model.dart';
 import 'package:memories/view_models/auth/session_notifier.dart';
 
@@ -112,6 +113,10 @@ void main() {
 
     expect(photos.arrangements.single.$2, ['b', 'a', 'c']);
     expect(stateOf(container).isDirty, isFalse);
+    // Lo cargado queda en el orden nuevo sin volver a pedirlo: no se ve un
+    // momento el de antes.
+    expect(shown(container), ['b', 'a']);
+    expect(photos.photoCalls.where((call) => call.$2 == null), hasLength(2));
     expect(container.read(albumNoticeProvider)?.text, photoOrderSavedNotice);
   });
 
@@ -157,6 +162,48 @@ void main() {
 
     expect(stateOf(container).isDirty, isFalse);
     expect(container.read(albumNoticeProvider)?.text, cannotArrangeNotice);
+  });
+
+  test('si siguen reordenando, se rinde después de 3 reintentos', () async {
+    final container = await buildContainer();
+    photos.onPhotos = (_) async =>
+        throw const ApiError(ApiErrorCode.photoOrderChanged);
+    vm(container).move(2, 0);
+
+    await vm(container).save();
+
+    expect(photos.arrangements, isEmpty);
+    expect(stateOf(container).isDirty, isTrue);
+    expect(stateOf(container).errorMessage, isNotNull);
+    // La carga del álbum y 4 intentos.
+    expect(photos.photoCalls, hasLength(5));
+  });
+
+  test('404: quita el borrador y recarga el álbum', () async {
+    photos.onArrange = (_) async => throw const ApiError(ApiErrorCode.notFound);
+    final albums = FakeAlbumsRepository();
+    final container = ProviderContainer.test(
+      overrides: [
+        photosRepositoryProvider.overrideWithValue(photos),
+        albumsRepositoryProvider.overrideWithValue(albums),
+        sessionProvider.overrideWith(
+          () => FakeSessionNotifier(SessionStatus.signedIn),
+        ),
+      ],
+    );
+    container
+      ..listen(albumProvider(albumId), (_, _) {})
+      ..listen(albumPhotosProvider(albumId), (_, _) {})
+      ..listen(photoArrangementProvider(albumId), (_, _) {});
+    await container.read(albumProvider(albumId).future);
+    await container.read(albumPhotosProvider(albumId).future);
+    vm(container).move(2, 0);
+
+    await vm(container).save();
+    await container.read(albumProvider(albumId).future);
+
+    expect(stateOf(container).isDirty, isFalse);
+    expect(albums.albumCalls, hasLength(2));
   });
 
   test('sin conexión: mensaje general y el borrador sigue', () async {

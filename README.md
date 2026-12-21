@@ -366,7 +366,7 @@ fotos en un álbum de A, con B de editor y C de lector.
 | Con B (editor) | Igual que A |
 | Con C (lector) | La cuadrícula normal, sin texto ni arrastre |
 | Subes una foto | Queda al final |
-| B mueve fotos mientras A sube una, y B guarda | "Las fotos del álbum cambiaron mientras ordenabas…"; el orden de B sigue en pantalla |
+| B mueve fotos mientras A sube una, y B guarda | "Orden guardado."; la foto de A queda al final (al guardar se vuelven a pedir todas las fotos) |
 
 ## Cliente de la API
 

@@ -115,6 +115,16 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     state = AsyncData(current.copyWith(items: _merge(current.items, [photo])));
   }
 
+  /// Pone las fotos cargadas en el orden recién guardado, sin volver a
+  /// pedirlas: así no se ve un momento el orden de antes. Si faltan
+  /// páginas, "Cargar más" recibe 409 y vuelve a empezar (HU-31).
+  void applyOrder(List<String> ids) {
+    if (!ref.mounted) return;
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(current.copyWith(items: orderedBy(ids, current.items)));
+  }
+
   /// Quita una foto borrada.
   void remove(String photoId) {
     if (!ref.mounted) return;
@@ -142,6 +152,14 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     final merged = [for (final photo in items) byId.remove(photo.id) ?? photo];
     return [...merged, ...byId.values];
   }
+}
+
+/// [photos] con las de [ids] primero, en ese orden, y detrás las que no
+/// están en [ids], en su orden. Un id que no está en [photos] se salta.
+List<Photo> orderedBy(List<String> ids, List<Photo> photos) {
+  final byId = {for (final photo in photos) photo.id: photo};
+  final first = [for (final id in ids) ?byId.remove(id)];
+  return [...first, ...byId.values];
 }
 
 final albumPhotosProvider = AsyncNotifierProvider.autoDispose

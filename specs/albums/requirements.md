@@ -880,7 +880,8 @@ Estado: **aprobada** por Victor el 2026-12-20 (primera versión, D103) y
 - **Cuando** toco "Guardar orden", **entonces** se guarda el orden entero (las fotos que no había cargado con "Cargar más" quedan detrás, en su orden), sale "Orden guardado." y el pie desaparece.
 - **Cuando** toco "Descartar", **entonces** vuelve el orden guardado.
 - **Cuando** salgo del álbum habiendo movido algo, **entonces** me pregunta "¿Descartar el orden nuevo?", con "Descartar" y "Seguir ordenando".
-- **Si alguien subió o borró fotos** entre que se cargaron y se guardó: "Las fotos del álbum cambiaron mientras ordenabas. Vuelve a intentarlo."; mi orden sigue en pantalla.
+- **Si alguien subió fotos** mientras ordenaba, se guarda igual: al guardar se piden todas de nuevo y las suyas quedan al final.
+- **Si alguien subió o borró fotos** justo entre esa carga y el guardado (una carrera muy corta): "Las fotos del álbum cambiaron mientras ordenabas. Vuelve a intentarlo."; mi orden sigue en pantalla.
 - **Si me cambiaron a lector** mientras ordenaba: "Ya no puedes ordenar las fotos de este álbum." y vuelve el orden guardado.
 - **Dado** que soy lector, **entonces** veo la cuadrícula normal, sin texto ni arrastre.
 

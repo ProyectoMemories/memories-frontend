@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../repositories/photo.dart';
 import '../theme/app_colors.dart';
 import 'photo_date_text.dart';
+import 'photo_draggables.dart';
 import 'photo_grid.dart';
 
 /// La cuadrícula del álbum para el dueño y los editores (HU-30, D104,
@@ -197,7 +197,8 @@ class _ArrangeTileState extends State<_ArrangeTile> {
       placeholder: widget.placeholder,
       overlay: Material(
         type: MaterialType.transparency,
-        child: InkWell(onTap: widget.onTap),
+        // Sin foco propio: la parada de Tab es la del detector de abajo.
+        child: InkWell(canRequestFocus: false, onTap: widget.onTap),
       ),
     );
     return LayoutBuilder(
@@ -206,7 +207,13 @@ class _ArrangeTileState extends State<_ArrangeTile> {
         return FocusableActionDetector(
           enabled: widget.enabled,
           shortcuts: _shortcuts,
-          actions: {_MoveIntent: CallbackAction<_MoveIntent>(onInvoke: _move)},
+          actions: {
+            _MoveIntent: CallbackAction<_MoveIntent>(onInvoke: _move),
+            // Enter o espacio la abren, como el toque.
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) => widget.onTap(),
+            ),
+          },
           onShowFocusHighlight: (focused) => setState(() => _focused = focused),
           child: Semantics(
             label: [
@@ -262,7 +269,7 @@ class _ArrangeTileState extends State<_ArrangeTile> {
     void update(DragUpdateDetails details) =>
         widget.onDragUpdate(details.globalPosition);
     void end() => widget.onDragEnd();
-    return _TouchDraggable(
+    return TouchPhotoDraggable(
       data: widget.photo.id,
       feedback: feedback,
       childWhenDragging: dragging,
@@ -271,7 +278,7 @@ class _ArrangeTileState extends State<_ArrangeTile> {
       onDragEnd: (_) => end(),
       onDragCompleted: end,
       onDraggableCanceled: (_, _) => end(),
-      child: _MouseDraggable(
+      child: MousePhotoDraggable(
         data: widget.photo.id,
         feedback: feedback,
         childWhenDragging: dragging,
@@ -284,64 +291,4 @@ class _ArrangeTileState extends State<_ArrangeTile> {
       ),
     );
   }
-}
-
-const _touchDevices = {
-  PointerDeviceKind.touch,
-  PointerDeviceKind.stylus,
-  PointerDeviceKind.invertedStylus,
-  PointerDeviceKind.unknown,
-};
-
-const _mouseDevices = {PointerDeviceKind.mouse, PointerDeviceKind.trackpad};
-
-/// Mantener apretado y arrastrar: así no se confunde con el scroll.
-class _TouchDraggable extends LongPressDraggable<String> {
-  const _TouchDraggable({
-    required super.child,
-    required super.feedback,
-    super.data,
-    super.childWhenDragging,
-    super.onDragStarted,
-    super.onDragUpdate,
-    super.onDragEnd,
-    super.onDragCompleted,
-    super.onDraggableCanceled,
-  });
-
-  @override
-  DelayedMultiDragGestureRecognizer createRecognizer(
-    GestureMultiDragStartCallback onStart,
-  ) =>
-      DelayedMultiDragGestureRecognizer(
-          delay: delay,
-          supportedDevices: _touchDevices,
-        )
-        ..onStart = (position) {
-          final drag = onStart(position);
-          if (drag != null) HapticFeedback.selectionClick();
-          return drag;
-        };
-}
-
-/// Con el mouse se arrastra al momento, como en cualquier programa de PC.
-class _MouseDraggable extends Draggable<String> {
-  const _MouseDraggable({
-    required super.child,
-    required super.feedback,
-    super.data,
-    super.childWhenDragging,
-    super.onDragStarted,
-    super.onDragUpdate,
-    super.onDragEnd,
-    super.onDragCompleted,
-    super.onDraggableCanceled,
-  });
-
-  @override
-  MultiDragGestureRecognizer createRecognizer(
-    GestureMultiDragStartCallback onStart,
-  ) =>
-      ImmediateMultiDragGestureRecognizer(supportedDevices: _mouseDevices)
-        ..onStart = onStart;
 }

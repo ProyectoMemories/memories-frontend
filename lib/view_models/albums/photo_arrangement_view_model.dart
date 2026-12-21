@@ -36,10 +36,7 @@ class PhotoArrangement {
   /// final; las borradas desaparecen.
   List<Photo> arrange(List<Photo> loaded) {
     final draft = draftIds;
-    if (draft == null) return loaded;
-    final byId = {for (final photo in loaded) photo.id: photo};
-    final moved = [for (final id in draft) ?byId.remove(id)];
-    return [...moved, ...byId.values];
+    return draft == null ? loaded : orderedBy(draft, loaded);
   }
 }
 
@@ -86,6 +83,7 @@ class PhotoArrangementViewModel extends Notifier<PhotoArrangement> {
     // Se leen antes del await: después el ViewModel pudo cerrarse.
     final notices = ref.read(albumNoticeProvider.notifier);
     final repository = ref.read(photosRepositoryProvider);
+    final photos = ref.read(albumPhotosProvider(_albumId).notifier);
     final error = await callApi(() async {
       final all = await _loadAll(repository);
       await repository.arrange(_albumId, _final(draft, all));
@@ -93,7 +91,9 @@ class PhotoArrangementViewModel extends Notifier<PhotoArrangement> {
     if (!ref.mounted) return;
     if (error == null) {
       notices.show(photoOrderSavedNotice, AlbumNoticePlace.album);
-      return _reset();
+      photos.applyOrder(draft);
+      state = const PhotoArrangement();
+      return;
     }
     _fail(draft, error, notices);
   }
