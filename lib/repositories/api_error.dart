@@ -65,8 +65,8 @@ enum ApiErrorCode {
   /// El cursor de la lista de fotos ya no sirve: se recarga desde el inicio.
   invalidCursor('invalid_cursor'),
 
-  /// Orden de las fotos (A4e, RN-87, RN-88). Cambió el modo mientras se
-  /// pasaban las páginas: la lista vuelve a empezar sin error.
+  /// Orden de las fotos (A4e, RN-89). Alguien guardó otro orden mientras
+  /// se pasaban las páginas: la lista vuelve a empezar sin error.
   photoOrderChanged('photo_order_changed'),
 
   /// Alguien subió o borró fotos mientras se ordenaba: se recarga.

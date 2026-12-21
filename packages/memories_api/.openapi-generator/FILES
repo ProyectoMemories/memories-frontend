@@ -44,7 +44,6 @@ doc/LoginRequest.md
 doc/MemberListResponse.md
 doc/MemberResponse.md
 doc/MemberRoleRequest.md
-doc/PhotoOrder.md
 doc/PhotoPageResponse.md
 doc/PhotoResponse.md
 doc/PhotoUploaderResponse.md
@@ -133,7 +132,6 @@ lib/src/model/login_request.dart
 lib/src/model/member_list_response.dart
 lib/src/model/member_response.dart
 lib/src/model/member_role_request.dart
-lib/src/model/photo_order.dart
 lib/src/model/photo_page_response.dart
 lib/src/model/photo_response.dart
 lib/src/model/photo_uploader_response.dart

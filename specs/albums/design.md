@@ -1231,115 +1231,72 @@ la fecha inicial, sin mensaje.
 
 ## 16. A4e · Orden de las fotos
 
-Requisitos: HU-29 a HU-31 y P1 a P5 (**aprobados** el 2026-12-20). Usa el
-backend A4e (PR #49, fusionado) con el cliente regenerado.
+Requisitos: HU-30 a HU-32 y P1 a P5 de A4e revisada (**aprobados** el
+2026-12-20, D104). Usa el backend A4e revisado (PR #50) con el cliente
+regenerado. La primera versión (D103: cuatro modos y pantalla "Ordenar
+fotos") se quitó entera.
 
 ### 16.1 Repositorios
 
-- `Album` suma `photoOrder` (`PhotoOrder`: `takenDesc`, `takenAsc`,
-  `uploadedDesc`, `custom`). `AlbumChanges` suma `photoOrder` para el
-  `PATCH`.
+- `Album` ya no tiene `photoOrder`; suma `canArrange` (dueño o editor).
+  `AlbumChanges` ya no manda el orden.
 - `PhotosRepository.arrange(albumId, List<String> photoIds)`: `PUT
-  …/photos/order`. `ApiErrorCode` suma `photoOrderOutdated`,
+  …/photos/order`. `ApiErrorCode`: `photoOrderOutdated`,
   `photoOrderChanged` e `invalidPhotoOrder`.
 
 ### 16.2 ViewModels
 
-- `AlbumPhotosViewModel`: con 409 `photo_order_changed` en "Cargar más",
-  vuelve a la primera página sin error.
-- `PhotoOrderViewModel` (nuevo, hoja): cambia el modo con
-  `AlbumsRepository.update`, recarga el álbum y las fotos.
-- `ArrangePhotosViewModel` (nuevo, pantalla "Ordenar fotos"): carga todas
-  las páginas, `move(from, to)`, `moveBefore`/`moveAfter`, `isDirty`,
-  `save()`. Traduce 409 `photo_order_outdated` (recarga), 403 (el dueño
-  cambió el modo: vuelve al álbum) y 404 (álbum no disponible).
-- `canArrange(album)` en `photo_rules.dart`: dueño siempre; editor si
-  `photoOrder == custom`.
+- `AlbumPhotosViewModel`: las fotos en el orden en que llegan. `add` suma
+  las subidas al final (solo si ya está todo cargado; si no, llegan con
+  "Cargar más"); `replace` deja la foto editada en su lugar. Con 409
+  `photo_order_changed` en "Cargar más", vuelve a la primera página sin
+  error.
+- `PhotoArrangementViewModel` (nuevo, `photo_arrangement_view_model.dart`):
+  el borrador del orden (`draftIds`, null sin cambios) sobre las fotos
+  cargadas. `PhotoArrangement.arrange(loaded)` da lo que se ve: lo del
+  borrador que sigue cargado y, detrás, lo que no está en él (subidas,
+  páginas nuevas). `move(from, to)` (si queda igual que lo guardado, el
+  borrador se borra), `discard()` y `save()`:
+  - pide todas las páginas de nuevo (si alguien reordena mientras tanto,
+    reintenta hasta 3 veces) y manda lo movido y después el resto;
+  - bien: aviso "Orden guardado.", borra el borrador y recarga las fotos;
+  - 409 `photo_order_outdated`: mensaje y el borrador sigue;
+  - 403: aviso "Ya no puedes ordenar…", recarga el álbum y las fotos;
+  - 404: recarga el álbum (dice "no disponible").
 
 ### 16.3 Vistas
 
-- `album_photos_section.dart`: a la derecha de "FOTOS", `PhotoOrderButton`
-  (dueño: texto + ▾, abre la hoja; demás: solo texto).
-- `photo_order_sheet.dart`: `showAppSheet` con las cuatro `OptionRow` (la
-  elegida con ✓) y "Ordenar a mano" debajo si `canArrange`.
-- `arrange_photos_view.dart` (ruta `/albums/:id/photos/arrange`): barra con
-  ✕ y "Ordenar fotos", `CenteredScrollArea` con la cuadrícula arrastrable
-  (`ReorderablePhotoGrid` en `reorderable_photo_grid.dart`, P3), y
-  `BottomActions` con "Guardar orden" (desactivado sin cambios). Salir con
-  cambios pide confirmar (hoja como `leave_upload_sheet.dart`).
-- Teléfono: 3 columnas; PC: 5, como el álbum.
+- `album_photos_section.dart`: si `album.canArrange` y hay 2 fotos o más,
+  el texto de ayuda y `SliverReorderablePhotoGrid` con lo que da
+  `arrange`; si no, `SliverPhotoGrid`. Un toque abre la foto en las dos.
+- `reorderable_photo_grid.dart`: cada miniatura es `DragTarget` y se
+  arrastra con el dedo (mantener) o el mouse (después de moverse un poco);
+  Ctrl + ←/→ con foco y las acciones del lector "Mover antes/después".
+- `arrange_footer.dart`: `ArrangeFooter` ("Guardar orden", "Descartar" y el
+  mensaje de error) en `bottomNavigationBar` del álbum, para que los
+  avisos salgan encima y no lo tapen. `BottomActions` mide solo lo que
+  mide (`MaxWidthBox.heightFactor`), así sirve también ahí.
+- `album_view.dart`: `PopScope` y la flecha "Volver" piden confirmar con
+  `leave_arrange_sheet.dart` si hay borrador.
 
 ### 16.4 Pruebas
 
-- Repositorios: `arrange` manda la lista; `photoOrder` se lee y se manda.
-- ViewModels: `move`, `moveBefore`/`moveAfter` en los bordes, `isDirty`,
-  guardar con 204, 409 (recarga), 403 (sale) y 404; "Cargar más" con 409
-  `photo_order_changed`; `canArrange` por rol y modo (RNF-02).
-- Widgets: la hoja por rol, arrastrar una foto en "Ordenar fotos", las
-  acciones del lector y confirmar al salir.
-- `integration_test`: el dueño cambia a "Más antiguas primero" y ordena a
-  mano dos fotos.
+- `photo_arrangement_view_model_test`: mover, descartar, `arrange`, guardar
+  con varias páginas, reintento con `photo_order_changed`, 409, 403, sin
+  conexión.
+- `album_arrange_test` (widget): dueño y editor arrastran con el mouse y
+  guardan; lector sin arrastre; dedo; toque abre la foto; descartar;
+  lector de pantalla; teclado; páginas que faltaban; 409; 403; salir con
+  cambios.
+- `integration_test`: `_arrange` mueve con Ctrl + → y guarda (en el
+  navegador `pump` no espera el tiempo de mantener apretado).
 
 ### 16.5 Riesgos
 
-- **Arrastrar sin paquete (P3)** puede costar más de lo esperado en PC y
-  con scroll largo; si pasa, se propone un paquete aparte.
-- **Álbumes grandes**: "Ordenar fotos" carga todas las miniaturas. Con
-  cientos de fotos puede tardar; se muestra el avance.
-
-### 16.6 Ajustes al implementar (2026-12-20)
-
-- **La cuadrícula sigue el modo.** La API no manda la posición, así que
-  `AlbumPhotosViewModel` lee el modo con
-  `albumProvider(id).selectAsync((a) => a?.photoOrder)`: vuelve a pedir las
-  fotos solo si cambia el modo, no con cada cambio del álbum (etiquetas,
-  portada). Los comparadores por modo están en `photo_sorting.dart`; en
-  "Personalizado" no hay comparador: lo subido va al final y lo editado se
-  queda en su lugar.
-- **`OptionRow.selected`**: ✓ en la opción elegida (y `selected` e
-  `inMutuallyExclusiveGroup` para el lector), sin flecha. Las filas de
-  siempre no cambian.
-- **El editor en "Personalizado"** toca "Personalizado ▾" y la hoja trae
-  "El dueño eligió el orden «Personalizado»." y solo "Ordenar a mano".
-- **Lector junto a "FOTOS"**: "Orden: más recientes" (botón para quien puede
-  tocarlo; texto para los demás).
-- **`PhotoThumbnail` y `photoGridDelegate`** salen de `photo_grid.dart`:
-  los usan la cuadrícula del álbum, "Elegir portada" y "Ordenar fotos".
-- **Arrastrar sin paquete (P3)**: cada miniatura es un `DragTarget` y,
-  anidados, un `LongPressDraggable` solo para el dedo y un `Draggable`
-  inmediato solo para el mouse (cada uno con su `supportedDevices`). Las
-  demás se corren al pasar por encima; la lista baja o sube sola cerca del
-  borde con `EdgeDraggingAutoScroller` de Flutter.
-- **Cargar todas las fotos**: si alguien reordena mientras se piden las
-  páginas (409 `photo_order_changed` o `invalid_cursor`), se empieza de
-  nuevo hasta tres veces. Una foto repetida entre páginas queda una vez. Se
-  ve "Cargando las fotos…", sin el avance: la API no da el total.
-- **Con 0 o 1 foto** no hay nada que ordenar: se dice así y no hay botón.
-- **Ordenar sin arrastrar (ajuste a P4, después del `reviewer`).** En la
-  web, Flutter no pasa las `customSemanticsActions` a los lectores de
-  pantalla, y el teclado no cuenta como alternativa a arrastrar con un solo
-  puntero (WCAG 2.5.7). Por eso tocar una foto la elige (borde de 3 px) y el
-  pie muestra "Mover antes" y "Mover después", que también anuncian la
-  posición nueva. Sirve con el dedo, el mouse y el lector, en Android y en
-  web.
-- **Después de un 409 al guardar**, el estado deja de estar "guardando"
-  antes de recargar: si la recarga falla, la ✕ y el atrás siguen sacando de
-  la pantalla. El aviso del 409 se guarda hasta que una carga sale bien.
-- **`photo_order_changed` en "Cargar más"** recarga el álbum y también las
-  fotos: si el modo vuelve a ser el mismo, el álbum no avisaría.
-
-### 16.7 Riesgos que quedan (anotados, sin cambio)
-
-- Si una recarga del álbum falla y después vuelve con el mismo modo, la
-  cuadrícula sigue en "No pudimos cargar las fotos" hasta "Reintentar".
-- Al arrastrar hasta el fondo de un álbum muy largo, la miniatura de
-  origen puede salir de la caché de la lista; el orden queda bien (se mueve
-  por id). Se prueba a mano con 60 fotos o más.
-- Un 403 por cambio de rol (y no de modo) dice "El dueño cambió el orden
-  del álbum.": impreciso, pero vuelve al álbum, que muestra el rol nuevo.
-- En la web, `DateTime` tiene milisegundos y la API microsegundos: dos fotos
-  subidas en el mismo milisegundo pueden quedar en otro orden hasta
-  recargar (solo al ponerlas en su lugar en el cliente).
+- Mantener apretado para arrastrar y deslizar para hacer scroll conviven
+  en el teléfono: el arrastre solo empieza después de la pausa.
+- El borrador vive mientras el álbum está abierto (también al abrir una
+  foto encima); "Foto" sigue mostrando el orden guardado.
 
 ### 16.8 Arreglos de "Subir fotos" en la prueba manual (2026-12-20)
 
@@ -1362,16 +1319,9 @@ corrigen en el mismo PR (CLAUDE.md §14):
 - **La casilla no estaba centrada** en su zona de toque (44 px): el cuadro y
   el texto iban arriba. `AppCheckboxRow` ahora los centra; también cambia
   la casilla de la política en Registro 2.
-- El paso `_arrange` de `integration_test` ordena con tocar y "Mover antes":
-  en el navegador `pump` no espera de verdad el tiempo de mantener
-  apretado, y el arrastre ya lo cubren los tests de widget.
-- **El aviso del álbum tapaba "Guardar orden".** El recorrido en Chrome lo
-  encontró: al cambiar el modo sale "Orden de las fotos cambiado." y, si se
-  abre "Ordenar a mano" enseguida, el `ScaffoldMessenger` lo pasa a la
-  pantalla nueva, encima del pie, hasta que se va solo (unos 4 s).
-  `ArrangePhotosView` cierra ese aviso al abrirse. Si en el álbum acababa
-  de salir otro aviso (por ejemplo, un error al cambiar el modo), también se
-  cierra antes de tiempo: es lo esperado, la persona ya pasó a otra acción.
+- *(D103, ya quitado con D104)* El aviso del álbum tapaba "Guardar orden"
+  en la pantalla aparte; ahora el pie va en `bottomNavigationBar` y los
+  avisos salen encima (§16.3).
 - **Ajustes del `reviewer`** al selector de web:
   - `pickPhotoFiles` devuelve los archivos sin leer (`PhotoFile`, con su
     `read`). `PhotoPicker` corta en el límite **antes** de leer

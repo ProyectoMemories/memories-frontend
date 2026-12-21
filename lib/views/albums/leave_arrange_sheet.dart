@@ -4,8 +4,8 @@ import '../widgets/app_buttons.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/sheet_points.dart';
 
-/// "¿Descartar los cambios?" (HU-30): sale de "Ordenar fotos" sin guardar.
-/// true si la persona confirma.
+/// "¿Descartar el orden nuevo?" (HU-30): sale del álbum sin guardar lo que
+/// se movió. true si la persona confirma.
 Future<bool> confirmLeaveArrange(BuildContext context) async =>
     await showAppSheet<bool>(
       context,
@@ -24,7 +24,7 @@ class LeaveArrangeSheet extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            '¿Descartar los cambios?',
+            '¿Descartar el orden nuevo?',
             style: Theme.of(context).textTheme.titleLarge,
           ),
         ),

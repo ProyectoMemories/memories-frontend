@@ -58,8 +58,8 @@ class PhotosRepository {
     );
   }
 
-  /// Guarda el orden a mano (HU-30, RN-88): todas las fotos del álbum, en
-  /// el orden nuevo. El álbum pasa a "Personalizado".
+  /// Guarda el orden del álbum (HU-30, RN-89): todas sus fotos, en el orden
+  /// nuevo.
   Future<void> arrange(String albumId, List<String> photoIds) async {
     try {
       await _photos.arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut(

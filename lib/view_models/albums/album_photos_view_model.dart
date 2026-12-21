@@ -5,11 +5,9 @@ import '../../repositories/api_error.dart';
 import '../../repositories/photos_repository.dart';
 import '../auth/session_notifier.dart';
 import '../form_status.dart';
-import 'album_view_model.dart';
-import 'photo_sorting.dart';
 
-/// Fotos de un álbum (HU-18, design.md §12.3), en el orden que eligió el
-/// dueño (RN-87, design.md §16.2).
+/// Fotos de un álbum (HU-18, design.md §12.3), en el orden del álbum: el de
+/// llegada si nadie las ordenó (RN-89, design.md §16.2).
 @immutable
 class PhotoList {
   const PhotoList({
@@ -48,9 +46,6 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
   /// Sube en cada build: una página pedida antes de recargar se descarta.
   int _generation = 0;
 
-  /// Null en "Personalizado" (`photoComparator`).
-  Comparator<Photo>? _compare;
-
   @override
   Future<PhotoList> build() async {
     final generation = ++_generation;
@@ -59,14 +54,8 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     if (ref.watch(sessionProvider) != SessionStatus.signedIn) {
       return const PhotoList();
     }
-    // Vuelve a pedir las fotos solo si cambia el modo, no con cada cambio
-    // del álbum (etiquetas, portada).
-    final order = await ref.watch(
-      albumProvider(_albumId).selectAsync((album) => album?.photoOrder),
-    );
-    if (order == null || generation != _generation) return const PhotoList();
-    _compare = photoComparator(order);
     final page = await ref.read(photosRepositoryProvider).photos(_albumId);
+    if (generation != _generation) return const PhotoList();
     return PhotoList(items: page.items, nextCursor: page.nextCursor);
   }
 
@@ -92,13 +81,8 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     if (!ref.mounted || generation != _generation || state.isLoading) return;
     // El cursor ya no sirve (por ejemplo, se borró esa foto): desde el inicio.
     if (error?.code == ApiErrorCode.invalidCursor) return reload();
-    // El dueño cambió el modo (HU-31): se recarga el álbum y las fotos desde
-    // el inicio, sin error. También las fotos: si el modo volvió a ser el
-    // mismo, el álbum no avisaría y "Cargar más" quedaría girando.
-    if (error?.code == ApiErrorCode.photoOrderChanged) {
-      ref.invalidate(albumProvider(_albumId));
-      return reload();
-    }
+    // Alguien guardó otro orden (HU-30): desde el inicio, sin error.
+    if (error?.code == ApiErrorCode.photoOrderChanged) return reload();
     final next = page;
     state = AsyncData(
       error != null || next == null
@@ -110,33 +94,20 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     );
   }
 
-  /// Suma las fotos recién subidas en su lugar, sin volver a pedir todo. Si
-  /// alguna va después de la última cargada y hay más páginas, llegará con
-  /// "Cargar más": no se agrega ahora para no repetirla.
+  /// Suma las fotos recién subidas al final, como las guarda la API
+  /// (HU-32). Si faltan páginas, llegarán con "Cargar más": no se agregan
+  /// ahora para no repetirlas.
   void add(List<Photo> photos) {
     // Una subida puede terminar con la cuadrícula ya cerrada: no hay nada
     // que actualizar (y tocar `state` lanzaría un error).
     if (!ref.mounted) return;
     final current = state.value;
-    if (current == null || photos.isEmpty) return;
-    final compare = _compare;
-    final last = current.items.lastOrNull;
-    // En "Personalizado" van al final: solo se ven si ya está todo cargado.
-    final fits = [
-      for (final photo in photos)
-        if (!current.hasMore ||
-            (compare != null && (last == null || compare(photo, last) <= 0)))
-          photo,
-    ];
-    final items = [...current.items, ...fits];
-    if (compare != null) items.sort(compare);
-    state = AsyncData(current.copyWith(items: items));
+    if (current == null || photos.isEmpty || current.hasMore) return;
+    state = AsyncData(current.copyWith(items: [...current.items, ...photos]));
   }
 
-  /// Pone la foto editada (HU-24) en su lugar según su fecha nueva (en
-  /// "Personalizado", donde estaba). Se queda
-  /// en la lista aunque ahora vaya después de la última cargada, para que
-  /// "Foto" la siga mostrando; "Cargar más" no la repite (`_merge`).
+  /// Pone la foto editada (HU-24) donde estaba: cambiar la fecha no la
+  /// mueve.
   void replace(Photo photo) {
     if (!ref.mounted) return;
     final current = state.value;
@@ -164,23 +135,12 @@ class AlbumPhotosViewModel extends AsyncNotifier<PhotoList> {
     if (ref.mounted) ref.invalidateSelf();
   }
 
-  /// Junta dos listas en el orden del álbum; una foto que está en las dos
-  /// queda una vez, con los datos de [incoming]. En "Personalizado" se
-  /// queda en su lugar y lo nuevo va al final, como llega de la API.
+  /// Junta dos listas: una foto que está en las dos queda en su lugar, con
+  /// los datos de [incoming]; lo nuevo va al final, como llega de la API.
   List<Photo> _merge(List<Photo> items, List<Photo> incoming) {
     final byId = {for (final photo in incoming) photo.id: photo};
-    final compare = _compare;
-    if (compare == null) {
-      final merged = [
-        for (final photo in items) byId.remove(photo.id) ?? photo,
-      ];
-      return [...merged, ...byId.values];
-    }
-    return [
-      for (final photo in items)
-        if (!byId.containsKey(photo.id)) photo,
-      ...incoming,
-    ]..sort(compare);
+    final merged = [for (final photo in items) byId.remove(photo.id) ?? photo];
+    return [...merged, ...byId.values];
   }
 }
 

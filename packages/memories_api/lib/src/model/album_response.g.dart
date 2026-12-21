@@ -86,8 +86,6 @@ class _$AlbumResponse extends AlbumResponse {
   final DateTime updatedAt;
   @override
   final BuiltList<TagResponse> tags;
-  @override
-  final PhotoOrder photoOrder;
 
   factory _$AlbumResponse([void Function(AlbumResponseBuilder)? updates]) =>
       (AlbumResponseBuilder()..update(updates))._build();
@@ -105,8 +103,7 @@ class _$AlbumResponse extends AlbumResponse {
       this.coverPhotoId,
       required this.createdAt,
       required this.updatedAt,
-      required this.tags,
-      required this.photoOrder})
+      required this.tags})
       : super._();
   @override
   AlbumResponse rebuild(void Function(AlbumResponseBuilder) updates) =>
@@ -131,8 +128,7 @@ class _$AlbumResponse extends AlbumResponse {
         coverPhotoId == other.coverPhotoId &&
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt &&
-        tags == other.tags &&
-        photoOrder == other.photoOrder;
+        tags == other.tags;
   }
 
   @override
@@ -151,7 +147,6 @@ class _$AlbumResponse extends AlbumResponse {
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
     _$hash = $jc(_$hash, tags.hashCode);
-    _$hash = $jc(_$hash, photoOrder.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -171,8 +166,7 @@ class _$AlbumResponse extends AlbumResponse {
           ..add('coverPhotoId', coverPhotoId)
           ..add('createdAt', createdAt)
           ..add('updatedAt', updatedAt)
-          ..add('tags', tags)
-          ..add('photoOrder', photoOrder))
+          ..add('tags', tags))
         .toString();
   }
 }
@@ -236,10 +230,6 @@ class AlbumResponseBuilder
       _$this._tags ??= ListBuilder<TagResponse>();
   set tags(ListBuilder<TagResponse>? tags) => _$this._tags = tags;
 
-  PhotoOrder? _photoOrder;
-  PhotoOrder? get photoOrder => _$this._photoOrder;
-  set photoOrder(PhotoOrder? photoOrder) => _$this._photoOrder = photoOrder;
-
   AlbumResponseBuilder() {
     AlbumResponse._defaults(this);
   }
@@ -260,7 +250,6 @@ class AlbumResponseBuilder
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
       _tags = $v.tags.toBuilder();
-      _photoOrder = $v.photoOrder;
       _$v = null;
     }
     return this;
@@ -302,8 +291,6 @@ class AlbumResponseBuilder
             updatedAt: BuiltValueNullFieldError.checkNotNull(
                 updatedAt, r'AlbumResponse', 'updatedAt'),
             tags: tags.build(),
-            photoOrder: BuiltValueNullFieldError.checkNotNull(
-                photoOrder, r'AlbumResponse', 'photoOrder'),
           );
     } catch (_) {
       late String _$failedField;

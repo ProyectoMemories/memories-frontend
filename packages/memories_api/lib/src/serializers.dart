@@ -50,7 +50,6 @@ import 'package:memories_api/src/model/login_request.dart';
 import 'package:memories_api/src/model/member_list_response.dart';
 import 'package:memories_api/src/model/member_response.dart';
 import 'package:memories_api/src/model/member_role_request.dart';
-import 'package:memories_api/src/model/photo_order.dart';
 import 'package:memories_api/src/model/photo_page_response.dart';
 import 'package:memories_api/src/model/photo_response.dart';
 import 'package:memories_api/src/model/photo_uploader_response.dart';
@@ -121,7 +120,6 @@ part 'serializers.g.dart';
   MemberListResponse,
   MemberResponse,
   MemberRoleRequest,
-  PhotoOrder,
   PhotoPageResponse,
   PhotoResponse,
   PhotoUploaderResponse,

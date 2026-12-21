@@ -8,25 +8,23 @@ import '../theme/app_colors.dart';
 import 'photo_date_text.dart';
 import 'photo_grid.dart';
 
-/// La cuadrícula de "Ordenar fotos" (HU-30, P3 y P4), sin paquetes: cada
-/// miniatura se arrastra y es a la vez el lugar donde se suelta otra. Las
-/// demás se corren mientras se arrastra.
+/// La cuadrícula del álbum para el dueño y los editores (HU-30, D104,
+/// design.md §16.3), sin paquetes: cada miniatura se arrastra y es a la vez
+/// el lugar donde se suelta otra. Las demás se corren mientras se arrastra.
 ///
 /// - Teléfono: mantener apretada y arrastrar.
-/// - PC: arrastrar con el mouse, sin esperar.
+/// - PC: arrastrar con el mouse. Un clic sin mover abre la foto.
 /// - Lector de pantalla: "Mover antes" y "Mover después".
 /// - Teclado: con la foto enfocada, Ctrl + ← y Ctrl + →.
-/// - Sin arrastrar: tocarla la elige ([selectedId]) y la pantalla muestra
-///   los botones "Mover antes" y "Mover después" (WCAG 2.5.7).
 class SliverReorderablePhotoGrid extends StatefulWidget {
   const SliverReorderablePhotoGrid({
     super.key,
     required this.albumId,
     required this.photos,
     required this.placeholder,
+    required this.hasMore,
     required this.onMove,
-    required this.onSelect,
-    this.selectedId,
+    required this.onTap,
     this.enabled = true,
   });
 
@@ -34,12 +32,14 @@ class SliverReorderablePhotoGrid extends StatefulWidget {
   final List<Photo> photos;
   final Color placeholder;
 
+  /// Si faltan páginas, el total no se sabe: no se dice "4 de 30".
+  final bool hasMore;
+
   /// Lleva la foto de `from` a `to`; quien la usa cambia [photos].
   final void Function(int from, int to) onMove;
 
-  /// Tocar una foto: la elige o la suelta.
-  final void Function(String photoId) onSelect;
-  final String? selectedId;
+  /// Tocar una foto la abre.
+  final void Function(Photo photo) onTap;
 
   /// false mientras se guarda.
   final bool enabled;
@@ -70,7 +70,7 @@ class _SliverReorderablePhotoGridState
     widget.onMove(index, to);
     SemanticsService.sendAnnouncement(
       View.of(context),
-      'Ahora es la ${to + 1} de ${widget.photos.length}',
+      'Ahora es la ${_place(to)}',
       Directionality.of(context),
     );
   }
@@ -108,10 +108,9 @@ class _SliverReorderablePhotoGridState
             albumId: widget.albumId,
             photo: photo,
             placeholder: widget.placeholder,
-            position: '${index + 1} de ${photos.length}',
+            position: widget.hasMore ? null : _place(index),
             enabled: widget.enabled,
-            selected: photo.id == widget.selectedId,
-            onSelect: () => widget.onSelect(photo.id),
+            onTap: () => widget.onTap(photo),
             onHover: (draggedId) => _hover(draggedId, index),
             onMoveBefore: index > 0 ? () => _step(index, -1) : null,
             onMoveAfter: index < photos.length - 1
@@ -125,6 +124,10 @@ class _SliverReorderablePhotoGridState
       ),
     );
   }
+
+  String _place(int index) => widget.hasMore
+      ? '${index + 1}'
+      : '${index + 1} de ${widget.photos.length}';
 
   static int? _nonNegative(int index) => index < 0 ? null : index;
 }
@@ -143,8 +146,7 @@ class _ArrangeTile extends StatefulWidget {
     required this.placeholder,
     required this.position,
     required this.enabled,
-    required this.selected,
-    required this.onSelect,
+    required this.onTap,
     required this.onHover,
     required this.onMoveBefore,
     required this.onMoveAfter,
@@ -156,10 +158,9 @@ class _ArrangeTile extends StatefulWidget {
   final String albumId;
   final Photo photo;
   final Color placeholder;
-  final String position;
+  final String? position;
   final bool enabled;
-  final bool selected;
-  final VoidCallback onSelect;
+  final VoidCallback onTap;
   final bool Function(String draggedId) onHover;
 
   /// null en el borde.
@@ -196,7 +197,7 @@ class _ArrangeTileState extends State<_ArrangeTile> {
       placeholder: widget.placeholder,
       overlay: Material(
         type: MaterialType.transparency,
-        child: InkWell(onTap: widget.enabled ? widget.onSelect : null),
+        child: InkWell(onTap: widget.onTap),
       ),
     );
     return LayoutBuilder(
@@ -210,13 +211,13 @@ class _ArrangeTileState extends State<_ArrangeTile> {
           child: Semantics(
             label: [
               photoSpokenLabel(widget.photo.takenOn),
-              widget.position,
+              if (widget.photo.location != null) 'con lugar guardado',
+              ?widget.position,
             ].join(', '),
             excludeSemantics: true,
             button: true,
-            selected: widget.selected,
-            onTap: widget.enabled ? widget.onSelect : null,
-            onTapHint: widget.selected ? 'Soltar' : 'Elegir para mover',
+            onTap: widget.onTap,
+            onTapHint: 'Abrir',
             customSemanticsActions: {
               if (widget.enabled && widget.onMoveBefore != null)
                 const CustomSemanticsAction(label: 'Mover antes'):
@@ -232,7 +233,7 @@ class _ArrangeTileState extends State<_ArrangeTile> {
                 position: DecorationPosition.foreground,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
-                  border: _focused || widget.selected
+                  border: _focused
                       ? Border.all(color: AppColors.primary, width: 3)
                       : null,
                 ),

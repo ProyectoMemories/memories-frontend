@@ -19,7 +19,6 @@ Map<String, Object?> albumBody({
   String? dateEnd,
   String role = 'owner',
   List<Map<String, Object?>>? tags,
-  String photoOrder = 'taken_desc',
 }) => {
   'id': id,
   'name': name,
@@ -32,7 +31,6 @@ Map<String, Object?> albumBody({
   'created_at': '2026-12-10T15:04:05Z',
   'updated_at': '2026-12-10T15:04:05Z',
   'tags': ?tags,
-  'photo_order': photoOrder,
 };
 
 /// Un álbum de la lista: trae a su dueño (A3b, design.md §11.1).
@@ -124,39 +122,6 @@ void main() {
       buildRepository().album(albumId),
       throwsApiError(ApiErrorCode.notFound),
     );
-  });
-
-  test(
-    'album trae el orden de las fotos; la lista usa el de por defecto',
-    () async {
-      adapter.handler = (_) async =>
-          jsonReply(200, albumBody(photoOrder: 'custom'));
-      expect(
-        (await buildRepository().album(albumId)).photoOrder,
-        PhotoOrder.custom,
-      );
-
-      adapter.handler = (_) async => jsonReply(200, {
-        'items': [listedBody()],
-        'next_cursor': null,
-      });
-      final page = await buildRepository().myAlbums();
-      expect(page.items.single.photoOrder, PhotoOrder.takenDesc);
-    },
-  );
-
-  test('poner etiquetas no pierde el orden de las fotos', () {
-    const album = Album(
-      id: albumId,
-      name: 'Viaje',
-      category: AlbumCategory.base(AlbumBaseCategory.travel),
-      description: null,
-      dates: null,
-      role: AlbumRole.owner,
-      photoOrder: PhotoOrder.custom,
-    );
-
-    expect(album.withTags(const []).photoOrder, PhotoOrder.custom);
   });
 
   test('album trae las etiquetas con removable; la lista no trae', () async {
@@ -345,13 +310,6 @@ void main() {
           AlbumChanges(dates: (value: AlbumDates(DateTime(2026, 3, 12)))),
         ),
         {'date_start': '2026-03-12', 'date_end': null},
-      );
-    });
-
-    test('el orden de las fotos va con su nombre de la API', () async {
-      expect(
-        await sent(const AlbumChanges(photoOrder: PhotoOrder.uploadedDesc)),
-        {'photo_order': 'uploaded_desc'},
       );
     });
 

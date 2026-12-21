@@ -99,15 +99,16 @@ void main() {
     expect(changes.location, fakeCusco);
   });
 
-  test('al guardar la pone en su lugar en la lista y avisa', () async {
+  test('al guardar la deja en su lugar de la lista y avisa', () async {
     final container = await buildContainer();
     vm(container).setDate(const PhotoDate(2026, 6));
 
     expect(await vm(container).save(), isTrue);
 
     final items = container.read(albumPhotosProvider(albumId)).value!.items;
-    expect(items.map((p) => p.id), ['f1', 'f2']);
-    expect(items.first.takenOn, const PhotoDate(2026, 6));
+    // Cambiar la fecha no la mueve (RN-89).
+    expect(items.map((p) => p.id), ['f2', 'f1']);
+    expect(items.last.takenOn, const PhotoDate(2026, 6));
     expect(notice(container), photoUpdatedNotice);
   });
 

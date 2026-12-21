@@ -148,110 +148,73 @@ void main() {
     });
   });
 
-  group('add', () {
-    test('pone las subidas en el orden de la API', () async {
-      repository.onPhotos = (_) async => PhotoPage(
-        items: [
-          fakePhoto('abril', takenOn: const PhotoDate(2026, 4, 2)),
-          fakePhoto('enero', takenOn: const PhotoDate(2026, 1, 20)),
-        ],
-        nextCursor: null,
-      );
+  group('add (HU-32)', () {
+    test('pone las subidas al final, aunque sean más antiguas', () async {
       final container = buildContainer();
       await loaded(container);
 
       notifier(container).add([
         fakePhoto('marzo', takenOn: const PhotoDate(2026, 3)),
-        fakePhoto('mayo', takenOn: const PhotoDate(2026, 5, 1)),
+        fakePhoto('1999', takenOn: const PhotoDate(1999)),
       ]);
 
-      expect(ids(container), ['mayo', 'abril', 'marzo', 'enero']);
+      expect(ids(container), ['f2', 'f1', 'marzo', '1999']);
     });
 
-    test('con la misma fecha, la subida más reciente va primero', () async {
+    test('si hay más páginas, esperan a "Cargar más"', () async {
+      repository.onPhotos = (_) async =>
+          PhotoPage(items: [fakePhoto('abril')], nextCursor: 'c1');
       final container = buildContainer();
       await loaded(container);
 
-      notifier(container)
-          .add([fakePhoto('nueva', createdAt: DateTime.utc(2026, 12, 16))]);
+      notifier(container).add([fakePhoto('mayo')]);
 
-      expect(ids(container).first, 'nueva');
+      expect(ids(container), ['abril']);
     });
+  });
 
+  group('replace', () {
     test(
-      'si va después de lo cargado y hay más, espera a "Cargar más"',
+      'la foto editada se queda en su lugar, con sus datos nuevos',
       () async {
         repository.onPhotos = (_) async => PhotoPage(
-          items: [fakePhoto('abril', takenOn: const PhotoDate(2026, 4, 2))],
-          nextCursor: 'c1',
+          items: [fakePhoto('abril'), fakePhoto('enero')],
+          nextCursor: null,
         );
         final container = buildContainer();
         await loaded(container);
 
-        notifier(container).add([
-          fakePhoto('mayo', takenOn: const PhotoDate(2026, 5, 1)),
-          fakePhoto('2019', takenOn: const PhotoDate(2019, 1, 1)),
-        ]);
+        notifier(container).replace(
+          fakePhoto(
+            'enero',
+            takenOn: const PhotoDate(2027),
+            location: fakeCusco,
+          ),
+        );
 
-        expect(ids(container), ['mayo', 'abril']);
+        expect(ids(container), ['abril', 'enero']);
+        final edited = container
+            .read(albumPhotosProvider(albumId))
+            .value!
+            .items;
+        expect(edited.last.location, fakeCusco);
       },
     );
-  });
 
-  group('replace', () {
-    test('la foto editada cambia de lugar según su fecha nueva', () async {
-      repository.onPhotos = (_) async => PhotoPage(
-        items: [
-          fakePhoto('abril', takenOn: const PhotoDate(2026, 4, 2)),
-          fakePhoto('enero', takenOn: const PhotoDate(2026, 1, 20)),
-        ],
-        nextCursor: null,
-      );
+    test('"Cargar más" no repite una foto que ya estaba', () async {
+      repository.onPhotos = (cursor) async => cursor == null
+          ? PhotoPage(items: [fakePhoto('abril')], nextCursor: 'c1')
+          : PhotoPage(
+              items: [fakePhoto('marzo'), fakePhoto('abril')],
+              nextCursor: null,
+            );
       final container = buildContainer();
       await loaded(container);
 
-      notifier(container).replace(
-        fakePhoto(
-          'enero',
-          takenOn: const PhotoDate(2026, 6),
-          location: fakeCusco,
-        ),
-      );
+      await notifier(container).loadMore();
 
-      expect(ids(container), ['enero', 'abril']);
-      final edited = container.read(albumPhotosProvider(albumId)).value!.items;
-      expect(edited.first.location, fakeCusco);
+      expect(ids(container), ['abril', 'marzo']);
     });
-
-    test(
-      'se queda aunque vaya después de lo cargado, y "Cargar más" no la repite',
-      () async {
-        repository.onPhotos = (cursor) async => cursor == null
-            ? PhotoPage(
-                items: [
-                  fakePhoto('abril', takenOn: const PhotoDate(2026, 4, 2)),
-                  fakePhoto('marzo', takenOn: const PhotoDate(2026, 3, 2)),
-                ],
-                nextCursor: 'c1',
-              )
-            : PhotoPage(
-                items: [
-                  fakePhoto('febrero', takenOn: const PhotoDate(2026, 2, 2)),
-                  fakePhoto('abril', takenOn: const PhotoDate(2019, 1, 1)),
-                ],
-                nextCursor: null,
-              );
-        final container = buildContainer();
-        await loaded(container);
-
-        notifier(container)
-            .replace(fakePhoto('abril', takenOn: const PhotoDate(2019, 1, 1)));
-        expect(ids(container), ['marzo', 'abril']);
-
-        await notifier(container).loadMore();
-        expect(ids(container), ['marzo', 'febrero', 'abril']);
-      },
-    );
   });
 
   test('remove quita la foto borrada', () async {
@@ -299,175 +262,40 @@ void main() {
     expect((await loaded(container)).items.map((p) => p.id), ['f1']);
   });
 
-  group('orden del álbum (A4e, RN-87)', () {
-    final old = fakePhoto('vieja', takenOn: const PhotoDate(2020));
-    final recent = fakePhoto('nueva', takenOn: const PhotoDate(2026));
-
-    void albumIn(PhotoOrder order) =>
-        albums.onAlbum = (id) async =>
-            fakeAlbum('Viaje', id: id, photoOrder: order);
-
-    test(
-      '"más antiguas primero" pone las subidas por fecha ascendente',
-      () async {
-        albumIn(PhotoOrder.takenAsc);
-        repository.onPhotos = (_) async => PhotoPage(
-          items: [fakePhoto('medio', takenOn: const PhotoDate(2023))],
-          nextCursor: null,
-        );
-        final container = buildContainer();
-        await loaded(container);
-
-        notifier(container).add([recent, old]);
-
-        expect(ids(container), ['vieja', 'medio', 'nueva']);
-      },
-    );
-
-    test('"últimas subidas primero" pone la subida al inicio', () async {
-      albumIn(PhotoOrder.uploadedDesc);
+  group('orden del álbum (A4e, RN-89)', () {
+    test('un cambio del álbum no vuelve a pedir las fotos', () async {
       final container = buildContainer();
       await loaded(container);
 
-      notifier(container).add([
-        fakePhoto(
-          'recien',
-          takenOn: const PhotoDate(1999),
-          createdAt: DateTime.utc(2027),
-        ),
-      ]);
-
-      expect(ids(container), ['recien', 'f2', 'f1']);
-    });
-
-    test('"personalizado": la subida va al final, sin reordenar', () async {
-      albumIn(PhotoOrder.custom);
-      repository.onPhotos = (_) async =>
-          PhotoPage(items: [old, recent], nextCursor: null);
-      final container = buildContainer();
-      await loaded(container);
-
-      notifier(container)
-          .add([fakePhoto('subida', takenOn: const PhotoDate(2010))]);
-
-      expect(ids(container), ['vieja', 'nueva', 'subida']);
-    });
-
-    test(
-      '"personalizado" con más páginas: la subida llega con "Cargar más"',
-      () async {
-        albumIn(PhotoOrder.custom);
-        repository.onPhotos = (_) async =>
-            PhotoPage(items: [old], nextCursor: 'c1');
-        final container = buildContainer();
-        await loaded(container);
-
-        notifier(container).add([recent]);
-
-        expect(ids(container), ['vieja']);
-      },
-    );
-
-    test('"personalizado": la foto editada se queda en su lugar', () async {
-      albumIn(PhotoOrder.custom);
-      repository.onPhotos = (_) async =>
-          PhotoPage(items: [old, recent], nextCursor: null);
-      final container = buildContainer();
-      await loaded(container);
-
-      notifier(container)
-          .replace(fakePhoto('vieja', takenOn: const PhotoDate(2027)));
-
-      expect(ids(container), ['vieja', 'nueva']);
-      expect(
-        container.read(albumPhotosProvider(albumId)).value!.items.first.takenOn,
-        const PhotoDate(2027),
-      );
-    });
-
-    test('"personalizado": "Cargar más" suma al final sin reordenar', () async {
-      albumIn(PhotoOrder.custom);
-      repository.onPhotos = (cursor) async => cursor == null
-          ? PhotoPage(items: [old], nextCursor: 'c1')
-          : PhotoPage(items: [recent, old], nextCursor: null);
-      final container = buildContainer();
-      await loaded(container);
-
-      await notifier(container).loadMore();
-
-      expect(ids(container), ['vieja', 'nueva']);
-    });
-
-    test('si el dueño cambia el modo, las fotos se piden de nuevo', () async {
-      final container = buildContainer();
-      await loaded(container);
-      expect(repository.photoCalls, hasLength(1));
-
-      albumIn(PhotoOrder.takenAsc);
       container.invalidate(albumProvider(albumId));
       await container.read(albumProvider(albumId).future);
       await loaded(container);
 
-      expect(repository.photoCalls, hasLength(2));
+      expect(repository.photoCalls, hasLength(1));
     });
 
     test(
-      'un cambio del álbum que no es el modo no vuelve a pedirlas',
+      'photo_order_changed en "Cargar más" empieza de nuevo, sin error',
       () async {
+        repository.onPhotos = (cursor) async => cursor == null
+            ? PhotoPage(items: [fakePhoto('vieja')], nextCursor: 'c1')
+            : throw const ApiError(ApiErrorCode.photoOrderChanged);
         final container = buildContainer();
         await loaded(container);
 
-        container.invalidate(albumProvider(albumId));
-        await container.read(albumProvider(albumId).future);
-        await loaded(container);
+        repository.onPhotos = (cursor) async => cursor == null
+            ? PhotoPage(
+                items: [fakePhoto('nueva'), fakePhoto('vieja')],
+                nextCursor: null,
+              )
+            : throw const ApiError(ApiErrorCode.photoOrderChanged);
+        await notifier(container).loadMore();
+        final list = await loaded(container);
 
-        expect(repository.photoCalls, hasLength(1));
+        expect(list.items.map((p) => p.id), ['nueva', 'vieja']);
+        expect(list.isLoadingMore, isFalse);
+        expect(list.loadMoreFailed, isFalse);
       },
     );
-
-    test('photo_order_changed en "Cargar más" recarga el álbum y empieza de nuevo, sin error', () async {
-      repository.onPhotos = (cursor) async => cursor == null
-          ? PhotoPage(items: [old], nextCursor: 'c1')
-          : throw const ApiError(ApiErrorCode.photoOrderChanged);
-      final container = buildContainer();
-      await loaded(container);
-
-      albumIn(PhotoOrder.takenAsc);
-      repository.onPhotos = (cursor) async => cursor == null
-          ? PhotoPage(items: [old, recent], nextCursor: null)
-          : throw const ApiError(ApiErrorCode.photoOrderChanged);
-      await notifier(container).loadMore();
-      await container.read(albumProvider(albumId).future);
-      final list = await loaded(container);
-
-      expect(list.items.map((p) => p.id), ['vieja', 'nueva']);
-      expect(list.loadMoreFailed, isFalse);
-      expect(albums.albumCalls, hasLength(2));
-    });
-
-    test('photo_order_changed con el mismo modo al recargar: vuelve a pedir las fotos y no se queda cargando', () async {
-      repository.onPhotos = (cursor) async => cursor == null
-          ? PhotoPage(items: [old], nextCursor: 'c1')
-          : throw const ApiError(ApiErrorCode.photoOrderChanged);
-      final container = buildContainer();
-      await loaded(container);
-
-      await notifier(container).loadMore();
-      await container.read(albumProvider(albumId).future);
-      final list = await loaded(container);
-
-      expect(list.isLoadingMore, isFalse);
-      expect(list.loadMoreFailed, isFalse);
-      expect(repository.photoCalls.map((call) => call.$2), [null, 'c1', null]);
-    });
-
-    test('un álbum que ya no está no pide fotos', () async {
-      albums.onAlbum = (_) async => throw const ApiError(ApiErrorCode.notFound);
-
-      final list = await loaded(buildContainer());
-
-      expect(list.items, isEmpty);
-      expect(repository.photoCalls, isEmpty);
-    });
   });
 }

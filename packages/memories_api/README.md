@@ -152,7 +152,6 @@ Class | Method | HTTP request | Description
  - [MemberListResponse](doc/MemberListResponse.md)
  - [MemberResponse](doc/MemberResponse.md)
  - [MemberRoleRequest](doc/MemberRoleRequest.md)
- - [PhotoOrder](doc/PhotoOrder.md)
  - [PhotoPageResponse](doc/PhotoPageResponse.md)
  - [PhotoResponse](doc/PhotoResponse.md)
  - [PhotoUploaderResponse](doc/PhotoUploaderResponse.md)

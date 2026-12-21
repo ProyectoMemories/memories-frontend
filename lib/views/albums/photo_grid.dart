@@ -8,7 +8,8 @@ import 'photo_date_text.dart';
 
 /// Medidas de la cuadrícula (HU-18, design.md §12.4): 3 columnas de 104 px
 /// en el teléfono; en PC, celdas de 150 px que llenan el ancho (W4Album).
-/// Las usan el álbum, "Elegir portada" y "Ordenar fotos".
+/// Las usan el álbum (también la cuadrícula que se arrastra) y "Elegir
+/// portada".
 SliverGridDelegate photoGridDelegate(double width) => width >= 600
     ? const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 150,

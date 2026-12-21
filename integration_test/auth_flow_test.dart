@@ -22,10 +22,10 @@
 // que pide un contacto propio en el `.env`), y las teselas del mapa también,
 // para no pedirle a OpenStreetMap en cada corrida.
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,6 @@ import 'package:memories/repositories/photo_picker.dart';
 import 'package:memories/repositories/places_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/views/albums/album_card.dart';
-import 'package:memories/views/albums/arrange_photos_view.dart';
 import 'package:memories/views/albums/map_tiles.dart';
 import 'package:memories/views/albums/photo_date_sheet.dart';
 import 'package:memories/views/albums/photo_grid.dart';
@@ -418,7 +417,7 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _waitFor(
     tester,
     find.descendant(
-      of: find.byType(PhotoTile),
+      of: find.byType(PhotoThumbnail),
       matching: find.byIcon(Icons.location_on_outlined),
     ),
   );
@@ -427,7 +426,7 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
 
   // El lugar y la fecha con solo el año llegaron de la API; "Editar" le
   // pone marzo y el día 1 y le quita el lugar en un solo PATCH.
-  await _tap(tester, find.byType(PhotoTile));
+  await _tap(tester, find.byType(PhotoThumbnail));
   await _waitFor(tester, find.byType(PhotoPlaceCard));
   await _waitFor(tester, find.textContaining(RegExp(r'^\d{4}$')));
   await _tap(tester, find.text('Editar'));
@@ -484,29 +483,21 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _waitFor(tester, find.text('Portada quitada.'), gone: true);
 }
 
-/// En el álbum con dos fotos: el dueño cambia a "Más antiguas primero",
-/// abre "Ordenar a mano", toca la segunda foto, "Mover antes" y guarda; el
-/// álbum queda en "Personalizado" (albums A4e, HU-29 y HU-30).
+/// En el álbum con dos fotos, el dueño pasa la primera al segundo lugar y
+/// guarda (albums A4e, HU-30, D104). Con el teclado (Ctrl + →): el arrastre
+/// lo cubren los tests de widget, y en el navegador `pump` no espera de
+/// verdad el tiempo de mantener apretado.
 Future<void> _arrange(WidgetTester tester) async {
-  await _tap(tester, find.widgetWithText(TextButton, 'Más recientes'));
-  await _tap(tester, find.text('Fecha de la foto: más antiguas primero'));
-  await _waitFor(tester, find.text('Orden de las fotos cambiado.'));
-  await _tap(tester, find.widgetWithText(TextButton, 'Más antiguas'));
-  await _tap(tester, find.text('Ordenar a mano'));
-  // Solo las de "Ordenar fotos": las del álbum siguen debajo.
-  final tiles = find.descendant(
-    of: find.byType(ArrangePhotosView),
-    matching: find.byType(PhotoThumbnail),
-  );
+  final tiles = find.byType(PhotoThumbnail);
   await _waitFor(tester, tiles.at(1));
-  // Sin arrastrar (WCAG 2.5.7): tocar la segunda y "Mover antes". El
-  // arrastre lo cubren los tests de widget: en el navegador, `pump` no
-  // espera de verdad el tiempo de mantener apretado.
-  await _tap(tester, tiles.at(1));
-  await _tap(tester, find.text('Mover antes'));
+  Focus.of(tester.element(tiles.first)).requestFocus();
+  await tester.pump();
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
   await _tap(tester, find.text('Guardar orden'));
   await _waitFor(tester, find.text('Orden guardado.'));
-  await _waitFor(tester, find.widgetWithText(TextButton, 'Personalizado'));
+  await _waitFor(tester, find.text('Guardar orden'), gone: true);
 }
 
 /// Desde Inicio: Perfil → la fila → la hoja con la contraseña → el aviso del
@@ -619,8 +610,8 @@ Future<void> _waitForTiles(WidgetTester tester, int count) => _waitFor(
   tester,
   find.byWidgetPredicate(
     (widget) =>
-        widget is PhotoTile &&
-        find.byType(PhotoTile).evaluate().length == count,
+        widget is PhotoThumbnail &&
+        find.byType(PhotoThumbnail).evaluate().length == count,
     description: '$count fotos en la cuadrícula',
   ),
 );

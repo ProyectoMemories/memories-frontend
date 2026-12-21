@@ -56,7 +56,6 @@ export 'package:memories_api/src/model/login_request.dart';
 export 'package:memories_api/src/model/member_list_response.dart';
 export 'package:memories_api/src/model/member_response.dart';
 export 'package:memories_api/src/model/member_role_request.dart';
-export 'package:memories_api/src/model/photo_order.dart';
 export 'package:memories_api/src/model/photo_page_response.dart';
 export 'package:memories_api/src/model/photo_response.dart';
 export 'package:memories_api/src/model/photo_uploader_response.dart';

@@ -351,24 +351,22 @@ a la PC sin editarlas: WhatsApp y las capturas no traen la fecha).
 
 **Orden de las fotos (A4e).** Primero recrea tu base local (README del
 backend, "Orden de las fotos (A4e)"): la `0001` cambió. Sube al menos tres
-fotos con fechas distintas en un álbum de A, con B de editor y C de lector.
+fotos en un álbum de A, con B de editor y C de lector.
 
 | Haces | Ves |
 |---|---|
-| Con A, tocas "Más recientes ▾" junto a FOTOS | La hoja "Ordenar fotos" con los cuatro modos (✓ en el actual) y "Ordenar a mano" |
-| Eliges "Fecha de la foto: más antiguas primero" | "Orden de las fotos cambiado."; la cuadrícula vuelve a cargar de la más antigua a la más nueva |
-| Con B o C | El modo junto a FOTOS es solo texto, sin ▾ |
-| Con A, "Ordenar a mano" | "Ordenar fotos" con todas las fotos; "Guardar orden" gris hasta mover algo |
-| En el teléfono, mantienes apretada una foto y la arrastras | Las demás se corren; al soltar queda en su lugar nuevo |
+| Con A, abres el álbum | Las fotos en el orden en que las subiste; debajo de FOTOS, "Arrastra una foto para cambiarla de lugar…" |
+| En el teléfono, mantienes apretada una foto y la arrastras | Las demás se corren; al soltar queda en su lugar nuevo y abajo salen "Guardar orden" y "Descartar" |
 | En Chrome, la arrastras con el mouse | Igual, sin esperar |
-| Tocas una foto | Queda con borde y abajo salen "Mover antes" y "Mover después" |
+| Tocas una foto (o un clic sin mover) | Se abre la foto |
 | Con una foto enfocada (Tab), Ctrl + → | Se mueve un lugar; el lector dice "Ahora es la 2 de n" |
-| "Guardar orden" | Vuelve al álbum con "Orden guardado."; el modo dice "Personalizado" |
-| Con B, ya en "Personalizado" | "Personalizado ▾" abre la hoja solo con "Ordenar a mano" |
-| Mueves algo y tocas la ✕ | "¿Descartar los cambios?"; "Seguir ordenando" te deja donde estabas |
-| Con A en "Personalizado", subes una foto | Queda al final |
-| B ordena mientras A sube una foto, y B guarda | "Las fotos del álbum cambiaron mientras ordenabas…" y la pantalla vuelve a cargar |
-| B ordena mientras A cambia el modo, y B guarda | Vuelve al álbum con "El dueño cambió el orden del álbum." |
+| "Guardar orden" | "Orden guardado."; B y C ven el mismo orden |
+| Mueves algo y tocas "Descartar" | Vuelve el orden guardado |
+| Mueves algo y tocas ← | "¿Descartar el orden nuevo?"; "Seguir ordenando" te deja donde estabas |
+| Con B (editor) | Igual que A |
+| Con C (lector) | La cuadrícula normal, sin texto ni arrastre |
+| Subes una foto | Queda al final |
+| B mueve fotos mientras A sube una, y B guarda | "Las fotos del álbum cambiaron mientras ordenabas…"; el orden de B sigue en pantalla |
 
 ## Cliente de la API
 

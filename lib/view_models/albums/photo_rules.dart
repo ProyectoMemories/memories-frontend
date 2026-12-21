@@ -12,13 +12,3 @@ bool canChangePhoto(Album album, Photo photo, String? myUsername) {
   if (album.role == AlbumRole.viewer || myUsername == null) return false;
   return photo.uploadedBy?.username == myUsername;
 }
-
-/// Si se muestra "Ordenar a mano" (HU-30, RN-88, P5): el dueño siempre (al
-/// guardar, el álbum pasa a "Personalizado"); el editor, solo si el álbum ya
-/// está en "Personalizado", para no ordenar algo que nadie vería. El lector,
-/// nunca. Solo oculta el botón: decide la API.
-bool canArrange(Album album) => switch (album.role) {
-  AlbumRole.owner => true,
-  AlbumRole.editor => album.photoOrder == PhotoOrder.custom,
-  AlbumRole.viewer => false,
-};

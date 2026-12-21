@@ -11,17 +11,23 @@ class MaxWidthBox extends StatelessWidget {
     super.key,
     this.maxWidth = AppLayout.wideWidth,
     this.alignment = Alignment.center,
+    this.heightFactor,
     required this.child,
   });
 
   final double maxWidth;
   final AlignmentGeometry alignment;
+
+  /// 1 para medir solo lo que mide [child], aunque haya más alto (por
+  /// ejemplo, en la barra de abajo del Scaffold).
+  final double? heightFactor;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return Align(
       alignment: alignment,
+      heightFactor: heightFactor,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: child,

@@ -135,3 +135,15 @@ Spec aprobada el 2026-12-20; backend A4e fusionado (PR #49).
 - [x] `integration_test`; README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
 
+### A4e revisada · Un solo orden, arrastrando en el álbum (D104)
+
+Backend A4e revisado: PR #50.
+
+- [x] Regenerar el cliente (sin `photo_order`); quitar `PhotoOrder` de `Album`, `AlbumChanges` y los repositorios · tests de repositorios
+- [x] Quitar la hoja de modos, el botón junto a "FOTOS", la pantalla y la ruta "Ordenar fotos"
+- [x] `AlbumPhotosViewModel` en el orden de llegada (subidas al final, editar no mueve) · tests
+- [x] `PhotoArrangementViewModel` (borrador, mover, descartar, guardar todo, errores) · tests
+- [x] Cuadrícula arrastrable en el álbum (toque abre la foto), pie "Guardar orden"/"Descartar" y confirmar al salir · widget tests
+- [x] `integration_test` con teclado; README
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+

@@ -27,7 +27,7 @@ class PhotosApi {
   const PhotosApi(this._dio, this._serializers);
 
   /// Arrange Photos
-  /// Guarda el orden a mano (HU-31, RN-88). Si lo guarda el dueño, el álbum pasa a &#x60;custom&#x60;; un editor solo puede si ya está en &#x60;custom&#x60;.
+  /// Guarda el orden de las fotos (HU-31, RN-88): el dueño y los editores, igual (D104). Las páginas pedidas antes dan 409 &#x60;photo_order_changed&#x60;.
   ///
   /// Parameters:
   /// * [albumId]
@@ -295,7 +295,7 @@ class PhotosApi {
   }
 
   /// List Photos
-  /// En el orden del álbum (&#x60;photo_order&#x60;), de 30 en 30 (HU-18, HU-33).
+  /// En el orden del álbum (por posición, D104), de 30 en 30 (HU-18, HU-30).
   ///
   /// Parameters:
   /// * [albumId]

@@ -23,7 +23,7 @@ Method | HTTP request | Description
 
 Arrange Photos
 
-Guarda el orden a mano (HU-31, RN-88). Si lo guarda el dueño, el álbum pasa a `custom`; un editor solo puede si ya está en `custom`.
+Guarda el orden de las fotos (HU-31, RN-88): el dueño y los editores, igual (D104). Las páginas pedidas antes dan 409 `photo_order_changed`.
 
 ### Example
 ```dart
@@ -199,7 +199,7 @@ void (empty response body)
 
 List Photos
 
-En el orden del álbum (`photo_order`), de 30 en 30 (HU-18, HU-33).
+En el orden del álbum (por posición, D104), de 30 en 30 (HU-18, HU-30).
 
 ### Example
 ```dart

@@ -18,7 +18,6 @@ void main() {
     AlbumRole role = AlbumRole.owner,
     FakePhotosRepository? photos,
     Size? screen,
-    PhotoOrder order = PhotoOrder.takenDesc,
     FakeAlbumsRepository? albums,
   }) async {
     if (screen != null) {
@@ -28,8 +27,7 @@ void main() {
       addTearDown(tester.view.reset);
     }
     albums ??= FakeAlbumsRepository();
-    albums.onAlbum = (id) async =>
-        fakeAlbum('Viaje', id: id, role: role, photoOrder: order);
+    albums.onAlbum = (id) async => fakeAlbum('Viaje', id: id, role: role);
     final app = await SignedInApp.pump(tester, albums: albums, photos: photos);
     app.container.read(routerProvider).go(AppRoutes.album('a1'));
     await tester.pumpAndSettle();
@@ -37,6 +35,9 @@ void main() {
   }
 
   final subirFotos = find.widgetWithText(OutlinedButton, 'Subir fotos');
+
+  /// Las miniaturas, en la cuadrícula normal o en la que se arrastra.
+  final tiles = find.byType(PhotoThumbnail);
 
   for (final role in [AlbumRole.owner, AlbumRole.editor]) {
     testWidgets('${role.label}: "Subir fotos", "FOTOS" y la cuadrícula', (
@@ -46,15 +47,14 @@ void main() {
 
       expect(subirFotos, findsOneWidget);
       expect(find.text('FOTOS'), findsOneWidget);
-      expect(find.byType(PhotoTile), findsNWidgets(2));
+      expect(tiles, findsNWidgets(2));
       // Con todo cargado, dice la posición y que el toque la abre.
       expect(
-        tester.getSemantics(find.byType(PhotoTile).last),
+        tester.getSemantics(tiles.last),
         isSemantics(
           label: 'Foto del 12 de marzo de 2026, 2 de 2',
           isButton: true,
           hasTapAction: true,
-          onTapHint: 'Abrir',
         ),
       );
       expect(find.byType(ViewerNoticeCard), findsNothing);
@@ -79,25 +79,24 @@ void main() {
     expect(find.text('lugar'), findsNothing);
     expect(
       find.descendant(
-        of: find.byType(PhotoTile).first,
+        of: tiles.first,
         matching: find.byIcon(Icons.location_on_outlined),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byType(PhotoTile).last,
+        of: tiles.last,
         matching: find.byIcon(Icons.location_on_outlined),
       ),
       findsNothing,
     );
     expect(
-      tester.getSemantics(find.byType(PhotoTile).first),
+      tester.getSemantics(tiles.first),
       isSemantics(
         label: 'Foto del 12 de marzo de 2026, con lugar guardado, 1 de 2',
         isButton: true,
         hasTapAction: true,
-        onTapHint: 'Abrir',
       ),
     );
   });
@@ -108,6 +107,10 @@ void main() {
     expect(find.text(ViewerNoticeCard.text), findsOneWidget);
     expect(subirFotos, findsNothing);
     expect(find.byType(PhotoTile), findsNWidgets(2));
+    expect(
+      tester.getSemantics(find.byType(PhotoTile).first),
+      isSemantics(isButton: true, hasTapAction: true, onTapHint: 'Abrir'),
+    );
   });
 
   testWidgets('sin fotos: el dueño ve cómo subir la primera', (tester) async {
@@ -147,7 +150,7 @@ void main() {
     await tester.tap(find.text('Reintentar'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(PhotoTile), findsOneWidget);
+    expect(tiles, findsOneWidget);
   });
 
   testWidgets('"Cargar más" pide la página siguiente', (tester) async {
@@ -167,14 +170,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(photos.photoCalls.last, ('a1', 'c1'));
-    expect(find.byType(PhotoTile), findsNWidgets(2));
+    expect(tiles, findsNWidgets(2));
     expect(find.text('Cargar más'), findsNothing);
   });
 
   testWidgets('teléfono: 3 columnas de 104 px', (tester) async {
     await openAlbum(tester, screen: const Size(390, 844));
 
-    final size = tester.getSize(find.byType(PhotoTile).first);
+    final size = tester.getSize(tiles.first);
     // 390 − 40 de márgenes − 2 × 5 de separación, en tres.
     expect(size.width, closeTo(340 / 3, 0.01));
     expect(size.height, 104);
@@ -185,94 +188,12 @@ void main() {
   ) async {
     await openAlbum(tester, screen: const Size(1280, 900));
 
-    final tile = tester.getSize(find.byType(PhotoTile).first);
+    final tile = tester.getSize(tiles.first);
     expect(tile.height, 150);
     expect(tile.width, lessThanOrEqualTo(150));
     final title = tester.getCenter(find.text('Viaje'));
     final button = tester.getCenter(subirFotos);
     expect(button.dy, closeTo(title.dy, 20));
     expect(button.dx, greaterThan(title.dx));
-  });
-
-  group('orden de las fotos (A4e, HU-29)', () {
-    final orderButton = find.widgetWithText(TextButton, 'Más recientes');
-
-    testWidgets('dueño: toca el orden, ve los cuatro modos y elige otro', (
-      tester,
-    ) async {
-      final albums = FakeAlbumsRepository();
-      await openAlbum(tester, albums: albums);
-      albums.onUpdate = (id, changes) async =>
-          fakeAlbum('Viaje', id: id, photoOrder: changes.photoOrder!);
-
-      expect(
-        tester.getSemantics(orderButton),
-        isSemantics(label: 'Orden: más recientes', isButton: true),
-      );
-      await tester.tap(orderButton);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Ordenar fotos'), findsOneWidget);
-      for (final order in PhotoOrder.values) {
-        expect(find.text(order.label), findsOneWidget);
-      }
-      expect(find.text('Ordenar a mano'), findsOneWidget);
-      expect(
-        tester.getSemantics(
-          find
-              .ancestor(
-                of: find.text(PhotoOrder.takenDesc.label),
-                matching: find.byType(Semantics),
-              )
-              .first,
-        ),
-        isSemantics(isSelected: true, isInMutuallyExclusiveGroup: true),
-      );
-
-      albums.onAlbum = (id) async =>
-          fakeAlbum('Viaje', id: id, photoOrder: PhotoOrder.takenAsc);
-      await tester.tap(find.text(PhotoOrder.takenAsc.label));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Ordenar fotos'), findsNothing);
-      expect(albums.updates.single.$2.photoOrder, PhotoOrder.takenAsc);
-      expect(find.widgetWithText(TextButton, 'Más antiguas'), findsOneWidget);
-      expect(find.text('Orden de las fotos cambiado.'), findsOneWidget);
-    });
-
-    testWidgets('editor sin "Personalizado": el orden es solo texto', (
-      tester,
-    ) async {
-      await openAlbum(tester, role: AlbumRole.editor);
-
-      expect(orderButton, findsNothing);
-      expect(find.text('Más recientes'), findsOneWidget);
-      expect(find.bySemanticsLabel('Orden: más recientes'), findsOneWidget);
-    });
-
-    testWidgets('editor en "Personalizado": solo "Ordenar a mano" (P5)', (
-      tester,
-    ) async {
-      await openAlbum(tester, role: AlbumRole.editor, order: PhotoOrder.custom);
-
-      await tester.tap(find.widgetWithText(TextButton, 'Personalizado'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Ordenar a mano'), findsOneWidget);
-      expect(find.text(PhotoOrder.takenAsc.label), findsNothing);
-      expect(
-        find.text('El dueño eligió el orden «Personalizado».'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('lector: el orden es solo texto, aun en "Personalizado"', (
-      tester,
-    ) async {
-      await openAlbum(tester, role: AlbumRole.viewer, order: PhotoOrder.custom);
-
-      expect(find.byType(TextButton), findsNothing);
-      expect(find.text('Personalizado'), findsOneWidget);
-    });
   });
 }

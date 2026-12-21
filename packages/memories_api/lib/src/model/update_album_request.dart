@@ -4,7 +4,6 @@
 
 // ignore_for_file: unused_element
 import 'package:memories_api/src/model/base_category.dart';
-import 'package:memories_api/src/model/photo_order.dart';
 import 'package:memories_api/src/model/date.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -20,7 +19,6 @@ part 'update_album_request.g.dart';
 /// * [description]
 /// * [dateStart]
 /// * [dateEnd]
-/// * [photoOrder] - En qué orden se ven las fotos (RN-87)
 @BuiltValue()
 abstract class UpdateAlbumRequest
     implements Built<UpdateAlbumRequest, UpdateAlbumRequestBuilder> {
@@ -42,11 +40,6 @@ abstract class UpdateAlbumRequest
 
   @BuiltValueField(wireName: r'date_end')
   Date? get dateEnd;
-
-  /// En qué orden se ven las fotos (RN-87)
-  @BuiltValueField(wireName: r'photo_order')
-  PhotoOrder? get photoOrder;
-  // enum photoOrderEnum {  taken_desc,  taken_asc,  uploaded_desc,  custom,  };
 
   UpdateAlbumRequest._();
 
@@ -114,13 +107,6 @@ class _$UpdateAlbumRequestSerializer
       yield serializers.serialize(
         object.dateEnd,
         specifiedType: const FullType.nullable(Date),
-      );
-    }
-    if (object.photoOrder != null) {
-      yield r'photo_order';
-      yield serializers.serialize(
-        object.photoOrder,
-        specifiedType: const FullType.nullable(PhotoOrder),
       );
     }
   }
@@ -195,14 +181,6 @@ class _$UpdateAlbumRequestSerializer
           ) as Date?;
           if (valueDes == null) continue;
           result.dateEnd = valueDes;
-          break;
-        case r'photo_order':
-          final valueDes = serializers.deserialize(
-            value,
-            specifiedType: const FullType.nullable(PhotoOrder),
-          ) as PhotoOrder?;
-          if (valueDes == null) continue;
-          result.photoOrder = valueDes;
           break;
         default:
           unhandled.add(key);
