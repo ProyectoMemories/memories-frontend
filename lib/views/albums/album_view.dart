@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../repositories/albums_repository.dart';
 import '../../view_models/albums/album_notice.dart';
 import '../../view_models/albums/album_view_model.dart';
+import '../../view_models/albums/photo_arrangement_view_model.dart';
 import '../app_router.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_buttons.dart';
@@ -14,6 +15,8 @@ import 'album_header.dart';
 import 'album_notice_listener.dart';
 import 'album_options_sheet.dart';
 import 'album_photos_section.dart';
+import 'arrange_footer.dart';
+import 'leave_arrange_sheet.dart';
 import 'viewer_notice_card.dart';
 
 /// El álbum (HU-03, HU-18, design.md §4 y §12.4): el encabezado y, debajo,
@@ -26,11 +29,23 @@ class AlbumView extends ConsumerWidget {
   void _back(BuildContext context) =>
       context.canPop() ? context.pop() : context.go(AppRoutes.home);
 
+  /// Con un orden sin guardar, pregunta antes. Sale en el cuadro siguiente:
+  /// el PopScope tiene que ver primero que ya no hay cambios.
+  Future<void> _leave(BuildContext context, WidgetRef ref) async {
+    if (!await confirmLeaveWithArrangement(context, ref, albumId)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) _back(context);
+    });
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(albumProvider(albumId));
     // Al recargar (después de editar) se sigue viendo el de antes.
     final album = state.value;
+    final canArrange = album?.canArrange ?? false;
+    final dirty =
+        canArrange && ref.watch(photoArrangementProvider(albumId)).isDirty;
     final Widget body;
     if (album != null) {
       body = _AlbumContent(album);
@@ -50,28 +65,38 @@ class AlbumView extends ConsumerWidget {
     }
     return AlbumNoticeListener(
       place: AlbumNoticePlace.album,
-      child: Scaffold(
-        body: SafeArea(
-          // La lista ocupa todo el ancho (su barra va al borde en PC); la
-          // barra de arriba y los avisos van centrados.
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              MaxWidthBox(
-                child: _TopBar(
-                  onBack: () => _back(context),
-                  // Miembros los ve todo el que tiene acceso (RN-78, P1 de
-                  // A3b); las opciones son solo del dueño (RN-05).
-                  onMembers: album == null
-                      ? null
-                      : () => context.push(AppRoutes.albumMembers(album.id)),
-                  onOptions: album != null && album.isOwner
-                      ? () => showAlbumOptionsSheet(context, album)
-                      : null,
+      child: PopScope(
+        canPop: !dirty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _leave(context, ref);
+        },
+        child: Scaffold(
+          // Abajo del todo: los avisos salen encima, sin taparlo.
+          bottomNavigationBar: canArrange
+              ? ArrangeFooter(albumId: albumId)
+              : null,
+          body: SafeArea(
+            // La lista ocupa todo el ancho (su barra va al borde en PC); la
+            // barra de arriba y los avisos van centrados.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MaxWidthBox(
+                  child: _TopBar(
+                    onBack: () => _leave(context, ref),
+                    // Miembros los ve todo el que tiene acceso (RN-78, P1 de
+                    // A3b); las opciones son solo del dueño (RN-05).
+                    onMembers: album == null
+                        ? null
+                        : () => context.push(AppRoutes.albumMembers(album.id)),
+                    onOptions: album != null && album.isOwner
+                        ? () => showAlbumOptionsSheet(context, album)
+                        : null,
+                  ),
                 ),
-              ),
-              Expanded(child: body),
-            ],
+                Expanded(child: body),
+              ],
+            ),
           ),
         ),
       ),

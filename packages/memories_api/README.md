@@ -101,6 +101,7 @@ Class | Method | HTTP request | Description
 [*CoverApi*](doc/CoverApi.md) | [**uploadCoverApiV1AlbumsAlbumIdCoverUploadPut**](doc/CoverApi.md#uploadcoverapiv1albumsalbumidcoveruploadput) | **PUT** /api/v1/albums/{album_id}/cover/upload | Upload Cover
 [*HealthApi*](doc/HealthApi.md) | [**healthHealthGet**](doc/HealthApi.md#healthhealthget) | **GET** /health | Health
 [*LegalApi*](doc/LegalApi.md) | [**getPrivacyPolicyApiV1LegalPrivacyPolicyGet**](doc/LegalApi.md#getprivacypolicyapiv1legalprivacypolicyget) | **GET** /api/v1/legal/privacy-policy | Get Privacy Policy
+[*PhotosApi*](doc/PhotosApi.md) | [**arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut**](doc/PhotosApi.md#arrangephotosapiv1albumsalbumidphotosorderput) | **PUT** /api/v1/albums/{album_id}/photos/order | Arrange Photos
 [*PhotosApi*](doc/PhotosApi.md) | [**deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete**](doc/PhotosApi.md#deletephotoapiv1albumsalbumidphotosphotoiddelete) | **DELETE** /api/v1/albums/{album_id}/photos/{photo_id} | Delete Photo
 [*PhotosApi*](doc/PhotosApi.md) | [**getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet**](doc/PhotosApi.md#getphotofileapiv1albumsalbumidphotosphotoidfileget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/file | Get Photo File
 [*PhotosApi*](doc/PhotosApi.md) | [**getPhotoThumbnailApiV1AlbumsAlbumIdPhotosPhotoIdThumbnailGet**](doc/PhotosApi.md#getphotothumbnailapiv1albumsalbumidphotosphotoidthumbnailget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/thumbnail | Get Photo Thumbnail
@@ -125,6 +126,7 @@ Class | Method | HTTP request | Description
  - [AlbumResponse](doc/AlbumResponse.md)
  - [AlbumRole](doc/AlbumRole.md)
  - [AlbumTagsResponse](doc/AlbumTagsResponse.md)
+ - [ArrangePhotosRequest](doc/ArrangePhotosRequest.md)
  - [BaseCategory](doc/BaseCategory.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ChangeUsernameRequest](doc/ChangeUsernameRequest.md)
@@ -162,6 +164,7 @@ Class | Method | HTTP request | Description
  - [ResendVerificationRequest](doc/ResendVerificationRequest.md)
  - [ResetPasswordRequest](doc/ResetPasswordRequest.md)
  - [Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost](doc/Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.md)
+ - [Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut](doc/Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut.md)
  - [Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch](doc/Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch.md)
  - [Response422CreateAlbumApiV1AlbumsPost](doc/Response422CreateAlbumApiV1AlbumsPost.md)
  - [Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost](doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md)

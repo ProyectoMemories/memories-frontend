@@ -73,6 +73,7 @@ class UploadPhotosState {
     this.samePlace = true,
     this.uploading,
     this.tooManyPicked = false,
+    this.rejected = const [],
   });
 
   final List<UploadItem> items;
@@ -93,6 +94,9 @@ class UploadPhotosState {
   /// Se eligieron más de 20: se quedaron las primeras.
   final bool tooManyPicked;
 
+  /// Archivos elegidos que no son JPEG, PNG ni WebP: no se agregaron.
+  final List<String> rejected;
+
   bool get isUploading => uploading != null;
 
   UploadItem? get selectedItem =>
@@ -109,6 +113,7 @@ class UploadPhotosState {
     ({int current, int total})? uploading,
     bool clearUploading = false,
     bool? tooManyPicked,
+    List<String>? rejected,
   }) => UploadPhotosState(
     items: items ?? this.items,
     selected: selected ?? this.selected,
@@ -116,6 +121,7 @@ class UploadPhotosState {
     samePlace: samePlace ?? this.samePlace,
     uploading: clearUploading ? null : uploading ?? this.uploading,
     tooManyPicked: tooManyPicked ?? this.tooManyPicked,
+    rejected: rejected ?? this.rejected,
   );
 }
 
@@ -142,6 +148,17 @@ typedef UploadResult = ({UploadOutcome outcome, String? notice});
 const maxPhotosPerUpload = PhotoPicker.maxPerBatch;
 
 const maxPhotosNotice = 'Puedes subir hasta 20 fotos por vez.';
+
+/// Por qué no se agregó un archivo elegido (RN-37), con su nombre; con
+/// muchos, solo los tres primeros para que el aviso no ocupe la pantalla.
+String rejectedPhotosNotice(List<String> names) {
+  const reason = 'solo se aceptan fotos JPEG, PNG o WebP.';
+  if (names.length == 1) return '«${names.single}» no se agregó: $reason';
+  final shown = names.take(3).join(', ');
+  final rest = names.length > 3 ? ' y ${names.length - 3} más' : '';
+  return '${names.length} archivos no se agregaron ($shown$rest): $reason';
+}
+
 const uploadDeniedNotice = 'Solo el dueño y los editores pueden subir fotos.';
 
 /// "3 fotos subidas al álbum" o "1 foto subida al álbum".

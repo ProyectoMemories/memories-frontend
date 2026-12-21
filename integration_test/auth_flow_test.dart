@@ -22,10 +22,10 @@
 // que pide un contacto propio en el `.env`), y las teselas del mapa también,
 // para no pedirle a OpenStreetMap en cada corrida.
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,12 +81,13 @@ class _FakePhotoPicker implements PhotoPicker {
       PickedPhoto(name: name, bytes: Uint8List.fromList(_png));
 
   @override
-  Future<List<PickedPhoto>> pickMany({
-    int limit = PhotoPicker.maxPerBatch,
-  }) async => [_photo('playa.png'), _photo('cerro.png')].take(limit).toList();
+  Future<PhotoPick> pickMany({int limit = PhotoPicker.maxPerBatch}) async =>
+      PhotoPick(
+        [_photo('playa.png'), _photo('cerro.png')].take(limit).toList(),
+      );
 
   @override
-  Future<PickedPhoto?> pickOne() async => _photo('portada.png');
+  Future<PhotoPick> pickOne() async => PhotoPick([_photo('portada.png')]);
 }
 
 /// El buscador siempre encuentra Machu Picchu; la API guarda el lugar de
@@ -416,14 +417,16 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _waitFor(
     tester,
     find.descendant(
-      of: find.byType(PhotoTile),
+      of: find.byType(PhotoThumbnail),
       matching: find.byIcon(Icons.location_on_outlined),
     ),
   );
 
+  await _arrange(tester);
+
   // El lugar y la fecha con solo el año llegaron de la API; "Editar" le
   // pone marzo y el día 1 y le quita el lugar en un solo PATCH.
-  await _tap(tester, find.byType(PhotoTile));
+  await _tap(tester, find.byType(PhotoThumbnail));
   await _waitFor(tester, find.byType(PhotoPlaceCard));
   await _waitFor(tester, find.textContaining(RegExp(r'^\d{4}$')));
   await _tap(tester, find.text('Editar'));
@@ -478,6 +481,23 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.text('Quitar portada'));
   await _waitFor(tester, find.text('Portada quitada.'));
   await _waitFor(tester, find.text('Portada quitada.'), gone: true);
+}
+
+/// En el álbum con dos fotos, el dueño pasa la primera al segundo lugar y
+/// guarda (albums A4e, HU-30, D104). Con el teclado (Ctrl + →): el arrastre
+/// lo cubren los tests de widget, y en el navegador `pump` no espera de
+/// verdad el tiempo de mantener apretado.
+Future<void> _arrange(WidgetTester tester) async {
+  final tiles = find.byType(PhotoThumbnail);
+  await _waitFor(tester, tiles.at(1));
+  Focus.of(tester.element(tiles.first)).requestFocus();
+  await tester.pump();
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+  await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await _tap(tester, find.text('Guardar orden'));
+  await _waitFor(tester, find.text('Orden guardado.'));
+  await _waitFor(tester, find.text('Guardar orden'), gone: true);
 }
 
 /// Desde Inicio: Perfil → la fila → la hoja con la contraseña → el aviso del
@@ -590,8 +610,8 @@ Future<void> _waitForTiles(WidgetTester tester, int count) => _waitFor(
   tester,
   find.byWidgetPredicate(
     (widget) =>
-        widget is PhotoTile &&
-        find.byType(PhotoTile).evaluate().length == count,
+        widget is PhotoThumbnail &&
+        find.byType(PhotoThumbnail).evaluate().length == count,
     description: '$count fotos en la cuadrícula',
   ),
 );

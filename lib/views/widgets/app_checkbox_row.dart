@@ -46,8 +46,8 @@ class AppCheckboxRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 44),
+              // El cuadro y el texto, centrados en la zona que se toca.
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ExcludeSemantics(
                     child: AnimatedContainer(

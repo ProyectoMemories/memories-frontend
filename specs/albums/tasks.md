@@ -122,3 +122,28 @@ Spec aprobada por Victor el 2026-12-17 (P1 a P5). Backend: PR #47, fusionado.
 - [x] "Subir fotos": "Desde la foto" (P3) y las dos casillas · widget tests
 - [ ] `integration_test` (subir con solo el año); README, guía del frontend en Drive y Lista de requisitos · README y guía hechos; el recorrido está escrito pero falta correrlo (el emulador no arrancó)
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con una foto del celular de más de 3840 px para `shrinkPhoto`
+
+## A4e · Orden de las fotos (`feat/albums-photo-order`, RF-34)
+
+Spec aprobada el 2026-12-20; backend A4e fusionado (PR #49).
+
+- [x] Regenerar el cliente; `photoOrder` en `Album` y `AlbumChanges`; `PhotosRepository.arrange` · tests de repositorios
+- [x] `canArrange` y `AlbumPhotosViewModel` con 409 `photo_order_changed` · tests
+- [x] `PhotoOrderViewModel` y la hoja "Ordenar fotos" junto a "FOTOS" (P1) · tests de ViewModel y widget por rol
+- [x] `ArrangePhotosViewModel` (cargar todo, mover, guardar, errores) · tests
+- [x] `ReorderablePhotoGrid` y la pantalla "Ordenar fotos" (P2 a P4) · widget tests de arrastrar y del lector
+- [x] `integration_test`; README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+
+### A4e revisada · Un solo orden, arrastrando en el álbum (D104)
+
+Backend A4e revisado: PR #50.
+
+- [x] Regenerar el cliente (sin `photo_order`); quitar `PhotoOrder` de `Album`, `AlbumChanges` y los repositorios · tests de repositorios
+- [x] Quitar la hoja de modos, el botón junto a "FOTOS", la pantalla y la ruta "Ordenar fotos"
+- [x] `AlbumPhotosViewModel` en el orden de llegada (subidas al final, editar no mueve) · tests
+- [x] `PhotoArrangementViewModel` (borrador, mover, descartar, guardar todo, errores) · tests
+- [x] Cuadrícula arrastrable en el álbum (toque abre la foto), pie "Guardar orden"/"Descartar" y confirmar al salir · widget tests
+- [x] `integration_test` con teclado; README
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador
+

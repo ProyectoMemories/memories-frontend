@@ -58,6 +58,21 @@ class PhotosRepository {
     );
   }
 
+  /// Guarda el orden del álbum (HU-30, RN-89): todas sus fotos, en el orden
+  /// nuevo.
+  Future<void> arrange(String albumId, List<String> photoIds) async {
+    try {
+      await _photos.arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut(
+        albumId: albumId,
+        arrangePhotosRequest: api.ArrangePhotosRequest(
+          (b) => b..photoIds.replace(photoIds),
+        ),
+      );
+    } on DioException catch (error) {
+      throw ApiError.fromDio(error);
+    }
+  }
+
   /// Sube una foto con su fecha (HU-17) y, si se eligió, su lugar (HU-21).
   /// El mes y el día van solo si se eligieron (RN-85).
   Future<Photo> upload(

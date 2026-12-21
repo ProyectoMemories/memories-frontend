@@ -153,6 +153,10 @@ class Album {
   /// Dueño o editor suben fotos (RN-05, HU-17). Igual: decide la API.
   bool get canUpload => role != AlbumRole.viewer;
 
+  /// Dueño o editor ordenan las fotos arrastrando (RN-89, D104). Igual:
+  /// decide la API.
+  bool get canArrange => role != AlbumRole.viewer;
+
   Album withTags(List<AlbumTag> tags) => Album(
     id: id,
     name: name,

@@ -76,7 +76,7 @@ void main() {
     app.container.read(routerProvider).go(AppRoutes.album('a1'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(PhotoTile).at(1));
+    await tester.tap(find.byType(PhotoThumbnail).at(1));
     await tester.pumpAndSettle();
 
     expect(app.location, AppRoutes.albumPhoto('a1', 'f2'));
@@ -179,7 +179,7 @@ void main() {
     expect(app.photos.deletes, [('a1', 'f3')]);
     expect(app.location, AppRoutes.album('a1'));
     expect(find.text('Foto borrada.'), findsOneWidget);
-    expect(find.byType(PhotoTile), findsNWidgets(2));
+    expect(find.byType(PhotoThumbnail), findsNWidgets(2));
   });
 
   testWidgets('borrar con 403 se queda en la hoja con el motivo', (

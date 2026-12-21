@@ -17,7 +17,9 @@ class BottomActions extends StatelessWidget {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-        child: MaxWidthBox(child: child),
+        // Mide solo lo que mide: también sirve de barra de abajo del
+        // Scaffold, donde los avisos salen encima sin taparlo.
+        child: MaxWidthBox(heightFactor: 1, child: child),
       ),
     );
   }

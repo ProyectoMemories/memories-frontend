@@ -215,6 +215,37 @@ void main() {
     });
   });
 
+  group('arrange', () {
+    test('manda PUT con todas las fotos en el orden nuevo', () async {
+      adapter.handler = (_) async => jsonReply(204);
+
+      await buildRepository().arrange(albumId, ['b', 'a', 'c']);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.path, '/api/v1/albums/$albumId/photos/order');
+      expect(request.data, {
+        'photo_ids': ['b', 'a', 'c'],
+      });
+    });
+
+    for (final (status, wire, code) in [
+      (409, 'photo_order_outdated', ApiErrorCode.photoOrderOutdated),
+      (422, 'invalid_photo_order', ApiErrorCode.invalidPhotoOrder),
+      (403, 'album_permission_denied', ApiErrorCode.albumPermissionDenied),
+      (404, 'not_found', ApiErrorCode.notFound),
+    ]) {
+      test('pasa $wire', () async {
+        adapter.handler = (_) async => apiError(status, wire);
+
+        await expectLater(
+          buildRepository().arrange(albumId, ['a']),
+          throwsApiError(code),
+        );
+      });
+    }
+  });
+
   test('las imágenes usan la ruta de la miniatura, la foto y la portada', () {
     final repository = buildRepository();
 

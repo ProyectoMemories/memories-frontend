@@ -349,6 +349,25 @@ a la PC sin editarlas: WhatsApp y las capturas no traen la fecha).
 | "Editar" en una foto con solo el año | La hoja abre en "Sin mes" y "Sin día" |
 | En Chrome, una foto del celular de más de 3840 px | Sube con su fecha y pesa menos de 5 MB |
 
+**Orden de las fotos (A4e).** Primero recrea tu base local (README del
+backend, "Orden de las fotos (A4e)"): la `0001` cambió. Sube al menos tres
+fotos en un álbum de A, con B de editor y C de lector.
+
+| Haces | Ves |
+|---|---|
+| Con A, abres el álbum | Las fotos en el orden en que las subiste; debajo de FOTOS, "Arrastra una foto para cambiarla de lugar…" |
+| En el teléfono, mantienes apretada una foto y la arrastras | Las demás se corren; al soltar queda en su lugar nuevo y abajo salen "Guardar orden" y "Descartar" |
+| En Chrome, la arrastras con el mouse | Igual, sin esperar |
+| Tocas una foto (o un clic sin mover) | Se abre la foto |
+| Con una foto enfocada (Tab), Ctrl + → | Se mueve un lugar; el lector dice "Ahora es la 2 de n" |
+| "Guardar orden" | "Orden guardado."; B y C ven el mismo orden |
+| Mueves algo y tocas "Descartar" | Vuelve el orden guardado |
+| Mueves algo y tocas ← | "¿Descartar el orden nuevo?"; "Seguir ordenando" te deja donde estabas |
+| Con B (editor) | Igual que A |
+| Con C (lector) | La cuadrícula normal, sin texto ni arrastre |
+| Subes una foto | Queda al final |
+| B mueve fotos mientras A sube una, y B guarda | "Orden guardado."; la foto de A queda al final (al guardar se vuelven a pedir todas las fotos) |
+
 ## Cliente de la API
 
 El cliente vive en `packages/memories_api`. Se genera desde el OpenAPI del

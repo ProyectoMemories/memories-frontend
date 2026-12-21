@@ -55,4 +55,10 @@ void main() {
       isFalse,
     );
   });
+
+  test('dueño y editor ordenan igual; el lector no (RN-89, D104)', () {
+    expect(_album(AlbumRole.owner).canArrange, isTrue);
+    expect(_album(AlbumRole.editor).canArrange, isTrue);
+    expect(_album(AlbumRole.viewer).canArrange, isFalse);
+  });
 }

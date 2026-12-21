@@ -120,6 +120,58 @@ void main() {
       expect(stateOf(container).tooManyPicked, isTrue);
     });
 
+    test(
+      'lo que no es JPEG, PNG ni WebP no se agrega y dice por qué',
+      () async {
+        picker
+          ..many = [fakePicked('a.jpg')]
+          ..rejected = ['logo.svg'];
+        final container = await buildContainer();
+
+        await vm(container).pick();
+
+        expect(stateOf(container).items.map((i) => i.photo.name), ['a.jpg']);
+        expect(stateOf(container).rejected, ['logo.svg']);
+        expect(
+          rejectedPhotosNotice(stateOf(container).rejected),
+          '«logo.svg» no se agregó: solo se aceptan fotos JPEG, PNG o WebP.',
+        );
+
+        vm(container).select(0);
+        expect(stateOf(container).rejected, isEmpty);
+      },
+    );
+
+    test('si todo se rechaza, no toca "Usar esta fecha"', () async {
+      picker
+        ..many = []
+        ..rejected = ['a.svg', 'b.svg', 'c.svg', 'd.svg', 'e.svg'];
+      final container = await buildContainer();
+      final before = stateOf(container).sameDate;
+
+      await vm(container).pick();
+
+      expect(stateOf(container).items, isEmpty);
+      expect(stateOf(container).sameDate, before);
+      expect(
+        rejectedPhotosNotice(stateOf(container).rejected),
+        '5 archivos no se agregaron (a.svg, b.svg, c.svg y 2 más): solo se '
+        'aceptan fotos JPEG, PNG o WebP.',
+      );
+    });
+
+    test('el selector avisa que se eligieron de más (web)', () async {
+      picker
+        ..many = [fakePicked('a.jpg')]
+        ..tooMany = true;
+      final container = await buildContainer();
+
+      await vm(container).pick();
+
+      expect(stateOf(container).items, hasLength(1));
+      expect(stateOf(container).tooManyPicked, isTrue);
+    });
+
     test('con 20 ya elegidas no abre la galería y avisa', () async {
       picker.many = [for (var i = 0; i < 20; i++) fakePicked('$i.jpg')];
       final container = await buildContainer();

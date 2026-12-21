@@ -77,6 +77,7 @@ class FakePhotosRepository implements PhotosRepository {
   Future<Album> Function(PickedPhoto photo) onUploadCover = (_) async =>
       throw UnimplementedError('onUploadCover');
   Future<void> Function() onRemoveCover = () async {};
+  Future<void> Function(List<String> photoIds) onArrange = (_) async {};
 
   /// Lo que traen las imágenes: vacío (fallan) salvo que el test ponga
   /// [onePixelPng].
@@ -89,6 +90,7 @@ class FakePhotosRepository implements PhotosRepository {
   final List<(String, String)> coverChoices = [];
   final List<(String, PickedPhoto)> coverUploads = [];
   final List<String> coverRemovals = [];
+  final List<(String, List<String>)> arrangements = [];
 
   @override
   Future<PhotoPage> photos(String albumId, {String? cursor}) {
@@ -139,6 +141,12 @@ class FakePhotosRepository implements PhotosRepository {
   }
 
   @override
+  Future<void> arrange(String albumId, List<String> photoIds) {
+    arrangements.add((albumId, photoIds));
+    return onArrange(photoIds);
+  }
+
+  @override
   ImageProvider thumbnail(String albumId, String photoId) =>
       FakeImage('$albumId/$photoId/thumbnail', imageBytes);
 
@@ -155,18 +163,24 @@ class FakePhotosRepository implements PhotosRepository {
 class FakePhotoPicker implements PhotoPicker {
   List<PickedPhoto> many = [];
   PickedPhoto? one;
+
+  /// Nombres de archivos que no son JPEG, PNG ni WebP.
+  List<String> rejected = [];
+
+  /// Se eligieron más que el límite (en web el selector no lo respeta).
+  bool tooMany = false;
   final List<int> limits = [];
   int oneCalls = 0;
 
   @override
-  Future<List<PickedPhoto>> pickMany({int limit = PhotoPicker.maxPerBatch}) {
+  Future<PhotoPick> pickMany({int limit = PhotoPicker.maxPerBatch}) {
     limits.add(limit);
-    return Future.value(many);
+    return Future.value(PhotoPick(many, rejected, tooMany));
   }
 
   @override
-  Future<PickedPhoto?> pickOne() {
+  Future<PhotoPick> pickOne() {
     oneCalls++;
-    return Future.value(one);
+    return Future.value(PhotoPick([?one], rejected));
   }
 }

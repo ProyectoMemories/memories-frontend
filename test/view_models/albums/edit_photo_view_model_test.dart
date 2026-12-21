@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/api_error.dart';
 import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/view_models/albums/album_notice.dart';
@@ -11,12 +12,14 @@ import 'package:memories/view_models/auth/auth_messages.dart';
 import 'package:memories/view_models/auth/session_notifier.dart';
 
 import '../../views/app_router_test.dart' show FakeSessionNotifier;
+import 'albums_fakes.dart';
 import 'photos_fakes.dart';
 
 const albumId = 'a1';
 
 void main() {
   late FakePhotosRepository photos;
+  final albums = FakeAlbumsRepository();
   final photo = fakePhoto('f1');
   final args = (albumId: albumId, photo: photo);
 
@@ -24,6 +27,7 @@ void main() {
     final container = ProviderContainer.test(
       overrides: [
         photosRepositoryProvider.overrideWithValue(photos),
+        albumsRepositoryProvider.overrideWithValue(albums),
         sessionProvider.overrideWith(
           () => FakeSessionNotifier(SessionStatus.signedIn),
         ),
@@ -95,15 +99,16 @@ void main() {
     expect(changes.location, fakeCusco);
   });
 
-  test('al guardar la pone en su lugar en la lista y avisa', () async {
+  test('al guardar la deja en su lugar de la lista y avisa', () async {
     final container = await buildContainer();
     vm(container).setDate(const PhotoDate(2026, 6));
 
     expect(await vm(container).save(), isTrue);
 
     final items = container.read(albumPhotosProvider(albumId)).value!.items;
-    expect(items.map((p) => p.id), ['f1', 'f2']);
-    expect(items.first.takenOn, const PhotoDate(2026, 6));
+    // Cambiar la fecha no la mueve (RN-89).
+    expect(items.map((p) => p.id), ['f2', 'f1']);
+    expect(items.last.takenOn, const PhotoDate(2026, 6));
     expect(notice(container), photoUpdatedNotice);
   });
 

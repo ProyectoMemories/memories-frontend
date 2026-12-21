@@ -104,7 +104,7 @@ void main() {
 
     expect(app.location, AppRoutes.album('a1'));
     expect(find.text('3 fotos subidas al álbum'), findsOneWidget);
-    expect(find.byType(PhotoTile), findsNWidgets(3));
+    expect(find.byType(PhotoThumbnail), findsNWidgets(3));
     expect(app.photos.uploads.map((u) => u.$3), [
       for (var i = 0; i < 3; i++) const PhotoDate(2024, 7),
     ]);
@@ -179,7 +179,7 @@ void main() {
     // La segunda terminó después de salir y también se ve; la tercera no
     // se pidió.
     expect(app.photos.uploads, hasLength(2));
-    expect(find.byType(PhotoTile), findsNWidgets(2));
+    expect(find.byType(PhotoThumbnail), findsNWidgets(2));
   });
 
   testWidgets('si una falla, se queda con ella, su motivo y "Reintentar"', (

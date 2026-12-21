@@ -1228,3 +1228,124 @@ la fecha inicial, sin mensaje.
   - Un reloj mal puesto puede dar una fecha falsa pero válida: por eso se marca "Desde la foto" y se puede cambiar.
 - **Web, fotos HEIC** (iPhone pasado a la PC): el navegador casi nunca las abre y la API no las acepta. Siguen fuera, como hoy ("No es JPEG, PNG ni WebP.").
 - **Web, memoria:** se lee el original completo (hasta unos 20 MB por foto). Con 20 fotos, el navegador las procesa de a una.
+
+## 16. A4e · Orden de las fotos
+
+Requisitos: HU-30 a HU-32 y P1 a P5 de A4e revisada (**aprobados** el
+2026-12-20, D104). Usa el backend A4e revisado (PR #50) con el cliente
+regenerado. La primera versión (D103: cuatro modos y pantalla "Ordenar
+fotos") se quitó entera.
+
+### 16.1 Repositorios
+
+- `Album` ya no tiene `photoOrder`; suma `canArrange` (dueño o editor).
+  `AlbumChanges` ya no manda el orden.
+- `PhotosRepository.arrange(albumId, List<String> photoIds)`: `PUT
+  …/photos/order`. `ApiErrorCode`: `photoOrderOutdated`,
+  `photoOrderChanged` e `invalidPhotoOrder`.
+
+### 16.2 ViewModels
+
+- `AlbumPhotosViewModel`: las fotos en el orden en que llegan. `add` suma
+  las subidas al final (solo si ya está todo cargado; si no, llegan con
+  "Cargar más"); `replace` deja la foto editada en su lugar. Con 409
+  `photo_order_changed` en "Cargar más", vuelve a la primera página sin
+  error.
+- `PhotoArrangementViewModel` (nuevo, `photo_arrangement_view_model.dart`):
+  el borrador del orden (`draftIds`, null sin cambios) sobre las fotos
+  cargadas. `PhotoArrangement.arrange(loaded)` da lo que se ve: lo del
+  borrador que sigue cargado y, detrás, lo que no está en él (subidas,
+  páginas nuevas). `move(from, to)` (si queda igual que lo guardado, el
+  borrador se borra), `discard()` y `save()`:
+  - pide todas las páginas de nuevo (si alguien reordena mientras tanto,
+    reintenta hasta 3 veces) y manda lo movido y después el resto;
+  - bien: aviso "Orden guardado." y `AlbumPhotosViewModel.applyOrder` deja
+    lo cargado en el orden nuevo sin volver a pedirlo (así no se ve un
+    momento el de antes); si faltan páginas, "Cargar más" recibe 409 y
+    vuelve a empezar;
+  - 409 `photo_order_outdated` (solo si alguien sube o borra entre la carga
+    y el `PUT`, una carrera muy corta): mensaje y el borrador sigue;
+  - 403: aviso "Ya no puedes ordenar…", recarga el álbum y las fotos;
+  - 404: recarga el álbum (dice "no disponible").
+
+### 16.3 Vistas
+
+- `album_photos_section.dart`: si `album.canArrange` y hay 2 fotos o más,
+  el texto de ayuda y `SliverReorderablePhotoGrid` con lo que da
+  `arrange`; si no, `SliverPhotoGrid`. Un toque abre la foto en las dos.
+- `reorderable_photo_grid.dart`: cada miniatura es `DragTarget` y se
+  arrastra con el dedo (mantener) o el mouse (después de moverse un poco;
+  los dos gestos en `photo_draggables.dart`); una parada de Tab por foto,
+  Enter la abre, Ctrl + ←/→ la mueve, y las acciones del lector "Mover
+  antes/después" (en la web Flutter no las pasa al lector: ahí, teclado).
+- `arrange_footer.dart`: `ArrangeFooter` ("Guardar orden", "Descartar" y el
+  mensaje de error) en `bottomNavigationBar` del álbum, para que los
+  avisos salgan encima y no lo tapen. `BottomActions` mide solo lo que
+  mide (`MaxWidthBox.heightFactor`), así sirve también ahí.
+- `album_view.dart`: `PopScope` y la flecha "Volver" piden confirmar con
+  `leave_arrange_sheet.dart` si hay borrador.
+
+### 16.4 Pruebas
+
+- `photo_arrangement_view_model_test`: mover, descartar, `arrange`, guardar
+  con varias páginas (sin volver a pedir lo cargado), reintento con
+  `photo_order_changed` y su tope, 409, 403, 404, sin conexión.
+- `album_arrange_test` (widget): dueño y editor arrastran con el mouse y
+  guardan; lector sin arrastre; dedo; toque abre la foto; descartar;
+  lector de pantalla; teclado (Ctrl + →, una sola parada de Tab por foto y
+  Enter la abre); páginas que faltaban; 409; 403; salir con cambios.
+- `integration_test`: `_arrange` mueve con Ctrl + → y guarda (en el
+  navegador `pump` no espera el tiempo de mantener apretado).
+
+### 16.5 Riesgos
+
+- Mantener apretado para arrastrar y deslizar para hacer scroll conviven
+  en el teléfono: el arrastre solo empieza después de la pausa.
+- El borrador vive mientras el álbum está abierto (también al abrir una
+  foto encima); "Foto" sigue mostrando el orden guardado.
+- Mientras se guarda, "Volver" no hace nada (el botón ya muestra que
+  carga). En la web, el Atrás del navegador no pasa por `PopScope`: sale
+  sin preguntar y el borrador se pierde.
+- Si la lista vuelve a empezar con un borrador puesto (otro guardó un orden
+  y "Cargar más" recibe 409), las fotos del borrador que no están en la
+  página 1 no se ven hasta "Cargar más". Guardar igual funciona.
+
+### 16.8 Arreglos de "Subir fotos" en la prueba manual (2026-12-20)
+
+Victor encontró dos fallas en "Subir fotos" (A4a y A4d) al probar A4e; se
+corrigen en el mismo PR (CLAUDE.md §14):
+
+- **Se podía elegir un SVG.** En web `image_picker` abre el selector con
+  `image/*`, y un SVG cuenta como imagen; la API lo rechazaba recién al
+  subir ("No es JPEG, PNG ni WebP."). Ahora:
+  - en web, `photo_files_web.dart` abre el selector solo con `.jpg`,
+    `.jpeg`, `.png` y `.webp` (con `package:web`, que ya es dependencia
+    directa); en Android sigue `image_picker`, cuya galería solo muestra
+    fotos;
+  - como el diálogo igual deja elegir "Todos los archivos", `PhotoPicker`
+    mira los primeros bytes (`photo_type.dart`, el mismo chequeo que ya
+    usaba `shrinkPhoto`). Lo que no es JPEG, PNG ni WebP no se agrega y
+    vuelve en `PhotoPick.rejected`: "«logo.svg» no se agregó: solo se
+    aceptan fotos JPEG, PNG o WebP." en "Subir fotos" y en la hoja
+    "Portada".
+- **La casilla no estaba centrada** en su zona de toque (44 px): el cuadro y
+  el texto iban arriba. `AppCheckboxRow` ahora los centra; también cambia
+  la casilla de la política en Registro 2.
+- *(D103, ya quitado con D104)* El aviso del álbum tapaba "Guardar orden"
+  en la pantalla aparte; ahora el pie va en `bottomNavigationBar` y los
+  avisos salen encima (§16.3).
+- **Ajustes del `reviewer`** al selector de web:
+  - `pickPhotoFiles` devuelve los archivos sin leer (`PhotoFile`, con su
+    `read`). `PhotoPicker` corta en el límite **antes** de leer
+    (`PhotoPick.tooMany` avisa que sobraron) y lee y achica de a uno, así
+    que nunca tiene todos los originales en memoria (60 fotos de 20 MB eran
+    más de 1 GB).
+  - El `<input>` va oculto dentro del documento y se quita al terminar. El
+    evento `cancel` existe desde Chrome 113, Firefox 91 y Safari 16.4; en
+    navegadores más viejos, cerrar el diálogo sin elegir deja la elección
+    esperando, sin trabar la pantalla (no hay estado "eligiendo").
+  - Un archivo que no se puede leer (se borró entre elegirlo y leerlo) no
+    rompe la elección: queda entre los rechazados.
+  - Si todo lo elegido se rechaza, "Usar esta fecha" no cambia; el aviso
+    nombra hasta tres archivos ("y N más").
+

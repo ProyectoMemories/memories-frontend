@@ -9,10 +9,12 @@ import 'package:built_value/serializer.dart';
 import 'package:dio/dio.dart';
 
 import 'package:memories_api/src/api_util.dart';
+import 'package:memories_api/src/model/arrange_photos_request.dart';
 import 'package:memories_api/src/model/error_response.dart';
 import 'package:memories_api/src/model/http_validation_error.dart';
 import 'package:memories_api/src/model/photo_page_response.dart';
 import 'package:memories_api/src/model/photo_response.dart';
+import 'package:memories_api/src/model/response422_arrange_photos_api_v1_albums_album_id_photos_order_put.dart';
 import 'package:memories_api/src/model/response422_update_photo_api_v1_albums_album_id_photos_photo_id_patch.dart';
 import 'package:memories_api/src/model/response422_upload_photo_api_v1_albums_album_id_photos_post.dart';
 import 'package:memories_api/src/model/update_photo_request.dart';
@@ -23,6 +25,84 @@ class PhotosApi {
   final Serializers _serializers;
 
   const PhotosApi(this._dio, this._serializers);
+
+  /// Arrange Photos
+  /// Guarda el orden de las fotos (HU-31, RN-88): el dueño y los editores, igual (D104). Las páginas pedidas antes dan 409 &#x60;photo_order_changed&#x60;.
+  ///
+  /// Parameters:
+  /// * [albumId]
+  /// * [arrangePhotosRequest]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut({
+    required String albumId,
+    required ArrangePhotosRequest arrangePhotosRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/api/v1/albums/{album_id}/photos/order'.replaceAll(
+        '{' r'album_id' '}',
+        encodeQueryParameter(_serializers, albumId, const FullType(String))
+            .toString());
+    final _options = Options(
+      method: r'PUT',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'HTTPBearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(ArrangePhotosRequest);
+      _bodyData =
+          _serializers.serialize(arrangePhotosRequest, specifiedType: _type);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
 
   /// Delete Photo
   /// Borra la foto; quien la subió o el dueño (HU-19, RN-54).
@@ -215,7 +295,7 @@ class PhotosApi {
   }
 
   /// List Photos
-  /// De la más reciente a la más antigua por su fecha, de 30 en 30 (HU-18).
+  /// En el orden del álbum (por posición, D104), de 30 en 30 (HU-18, HU-30).
   ///
   /// Parameters:
   /// * [albumId]

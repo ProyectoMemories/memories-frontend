@@ -18,6 +18,7 @@ void main() {
     AlbumRole role = AlbumRole.owner,
     FakePhotosRepository? photos,
     Size? screen,
+    FakeAlbumsRepository? albums,
   }) async {
     if (screen != null) {
       tester.view
@@ -25,8 +26,8 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
     }
-    final albums = FakeAlbumsRepository()
-      ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, role: role);
+    albums ??= FakeAlbumsRepository();
+    albums.onAlbum = (id) async => fakeAlbum('Viaje', id: id, role: role);
     final app = await SignedInApp.pump(tester, albums: albums, photos: photos);
     app.container.read(routerProvider).go(AppRoutes.album('a1'));
     await tester.pumpAndSettle();
@@ -34,6 +35,9 @@ void main() {
   }
 
   final subirFotos = find.widgetWithText(OutlinedButton, 'Subir fotos');
+
+  /// Las miniaturas, en la cuadrícula normal o en la que se arrastra.
+  final tiles = find.byType(PhotoThumbnail);
 
   for (final role in [AlbumRole.owner, AlbumRole.editor]) {
     testWidgets('${role.label}: "Subir fotos", "FOTOS" y la cuadrícula', (
@@ -43,15 +47,14 @@ void main() {
 
       expect(subirFotos, findsOneWidget);
       expect(find.text('FOTOS'), findsOneWidget);
-      expect(find.byType(PhotoTile), findsNWidgets(2));
+      expect(tiles, findsNWidgets(2));
       // Con todo cargado, dice la posición y que el toque la abre.
       expect(
-        tester.getSemantics(find.byType(PhotoTile).last),
+        tester.getSemantics(tiles.last),
         isSemantics(
           label: 'Foto del 12 de marzo de 2026, 2 de 2',
           isButton: true,
           hasTapAction: true,
-          onTapHint: 'Abrir',
         ),
       );
       expect(find.byType(ViewerNoticeCard), findsNothing);
@@ -76,25 +79,24 @@ void main() {
     expect(find.text('lugar'), findsNothing);
     expect(
       find.descendant(
-        of: find.byType(PhotoTile).first,
+        of: tiles.first,
         matching: find.byIcon(Icons.location_on_outlined),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: find.byType(PhotoTile).last,
+        of: tiles.last,
         matching: find.byIcon(Icons.location_on_outlined),
       ),
       findsNothing,
     );
     expect(
-      tester.getSemantics(find.byType(PhotoTile).first),
+      tester.getSemantics(tiles.first),
       isSemantics(
         label: 'Foto del 12 de marzo de 2026, con lugar guardado, 1 de 2',
         isButton: true,
         hasTapAction: true,
-        onTapHint: 'Abrir',
       ),
     );
   });
@@ -105,6 +107,10 @@ void main() {
     expect(find.text(ViewerNoticeCard.text), findsOneWidget);
     expect(subirFotos, findsNothing);
     expect(find.byType(PhotoTile), findsNWidgets(2));
+    expect(
+      tester.getSemantics(find.byType(PhotoTile).first),
+      isSemantics(isButton: true, hasTapAction: true, onTapHint: 'Abrir'),
+    );
   });
 
   testWidgets('sin fotos: el dueño ve cómo subir la primera', (tester) async {
@@ -144,7 +150,7 @@ void main() {
     await tester.tap(find.text('Reintentar'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(PhotoTile), findsOneWidget);
+    expect(tiles, findsOneWidget);
   });
 
   testWidgets('"Cargar más" pide la página siguiente', (tester) async {
@@ -164,14 +170,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(photos.photoCalls.last, ('a1', 'c1'));
-    expect(find.byType(PhotoTile), findsNWidgets(2));
+    expect(tiles, findsNWidgets(2));
     expect(find.text('Cargar más'), findsNothing);
   });
 
   testWidgets('teléfono: 3 columnas de 104 px', (tester) async {
     await openAlbum(tester, screen: const Size(390, 844));
 
-    final size = tester.getSize(find.byType(PhotoTile).first);
+    final size = tester.getSize(tiles.first);
     // 390 − 40 de márgenes − 2 × 5 de separación, en tres.
     expect(size.width, closeTo(340 / 3, 0.01));
     expect(size.height, 104);
@@ -182,7 +188,7 @@ void main() {
   ) async {
     await openAlbum(tester, screen: const Size(1280, 900));
 
-    final tile = tester.getSize(find.byType(PhotoTile).first);
+    final tile = tester.getSize(tiles.first);
     expect(tile.height, 150);
     expect(tile.width, lessThanOrEqualTo(150));
     final title = tester.getCenter(find.text('Viaje'));
