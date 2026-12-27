@@ -19,24 +19,6 @@ import 'photos_fakes.dart';
 
 const albumId = 'a1';
 
-/// Doble de [PhotoSaver]: guarda lo que le piden, o lanza [error].
-class FakePhotoSaver implements PhotoSaver {
-  FakePhotoSaver({this.savesToGallery = true});
-
-  @override
-  final bool savesToGallery;
-
-  Object? error;
-  final List<(Uint8List, String, String?)> saved = [];
-
-  @override
-  Future<void> save(Uint8List bytes, String fileName, String? contentType) {
-    if (error case final error?) return Future.error(error);
-    saved.add((bytes, fileName, contentType));
-    return Future.value();
-  }
-}
-
 void main() {
   late FakePhotosRepository photos;
   late FakePhotoSaver saver;

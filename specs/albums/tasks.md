@@ -157,7 +157,7 @@ Spec aprobada por Victor el 2026-12-27 (P1 a P6). Sin cambios en la API.
 - [x] `photoDownloadName` · tests
 - [x] `PhotoSaver` (web con `package:web`, Android con `gal` 3.0.1) y `photoSaverProvider`
 - [x] `DownloadPhotoViewModel` (bien, 404, red, permiso) · tests
-- [ ] "Descargar" en `PhotoDetails` para todos los roles · widget tests
+- [x] "Descargar" en `PhotoDetails` para todos los roles · widget tests
 - [ ] `integration_test` en Chrome; README, guía del frontend y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000)
 - [ ] Prueba manual en el emulador o un teléfono

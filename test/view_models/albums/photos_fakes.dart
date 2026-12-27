@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/painting.dart';
 import 'package:memories/repositories/album.dart';
 import 'package:memories/repositories/photo_picker.dart';
+import 'package:memories/repositories/photo_saver.dart';
 import 'package:memories/repositories/photos_repository.dart';
 
 Photo fakePhoto(
@@ -191,5 +192,23 @@ class FakePhotoPicker implements PhotoPicker {
   Future<PhotoPick> pickOne() {
     oneCalls++;
     return Future.value(PhotoPick([?one], rejected));
+  }
+}
+
+/// Doble de [PhotoSaver]: guarda lo que le piden, o lanza [error].
+class FakePhotoSaver implements PhotoSaver {
+  FakePhotoSaver({this.savesToGallery = true});
+
+  @override
+  final bool savesToGallery;
+
+  Object? error;
+  final List<(Uint8List, String, String?)> saved = [];
+
+  @override
+  Future<void> save(Uint8List bytes, String fileName, String? contentType) {
+    if (error case final error?) return Future.error(error);
+    saved.add((bytes, fileName, contentType));
+    return Future.value();
   }
 }
