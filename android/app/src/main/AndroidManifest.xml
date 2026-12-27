@@ -1,7 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- La app habla con la API también en release. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Guardar fotos descargadas en la galería (A4c, D105). Solo hace falta
+         hasta Android 10; desde Android 11 la galería no pide permiso. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <!-- requestLegacyExternalStorage: en Android 10, para guardar en el
+         álbum "Memories" (lo pide gal 3.0.1). Más arriba no tiene efecto. -->
     <application
+        android:requestLegacyExternalStorage="true"
         android:label="Memories"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

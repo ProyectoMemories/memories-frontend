@@ -931,7 +931,8 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P6, D105).
 - **Web (PC):** el navegador la guarda como cualquier descarga (normalmente en "Descargas") y sale "Foto descargada."
 - **Si la foto ya no existe** (alguien la borró, o me sacaron del álbum): el aviso que ya usa la app, "Esa foto ya no está en el álbum.", y la lista se recarga, como al editarla (`photoGoneNotice`).
 - **Si no hay conexión:** "No se pudo descargar la foto. Revisa tu conexión e inténtalo de nuevo."
-- **Android, si niego el permiso** (solo lo pide Android 9 o anterior): "Para guardar fotos, Memories necesita permiso. Puedes darlo en Ajustes."
+- **Android, si niego el permiso** (solo lo pide Android 10 o anterior): "Para guardar fotos, Memories necesita permiso. Puedes darlo en Ajustes."
+- **Android, si el teléfono no tiene espacio:** "No hay espacio en el teléfono para guardar la foto."
 
 ## HU-34 · Qué archivo recibo (RN-86)
 
@@ -949,7 +950,7 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P6, D105).
 - **P2 · Se baja la foto guardada, sin tocar la API.** Es la que ya entrega `GET …/file`: hasta 3840 px y sin EXIF (RN-86). Consecuencia: como el archivo no trae fecha, la galería del teléfono la ordena por el día en que se descargó, no por la fecha de la foto. Devolverle la fecha obligaría a la API a escribir EXIF al descargar; no se propone.
 - **P3 · Dónde queda.**
   - **Web:** la app pide la foto con su sesión y la entrega al navegador como descarga (con `package:web`, que ya está en el proyecto). Sin dependencias nuevas.
-  - **Android:** en la galería, álbum "Memories", con **`gal` 3.0.1** (licencia BSD-3, editor verificado midoridesign.studio, 160/160 puntos en pub.dev, 851 mil descargas). Se fija la 3.0.1 (publicada el 2026-11-15) porque la 3.0.2 tiene menos de dos semanas. Desde Android 10 no pide permisos; en Android 9 o anterior pide el de almacenamiento.
+  - **Android:** en la galería, álbum "Memories", con **`gal` 3.0.1** (licencia BSD-3, editor verificado midoridesign.studio, 160/160 puntos en pub.dev, 851 mil descargas). Se fija la 3.0.1 (publicada el 2026-11-15) porque la 3.0.2 tiene menos de dos semanas. Desde Android 11 no pide permisos; en Android 10 o anterior pide el de almacenamiento (lo dice la documentación de `gal` 3.0.1).
   - Alternativa a `gal`: abrir la hoja de compartir de Android (`share_plus`) para que la persona elija "Guardar" o una app. Es menos directa y no coincide con el mockup ("Foto guardada en tu teléfono").
 - **P4 · Nombre del archivo** como en HU-34: sin el nombre del álbum (puede tener símbolos que no sirven en un archivo) y con la fecha según lo que se sabe de ella (RN-85).
 - **P5 · "Descargar" arriba, para todos.** En "Foto", "Descargar" ocupa la primera fila; debajo siguen "Editar" y "Borrar" (si la persona puede) y "Usar como portada" (el dueño). El lector ve solo "Descargar". Así el botón está siempre en el mismo lugar, sea cual sea el rol.

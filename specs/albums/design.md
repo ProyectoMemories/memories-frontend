@@ -1368,16 +1368,20 @@ usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18).
 
 - `PhotoSaver.save(bytes, fileName)` con import condicional, como
   `photo_picker`:
-  - **Android** (`photo_saver_android.dart`): `gal` 3.0.1. Escribe los bytes
-    en un archivo temporal con su nombre y llama a `Gal.putImage(path,
-    album: 'Memories')`; después borra el temporal. Si el sistema niega el
-    permiso (Android 9 o anterior), lanza `PhotoSaveDenied`.
+  - **Android** (`photo_saver_android.dart`): `gal` 3.0.1,
+    `Gal.putImageBytes(bytes, album: 'Memories', name: …)`. `gal` pone la
+    extensión según el formato real, así que el nombre va sin ella; sin
+    archivo temporal ni `dart:io`. Si el sistema niega el permiso (Android 10
+    o anterior) o no hay espacio, lanza `PhotoSaveError` con
+    `PhotoSaveProblem.denied` o `noSpace`.
   - **Web** (`photo_saver_web.dart`): `Blob` con el tipo de la foto, URL de
     objeto y un `<a download="…">` que se toca y se quita; la URL se libera
     al terminar. Sin dependencias nuevas (`package:web`).
 - `photoSaverProvider` para cambiarlo por un doble en las pruebas.
-- El manifiesto de Android suma `WRITE_EXTERNAL_STORAGE` solo hasta
-  Android 9 (`maxSdkVersion`), si la documentación de `gal` 3.0.1 lo pide.
+- El manifiesto de Android suma `WRITE_EXTERNAL_STORAGE` con
+  `maxSdkVersion="29"` (hasta Android 10) y
+  `requestLegacyExternalStorage="true"` (álbum en Android 10), como pide la
+  documentación de `gal` 3.0.1.
 
 ### 17.3 Nombre del archivo (`photo_download_name.dart`)
 
@@ -1398,8 +1402,10 @@ usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18).
     editar.
   - Sin red: "No se pudo descargar la foto. Revisa tu conexión e inténtalo
     de nuevo."
-  - `PhotoSaveDenied`: "Para guardar fotos, Memories necesita permiso.
-    Puedes darlo en Ajustes."
+  - `PhotoSaveProblem.denied`: "Para guardar fotos, Memories necesita
+    permiso. Puedes darlo en Ajustes."
+  - `PhotoSaveProblem.noSpace`: "No hay espacio en el teléfono para guardar
+    la foto."
   - Otro error: `AuthMessages.general`.
   - Los errores (salvo el 404) se devuelven como mensaje para el aviso de
     la vista, igual que la portada.
