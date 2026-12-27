@@ -1357,7 +1357,7 @@ usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18).
 
 ### 17.1 Repositorio
 
-- `PhotosRepository.download(albumId, photoId)` → `DownloadedPhoto`
+- `PhotosRepository.download(albumId, photoId)` → `ApiFile`
   (`bytes` y `contentType`, de la cabecera `content-type`).
 - Pide los bytes con el mismo `dio` que `ApiImage` (token y renovación
   iguales). La lectura de bytes y el error JSON dentro de los bytes
@@ -1366,7 +1366,7 @@ usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18).
 
 ### 17.2 Guardar el archivo (`photo_saver.dart`)
 
-- `PhotoSaver.save(bytes, fileName)` con import condicional, como
+- `PhotoSaver.save(bytes, fileName, contentType)` con import condicional, como
   `photo_picker`:
   - **Android** (`photo_saver_android.dart`): `gal` 3.0.1,
     `Gal.putImageBytes(bytes, album: 'Memories', name: …)`. `gal` pone la
@@ -1376,7 +1376,7 @@ usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18).
     `PhotoSaveProblem.denied` o `noSpace`.
   - **Web** (`photo_saver_web.dart`): `Blob` con el tipo de la foto, URL de
     objeto y un `<a download="…">` que se toca y se quita; la URL se libera
-    al terminar. Sin dependencias nuevas (`package:web`).
+    a los 30 s (liberarla enseguida puede cortar la descarga). Sin dependencias nuevas (`package:web`).
 - `photoSaverProvider` para cambiarlo por un doble en las pruebas.
 - El manifiesto de Android suma `WRITE_EXTERNAL_STORAGE` con
   `maxSdkVersion="29"` (hasta Android 10) y
@@ -1393,7 +1393,7 @@ usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18).
 ### 17.4 ViewModel
 
 - **`DownloadPhotoViewModel`** (`download_photo_view_model.dart`,
-  autoDispose, por `(albumId, photoId)`), estado `isDownloading`.
+  autoDispose, por `(albumId, photoId)`), estado `bool` (`true` mientras baja).
 - `download(photo)`: lee el repositorio, el saver y los avisos antes del
   `await`; baja, arma el nombre y guarda.
   - Bien: aviso en "Foto" (`AlbumNoticePlace.photo`): "Foto guardada en tu

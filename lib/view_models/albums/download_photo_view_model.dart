@@ -44,7 +44,7 @@ class DownloadPhotoViewModel extends Notifier<bool> with SetIfMounted {
     final notice = ref.read(albumNoticeProvider.notifier);
     ApiFile? file;
     final error = await callApi(() async {
-      file = await repository.download(_args.albumId, photo.id);
+      file = await repository.download(_args.albumId, _args.photoId);
     }, 'al descargar una foto');
     String? message;
     if (file case final file?) {

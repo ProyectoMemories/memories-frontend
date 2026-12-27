@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/albums_repository.dart';
@@ -136,4 +136,21 @@ void main() {
       expect(container.read(downloadPhotoProvider(args)), isFalse);
     });
   }
+
+  test(
+    'un fallo inesperado al guardar se reporta y da el mensaje general',
+    () async {
+      final reported = <FlutterErrorDetails>[];
+      final previousOnError = FlutterError.onError;
+      FlutterError.onError = reported.add;
+      addTearDown(() => FlutterError.onError = previousOnError);
+      saver.error = StateError('gal');
+      final container = await buildContainer();
+
+      expect(await download(container), AuthMessages.unexpected);
+      expect(reported.single.exception, isA<StateError>());
+      expect(notice(container), isNull);
+      expect(container.read(downloadPhotoProvider(args)), isFalse);
+    },
+  );
 }
