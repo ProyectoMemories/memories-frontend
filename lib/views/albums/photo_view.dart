@@ -133,7 +133,21 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
         },
         child: Focus(
           autofocus: true,
-          child: Scaffold(body: SafeArea(child: body)),
+          child: Scaffold(
+            body: SafeArea(
+              // "Volver" va fijo arriba, fuera de la foto (dentro se confundía
+              // con la flecha de la foto anterior) y también mientras carga.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MaxWidthBox(
+                    child: AuthTopBar(title: album?.name ?? '', onBack: _back),
+                  ),
+                  Expanded(child: body),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -149,15 +163,9 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
         final wide = width >= 600;
         return ListView(
           children: [
-            // "Volver" va fuera de la foto: dentro se confundía con la flecha
-            // de la foto anterior.
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: side),
-              child: AuthTopBar(title: album.name, onBack: _back),
-            ),
             Padding(
               // Con bordes redondos, en el celular y en PC.
-              padding: EdgeInsets.fromLTRB(20 + side, 12, 20 + side, 0),
+              padding: EdgeInsets.fromLTRB(20 + side, 0, 20 + side, 0),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: SizedBox(

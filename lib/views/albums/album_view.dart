@@ -7,8 +7,8 @@ import '../../view_models/albums/album_notice.dart';
 import '../../view_models/albums/album_view_model.dart';
 import '../../view_models/albums/photo_arrangement_view_model.dart';
 import '../app_router.dart';
-import '../theme/app_colors.dart';
 import '../widgets/app_buttons.dart';
+import '../widgets/auth_top_bar.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
 import 'album_header.dart';
@@ -82,16 +82,27 @@ class AlbumView extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 MaxWidthBox(
-                  child: _TopBar(
+                  child: AuthTopBar(
+                    title: '',
                     onBack: () => _leave(context, ref),
                     // Miembros los ve todo el que tiene acceso (RN-78, P1 de
                     // A3b); las opciones son solo del dueño (RN-05).
-                    onMembers: album == null
-                        ? null
-                        : () => context.push(AppRoutes.albumMembers(album.id)),
-                    onOptions: album != null && album.isOwner
-                        ? () => showAlbumOptionsSheet(context, album)
-                        : null,
+                    actions: [
+                      if (album != null)
+                        (
+                          icon: Icons.group_outlined,
+                          tooltip: 'Miembros del álbum',
+                          onPressed: () =>
+                              context.push(AppRoutes.albumMembers(album.id)),
+                        ),
+                      if (album != null && album.isOwner)
+                        (
+                          icon: Icons.more_horiz,
+                          tooltip: 'Más opciones del álbum',
+                          onPressed: () =>
+                              showAlbumOptionsSheet(context, album),
+                        ),
+                    ],
                   ),
                 ),
                 Expanded(child: body),
@@ -99,57 +110,6 @@ class AlbumView extends ConsumerWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.onBack,
-    required this.onMembers,
-    required this.onOptions,
-  });
-
-  final VoidCallback onBack;
-  final VoidCallback? onMembers;
-  final VoidCallback? onOptions;
-
-  static const _button = BoxConstraints.tightFor(width: 46, height: 46);
-
-  @override
-  Widget build(BuildContext context) {
-    final onMembers = this.onMembers;
-    final onOptions = this.onOptions;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: 'Volver',
-            constraints: _button,
-            icon: const Icon(Icons.chevron_left, color: AppColors.textPrimary),
-            onPressed: onBack,
-          ),
-          const Spacer(),
-          if (onMembers != null)
-            IconButton(
-              tooltip: 'Miembros del álbum',
-              constraints: _button,
-              icon: const Icon(
-                Icons.group_outlined,
-                color: AppColors.textPrimary,
-              ),
-              onPressed: onMembers,
-            ),
-          if (onOptions != null)
-            IconButton(
-              tooltip: 'Más opciones del álbum',
-              constraints: _button,
-              icon: const Icon(Icons.more_horiz, color: AppColors.textPrimary),
-              onPressed: onOptions,
-            ),
-        ],
       ),
     );
   }
