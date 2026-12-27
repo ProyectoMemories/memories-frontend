@@ -908,3 +908,50 @@ Estado: **aprobada** por Victor el 2026-12-20 (primera versión, D103) y
 - **P3 · Sin dependencias nuevas.** `LongPressDraggable` (dedo) y `Draggable` (mouse), con `DragTarget` en cada miniatura. El mouse solo arrastra después de moverse un poco, así un clic abre la foto.
 - **P4 · Accesibilidad.** Solo lector y teclado (se quitan "Mover antes" y "Mover después" del pie).
 - **P5 · Dueño y editores igual** (RN-89). El lector no ordena; decide la API.
+
+# A4c · Descargar fotos (RF-28, RN-05, RN-40, RN-86)
+
+Estado: **aprobada** por Victor el 2026-12-27 (P1 a P6, D105).
+
+- Fuente:
+  - Lista de requisitos: **RF-28** ("Descargar fotos"), MVP, Must: descarga cualquier persona con cuenta que tenga acceso al álbum.
+  - 05: RN-05 (descargar fotos: dueño, editor y lector), RN-40 (el invitado anónimo no descarga), RN-45 (el editor puede descargar y enviar las fotos por su cuenta) y RN-86 (el archivo guardado no trae EXIF).
+- Backend: no hace falta un endpoint nuevo. Se usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18 de A4a), que ya entrega la foto guardada a cualquier miembro y da 404 a quien no lo es. Se anota en `memories-backend/specs/albums` (P6).
+- Mockup "Recuerdos 4.0 Movil": "Foto" (V4Foto: "Descargar" con el ícono de bajar, `btn2` de 50 px) y "Foto descargada" (V4FotoDescargada: aviso oscuro "Foto guardada en tu teléfono" con el mismo ícono en dorado).
+- Fuera de A4c:
+  - descargar varias fotos o el álbum entero de una vez (P1);
+  - descargar un recuerdo (RF-22, módulo `memories`);
+  - devolver a la foto los datos de la cámara (D59, RN-86).
+
+## HU-33 · Descargar una foto (RF-28, RN-05)
+
+- **Dado** que soy dueño, editor o lector del álbum, **cuando** abro una foto, **entonces** veo "Descargar".
+- **Cuando** lo toco, **entonces** el botón muestra que está trabajando y no se puede tocar de nuevo hasta que termine.
+- **Android:** la foto queda en la galería del teléfono, en el álbum "Memories", y sale "Foto guardada en tu teléfono."
+- **Web (PC):** el navegador la guarda como cualquier descarga (normalmente en "Descargas") y sale "Foto descargada."
+- **Si la foto ya no existe** (alguien la borró, o me sacaron del álbum): el aviso que ya usa la app, "Esa foto ya no está en el álbum.", y la lista se recarga, como al editarla (`photoGoneNotice`).
+- **Si no hay conexión:** "No se pudo descargar la foto. Revisa tu conexión e inténtalo de nuevo."
+- **Android, si niego el permiso** (solo lo pide Android 10 o anterior): "Para guardar fotos, Memories necesita permiso. Puedes darlo en Ajustes."
+- **Android, si el teléfono no tiene espacio:** "No hay espacio en el teléfono para guardar la foto."
+
+## HU-34 · Qué archivo recibo (RN-86)
+
+- Recibo la misma foto que se ve en Memories: JPEG, PNG o WebP, de hasta 3840 px de lado, sin los datos de la cámara (ni GPS, ni modelo, ni fecha).
+- El archivo se llama `memories-` + la fecha de la foto + 8 letras de su identificador, por ejemplo `memories-2026-03-12-a1b2c3d4.jpg`. Si la foto solo tiene mes y año, `memories-2026-03-…`; si solo tiene año, `memories-2026-…`.
+
+## Accesibilidad de A4c
+
+- El botón se lee "Descargar" y es un botón normal: se usa con Tab y Enter en PC y con el lector en el teléfono.
+- El aviso de resultado se anuncia solo, como los demás avisos de la app.
+
+## Decisiones de A4c (aprobadas el 2026-12-27, D105)
+
+- **P1 · Una foto a la vez, desde "Foto".** Como el mockup. Bajar varias o el álbum entero en un .zip queda fuera de A4c: el álbum no tiene tope de fotos y armar un .zip grande en la API pesa en memoria; además el navegador frena varias descargas seguidas. Si hace falta después, entra a la Lista como requisito "No MVP".
+- **P2 · Se baja la foto guardada, sin tocar la API.** Es la que ya entrega `GET …/file`: hasta 3840 px y sin EXIF (RN-86). Consecuencia: como el archivo no trae fecha, la galería del teléfono la ordena por el día en que se descargó, no por la fecha de la foto. Devolverle la fecha obligaría a la API a escribir EXIF al descargar; no se propone.
+- **P3 · Dónde queda.**
+  - **Web:** la app pide la foto con su sesión y la entrega al navegador como descarga (con `package:web`, que ya está en el proyecto). Sin dependencias nuevas.
+  - **Android:** en la galería, álbum "Memories", con **`gal` 3.0.1** (licencia BSD-3, editor verificado midoridesign.studio, 160/160 puntos en pub.dev, 851 mil descargas). Se fija la 3.0.1 (publicada el 2026-11-15) porque la 3.0.2 tiene menos de dos semanas. Desde Android 11 no pide permisos; en Android 10 o anterior pide el de almacenamiento (lo dice la documentación de `gal` 3.0.1).
+  - Alternativa a `gal`: abrir la hoja de compartir de Android (`share_plus`) para que la persona elija "Guardar" o una app. Es menos directa y no coincide con el mockup ("Foto guardada en tu teléfono").
+- **P4 · Nombre del archivo** como en HU-34: sin el nombre del álbum (puede tener símbolos que no sirven en un archivo) y con la fecha según lo que se sabe de ella (RN-85).
+- **P5 · "Descargar" arriba, para todos.** En "Foto", "Descargar" ocupa la primera fila; debajo siguen "Editar" y "Borrar" (si la persona puede) y "Usar como portada" (el dueño). El lector ve solo "Descargar". Así el botón está siempre en el mismo lugar, sea cual sea el rol.
+- **P6 · Backend sin código nuevo.** En `memories-backend/specs/albums` se anota A4c y, si falta, se agrega una prueba de que el editor y el lector reciben `GET …/file` y alguien de fuera recibe 404 (RNF-02).

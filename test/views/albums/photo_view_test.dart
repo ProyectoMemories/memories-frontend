@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,8 +94,17 @@ void main() {
     expect(find.text('Subida por ti'), findsOneWidget);
     expect(button('Usar como portada'), findsOneWidget);
     expect(button('Borrar'), findsOneWidget);
-    // P3: "Editar" y "Borrar" en una fila, "Usar como portada" debajo.
+    // §17.5: "Descargar" solo arriba; P3: "Editar" y "Borrar" en una fila,
+    // "Usar como portada" debajo.
     expect(button('Editar'), findsOneWidget);
+    expect(
+      tester.getTopLeft(button('Editar')).dy,
+      greaterThan(tester.getTopLeft(button('Descargar')).dy),
+    );
+    expect(
+      tester.getSize(button('Descargar')).width,
+      greaterThan(tester.getSize(button('Editar')).width),
+    );
     expect(
       tester.getTopLeft(button('Editar')).dy,
       tester.getTopLeft(button('Borrar')).dy,
@@ -134,12 +145,67 @@ void main() {
     expect(find.text('Subida por Ana Ríos'), findsOneWidget);
     expect(button('Borrar'), findsNothing);
     expect(button('Editar'), findsNothing);
+    expect(button('Descargar'), findsOneWidget);
   });
 
-  testWidgets('lector: sin botones', (tester) async {
+  testWidgets('lector: solo "Descargar"', (tester) async {
     await openPhoto(tester, role: AlbumRole.viewer);
 
-    expect(find.byType(OutlinedButton), findsNothing);
+    expect(find.byType(OutlinedButton), findsOneWidget);
+    expect(button('Descargar'), findsOneWidget);
+  });
+
+  group('descargar (A4c)', () {
+    testWidgets('guarda la foto y avisa', (tester) async {
+      final app = await openPhoto(tester, role: AlbumRole.viewer);
+
+      await tester.tap(button('Descargar'));
+      await tester.pumpAndSettle();
+
+      expect(app.photos.downloads, [('a1', 'f3')]);
+      expect(app.saver.saved, hasLength(1));
+      expect(find.text('Foto guardada en tu teléfono.'), findsOneWidget);
+    });
+
+    testWidgets('mientras baja, el botón espera y no acepta otro toque', (
+      tester,
+    ) async {
+      final pending = Completer<ApiFile>();
+      final photos = threePhotos()..onDownload = (_) => pending.future;
+      final app = await openPhoto(tester, photos: photos);
+
+      await tester.tap(button('Descargar'));
+      await tester.pump();
+
+      final busy = find.ancestor(
+        of: find.byType(CircularProgressIndicator),
+        matching: find.byType(OutlinedButton),
+      );
+      expect(tester.widget<OutlinedButton>(busy).onPressed, isNull);
+      expect(find.bySemanticsLabel('Descargar, cargando'), findsOneWidget);
+
+      pending.complete((bytes: Uint8List.fromList([1]), contentType: null));
+      await tester.pumpAndSettle();
+      expect(app.photos.downloads, hasLength(1));
+    });
+
+    testWidgets('sin conexión, lo dice en un aviso', (tester) async {
+      final photos = threePhotos()
+        ..onDownload = (_) async => throw const ApiError(ApiErrorCode.network);
+      final app = await openPhoto(tester, photos: photos);
+
+      await tester.tap(button('Descargar'));
+      await tester.pumpAndSettle();
+
+      expect(app.saver.saved, isEmpty);
+      expect(
+        find.text(
+          'No se pudo descargar la foto. Revisa tu conexión e inténtalo de '
+          'nuevo.',
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('una foto de una cuenta eliminada lo dice', (tester) async {

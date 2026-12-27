@@ -148,3 +148,16 @@ Backend A4e revisado: PR #50.
 - [x] Prueba manual en Chrome (puerto 3000): Victor, 2026-12-21
 - [ ] Prueba manual en el emulador (no arranca todavía)
 
+
+## A4c · Descargar fotos (`feat/albums-download`, RF-28, D105)
+
+Spec aprobada por Victor el 2026-12-27 (P1 a P6). Sin cambios en la API.
+
+- [x] `getApiBytes` compartido y `PhotosRepository.download` · tests de repositorio
+- [x] `photoDownloadName` · tests
+- [x] `PhotoSaver` (web con `package:web`, Android con `gal` 3.0.1) y `photoSaverProvider`
+- [x] `DownloadPhotoViewModel` (bien, 404, red, permiso) · tests
+- [x] "Descargar" en `PhotoDetails` para todos los roles · widget tests
+- [x] `integration_test` en Chrome; README, guía del frontend y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000)
+- [ ] Prueba manual en el emulador o un teléfono

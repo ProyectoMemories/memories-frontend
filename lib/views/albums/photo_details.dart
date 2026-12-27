@@ -5,6 +5,7 @@ import '../../repositories/album.dart';
 import '../../repositories/photo.dart';
 import '../../view_models/albums/album_cover_view_model.dart';
 import '../../view_models/albums/album_notice.dart';
+import '../../view_models/albums/download_photo_view_model.dart';
 import '../../view_models/albums/photo_rules.dart';
 import '../../view_models/users/my_profile_view_model.dart';
 import '../theme/app_colors.dart';
@@ -13,8 +14,9 @@ import '../widgets/app_toast.dart';
 import 'photo_date_text.dart';
 import 'photo_place_card.dart';
 
-/// Debajo de la foto (HU-18, HU-22, V4Foto): la fecha, quién la subió, el
-/// lugar y, según el rol, "Editar", "Borrar" y "Usar como portada".
+/// Debajo de la foto (HU-18, HU-22, HU-33, V4Foto): la fecha, quién la
+/// subió, el lugar, "Descargar" para todos y, según el rol, "Editar",
+/// "Borrar" y "Usar como portada".
 class PhotoDetails extends ConsumerWidget {
   const PhotoDetails({
     super.key,
@@ -47,8 +49,19 @@ class PhotoDetails extends ConsumerWidget {
     }
   }
 
+  Future<void> _download(BuildContext context, WidgetRef ref) async {
+    final args = (albumId: album.id, photoId: photo.id);
+    final error = await ref
+        .read(downloadPhotoProvider(args).notifier)
+        .download(photo);
+    if (error != null && context.mounted) showAppToast(context, error);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final downloading = ref.watch(
+      downloadPhotoProvider((albumId: album.id, photoId: photo.id)),
+    );
     final textTheme = Theme.of(context).textTheme;
     final me = ref.watch(myProfileProvider).value?.username;
     final coverBusy = ref.watch(albumCoverProvider(album.id)).isSending;
@@ -102,8 +115,16 @@ class PhotoDetails extends ConsumerWidget {
           const SizedBox(height: 16),
           PhotoPlaceCard(location: location, mapHeight: 120),
         ],
+        const SizedBox(height: 16),
+        // §17.5: "Descargar" para todos, solo y a todo el ancho.
+        SecondaryButton(
+          label: 'Descargar',
+          icon: Icons.download_outlined,
+          isLoading: downloading,
+          onPressed: () => _download(context, ref),
+        ),
         if (buttons.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           _ButtonRows(buttons),
         ],
       ],

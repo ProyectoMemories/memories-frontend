@@ -34,6 +34,10 @@ dependencies:
   # (transitiva), fijada solo en pubspec.lock en 1.6.0 porque 1.7.0 tenía
   # menos de dos semanas (D79). Revisa su fecha antes de un `flutter pub upgrade`.
   image_picker: 1.2.4
+  # Guardar una foto descargada en la galería de Android, álbum "Memories"
+  # (A4c, D105). BSD-3, editor verificado; 3.0.1 porque 3.0.2 tenía menos de
+  # dos semanas. En web no se usa: la descarga la hace el navegador.
+  gal: 3.0.1
   # Mapa del lugar de las fotos (A4b, D99): teselas de OpenStreetMap, sin
   # clave ni cuenta, igual en Android y web. latlong2 es el tipo de
   # coordenadas de su API y solo lo usan las vistas.

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/painting.dart';
 import 'package:memories/repositories/album.dart';
 import 'package:memories/repositories/photo_picker.dart';
+import 'package:memories/repositories/photo_saver.dart';
 import 'package:memories/repositories/photos_repository.dart';
 
 Photo fakePhoto(
@@ -78,6 +79,8 @@ class FakePhotosRepository implements PhotosRepository {
       throw UnimplementedError('onUploadCover');
   Future<void> Function() onRemoveCover = () async {};
   Future<void> Function(List<String> photoIds) onArrange = (_) async {};
+  Future<ApiFile> Function(String photoId) onDownload = (_) async =>
+      (bytes: Uint8List.fromList([1, 2, 3]), contentType: 'image/jpeg');
 
   /// Lo que traen las imágenes: vacío (fallan) salvo que el test ponga
   /// [onePixelPng].
@@ -91,6 +94,7 @@ class FakePhotosRepository implements PhotosRepository {
   final List<(String, PickedPhoto)> coverUploads = [];
   final List<String> coverRemovals = [];
   final List<(String, List<String>)> arrangements = [];
+  final List<(String, String)> downloads = [];
 
   @override
   Future<PhotoPage> photos(String albumId, {String? cursor}) {
@@ -114,6 +118,12 @@ class FakePhotosRepository implements PhotosRepository {
   Future<Photo> update(String albumId, String photoId, PhotoChanges changes) {
     updates.add((albumId, photoId, changes));
     return onUpdate(photoId, changes);
+  }
+
+  @override
+  Future<ApiFile> download(String albumId, String photoId) {
+    downloads.add((albumId, photoId));
+    return onDownload(photoId);
   }
 
   @override
@@ -182,5 +192,23 @@ class FakePhotoPicker implements PhotoPicker {
   Future<PhotoPick> pickOne() {
     oneCalls++;
     return Future.value(PhotoPick([?one], rejected));
+  }
+}
+
+/// Doble de [PhotoSaver]: guarda lo que le piden, o lanza [error].
+class FakePhotoSaver implements PhotoSaver {
+  FakePhotoSaver({this.savesToGallery = true});
+
+  @override
+  final bool savesToGallery;
+
+  Object? error;
+  final List<(Uint8List, String, String?)> saved = [];
+
+  @override
+  Future<void> save(Uint8List bytes, String fileName, String? contentType) {
+    if (error case final error?) return Future.error(error);
+    saved.add((bytes, fileName, contentType));
+    return Future.value();
   }
 }

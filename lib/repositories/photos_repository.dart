@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:memories_api/memories_api.dart' as api;
 
 import 'albums_repository.dart';
+import 'api_bytes.dart';
 import 'api_client.dart' show memoriesApiProvider;
 import 'api_error.dart';
 import 'api_image.dart';
 import 'patch_with_nulls.dart';
 import 'photo.dart';
 
+export 'api_bytes.dart' show ApiFile;
 export 'photo.dart';
 
 /// Único punto de la app que usa los endpoints de fotos y portada
@@ -38,6 +40,11 @@ class PhotosRepository {
   /// La foto completa, para la pantalla "Foto".
   ImageProvider file(String albumId, String photoId) =>
       ApiImage('${_photoPath(albumId, photoId)}/file', dio: _dio);
+
+  /// Los bytes de la foto guardada, para descargarla (A4c, D105). Es el
+  /// mismo archivo que se ve en "Foto": sin EXIF (RN-86).
+  Future<ApiFile> download(String albumId, String photoId) =>
+      getApiBytes(_dio, '${_photoPath(albumId, photoId)}/file');
 
   /// La portada subida. Su ruta no cambia al cambiarla: quien la cambia la
   /// saca del imageCache con `evict` (design.md §12.3).

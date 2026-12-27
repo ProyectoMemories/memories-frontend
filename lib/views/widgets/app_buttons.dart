@@ -76,6 +76,7 @@ class SecondaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.isDanger = false,
+    this.isLoading = false,
   });
 
   final String label;
@@ -87,34 +88,44 @@ class SecondaryButton extends StatelessWidget {
   /// Borde y texto rojos ("Borrar" en una foto, V4Foto).
   final bool isDanger;
 
+  /// Igual que en [PrimaryButton]: indicador y sin aceptar otro toque
+  /// ("Descargar" mientras baja la foto).
+  final bool isLoading;
+
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: isDanger && onPressed != null
-          ? OutlinedButton.styleFrom(
-              foregroundColor: AppColors.danger,
-              side: const BorderSide(color: AppColors.danger, width: 2),
-            )
-          : null,
-      child: _ButtonLabel(label: label, icon: icon),
+    final enabled = onPressed != null && !isLoading;
+    return Semantics(
+      label: isLoading ? '$label, cargando' : null,
+      excludeSemantics: isLoading,
+      button: true,
+      child: OutlinedButton(
+        onPressed: isLoading ? null : onPressed,
+        style: isDanger && enabled
+            ? OutlinedButton.styleFrom(
+                foregroundColor: AppColors.danger,
+                side: const BorderSide(color: AppColors.danger, width: 2),
+              )
+            : null,
+        child: isLoading
+            ? const _Spinner(color: AppColors.primary)
+            : _ButtonLabel(label: label, icon: icon),
+      ),
     );
   }
 }
 
 class _Spinner extends StatelessWidget {
-  const _Spinner({this.size = 22});
+  const _Spinner({this.size = 22, this.color = AppColors.onPrimary});
 
   final double size;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: const CircularProgressIndicator(
-        strokeWidth: 2.5,
-        color: AppColors.onPrimary,
-      ),
+      child: CircularProgressIndicator(strokeWidth: 2.5, color: color),
     );
   }
 }

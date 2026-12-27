@@ -8,6 +8,7 @@ import 'package:memories/repositories/invitations_repository.dart';
 import 'package:memories/repositories/legal_repository.dart';
 import 'package:memories/repositories/members_repository.dart';
 import 'package:memories/repositories/photo_picker.dart';
+import 'package:memories/repositories/photo_saver.dart';
 import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/repositories/places_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
@@ -21,7 +22,7 @@ import '../view_models/albums/invitations_fakes.dart'
     show FakeInvitationsRepository;
 import '../view_models/albums/members_fakes.dart' show FakeMembersRepository;
 import '../view_models/albums/photos_fakes.dart'
-    show FakePhotoPicker, FakePhotosRepository;
+    show FakePhotoPicker, FakePhotoSaver, FakePhotosRepository;
 import '../view_models/albums/places_fakes.dart' show FakePlacesRepository;
 import '../view_models/auth/session_notifier_test.dart' show FakeAuthRepository;
 import '../view_models/legal/legal_fakes.dart' show FakeLegalRepository;
@@ -44,6 +45,7 @@ class SignedInApp {
     this.photos,
     this.picker,
     this.places,
+    this.saver,
   );
 
   final ProviderContainer container;
@@ -56,6 +58,7 @@ class SignedInApp {
   final FakePhotosRepository photos;
   final FakePhotoPicker picker;
   final FakePlacesRepository places;
+  final FakePhotoSaver saver;
   int logouts = 0;
 
   static Future<SignedInApp> pump(
@@ -68,6 +71,7 @@ class SignedInApp {
     FakePhotosRepository? photos,
     FakePhotoPicker? picker,
     FakePlacesRepository? places,
+    FakePhotoSaver? saver,
     bool settle = true,
     String? startAt,
   }) async {
@@ -80,6 +84,7 @@ class SignedInApp {
     final photosRepository = photos ?? FakePhotosRepository();
     final photoPicker = picker ?? FakePhotoPicker();
     final placesRepository = places ?? FakePlacesRepository();
+    final photoSaver = saver ?? FakePhotoSaver();
     final container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
@@ -91,6 +96,7 @@ class SignedInApp {
         photosRepositoryProvider.overrideWithValue(photosRepository),
         photoPickerProvider.overrideWithValue(photoPicker),
         placesRepositoryProvider.overrideWithValue(placesRepository),
+        photoSaverProvider.overrideWithValue(photoSaver),
         fakeMapTiles,
         legalRepositoryProvider.overrideWithValue(FakeLegalRepository()),
         tokenStoreProvider.overrideWithValue(
@@ -110,6 +116,7 @@ class SignedInApp {
       photosRepository,
       photoPicker,
       placesRepository,
+      photoSaver,
     );
     repository.onLogout = () async => app.logouts++;
     await tester.pumpWidget(
