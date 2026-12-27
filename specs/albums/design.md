@@ -1349,3 +1349,82 @@ corrigen en el mismo PR (CLAUDE.md §14):
   - Si todo lo elegido se rechaza, "Usar esta fecha" no cambia; el aviso
     nombra hasta tres archivos ("y N más").
 
+
+## 17. A4c · Descargar fotos (D105)
+
+Requisitos: HU-33 y HU-34 (requirements A4c). Sin cambios en la API: se
+usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18).
+
+### 17.1 Repositorio
+
+- `PhotosRepository.download(albumId, photoId)` → `DownloadedPhoto`
+  (`bytes` y `contentType`, de la cabecera `content-type`).
+- Pide los bytes con el mismo `dio` que `ApiImage` (token y renovación
+  iguales). La lectura de bytes y el error JSON dentro de los bytes
+  (`_withJsonBody`) salen de `api_image.dart` a una función compartida,
+  `getApiBytes(dio, path)`, que usan los dos (DRY).
+
+### 17.2 Guardar el archivo (`photo_saver.dart`)
+
+- `PhotoSaver.save(bytes, fileName)` con import condicional, como
+  `photo_picker`:
+  - **Android** (`photo_saver_android.dart`): `gal` 3.0.1. Escribe los bytes
+    en un archivo temporal con su nombre y llama a `Gal.putImage(path,
+    album: 'Memories')`; después borra el temporal. Si el sistema niega el
+    permiso (Android 9 o anterior), lanza `PhotoSaveDenied`.
+  - **Web** (`photo_saver_web.dart`): `Blob` con el tipo de la foto, URL de
+    objeto y un `<a download="…">` que se toca y se quita; la URL se libera
+    al terminar. Sin dependencias nuevas (`package:web`).
+- `photoSaverProvider` para cambiarlo por un doble en las pruebas.
+- El manifiesto de Android suma `WRITE_EXTERNAL_STORAGE` solo hasta
+  Android 9 (`maxSdkVersion`), si la documentación de `gal` 3.0.1 lo pide.
+
+### 17.3 Nombre del archivo (`photo_download_name.dart`)
+
+- `photoDownloadName(photo, contentType)`: `memories-` + fecha según su
+  nivel (`2026-03-12`, `2026-03` o `2026`) + `-` + los 8 primeros
+  caracteres del id sin guiones + extensión (`jpg`, `png` o `webp`; si el
+  tipo no se reconoce, `jpg`). Función pura, con pruebas.
+
+### 17.4 ViewModel
+
+- **`DownloadPhotoViewModel`** (`download_photo_view_model.dart`,
+  autoDispose, por `(albumId, photoId)`), estado `isDownloading`.
+- `download(photo)`: lee el repositorio, el saver y los avisos antes del
+  `await`; baja, arma el nombre y guarda.
+  - Bien: aviso en "Foto" (`AlbumNoticePlace.photo`): "Foto guardada en tu
+    teléfono." en Android y "Foto descargada." en web.
+  - 404: `photoGoneNotice` y `albumPhotosProvider(...).reload()`, como al
+    editar.
+  - Sin red: "No se pudo descargar la foto. Revisa tu conexión e inténtalo
+    de nuevo."
+  - `PhotoSaveDenied`: "Para guardar fotos, Memories necesita permiso.
+    Puedes darlo en Ajustes."
+  - Otro error: `AuthMessages.general`.
+  - Los errores (salvo el 404) se devuelven como mensaje para el aviso de
+    la vista, igual que la portada.
+
+### 17.5 Vista
+
+- `PhotoDetails`: "Descargar" (`SecondaryButton`, ícono
+  `Icons.download_outlined`, `isLoading` mientras baja) en la primera fila,
+  a todo el ancho y para todos los roles. Debajo, `_ButtonRows` con
+  "Editar", "Borrar" y la portada, como hoy.
+- El aviso de resultado usa `AppToast` (se anuncia solo al lector).
+
+### 17.6 Pruebas
+
+- Repositorio: bytes y tipo; 404 con el código de la API.
+- `photoDownloadName`: los tres niveles de fecha y los tres tipos.
+- ViewModel con dobles del repositorio y del saver: bien (Android y web),
+  404 recarga, red, permiso negado, no se puede tocar dos veces.
+- Widget: "Descargar" para dueño, editor y lector; al tocarlo, el aviso.
+- `integration_test` (Chrome): abrir una foto, "Descargar" y esperar
+  "Foto descargada.".
+
+### 17.7 Riesgos
+
+- El emulador no arranca todavía: la parte de Android se prueba solo con
+  dobles hasta que se pueda probar en un teléfono.
+- En web, el archivo pasa por la memoria del navegador (hasta 5 MB): no es
+  un problema con una foto a la vez.
