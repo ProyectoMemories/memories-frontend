@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -184,6 +185,42 @@ void main() {
       await expectLater(
         buildRepository().upload(albumId, picked, const PhotoDate(2026, 3)),
         throwsApiError(ApiErrorCode.network),
+      );
+    });
+  });
+
+  group('download', () {
+    test('trae los bytes y el tipo de la foto guardada', () async {
+      adapter.handler = (_) async => ResponseBody.fromBytes(
+        [1, 2, 3],
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['image/png'],
+        },
+      );
+
+      final file = await buildRepository().download(albumId, photoId);
+
+      expect(file.bytes, [1, 2, 3]);
+      expect(file.contentType, 'image/png');
+      final request = adapter.requests.single;
+      expect(request.path, '/api/v1/albums/$albumId/photos/$photoId/file');
+      expect(request.responseType, ResponseType.bytes);
+      expect(request.extra['secure'], isNotEmpty);
+    });
+
+    test('un 404 llega con su código aunque se pidieron bytes', () async {
+      adapter.handler = (_) async => ResponseBody.fromBytes(
+        utf8.encode('{"code": "not_found", "message": "x"}'),
+        404,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+
+      await expectLater(
+        buildRepository().download(albumId, photoId),
+        throwsApiError(ApiErrorCode.notFound),
       );
     });
   });

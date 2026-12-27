@@ -78,6 +78,8 @@ class FakePhotosRepository implements PhotosRepository {
       throw UnimplementedError('onUploadCover');
   Future<void> Function() onRemoveCover = () async {};
   Future<void> Function(List<String> photoIds) onArrange = (_) async {};
+  Future<ApiFile> Function(String photoId) onDownload = (_) async =>
+      (bytes: Uint8List.fromList([1, 2, 3]), contentType: 'image/jpeg');
 
   /// Lo que traen las imágenes: vacío (fallan) salvo que el test ponga
   /// [onePixelPng].
@@ -91,6 +93,7 @@ class FakePhotosRepository implements PhotosRepository {
   final List<(String, PickedPhoto)> coverUploads = [];
   final List<String> coverRemovals = [];
   final List<(String, List<String>)> arrangements = [];
+  final List<(String, String)> downloads = [];
 
   @override
   Future<PhotoPage> photos(String albumId, {String? cursor}) {
@@ -114,6 +117,12 @@ class FakePhotosRepository implements PhotosRepository {
   Future<Photo> update(String albumId, String photoId, PhotoChanges changes) {
     updates.add((albumId, photoId, changes));
     return onUpdate(photoId, changes);
+  }
+
+  @override
+  Future<ApiFile> download(String albumId, String photoId) {
+    downloads.add((albumId, photoId));
+    return onDownload(photoId);
   }
 
   @override

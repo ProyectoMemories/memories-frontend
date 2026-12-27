@@ -153,7 +153,7 @@ Backend A4e revisado: PR #50.
 
 Spec aprobada por Victor el 2026-12-27 (P1 a P6). Sin cambios en la API.
 
-- [ ] `getApiBytes` compartido y `PhotosRepository.download` · tests de repositorio
+- [x] `getApiBytes` compartido y `PhotosRepository.download` · tests de repositorio
 - [ ] `photoDownloadName` · tests
 - [ ] `PhotoSaver` (web con `package:web`, Android con `gal` 3.0.1) y `photoSaverProvider`
 - [ ] `DownloadPhotoViewModel` (bien, 404, red, permiso) · tests
