@@ -550,6 +550,8 @@ Future<void> _type(WidgetTester tester, String label, String text) async {
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await _waitFor(tester, finder);
   await tester.ensureVisible(finder.first);
+  // Un cuadro tras el scroll: si no, el toque cae donde estaba el botón.
+  await tester.pump();
   await tester.tap(finder.first);
   await tester.pumpAndSettle();
 }

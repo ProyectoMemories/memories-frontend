@@ -2,48 +2,77 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Barra superior del registro: flecha atrás, título al centro. Con
-/// [isClose], una X ("Cerrar"), como "Nuevo álbum" del mockup.
+/// Botón de la derecha de [AuthTopBar] ("Miembros del álbum", "Más
+/// opciones del álbum"): la barra le pone el mismo tamaño y color que a la
+/// flecha.
+typedef TopBarAction = ({
+  IconData icon,
+  String tooltip,
+  VoidCallback onPressed,
+});
+
+/// Barra superior de las pantallas: flecha atrás, título al centro y, si
+/// hay, botones a la derecha. Con [isClose], una X ("Cerrar"), como "Nuevo
+/// álbum" del mockup. Es la misma en el registro, el álbum y la foto, para
+/// que la flecha quede igual en todas.
 class AuthTopBar extends StatelessWidget {
   const AuthTopBar({
     super.key,
     required this.title,
     required this.onBack,
     this.isClose = false,
+    this.actions = const [],
   });
 
   final String title;
   final bool isClose;
+  final List<TopBarAction> actions;
 
   /// null mientras algo se envía: volver dejaría el envío sin respuesta.
   final VoidCallback? onBack;
 
+  static const _button = BoxConstraints.tightFor(width: 46, height: 46);
+
+  static Widget _iconButton(
+    IconData icon,
+    String tooltip,
+    VoidCallback? onPressed,
+  ) => IconButton(
+    tooltip: tooltip,
+    constraints: _button,
+    icon: Icon(icon, color: AppColors.textPrimary),
+    onPressed: onPressed,
+  );
+
   @override
   Widget build(BuildContext context) {
+    // Lo que sobra a la derecha se repite vacío a la izquierda, para que el
+    // título quede centrado.
+    final extra = actions.isEmpty ? 0.0 : (actions.length - 1) * 46.0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       child: Row(
         children: [
-          IconButton(
-            tooltip: isClose ? 'Cerrar' : 'Volver',
-            iconSize: 22,
-            constraints: const BoxConstraints.tightFor(width: 46, height: 46),
-            icon: Icon(
-              isClose ? Icons.close : Icons.chevron_left,
-              color: AppColors.textPrimary,
-            ),
-            onPressed: onBack,
+          _iconButton(
+            isClose ? Icons.close : Icons.chevron_left,
+            isClose ? 'Cerrar' : 'Volver',
+            onBack,
           ),
+          SizedBox(width: extra),
           Expanded(
             child: Text(
               title,
               textAlign: TextAlign.center,
+              // Un nombre de álbum largo no debe agrandar la barra.
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge
                   ?.copyWith(fontSize: 15, color: AppColors.textPrimary),
             ),
           ),
-          // Mismo ancho que la flecha, para que el título quede centrado.
-          const SizedBox(width: 46),
+          if (actions.isEmpty) const SizedBox(width: 46),
+          for (final action in actions)
+            _iconButton(action.icon, action.tooltip, action.onPressed),
         ],
       ),
     );

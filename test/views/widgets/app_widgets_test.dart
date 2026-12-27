@@ -5,6 +5,7 @@ import 'package:memories/views/widgets/app_buttons.dart';
 import 'package:memories/views/widgets/app_password_field.dart';
 import 'package:memories/views/widgets/app_text_field.dart';
 import 'package:memories/views/widgets/app_toast.dart';
+import 'package:memories/views/widgets/auth_top_bar.dart';
 
 Future<void> pumpInApp(WidgetTester tester, Widget child) {
   return tester.pumpWidget(
@@ -18,6 +19,23 @@ Future<void> pumpInApp(WidgetTester tester, Widget child) {
 }
 
 void main() {
+  testWidgets('un título largo de la barra va en una línea con "…"', (
+    tester,
+  ) async {
+    await pumpInApp(
+      tester,
+      AuthTopBar(title: 'Vacaciones de verano ' * 6, onBack: () {}),
+    );
+
+    final title = tester.widget<Text>(find.textContaining('Vacaciones'));
+    expect(title.maxLines, 1);
+    expect(title.overflow, TextOverflow.ellipsis);
+    final height = tester.getSize(find.byType(AuthTopBar)).height;
+
+    await pumpInApp(tester, AuthTopBar(title: 'Viaje', onBack: () {}));
+    expect(tester.getSize(find.byType(AuthTopBar)).height, height);
+  });
+
   testWidgets('los dos botones ponen el ícono igual, antes del texto', (
     tester,
   ) async {

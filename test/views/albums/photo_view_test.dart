@@ -115,6 +115,54 @@ void main() {
     );
   });
 
+  testWidgets('"Volver" va arriba, fuera de la foto, con el nombre del álbum', (
+    tester,
+  ) async {
+    await openPhoto(tester, screen: const Size(1280, 900));
+
+    expect(find.byTooltip('Volver'), findsOneWidget);
+    expect(find.text('Viaje'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.byTooltip('Volver')).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(PageView)).dy),
+    );
+    // En PC, "Foto anterior" es otro botón, dentro de la foto.
+    await tester.tap(find.byTooltip('Foto siguiente'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byTooltip('Foto anterior')).dy,
+      greaterThan(tester.getBottomLeft(find.byTooltip('Volver')).dy),
+    );
+  });
+
+  testWidgets('"Volver" queda igual que en el álbum (lugar, tamaño e ícono)', (
+    tester,
+  ) async {
+    final app = await openPhoto(tester, screen: const Size(1280, 900));
+    final inPhoto = tester.getRect(find.byTooltip('Volver'));
+    final iconInPhoto = tester.getSize(find.byIcon(Icons.chevron_left).first);
+
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.pumpAndSettle();
+    expect(app.location, AppRoutes.album('a1'));
+
+    expect(tester.getRect(find.byTooltip('Volver')), inPhoto);
+    expect(tester.getSize(find.byIcon(Icons.chevron_left).first), iconInPhoto);
+  });
+
+  testWidgets('tocar "Volver" regresa al álbum, aunque se haya bajado', (
+    tester,
+  ) async {
+    final app = await openPhoto(tester);
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.pumpAndSettle();
+
+    expect(app.location, AppRoutes.album('a1'));
+  });
+
   testWidgets('el dueño edita también las de otros', (tester) async {
     await openPhoto(tester, photoId: 'f2');
 
@@ -220,8 +268,7 @@ void main() {
       ..onSetCover = (photoId) async => fakeAlbum('Viaje', id: 'a1');
     final app = await openPhoto(tester, photos: photos);
 
-    await tester.tap(button('Usar como portada'));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, button('Usar como portada'));
 
     expect(app.photos.coverChoices, [('a1', 'f3')]);
     expect(find.text('Portada actualizada.'), findsOneWidget);

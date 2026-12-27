@@ -14,6 +14,7 @@ import '../../view_models/albums/photo_images.dart';
 import '../app_router.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_buttons.dart';
+import '../widgets/auth_top_bar.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
 import 'album_notice_listener.dart';
@@ -132,7 +133,21 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
         },
         child: Focus(
           autofocus: true,
-          child: Scaffold(body: SafeArea(child: body)),
+          child: Scaffold(
+            body: SafeArea(
+              // "Volver" va fijo arriba, fuera de la foto (dentro se confundía
+              // con la flecha de la foto anterior) y también mientras carga.
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MaxWidthBox(
+                    child: AuthTopBar(title: album?.name ?? '', onBack: _back),
+                  ),
+                  Expanded(child: body),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -149,8 +164,8 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
         return ListView(
           children: [
             Padding(
-              // Separada de arriba y con bordes redondos, en el celular y en PC.
-              padding: EdgeInsets.fromLTRB(20 + side, 24, 20 + side, 0),
+              // Con bordes redondos, en el celular y en PC.
+              padding: EdgeInsets.fromLTRB(20 + side, 0, 20 + side, 0),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: SizedBox(
@@ -167,15 +182,6 @@ class _PhotoViewState extends ConsumerState<PhotoView> {
                             itemBuilder: (context, page) =>
                                 _ZoomablePhoto(album.id, list.items[page]),
                           ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 12,
-                        top: 12,
-                        child: _RoundButton(
-                          icon: Icons.chevron_left,
-                          tooltip: 'Volver',
-                          onPressed: _back,
                         ),
                       ),
                       if (wide && index > 0)
