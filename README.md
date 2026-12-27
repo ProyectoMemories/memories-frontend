@@ -368,6 +368,19 @@ fotos en un álbum de A, con B de editor y C de lector.
 | Subes una foto | Queda al final |
 | B mueve fotos mientras A sube una, y B guarda | "Orden guardado."; la foto de A queda al final (al guardar se vuelven a pedir todas las fotos) |
 
+**Descargar fotos (A4c).** No cambia la base. En un álbum de A con fotos,
+con B de editor y C de lector:
+
+| Haces | Ves |
+|---|---|
+| Con A, B o C, abres una foto | "Descargar" arriba, a todo el ancho; debajo, los botones de tu rol |
+| En Chrome, "Descargar" | El navegador baja `memories-<fecha>-<id>.jpg` (o `.png`/`.webp`) y sale "Foto descargada." |
+| En el teléfono, "Descargar" | "Foto guardada en tu teléfono."; la foto está en la galería, álbum "Memories" |
+| Mientras baja | El botón muestra un indicador y no acepta otro toque |
+| Sin red (apaga el backend) y "Descargar" | "No se pudo descargar la foto. Revisa tu conexión…" |
+| A borra la foto mientras B la tiene abierta, y B toca "Descargar" | "Esa foto ya no está en el álbum." y la lista se recarga |
+| En Android 10 o anterior, niegas el permiso | "Para guardar fotos, Memories necesita permiso. Puedes darlo en Ajustes." |
+
 ## Cliente de la API
 
 El cliente vive en `packages/memories_api`. Se genera desde el OpenAPI del

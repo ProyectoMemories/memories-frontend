@@ -24,6 +24,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -35,6 +36,7 @@ import 'package:memories/repositories/photo.dart';
 import 'package:memories/repositories/photo_picker.dart';
 import 'package:memories/repositories/places_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
+import 'package:memories/view_models/albums/download_photo_view_model.dart';
 import 'package:memories/views/albums/album_card.dart';
 import 'package:memories/views/albums/map_tiles.dart';
 import 'package:memories/views/albums/photo_date_sheet.dart';
@@ -429,6 +431,8 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.byType(PhotoThumbnail));
   await _waitFor(tester, find.byType(PhotoPlaceCard));
   await _waitFor(tester, find.textContaining(RegExp(r'^\d{4}$')));
+  // Con "Descargar" arriba, "Editar" queda al pie: que no lo tape un aviso.
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
   await _tap(tester, find.text('Editar'));
   await _tap(
     tester,
@@ -451,6 +455,14 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _waitFor(tester, find.text('Foto actualizada.'));
   await _waitFor(tester, find.byType(PhotoPlaceCard), gone: true);
   await _waitFor(tester, find.textContaining(RegExp(r'^1 DE ')));
+
+  // A4c (HU-33): baja la foto por GET …/file y la guarda o la descarga.
+  await _tap(tester, find.text('Descargar'));
+  await _waitFor(
+    tester,
+    find.text(kIsWeb ? photoDownloadedNotice : photoSavedNotice),
+  );
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
 
   await _tap(tester, find.text('Usar como portada'));
   await _waitFor(tester, find.text('Es la portada'));
