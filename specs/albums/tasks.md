@@ -165,7 +165,7 @@ Spec aprobada por Victor el 2026-12-27 (P1 a P6). Sin cambios en la API.
 
 ## A5 · Textos del álbum (`feat/albums-texts`, RF-10, D106)
 
-Spec propuesta el 2026-12-27; falta la aprobación de Victor. Backend A5 fusionado (PR #53).
+Spec aprobada por Victor el 2026-12-27 (P1 a P7, D107). Backend A5 fusionado (PR #53).
 
 - [ ] Regenerar el cliente; `Description`, `Photo.description`, `Album.standaloneTextCount` y `DescriptionsRepository` · tests de repositorio
 - [ ] `textLength` y `TextLengthFormatter` (P7) · tests

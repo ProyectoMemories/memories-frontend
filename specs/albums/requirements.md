@@ -958,7 +958,7 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P6, D105).
 
 # A5 · Textos del álbum (RF-10, RN-54, RN-36, RN-60, RN-64, RN-90, RN-91)
 
-Estado: **propuesta**, falta la aprobación de Victor (P1 a P7 abajo).
+Estado: **aprobada** por Victor el 2026-12-27 (P1 a P7 como se proponen, D107).
 
 - Fuente:
   - Lista de requisitos: **RF-10** ("Descripciones del álbum"), MVP, Must.
@@ -1022,7 +1022,7 @@ Estado: **propuesta**, falta la aprobación de Victor (P1 a P7 abajo).
 - La tarjeta que se puede tocar es un botón: "Texto de Ana Ríos. Opciones".
 - Los avisos se anuncian solos, como los demás.
 
-## Propuestas de A5 (para que Victor decida)
+## Decisiones de A5 (aprobadas el 2026-12-27, D107)
 
 - **P1 · Dónde van los textos sueltos.** El mockup los pone debajo de la cuadrícula, pero la cuadrícula crece con "Cargar más": en un álbum de 200 fotos los textos quedarían al final de todo.
   - **[PROPUESTA]** Sección "TEXTOS SUELTOS · 3" **antes** de "FOTOS", con sus tarjetas y su propio "Cargar más". Suele haber muchos menos textos que fotos.

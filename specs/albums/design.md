@@ -1438,8 +1438,7 @@ usa `GET /albums/{id}/photos/{photo_id}/file` (HU-18).
 ## 18. A5 · Textos del álbum (RF-10)
 
 Requisitos: HU-40 a HU-45 (requirements A5). API: A5 del backend (PR #53).
-Lo que sigue asume P1 a P7 como se proponen; si Victor elige otra cosa, se
-cambia esta sección antes de programar.
+P1 a P7 aprobadas el 2026-12-27 (D107).
 
 ### 18.1 Medido en el mockup
 
