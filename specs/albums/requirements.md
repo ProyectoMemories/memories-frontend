@@ -955,3 +955,83 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P6, D105).
 - **P4 · Nombre del archivo** como en HU-34: sin el nombre del álbum (puede tener símbolos que no sirven en un archivo) y con la fecha según lo que se sabe de ella (RN-85).
 - **P5 · "Descargar" arriba, para todos.** En "Foto", "Descargar" ocupa la primera fila; debajo siguen "Editar" y "Borrar" (si la persona puede) y "Usar como portada" (el dueño). El lector ve solo "Descargar". Así el botón está siempre en el mismo lugar, sea cual sea el rol.
 - **P6 · Backend sin código nuevo.** En `memories-backend/specs/albums` se anota A4c y, si falta, se agrega una prueba de que el editor y el lector reciben `GET …/file` y alguien de fuera recibe 404 (RNF-02).
+
+# A5 · Textos del álbum (RF-10, RN-54, RN-36, RN-60, RN-64, RN-90, RN-91)
+
+Estado: **propuesta**, falta la aprobación de Victor (P1 a P7 abajo).
+
+- Fuente:
+  - Lista de requisitos: **RF-10** ("Descripciones del álbum"), MVP, Must.
+  - 05: RN-54 (escriben el dueño y los editores; cada uno borra lo suyo y el dueño, todo), RN-36 (hasta 2000 caracteres), RN-55 (un texto no tiene fecha ni lugar), RN-60 (el lector los ve todos), RN-64 (borrar la foto borra su texto), RN-15 y RN-68 (cuentas eliminadas o desactivadas), RN-90 (solo quien lo escribió lo corrige) y RN-91 (el texto de una foto lo escriben quien la subió o el dueño).
+  - 01: D33, D34, D36, D39, D60, D93 y D106.
+- Backend: A5 de `memories-backend/specs/albums` (PR #53, fusionado). Endpoints `…/descriptions` (lista, escribir, corregir, borrar) y `PUT …/photos/{photo_id}/description`; `Photo.description` y `Album.standalone_description_count`.
+- Mockup "Recuerdos 4.0 Movil":
+  - "Álbum: contenido" (V4TextoGuardado): "Subir fotos" y "Escribir" lado a lado, "38 FOTOS · 3 TEXTOS SUELTOS" con la leyenda "texto · lugar", el ícono de texto abajo a la izquierda de la miniatura, la tarjeta del texto suelto y el aviso "Texto guardado en el álbum".
+  - "Descripción" (V4Descripcion): "Escribir", "Un texto para el álbum", el campo TEXTO con contador y "Guardar en el álbum".
+  - "Foto" (V4Foto): el texto de la foto entre comillas, debajo de la fecha.
+- En la app se dice **"texto"**, como en el mockup; "descripción" queda para la del álbum (A1), que es otra cosa.
+- Fuera de A5: usar los textos en un recuerdo (RF-08), buscar en ellos (RF-19), darles formato, más de un texto por foto.
+
+## HU-40 · Escribir un texto suelto (RF-10, RN-54, RN-36)
+
+- **Dado** que soy dueño o editor, **cuando** abro el álbum, **entonces** veo "Escribir" junto a "Subir fotos". El lector no lo ve.
+- **Cuando** lo toco, **entonces** se abre "Un texto para el álbum" con el campo vacío y el contador "0 / 2000".
+- **Mientras** el texto esté vacío o solo tenga espacios, "Guardar en el álbum" no se puede tocar. No deja escribir más de 2000 caracteres.
+- **Cuando** guardo, **entonces** vuelvo al álbum, el texto aparece primero en "TEXTOS SUELTOS", el conteo sube y sale "Texto guardado en el álbum".
+- **Si** salgo con algo escrito sin guardar, **entonces** pregunta "¿Dejar el texto sin guardar?" ("Seguir escribiendo" / "Salir sin guardar").
+
+## HU-41 · Ver los textos sueltos (RF-10, RN-60, RN-15)
+
+- **Dado** un álbum con textos sueltos, **entonces** los veo todos (también como lector), del más reciente al más antiguo, de a 30 con "Cargar más".
+- **Entonces** cada tarjeta muestra el texto entre comillas y debajo quién lo escribió y cuándo: "Ana Ríos · 12 mar 2026", "Escrito por ti · 12 mar 2026" o "Escrito por una cuenta eliminada · 12 mar 2026".
+- **Dado** un álbum sin textos sueltos, **entonces** no se ve la sección (no hay un "vacío" extra; el álbum ya invita con "Escribir").
+- **Si** falla la carga: "No pudimos cargar los textos." con "Reintentar", sin tapar las fotos.
+
+## HU-42 · El texto de una foto (RF-10, RN-91, RN-64)
+
+- **Dado** una foto con texto, **entonces** en la cuadrícula su miniatura lleva el ícono de texto abajo a la izquierda (el del lugar sigue abajo a la derecha) y en "Foto" el texto va debajo de la fecha, entre comillas, con quién lo escribió.
+- **Dado** que puedo escribir en la foto (la subí yo o soy el dueño, RN-91), **cuando** no tiene texto, **entonces** veo "Escribir un texto" en "Foto"; **cuando** lo toco, se abre la misma pantalla con el título "Un texto para esta foto" y "Guardar en la foto".
+- **Cuando** guardo, **entonces** vuelvo a "Foto", el texto se ve ahí y en la miniatura, y sale "Texto guardado en la foto".
+- **Si** la foto ya no existe: "Esa foto ya no está en el álbum." y la lista se recarga, como al editarla.
+
+## HU-43 · Corregir un texto (RN-90, RN-91)
+
+- **Dado** un texto suelto que escribí yo, **cuando** toco su tarjeta, **entonces** veo "Corregir texto" (y "Borrar texto").
+- **Dado** el texto de una foto que puedo cambiar (`can_change`), **entonces** en "Foto" veo "Corregir texto". Si lo escribió otra persona y soy el dueño, el botón dice "Reemplazar texto" (RN-91).
+- **Cuando** lo abro, **entonces** el campo trae el texto actual; "Guardar" no se puede tocar hasta que cambie algo.
+- **Cuando** guardo, **entonces** sale "Texto corregido" y se ve el nuevo.
+
+## HU-44 · Borrar un texto (RN-54, RN-58)
+
+- **Dado** un texto que puedo borrar (`can_delete`: lo escribí yo o soy el dueño), **cuando** toco "Borrar texto", **entonces** pregunta "¿Borrar este texto?" con "Se borra para todos los miembros del álbum." y "Borrar texto" en rojo.
+- **Cuando** confirmo, **entonces** desaparece (de la lista o de la foto), el conteo baja y sale "Texto borrado".
+- **Dado** un texto que no puedo corregir ni borrar, **entonces** su tarjeta no se puede tocar.
+
+## HU-45 · Errores al escribir
+
+- 422 `invalid_description`: bajo el campo, "Escribe un texto de hasta 2000 caracteres."
+- 403 (me cambiaron a lector mientras escribía): "Ya no puedes escribir en este álbum." y el álbum se recarga.
+- 404 del texto (alguien lo borró): "Ese texto ya no está en el álbum." y la lista se recarga.
+- 404 del álbum: "Este álbum ya no está disponible." (D60), como en el resto.
+- Sin conexión: el mensaje general de la app; lo escrito no se pierde.
+
+## Accesibilidad de A5
+
+- La miniatura se lee "Foto del 12 mar 2026, con texto, con lugar guardado".
+- El campo se lee "Texto, 112 de 2000 caracteres".
+- La tarjeta que se puede tocar es un botón: "Texto de Ana Ríos. Opciones".
+- Los avisos se anuncian solos, como los demás.
+
+## Propuestas de A5 (para que Victor decida)
+
+- **P1 · Dónde van los textos sueltos.** El mockup los pone debajo de la cuadrícula, pero la cuadrícula crece con "Cargar más": en un álbum de 200 fotos los textos quedarían al final de todo.
+  - **[PROPUESTA]** Sección "TEXTOS SUELTOS · 3" **antes** de "FOTOS", con sus tarjetas y su propio "Cargar más". Suele haber muchos menos textos que fotos.
+  - Alternativa: debajo, como el mockup, aceptando que se ven después de las fotos ya cargadas.
+- **P2 · El conteo.** La API no dice cuántas fotos tiene el álbum, así que "38 FOTOS · 3 TEXTOS SUELTOS" no se puede armar sin otro cambio del backend.
+  - **[PROPUESTA]** Cada sección con su título: "TEXTOS SUELTOS · 3" y "FOTOS", sin el número de fotos. Sin cambios en la API.
+  - Alternativa: sumar `photo_count` al álbum en el backend (otro PR antes de este) y poner "38 FOTOS".
+- **P3 · Leyenda.** Con dos íconos en la miniatura (texto y lugar), junto a "FOTOS" va la leyenda del mockup: "texto · lugar", con sus íconos. Hoy no hay leyenda porque había un solo ícono.
+- **P4 · Una sola pantalla para escribir.** "Un texto para el álbum" sirve para el texto suelto, el de una foto y para corregir; cambian el título, el botón y el aviso. En la de una foto se ve su miniatura arriba, para saber a cuál se le escribe.
+- **P5 · Opciones del texto suelto en una hoja.** Tocar la tarjeta abre una hoja (como la de un miembro) con "Corregir texto" y "Borrar texto", según `can_change` y `can_delete`. En "Foto", los botones van debajo del texto, de a dos por fila como "Editar" y "Borrar".
+- **P6 · Texto largo en la tarjeta.** Hasta 6 líneas y "Ver todo" para abrirlo ahí mismo. Así un texto de 2000 caracteres no empuja la página.
+- **P7 · El largo se cuenta como la API.** La API cuenta caracteres sin los espacios de los bordes; un emoji compuesto (👨‍👩‍👧) son varios caracteres para ella. El contador y el tope cuentan igual que la API, para que nunca se acepte en la app algo que la API rechace.
