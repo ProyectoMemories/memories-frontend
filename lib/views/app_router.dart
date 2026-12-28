@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../view_models/albums/write_text_view_model.dart';
 import '../view_models/auth/session_notifier.dart';
 import 'albums/album_form_view.dart';
 import 'albums/album_members_view.dart';
@@ -11,6 +12,8 @@ import 'albums/invitation_view.dart';
 import 'albums/invite_view.dart';
 import 'albums/photo_view.dart';
 import 'albums/upload_photos_view.dart';
+import 'albums/write_text_route.dart';
+import 'albums/write_text_view.dart';
 import 'auth/change_password_view.dart';
 import 'auth/check_email_view.dart';
 import 'auth/forgot_password_view.dart';
@@ -56,6 +59,11 @@ abstract final class AppRoutes {
   static String albumPhoto(String id, String photoId) =>
       '/albums/$id/photos/$photoId';
   static String chooseCover(String id) => '/albums/$id/cover';
+  static String newText(String id) => '/albums/$id/texts/new';
+  static String editText(String id, String textId) =>
+      '/albums/$id/texts/$textId/edit';
+  static String photoText(String id, String photoId) =>
+      '/albums/$id/photos/$photoId/text';
 }
 
 /// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
@@ -271,11 +279,33 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ChooseCoverView(albumId: state.pathParameters['id']!),
           ),
           GoRoute(
+            path: 'texts/new',
+            builder: (context, state) => WriteTextView(
+              target: NewStandaloneText(state.pathParameters['id']!),
+            ),
+          ),
+          GoRoute(
+            path: 'texts/:textId/edit',
+            builder: (context, state) => EditTextRoute(
+              albumId: state.pathParameters['id']!,
+              textId: state.pathParameters['textId']!,
+            ),
+          ),
+          GoRoute(
             path: 'photos/:photoId',
             builder: (context, state) => PhotoView(
               albumId: state.pathParameters['id']!,
               photoId: state.pathParameters['photoId']!,
             ),
+            routes: [
+              GoRoute(
+                path: 'text',
+                builder: (context, state) => PhotoTextRoute(
+                  albumId: state.pathParameters['id']!,
+                  photoId: state.pathParameters['photoId']!,
+                ),
+              ),
+            ],
           ),
         ],
       ),
