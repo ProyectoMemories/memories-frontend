@@ -1506,7 +1506,7 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 | Título, suelto / foto / corregir | Un texto para el álbum / Un texto para esta foto / Corregir el texto |
 | Subtítulo | Cuenta algo que las fotos no muestran. Después podrás usarlo al generar un recuerdo. |
 | Botón del pie | Guardar en el álbum / Guardar en la foto / Guardar cambios |
-| Avisos | Texto guardado en el álbum · Texto guardado en la foto · Texto corregido · Texto borrado |
+| Avisos (con punto, como los de las fotos) | Texto guardado en el álbum. · Texto guardado en la foto. · Texto corregido. · Texto borrado. |
 | Salir sin guardar | ¿Dejar el texto sin guardar? · Seguir escribiendo · Salir sin guardar |
 | Borrar | ¿Borrar este texto? · Se borra para todos los miembros del álbum. · Borrar texto |
 | Errores | Escribe un texto de hasta 2000 caracteres. · Ya no puedes escribir en este álbum. · Ese texto ya no está en el álbum. · No pudimos cargar los textos. |
