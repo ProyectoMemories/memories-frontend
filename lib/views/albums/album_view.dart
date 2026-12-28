@@ -11,10 +11,12 @@ import '../widgets/app_buttons.dart';
 import '../widgets/auth_top_bar.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
+import 'album_actions.dart';
 import 'album_header.dart';
 import 'album_notice_listener.dart';
 import 'album_options_sheet.dart';
 import 'album_photos_section.dart';
+import 'album_texts_section.dart';
 import 'arrange_footer.dart';
 import 'leave_arrange_sheet.dart';
 import 'viewer_notice_card.dart';
@@ -132,13 +134,8 @@ class _AlbumContent extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: AlbumHeader(
                     album: album,
-                    action: album.canUpload
-                        ? SecondaryButton(
-                            label: 'Subir fotos',
-                            icon: Icons.upload,
-                            onPressed: () =>
-                                context.push(AppRoutes.uploadPhotos(album.id)),
-                          )
+                    action: album.canUpload || album.canWrite
+                        ? AlbumActions(album: album)
                         : null,
                   ),
                 ),
@@ -150,6 +147,8 @@ class _AlbumContent extends StatelessWidget {
                     ),
                   ),
                 const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                // P1: antes que las fotos, que crecen con "Cargar más".
+                AlbumTextsSection(album: album),
                 AlbumPhotosSection(album: album),
               ],
             ),

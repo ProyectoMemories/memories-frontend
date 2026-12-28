@@ -16,8 +16,9 @@ Description fakeText(
   writtenBy: by == null
       ? null
       : AlbumOwner(firstName: 'Ana', paternalSurname: 'Ríos', username: by),
-  createdAt: DateTime.utc(2026, 12, 27),
-  updatedAt: DateTime.utc(2026, 12, 27),
+  // A mediodía: el mismo día en cualquier zona horaria de la prueba.
+  createdAt: DateTime.utc(2026, 12, 27, 12),
+  updatedAt: DateTime.utc(2026, 12, 27, 12),
   canChange: canChange,
   canDelete: canDelete,
 );

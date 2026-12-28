@@ -30,7 +30,10 @@ String albumDatesSpoken(AlbumDates dates) {
   return 'del ${start.day} al ${longDate(end)}';
 }
 
-String _short(DateTime date) => '${_dayMonth(date)} ${date.year}';
+String _short(DateTime date) => shortDate(date);
+
+/// Un día como en el mockup: "12 mar 2026" (también los textos, A5).
+String shortDate(DateTime date) => '${_dayMonth(date)} ${date.year}';
 
 String _dayMonth(DateTime date) =>
     '${date.day} ${spanishMonths[date.month - 1].substring(0, 3)}';
