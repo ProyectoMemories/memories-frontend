@@ -1,0 +1,23 @@
+# Recuerdos en la app — tareas
+
+Una tarea por commit; cada una con su test y `/check` en verde.
+
+## M1 · Generar y ver recuerdos (`feat/memories-generate`, RF-08, RF-12, RF-22)
+
+Spec en revisión (P1 a P9). Backend: PR #54, fusionado.
+
+- [ ] Cliente regenerado con `/memories` y `memory_count`; `ApiErrorCode.invalidMemory` y `tooManyMemories` · `flutter analyze` pasa
+- [ ] `Memory`, `MemoryItem`, `MemoryPage`, `Album.memoryCount` y `MemoriesRepository` · tests con un dio falso
+- [ ] `AppRoutes` (`albumMemories`, `newMemory`, `memory`), `?tab=` en la ruta del álbum y colores del visor en `AppColors` · tests del router
+- [ ] `AlbumMemoriesViewModel` (lista, `loadMore`, preguntar por los que se generan) · tests con `fake_async`, incluye el cambio de cuenta
+- [ ] Selector "Contenido · Recuerdos", pestaña Recuerdos, `MemoryCard` y pie "Generar recuerdo" · widget tests (dueño, editor, lector, vacío, generándose, falló)
+- [ ] `MemoryDraftViewModel` (elegir, tope, tipo, páginas, ordenar, texto, generar y errores) · tests
+- [ ] Paso 1: fotos y textos sueltos, aviso de textos y hoja "¿Salir sin generar?" · widget tests
+- [ ] Paso 2: título, lista que se ordena (con "Subir"/"Bajar") y pie de libro o collage · widget tests
+- [ ] `MemoryViewModel` (cargar y preguntar cada 2 s) · tests con `fake_async`
+- [ ] "Armando tu recuerdo" y pantalla de falló · widget tests
+- [ ] Visor: libro (páginas, flechas, deslizar) y collage · widget tests
+- [ ] `DownloadMemoryViewModel`, `memoryDownloadName` y hoja de descarga del libro · tests
+- [ ] `DeleteMemoryViewModel` y hoja "¿Eliminar …?" · tests
+- [ ] `integration_test`: generar un collage, esperar, abrirlo y eliminarlo; README, guía del frontend en Drive y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con un libro de varias páginas y un texto largo
