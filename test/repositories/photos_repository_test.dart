@@ -11,6 +11,7 @@ import 'package:memories_api/memories_api.dart' show MemoriesApi;
 
 import 'albums_repository_test.dart' show albumBody, albumId;
 import 'auth_repository_test.dart' show throwsApiError;
+import 'descriptions_repository_test.dart' show textBody;
 import 'fake_http_adapter.dart';
 
 const photoId = '0193a7e2-0000-7000-8000-0000000000f1';
@@ -25,6 +26,7 @@ Map<String, Object?> photoBody({
     'username': 'ana.rios',
   },
   Map<String, Object?>? location,
+  Map<String, Object?>? description,
 }) => {
   'id': id,
   'taken_on': takenOn,
@@ -34,6 +36,7 @@ Map<String, Object?> photoBody({
   'uploaded_by': uploadedBy,
   'created_at': '2026-12-15T15:04:05Z',
   'location': location,
+  'description': description,
 };
 
 const cusco = PhotoLocation('Machu Picchu, Cusco', -13.163141, -72.544963);
@@ -99,6 +102,19 @@ void main() {
       expect(second.takenOn, const PhotoDate(2026, 3));
       expect(second.uploadedBy, isNull);
       expect(third.takenOn, const PhotoDate(1998));
+      expect(first.description, isNull);
+    });
+
+    test('cada foto trae su texto (A5, P5)', () async {
+      adapter.handler = (_) async => jsonReply(200, {
+        'items': [photoBody(description: textBody(photoId: photoId))],
+        'next_cursor': null,
+      });
+
+      final [photo] = (await buildRepository().photos(albumId)).items;
+
+      expect(photo.description?.photoId, photoId);
+      expect(photo.description?.writtenBy?.username, 'ana.rios');
     });
 
     test('pasa invalid_cursor', () async {

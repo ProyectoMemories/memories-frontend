@@ -69,6 +69,9 @@ enum ApiErrorCode {
   /// se pasaban las páginas: la lista vuelve a empezar sin error.
   photoOrderChanged('photo_order_changed'),
 
+  /// Textos del álbum (A5, RN-36): vacío o de más de 2000. Va al campo.
+  invalidDescription('invalid_description'),
+
   /// Alguien subió o borró fotos mientras se ordenaba: se recarga.
   photoOrderOutdated('photo_order_outdated'),
 

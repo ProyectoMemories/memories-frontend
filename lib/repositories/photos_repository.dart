@@ -8,6 +8,7 @@ import 'api_bytes.dart';
 import 'api_client.dart' show memoriesApiProvider;
 import 'api_error.dart';
 import 'api_image.dart';
+import 'descriptions_repository.dart' show DescriptionsRepository;
 import 'patch_with_nulls.dart';
 import 'photo.dart';
 
@@ -230,6 +231,10 @@ class PhotosRepository {
           place.latitude.toDouble(),
           place.longitude.toDouble(),
         ),
+      },
+      description: switch (body.description) {
+        null => null,
+        final text => DescriptionsRepository.toDescription(text),
       },
     );
   }

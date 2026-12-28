@@ -29,6 +29,7 @@ part 'album_response.g.dart';
 /// * [createdAt]
 /// * [updatedAt]
 /// * [tags]
+/// * [standaloneDescriptionCount] - Cuántos textos sueltos tiene (A5, P4): \"3 TEXTOS SUELTOS\".
 @BuiltValue()
 abstract class AlbumResponse
     implements Built<AlbumResponse, AlbumResponseBuilder> {
@@ -80,6 +81,10 @@ abstract class AlbumResponse
 
   @BuiltValueField(wireName: r'tags')
   BuiltList<TagResponse> get tags;
+
+  /// Cuántos textos sueltos tiene (A5, P4): \"3 TEXTOS SUELTOS\".
+  @BuiltValueField(wireName: r'standalone_description_count')
+  int get standaloneDescriptionCount;
 
   AlbumResponse._();
 
@@ -184,6 +189,11 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
     yield serializers.serialize(
       object.tags,
       specifiedType: const FullType(BuiltList, [FullType(TagResponse)]),
+    );
+    yield r'standalone_description_count';
+    yield serializers.serialize(
+      object.standaloneDescriptionCount,
+      specifiedType: const FullType(int),
     );
   }
 
@@ -307,6 +317,13 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
             specifiedType: const FullType(BuiltList, [FullType(TagResponse)]),
           ) as BuiltList<TagResponse>;
           result.tags.replace(valueDes);
+          break;
+        case r'standalone_description_count':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.standaloneDescriptionCount = valueDes;
           break;
         default:
           unhandled.add(key);

@@ -127,6 +127,7 @@ class Album {
     this.tags = const [],
     this.owner,
     this.cover,
+    this.standaloneTextCount = 0,
   });
 
   final String id;
@@ -145,6 +146,10 @@ class Album {
   /// Null si no tiene portada: se ve el color de la categoría.
   final AlbumCover? cover;
 
+  /// Cuántos textos sueltos tiene (A5, P2). 0 en la lista de Inicio, que no
+  /// lo trae.
+  final int standaloneTextCount;
+
   bool get isOwner => role == AlbumRole.owner;
 
   /// Dueño o editor (RN-05). Solo decide si se ve el botón: decide la API.
@@ -157,16 +162,25 @@ class Album {
   /// decide la API.
   bool get canArrange => role != AlbumRole.viewer;
 
-  Album withTags(List<AlbumTag> tags) => Album(
+  /// Dueño o editor escriben textos sueltos (RN-54). Igual: decide la API.
+  bool get canWrite => role != AlbumRole.viewer;
+
+  Album withTags(List<AlbumTag> tags) => _copy(tags: tags);
+
+  /// El álbum con [count] textos sueltos, al escribir o borrar uno (A5).
+  Album withTextCount(int count) => _copy(standaloneTextCount: count);
+
+  Album _copy({List<AlbumTag>? tags, int? standaloneTextCount}) => Album(
     id: id,
     name: name,
     category: category,
     description: description,
     dates: dates,
     role: role,
-    tags: tags,
+    tags: tags ?? this.tags,
     owner: owner,
     cover: cover,
+    standaloneTextCount: standaloneTextCount ?? this.standaloneTextCount,
   );
 }
 
