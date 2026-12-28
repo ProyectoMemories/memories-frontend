@@ -55,17 +55,18 @@ class AlbumTextsSection extends ConsumerWidget {
                   : null,
             ),
           ],
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: LoadMore(
-              hasMore: list.hasMore,
-              isLoading: list.isLoadingMore,
-              failed: list.loadMoreFailed,
-              onLoadMore: viewModel.loadMore,
-              loadingLabel: 'Cargando más textos',
-              failedMessage: 'No pudimos cargar más textos.',
+          if (list.hasMore)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: LoadMore(
+                hasMore: true,
+                isLoading: list.isLoadingMore,
+                failed: list.loadMoreFailed,
+                onLoadMore: viewModel.loadMore,
+                loadingLabel: 'Cargando más textos',
+                failedMessage: 'No pudimos cargar más textos.',
+              ),
             ),
-          ),
         ],
       );
     }

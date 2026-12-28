@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../widgets/app_buttons.dart';
 import '../widgets/app_sheet.dart';
+import '../widgets/sheet_points.dart';
 
 /// "¿Dejar el texto sin guardar?" (HU-40): sale de "Un texto para el
 /// álbum" con algo escrito. true si la persona confirma.
@@ -28,10 +29,7 @@ class LeaveTextSheet extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        Text(
-          'Lo que escribiste no se guarda.',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
+        const SheetPoints([TextSpan(text: 'Lo que escribiste no se guarda.')]),
         const SizedBox(height: 18),
         PrimaryButton(
           label: 'Salir sin guardar',

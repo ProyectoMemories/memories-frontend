@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/view_models/albums/text_length.dart';
 
@@ -31,12 +32,43 @@ void main() {
       expect(result.text, 'abcde');
     });
 
-    test('rechaza lo que pasa del tope y deja lo que había', () {
+    test('lo pegado de más se recorta a lo que cabe', () {
       final result = formatter.formatEditUpdate(
         value('abcd'),
         value('abcd👨‍👩‍👧'),
       );
-      expect(result.text, 'abcd');
+      expect(result.text, 'abcd👨');
+      expect(result.selection.baseOffset, result.text.length);
+    });
+
+    test('pegar de más en un campo vacío deja el tope', () {
+      final result = formatter.formatEditUpdate(value(''), value('a' * 9));
+      expect(result.text, 'aaaaa');
+    });
+
+    test('pegar en medio conserva lo de antes y lo de después', () {
+      final old = const TextEditingValue(
+        text: 'ab',
+        selection: TextSelection.collapsed(offset: 1),
+      );
+      final result = formatter.formatEditUpdate(
+        old,
+        const TextEditingValue(text: 'axyzwb'),
+      );
+      expect(result.text, 'axyzb');
+      expect(result.selection.baseOffset, 4);
+    });
+
+    test('pegar sobre una selección la reemplaza', () {
+      final old = const TextEditingValue(
+        text: 'abcd',
+        selection: TextSelection(baseOffset: 1, extentOffset: 3),
+      );
+      final result = formatter.formatEditUpdate(
+        old,
+        const TextEditingValue(text: 'a123456d'),
+      );
+      expect(result.text, 'a123d');
     });
 
     test('los espacios de los bordes no cuentan', () {

@@ -1019,7 +1019,7 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P7 como se proponen, D107).
 
 - La miniatura se lee "Foto del 12 mar 2026, con texto, con lugar guardado".
 - El campo se lee "Texto, 112 de 2000 caracteres".
-- La tarjeta que se puede tocar es un botón: "Texto de Ana Ríos. Opciones".
+- La tarjeta que se puede tocar es un botón que lee el texto y quién lo escribió, con la pista "Opciones" ("“Fue el mejor viaje.” Escrito por Ana Ríos · 27 dic 2026. Opciones").
 - Los avisos se anuncian solos, como los demás.
 
 ## Decisiones de A5 (aprobadas el 2026-12-27, D107)

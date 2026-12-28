@@ -6,8 +6,9 @@ import 'album_category_and_tags.dart';
 import 'album_dates_text.dart';
 
 /// Encabezado del álbum (HU-03, HU-06): categoría, etiquetas, nombre, mi
-/// rol, fecha y descripción. [action] ("Subir fotos" y "Escribir") va a todo el ancho
-/// debajo en el teléfono y a la derecha del nombre en PC (design.md §12.4).
+/// rol, fecha y descripción. [action] ("Subir fotos" y "Escribir") va a
+/// todo el ancho debajo en el teléfono y a la derecha del nombre en PC
+/// (design.md §12.4).
 class AlbumHeader extends StatelessWidget {
   const AlbumHeader({super.key, required this.album, this.action});
 

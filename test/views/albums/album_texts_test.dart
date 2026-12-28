@@ -88,6 +88,26 @@ void main() {
     );
   });
 
+  testWidgets('la tarjeta que se toca se lee con quién la escribió', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await openAlbum(tester);
+
+    expect(
+      tester.getSemantics(
+        find.descendant(of: card('t2'), matching: find.byType(InkWell)),
+      ),
+      isSemantics(
+        isButton: true,
+        hasTapAction: true,
+        hint: 'Opciones',
+        label: '“Lo mío”\nEscrito por ti · 27 dic 2026',
+      ),
+    );
+    handle.dispose();
+  });
+
   testWidgets('una cuenta eliminada se dice así', (tester) async {
     await openAlbum(
       tester,

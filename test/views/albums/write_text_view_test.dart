@@ -57,6 +57,20 @@ void main() {
     expect(find.text('Texto guardado en el álbum.'), findsOneWidget);
   });
 
+  testWidgets('el contador se lee en palabras', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester, AppRoutes.newText('a1'));
+
+    await tester.enterText(fieldLabeled('Texto'), 'Hola');
+    await tester.pump();
+
+    expect(
+      tester.getSemantics(fieldLabeled('Texto')).label,
+      'Texto\n4 de 2000 caracteres',
+    );
+    handle.dispose();
+  });
+
   testWidgets('salir con algo escrito pregunta antes', (tester) async {
     final app = await open(tester, AppRoutes.newText('a1'));
     await tester.enterText(fieldLabeled('Texto'), 'Algo');

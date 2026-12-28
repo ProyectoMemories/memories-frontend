@@ -1446,7 +1446,7 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
   - "Subir fotos" y "Escribir" (ícono de tres líneas), `btn2` lado a lado con 8 px entre ellos. El mockup los hace de 48 px; aquí se usa `SecondaryButton` con su alto de siempre, para que sean iguales a los de "Foto".
   - Leyenda junto al título: ícono de 13 px + "texto", ícono + "lugar", 12 px w700 `textSecondary`, 10 px entre las dos.
   - Ícono en la miniatura: círculo de 24 px `surface` con el ícono de 14 px `primary`, abajo a la izquierda a 6 px (el del lugar, abajo a la derecha).
-  - Tarjeta del texto suelto: `card` (radio 16, sombra suave), padding 12/14, ícono de 18 px `primary` a la izquierda con 10 px de espacio; texto en Fraunces itálica 15, interlineado 1,45, entre comillas “…”; debajo, 3 px, el autor en 12 px w700 `textSecondary`.
+  - Tarjeta del texto suelto: `surface` (radio 16; sin sombra, como la tarjeta del lector), padding 12/14, ícono de 18 px `primary` a la izquierda con 10 px de espacio; texto en Fraunces itálica 15, interlineado 1,45, entre comillas “…”; debajo, 3 px, el autor en 12 px w700 `textSecondary`.
   - Aviso oscuro "Texto guardado en el álbum" con el visto en dorado (`AppToast`).
 - **V4Descripcion:** X "Cerrar" a la izquierda y "Escribir" en la barra; h1 "Un texto para el álbum"; subtítulo "Cuenta algo que las fotos no muestran. Después podrás usarlo al generar un recuerdo."; etiqueta TEXTO; campo en Fraunces itálica, alto mínimo 260; contador "112 / 2000" a la derecha; pie con "Guardar en el álbum".
 - **V4Foto:** el texto debajo de la fecha, Fraunces itálica 17, entre comillas, con borde izquierdo de 3 px dorado (`#E2A93B`; hoy existe solo como `AppColors.toastIcon`, se agrega `AppColors.accent` con ese valor y el aviso lo usa) y 14 px de padding a la izquierda.
@@ -1467,18 +1467,18 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 
 ### 18.3 Largo (`view_models/albums/text_length.dart`, P7)
 
-- `textLength(String)`: `text.trim().runes.length`, igual que `char_length(btrim(text))` en la base.
-- `TextLengthFormatter(2000)`: un `TextInputFormatter` que no deja pasar de 2000 contado así (en vez del `maxLength` de Flutter, que cuenta grafemas).
-- Funciones puras, con pruebas (emoji compuesto, espacios en los bordes).
+- `textLength(String)`: `text.trim().runes.length`, igual que la API (`len(text.strip())` en `entities/description.py`).
+- `TextLengthFormatter(2000)`: un `TextInputFormatter` que no deja pasar de 2000 contado así (en vez del `maxLength` de Flutter, que cuenta grafemas). Si lo pegado no cabe, entra solo lo que cabe (como `LengthLimitingTextInputFormatter`), respetando lo de antes y después del cursor; el contador muestra que se llegó al tope.
+- Funciones puras, con pruebas (emoji compuesto, espacios en los bordes, pegar de más, pegar en medio y sobre una selección).
 
 ### 18.4 ViewModels (`lib/view_models/albums/`)
 
 - **`AlbumTextsViewModel`** (`album_texts_view_model.dart`, por `albumId`): la lista de textos sueltos con `reload`, `loadMore` (mismo patrón que `AlbumPhotosViewModel`) y `added(d)`, `replaced(d)`, `removed(id)` para que la lista cambie al momento, sin volver a pedirla.
 - **`WriteTextViewModel`** (`write_text_view_model.dart`, autoDispose, por `WriteTextTarget`):
-  - `WriteTextTarget`: `newStandalone(albumId)`, `editStandalone(albumId, description)` o `photo(albumId, photo)`.
+  - `WriteTextTarget` (`write_text_target.dart`): `NewStandaloneText(albumId)`, `EditStandaloneText(albumId, text)` o `TextOnPhoto(albumId, photo)`.
   - Estado: `FormStatus` + el texto escrito; `canSave` (largo de 1 a 2000 y, al corregir, distinto del original); `isDirty` para la pregunta al salir.
-  - `save()`: según el objetivo, POST, PATCH o PUT. Bien: avisa al ViewModel de la lista (`added`/`replaced`) o cambia la foto en `albumPhotosProvider` (`photoChanged`), ajusta el conteo del álbum (`albumProvider`, `withTextCount`) y deja el aviso (`AlbumNoticePlace.album` o `photo`).
-  - Errores (HU-45): 422 al campo; 403 aviso y `albumProvider.reload()`; 404 del texto aviso y `AlbumTextsViewModel.reload()`; 404 de la foto `photoGoneNotice` y recarga; otros, `AuthMessages.general`.
+  - `save()`: según el objetivo, POST, PATCH o PUT. Bien: avisa al ViewModel de la lista (`added`/`replaced`) o cambia la foto en `albumPhotosProvider` (`replace`), ajusta el conteo del álbum (`changeTextCount`; la lista solo se toca si ya está abierta, `ref.exists`) y deja el aviso (`AlbumNoticePlace.album` o `photo`).
+  - Errores (HU-45): 422 al campo; 403 aviso y `albumProvider.reload()`; 404 del texto aviso y recarga de la lista y del álbum (el conteo); 404 de la foto `photoGoneNotice` y recarga; otros, `AuthMessages.general`.
 - **`DeleteTextViewModel`** (`delete_text_view_model.dart`): `delete(albumId, description)` → quita el texto de la lista o de la foto, baja el conteo si era suelto y avisa "Texto borrado". El 404 se trata como borrado (ya no está) y recarga.
 - Reglas de botones (`photo_rules.dart`): `canWritePhotoText(album, photo, me)` = `canChangePhoto` (RN-91 usa a las mismas personas que RN-83) para cuando la foto aún no tiene texto. Con texto, mandan `canChange` y `canDelete` de la API.
 
@@ -1493,7 +1493,7 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 - `photo_grid.dart`: `PhotoBadge` (antes `_PlaceBadge`) para los dos íconos, el de texto abajo a la izquierda; `photoTileSpokenLabel` suma ", con texto" al lector, también en la cuadrícula que se arrastra.
 - `album_photos_section.dart`: la leyenda a la derecha de "FOTOS" (P3), con "texto" y "lugar" solo si alguna foto cargada lo tiene.
 - `album_texts_section.dart` no pide la lista si el conteo es 0.
-- Compartidos nuevos: `quoteStyle` y `quoted` (`theme/app_text_styles.dart`), `AppColors.accent`, `shortDate` (`album_dates_text.dart`), `textAuthor` (`text_author.dart`); `AppTextField` suma `inputFormatters`, `style` y `counterText`.
+- Compartidos nuevos: `quoteStyle` y `quoted` (`theme/app_text_styles.dart`), `AppColors.accent`, `shortDate` (`album_dates_text.dart`), `textAuthor` (`text_author.dart`); `AppTextField` suma `inputFormatters`, `style`, `counterText` y `counterSemantics` (el contador se lee "Texto, 112 de 2000 caracteres").
 - `write_text_view.dart` (nuevo, V4Descripcion): `AuthFormScaffold` con la X, el título y el subtítulo según el objetivo (P4), la miniatura de la foto si es para una foto, `AppTextField` multilínea (Fraunces itálica, `minLines` para los 260 px, `showCounter`) y `BottomActions` con el botón. Al salir con cambios, `leave_text_sheet.dart` (como `leave_upload_sheet.dart`).
 - Rutas (`app_router.dart`):
   - `/albums/:id/texts/new` (texto suelto)
@@ -1509,8 +1509,8 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 | Subtítulo | Cuenta algo que las fotos no muestran. Después podrás usarlo al generar un recuerdo. |
 | Botón del pie | Guardar en el álbum / Guardar en la foto / Guardar cambios |
 | Avisos (con punto, como los de las fotos) | Texto guardado en el álbum. · Texto guardado en la foto. · Texto corregido. · Texto borrado. |
-| Salir sin guardar | ¿Dejar el texto sin guardar? · Seguir escribiendo · Salir sin guardar |
-| Borrar | ¿Borrar este texto? · Se borra para todos los miembros del álbum. · Borrar texto |
+| Salir sin guardar | ¿Dejar el texto sin guardar? · Lo que escribiste no se guarda. (`SheetPoints`) · Seguir escribiendo · Salir sin guardar |
+| Borrar | ¿Borrar este texto? · Se borra para todos los miembros del álbum. · Los recuerdos que ya lo usan no cambian. · No se puede deshacer. · Borrar texto |
 | Errores | Escribe un texto de hasta 2000 caracteres. · Ya no puedes escribir en este álbum. · Ese texto ya no está en el álbum. · No pudimos cargar los textos. |
 
 ### 18.7 Pruebas (`engineering:testing-strategy`)
@@ -1528,4 +1528,6 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 - **Dos personas escriben a la vez el texto de una foto:** gana el último `PUT` (la API lo bloquea por álbum, sin error). La app muestra lo que devuelve la API.
 - **El texto de la foto viaja con cada foto** (hasta 60 KB por página, riesgo aceptado en el backend §15.4).
 - **Corregir después de recargar la página en la web:** el texto puede no estar en la primera página cargada; se vuelve al álbum en vez de pedir un texto suelto por id (no hay ese endpoint).
+- **Atrás del navegador en la web:** no pasa por `PopScope`, así que no pregunta "¿Dejar el texto sin guardar?" (igual que en los demás formularios).
+- El título de la pantalla sale de lo que había al abrirla (`state.original`), no de la foto: al guardar no cambia mientras se cierra.
 - Android sigue sin probarse en el emulador; se prueba con dobles y en Chrome.

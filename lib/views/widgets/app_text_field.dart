@@ -29,6 +29,7 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.style,
     this.counterText,
+    this.counterSemantics,
   });
 
   /// Texto de la etiqueta tal como se lee; se muestra en mayúsculas.
@@ -77,6 +78,10 @@ class AppTextField extends StatelessWidget {
   /// [maxLength].
   final String? counterText;
 
+  /// Cómo lee [counterText] el lector de pantalla ("112 de 2000
+  /// caracteres"); sin él, lo lee tal cual.
+  final String? counterSemantics;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -118,7 +123,16 @@ class AppTextField extends StatelessWidget {
               errorText: errorText,
               errorMaxLines: 3,
               helperMaxLines: 3,
-              counterText: counterText ?? (showCounter ? null : ''),
+              counter: counterText != null && counterSemantics != null
+                  ? Semantics(
+                      label: counterSemantics,
+                      excludeSemantics: true,
+                      child: Text(counterText!, style: textTheme.bodySmall),
+                    )
+                  : null,
+              counterText: counterSemantics != null
+                  ? null
+                  : counterText ?? (showCounter ? null : ''),
               suffixIcon: readOnly
                   ? const Icon(
                       Icons.lock_outline,

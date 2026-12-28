@@ -65,7 +65,7 @@ class _TextCardState extends State<TextCard> {
           ? content
           : Semantics(
               button: true,
-              hint: 'Opciones del texto',
+              hint: 'Opciones',
               child: InkWell(onTap: onTap, child: content),
             ),
     );

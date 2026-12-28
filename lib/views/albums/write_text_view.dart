@@ -58,7 +58,9 @@ class _WriteTextViewState extends ConsumerState<WriteTextView> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(writeTextProvider(widget.target));
-    final copy = _WriteTextCopy.of(widget.target);
+    // Con lo que había al abrir: al guardar, la ruta se arma con la foto ya
+    // con texto y el título no debe cambiar mientras se cierra.
+    final copy = _WriteTextCopy.of(widget.target, state.original);
     final length = textLength(state.text);
     return AuthFormScaffold(
       barTitle: 'Escribir',
@@ -111,6 +113,7 @@ class _WriteTextViewState extends ConsumerState<WriteTextView> {
           style: quoteStyle(16),
           inputFormatters: const [TextLengthFormatter()],
           counterText: '$length / $maxTextLength',
+          counterSemantics: '$length de $maxTextLength caracteres',
         ),
       ],
     );
@@ -121,22 +124,25 @@ class _WriteTextViewState extends ConsumerState<WriteTextView> {
 class _WriteTextCopy {
   const _WriteTextCopy(this.title, this.button);
 
-  factory _WriteTextCopy.of(WriteTextTarget target) => switch (target) {
-    NewStandaloneText() => const _WriteTextCopy(
-      'Un texto para el álbum',
-      'Guardar en el álbum',
-    ),
-    EditStandaloneText() => const _WriteTextCopy(
-      'Corregir el texto',
-      'Guardar cambios',
-    ),
-    TextOnPhoto(:final photo) when photo.description != null =>
-      const _WriteTextCopy('Corregir el texto', 'Guardar cambios'),
-    TextOnPhoto() => const _WriteTextCopy(
-      'Un texto para esta foto',
-      'Guardar en la foto',
-    ),
-  };
+  factory _WriteTextCopy.of(WriteTextTarget target, String original) =>
+      switch (target) {
+        NewStandaloneText() => const _WriteTextCopy(
+          'Un texto para el álbum',
+          'Guardar en el álbum',
+        ),
+        EditStandaloneText() => const _WriteTextCopy(
+          'Corregir el texto',
+          'Guardar cambios',
+        ),
+        TextOnPhoto() when original.isNotEmpty => const _WriteTextCopy(
+          'Corregir el texto',
+          'Guardar cambios',
+        ),
+        TextOnPhoto() => const _WriteTextCopy(
+          'Un texto para esta foto',
+          'Guardar en la foto',
+        ),
+      };
 
   final String title;
   final String button;

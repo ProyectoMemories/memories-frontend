@@ -94,6 +94,27 @@ void main() {
     expect(texts.listCalls, hasLength(2));
   });
 
+  test('404 en el de una foto: recarga las fotos', () async {
+    texts.onDelete = (_) async => throw const ApiError(ApiErrorCode.notFound);
+    final c = await buildContainer();
+
+    expect(await vm(c).delete(albumId, photoText, photo: photo), isTrue);
+
+    expect(notice(c, AlbumNoticePlace.photo), textDeletedNotice);
+    await c.read(albumPhotosProvider(albumId).future);
+    expect(photos.photoCalls, hasLength(2));
+  });
+
+  test('404 en un texto suelto: también recarga el conteo', () async {
+    texts.onDelete = (_) async => throw const ApiError(ApiErrorCode.notFound);
+    final c = await buildContainer();
+
+    expect(await vm(c).delete(albumId, fakeText('t2')), isTrue);
+
+    await c.read(albumProvider(albumId).future);
+    expect(albums.albumCalls, hasLength(2));
+  });
+
   test('403: queda abierta con su mensaje', () async {
     texts.onDelete = (_) async =>
         throw const ApiError(ApiErrorCode.albumPermissionDenied);

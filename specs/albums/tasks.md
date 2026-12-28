@@ -162,7 +162,6 @@ Spec aprobada por Victor el 2026-12-27 (P1 a P6). Sin cambios en la API.
 - [ ] Prueba manual en Chrome (puerto 3000)
 - [ ] Prueba manual en el emulador o un teléfono
 
-
 ## A5 · Textos del álbum (`feat/albums-texts`, RF-10, D106)
 
 Spec aprobada por Victor el 2026-12-27 (P1 a P7, D107). Backend A5 fusionado (PR #53).

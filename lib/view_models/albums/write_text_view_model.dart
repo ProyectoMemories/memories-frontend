@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/api_error.dart';
 import '../../repositories/descriptions_repository.dart';
-import '../../repositories/photo.dart';
 import '../auth/auth_messages.dart';
 import '../form_status.dart';
 import 'album_notice.dart';
@@ -11,70 +10,9 @@ import 'album_photos_view_model.dart';
 import 'album_texts_view_model.dart';
 import 'album_view_model.dart';
 import 'text_length.dart';
+import 'write_text_target.dart';
 
-/// Qué se escribe en "Un texto para el álbum" (P4, design.md §18.4).
-sealed class WriteTextTarget {
-  const WriteTextTarget(this.albumId);
-
-  final String albumId;
-
-  /// El texto que ya tenía; vacío si es nuevo.
-  String get original;
-}
-
-/// Un texto suelto nuevo (HU-40).
-class NewStandaloneText extends WriteTextTarget {
-  const NewStandaloneText(super.albumId);
-
-  @override
-  String get original => '';
-
-  @override
-  bool operator ==(Object other) =>
-      other is NewStandaloneText && other.albumId == albumId;
-
-  @override
-  int get hashCode => Object.hash(NewStandaloneText, albumId);
-}
-
-/// Corregir un texto suelto propio (HU-43, RN-90).
-class EditStandaloneText extends WriteTextTarget {
-  const EditStandaloneText(super.albumId, this.text);
-
-  final Description text;
-
-  @override
-  String get original => text.text;
-
-  @override
-  bool operator ==(Object other) =>
-      other is EditStandaloneText &&
-      other.albumId == albumId &&
-      other.text.id == text.id;
-
-  @override
-  int get hashCode => Object.hash(EditStandaloneText, albumId, text.id);
-}
-
-/// El texto de una foto: escribirlo, corregirlo o reemplazarlo (HU-42,
-/// RN-91). Siempre por `PUT`.
-class TextOnPhoto extends WriteTextTarget {
-  const TextOnPhoto(super.albumId, this.photo);
-
-  final Photo photo;
-
-  @override
-  String get original => photo.description?.text ?? '';
-
-  @override
-  bool operator ==(Object other) =>
-      other is TextOnPhoto &&
-      other.albumId == albumId &&
-      other.photo.id == photo.id;
-
-  @override
-  int get hashCode => Object.hash(TextOnPhoto, albumId, photo.id);
-}
+export 'write_text_target.dart';
 
 enum WriteTextField { text }
 
@@ -165,7 +103,10 @@ class WriteTextViewModel extends Notifier<WriteTextState> with SetIfMounted {
     final notice = ref.read(albumNoticeProvider.notifier);
     switch (_target) {
       case NewStandaloneText():
-        ref.read(albumTextsProvider(albumId).notifier).added(saved);
+        // Con el conteo en 0 la lista no existe: la sección la pide al verla.
+        if (ref.exists(albumTextsProvider(albumId))) {
+          ref.read(albumTextsProvider(albumId).notifier).added(saved);
+        }
         ref.read(albumProvider(albumId).notifier).changeTextCount(1);
         notice.show(textSavedInAlbumNotice, AlbumNoticePlace.album);
       case EditStandaloneText():
@@ -193,8 +134,10 @@ class WriteTextViewModel extends Notifier<WriteTextState> with SetIfMounted {
         // El álbum ya no está: al volver, el álbum lo dice (D60).
         ref.read(albumProvider(albumId).notifier).reload();
       case EditStandaloneText():
+        // El conteo del título también quedó viejo.
         notice.show(textGoneNotice, AlbumNoticePlace.album);
         ref.read(albumTextsProvider(albumId).notifier).reload();
+        ref.read(albumProvider(albumId).notifier).reload();
       case TextOnPhoto():
         notice.show(photoGoneNotice, AlbumNoticePlace.photo);
         ref.read(albumPhotosProvider(albumId).notifier).reload();

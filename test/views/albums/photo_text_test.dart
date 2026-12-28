@@ -128,6 +128,34 @@ void main() {
     expect(button('Corregir texto'), findsNothing);
   });
 
+  testWidgets('editor que subió la foto: "Reemplazar" en el texto del dueño', (
+    tester,
+  ) async {
+    await openPhoto(
+      tester,
+      fakePhoto(
+        'f1',
+        by: me,
+        description: fakeText('d1', by: 'dueno'),
+      ),
+      role: AlbumRole.editor,
+    );
+
+    expect(button('Reemplazar texto'), findsOneWidget);
+    expect(button('Corregir texto'), findsNothing);
+  });
+
+  testWidgets('texto de una cuenta eliminada: "Reemplazar texto"', (
+    tester,
+  ) async {
+    await openPhoto(
+      tester,
+      fakePhoto('f1', description: fakeText('d1', by: null)),
+    );
+
+    expect(button('Reemplazar texto'), findsOneWidget);
+  });
+
   testWidgets('borrar el texto: confirma, lo quita y avisa', (tester) async {
     final app = await openPhoto(
       tester,

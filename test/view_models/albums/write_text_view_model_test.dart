@@ -28,7 +28,10 @@ void main() {
   final photo = fakePhoto('f1');
 
   // Como en la app: el álbum, sus textos y sus fotos están abiertos debajo.
-  Future<ProviderContainer> buildContainer(WriteTextTarget target) async {
+  Future<ProviderContainer> buildContainer(
+    WriteTextTarget target, {
+    bool textsOpen = true,
+  }) async {
     final container = ProviderContainer.test(
       overrides: [
         descriptionsRepositoryProvider.overrideWithValue(texts),
@@ -41,11 +44,13 @@ void main() {
     );
     container
       ..listen(albumProvider(albumId), (_, _) {})
-      ..listen(albumTextsProvider(albumId), (_, _) {})
       ..listen(albumPhotosProvider(albumId), (_, _) {})
       ..listen(writeTextProvider(target), (_, _) {});
     await container.read(albumProvider(albumId).future);
-    await container.read(albumTextsProvider(albumId).future);
+    if (textsOpen) {
+      container.listen(albumTextsProvider(albumId), (_, _) {});
+      await container.read(albumTextsProvider(albumId).future);
+    }
     await container.read(albumPhotosProvider(albumId).future);
     return container;
   }
@@ -124,6 +129,16 @@ void main() {
         expect(notice(c, AlbumNoticePlace.album), textSavedInAlbumNotice);
       },
     );
+
+    test('sin textos a la vista no pide la lista: solo suma', () async {
+      final c = await buildContainer(target, textsOpen: false);
+      vm(c, target).setText('Hola');
+
+      expect(await vm(c, target).save(), isTrue);
+
+      expect(texts.listCalls, isEmpty);
+      expect(textCount(c), 3);
+    });
 
     test('mientras guarda no se puede tocar otra vez', () async {
       final reply = Completer<Description>();
@@ -222,6 +237,22 @@ void main() {
       expect(notice(c, AlbumNoticePlace.album), textGoneNotice);
       await c.read(albumTextsProvider(albumId).future);
       expect(texts.listCalls, hasLength(2));
+      // El conteo del título también se pide otra vez.
+      await c.read(albumProvider(albumId).future);
+      expect(albums.albumCalls, hasLength(2));
+    });
+
+    test('403: ya no puede escribir y el álbum se recarga', () async {
+      texts.onChange = (_, _) async =>
+          throw const ApiError(ApiErrorCode.albumPermissionDenied);
+      final c = await buildContainer(target);
+      vm(c, target).setText('Otro');
+
+      expect(await vm(c, target).save(), isFalse);
+
+      expect(stateOf(c, target).status.errorMessage, cannotWriteMessage);
+      await c.read(albumProvider(albumId).future);
+      expect(albums.albumCalls, hasLength(2));
     });
   });
 
@@ -268,6 +299,19 @@ void main() {
       expect(notice(c, AlbumNoticePlace.photo), photoGoneNotice);
       await c.read(albumPhotosProvider(albumId).future);
       expect(photos.photoCalls, hasLength(2));
+    });
+
+    test('403: ya no puede escribir y lo escrito queda', () async {
+      texts.onSetOnPhoto = (_, _) async =>
+          throw const ApiError(ApiErrorCode.albumPermissionDenied);
+      final target = TextOnPhoto(albumId, photo);
+      final c = await buildContainer(target);
+      vm(c, target).setText('Ahí');
+
+      expect(await vm(c, target).save(), isFalse);
+
+      expect(stateOf(c, target).status.errorMessage, cannotWriteMessage);
+      expect(stateOf(c, target).text, 'Ahí');
     });
   });
 }
