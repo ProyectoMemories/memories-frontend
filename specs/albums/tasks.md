@@ -161,3 +161,18 @@ Spec aprobada por Victor el 2026-12-27 (P1 a P6). Sin cambios en la API.
 - [x] `integration_test` en Chrome; README, guía del frontend y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000)
 - [ ] Prueba manual en el emulador o un teléfono
+
+## A5 · Textos del álbum (`feat/albums-texts`, RF-10, D106)
+
+Spec aprobada por Victor el 2026-12-27 (P1 a P7, D107). Backend A5 fusionado (PR #53).
+
+- [x] Regenerar el cliente; `Description`, `Photo.description`, `Album.standaloneTextCount` y `DescriptionsRepository` · tests de repositorio
+- [x] `textLength` y `TextLengthFormatter` (P7) · tests
+- [x] `AlbumTextsViewModel` · tests
+- [x] `WriteTextViewModel` (tres objetivos, errores, conteo) y `DeleteTextViewModel` · tests
+- [x] `write_text_view.dart`, rutas y la hoja de salir sin guardar · widget tests
+- [x] "Escribir" junto a "Subir fotos", `AlbumTextsSection`, `TextCard`, hoja de opciones y borrar · widget tests por rol
+- [x] Ícono de texto en la miniatura, leyenda, `PhotoTextQuote` y botones en "Foto" · widget tests por rol
+- [x] `integration_test` en Chrome (pasó el 2026-12-27); README, guía del frontend y Lista de requisitos
+- [ ] Prueba manual en Chrome (puerto 3000)
+- [ ] Prueba manual en el emulador o un teléfono

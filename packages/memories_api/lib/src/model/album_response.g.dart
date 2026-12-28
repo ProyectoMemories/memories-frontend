@@ -86,6 +86,8 @@ class _$AlbumResponse extends AlbumResponse {
   final DateTime updatedAt;
   @override
   final BuiltList<TagResponse> tags;
+  @override
+  final int standaloneDescriptionCount;
 
   factory _$AlbumResponse([void Function(AlbumResponseBuilder)? updates]) =>
       (AlbumResponseBuilder()..update(updates))._build();
@@ -103,7 +105,8 @@ class _$AlbumResponse extends AlbumResponse {
       this.coverPhotoId,
       required this.createdAt,
       required this.updatedAt,
-      required this.tags})
+      required this.tags,
+      required this.standaloneDescriptionCount})
       : super._();
   @override
   AlbumResponse rebuild(void Function(AlbumResponseBuilder) updates) =>
@@ -128,7 +131,8 @@ class _$AlbumResponse extends AlbumResponse {
         coverPhotoId == other.coverPhotoId &&
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt &&
-        tags == other.tags;
+        tags == other.tags &&
+        standaloneDescriptionCount == other.standaloneDescriptionCount;
   }
 
   @override
@@ -147,6 +151,7 @@ class _$AlbumResponse extends AlbumResponse {
     _$hash = $jc(_$hash, createdAt.hashCode);
     _$hash = $jc(_$hash, updatedAt.hashCode);
     _$hash = $jc(_$hash, tags.hashCode);
+    _$hash = $jc(_$hash, standaloneDescriptionCount.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -166,7 +171,8 @@ class _$AlbumResponse extends AlbumResponse {
           ..add('coverPhotoId', coverPhotoId)
           ..add('createdAt', createdAt)
           ..add('updatedAt', updatedAt)
-          ..add('tags', tags))
+          ..add('tags', tags)
+          ..add('standaloneDescriptionCount', standaloneDescriptionCount))
         .toString();
   }
 }
@@ -230,6 +236,11 @@ class AlbumResponseBuilder
       _$this._tags ??= ListBuilder<TagResponse>();
   set tags(ListBuilder<TagResponse>? tags) => _$this._tags = tags;
 
+  int? _standaloneDescriptionCount;
+  int? get standaloneDescriptionCount => _$this._standaloneDescriptionCount;
+  set standaloneDescriptionCount(int? standaloneDescriptionCount) =>
+      _$this._standaloneDescriptionCount = standaloneDescriptionCount;
+
   AlbumResponseBuilder() {
     AlbumResponse._defaults(this);
   }
@@ -250,6 +261,7 @@ class AlbumResponseBuilder
       _createdAt = $v.createdAt;
       _updatedAt = $v.updatedAt;
       _tags = $v.tags.toBuilder();
+      _standaloneDescriptionCount = $v.standaloneDescriptionCount;
       _$v = null;
     }
     return this;
@@ -291,6 +303,10 @@ class AlbumResponseBuilder
             updatedAt: BuiltValueNullFieldError.checkNotNull(
                 updatedAt, r'AlbumResponse', 'updatedAt'),
             tags: tags.build(),
+            standaloneDescriptionCount: BuiltValueNullFieldError.checkNotNull(
+                standaloneDescriptionCount,
+                r'AlbumResponse',
+                'standaloneDescriptionCount'),
           );
     } catch (_) {
       late String _$failedField;

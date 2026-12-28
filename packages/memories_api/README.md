@@ -99,6 +99,11 @@ Class | Method | HTTP request | Description
 [*CoverApi*](doc/CoverApi.md) | [**removeCoverApiV1AlbumsAlbumIdCoverDelete**](doc/CoverApi.md#removecoverapiv1albumsalbumidcoverdelete) | **DELETE** /api/v1/albums/{album_id}/cover | Remove Cover
 [*CoverApi*](doc/CoverApi.md) | [**setCoverPhotoApiV1AlbumsAlbumIdCoverPut**](doc/CoverApi.md#setcoverphotoapiv1albumsalbumidcoverput) | **PUT** /api/v1/albums/{album_id}/cover | Set Cover Photo
 [*CoverApi*](doc/CoverApi.md) | [**uploadCoverApiV1AlbumsAlbumIdCoverUploadPut**](doc/CoverApi.md#uploadcoverapiv1albumsalbumidcoveruploadput) | **PUT** /api/v1/albums/{album_id}/cover/upload | Upload Cover
+[*DescriptionsApi*](doc/DescriptionsApi.md) | [**changeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch**](doc/DescriptionsApi.md#changedescriptionapiv1albumsalbumiddescriptionsdescriptionidpatch) | **PATCH** /api/v1/albums/{album_id}/descriptions/{description_id} | Change Description
+[*DescriptionsApi*](doc/DescriptionsApi.md) | [**deleteDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdDelete**](doc/DescriptionsApi.md#deletedescriptionapiv1albumsalbumiddescriptionsdescriptioniddelete) | **DELETE** /api/v1/albums/{album_id}/descriptions/{description_id} | Delete Description
+[*DescriptionsApi*](doc/DescriptionsApi.md) | [**listDescriptionsApiV1AlbumsAlbumIdDescriptionsGet**](doc/DescriptionsApi.md#listdescriptionsapiv1albumsalbumiddescriptionsget) | **GET** /api/v1/albums/{album_id}/descriptions | List Descriptions
+[*DescriptionsApi*](doc/DescriptionsApi.md) | [**setPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut**](doc/DescriptionsApi.md#setphotodescriptionapiv1albumsalbumidphotosphotoiddescriptionput) | **PUT** /api/v1/albums/{album_id}/photos/{photo_id}/description | Set Photo Description
+[*DescriptionsApi*](doc/DescriptionsApi.md) | [**writeDescriptionApiV1AlbumsAlbumIdDescriptionsPost**](doc/DescriptionsApi.md#writedescriptionapiv1albumsalbumiddescriptionspost) | **POST** /api/v1/albums/{album_id}/descriptions | Write Description
 [*HealthApi*](doc/HealthApi.md) | [**healthHealthGet**](doc/HealthApi.md#healthhealthget) | **GET** /health | Health
 [*LegalApi*](doc/LegalApi.md) | [**getPrivacyPolicyApiV1LegalPrivacyPolicyGet**](doc/LegalApi.md#getprivacypolicyapiv1legalprivacypolicyget) | **GET** /api/v1/legal/privacy-policy | Get Privacy Policy
 [*PhotosApi*](doc/PhotosApi.md) | [**arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut**](doc/PhotosApi.md#arrangephotosapiv1albumsalbumidphotosorderput) | **PUT** /api/v1/albums/{album_id}/photos/order | Arrange Photos
@@ -133,6 +138,10 @@ Class | Method | HTTP request | Description
  - [ClientPlatform](doc/ClientPlatform.md)
  - [CreateAlbumRequest](doc/CreateAlbumRequest.md)
  - [CurrentPasswordRequest](doc/CurrentPasswordRequest.md)
+ - [DescriptionAuthorResponse](doc/DescriptionAuthorResponse.md)
+ - [DescriptionPageResponse](doc/DescriptionPageResponse.md)
+ - [DescriptionRequest](doc/DescriptionRequest.md)
+ - [DescriptionResponse](doc/DescriptionResponse.md)
  - [ErrorResponse](doc/ErrorResponse.md)
  - [FieldError](doc/FieldError.md)
  - [ForgotPasswordRequest](doc/ForgotPasswordRequest.md)
@@ -165,13 +174,16 @@ Class | Method | HTTP request | Description
  - [ResetPasswordRequest](doc/ResetPasswordRequest.md)
  - [Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost](doc/Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.md)
  - [Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut](doc/Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut.md)
+ - [Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch](doc/Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch.md)
  - [Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch](doc/Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch.md)
  - [Response422CreateAlbumApiV1AlbumsPost](doc/Response422CreateAlbumApiV1AlbumsPost.md)
  - [Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost](doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md)
  - [Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete](doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md)
+ - [Response422SetPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut](doc/Response422SetPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut.md)
  - [Response422UpdateAlbumApiV1AlbumsAlbumIdPatch](doc/Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.md)
  - [Response422UpdatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch](doc/Response422UpdatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch.md)
  - [Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost](doc/Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost.md)
+ - [Response422WriteDescriptionApiV1AlbumsAlbumIdDescriptionsPost](doc/Response422WriteDescriptionApiV1AlbumsAlbumIdDescriptionsPost.md)
  - [SetCoverRequest](doc/SetCoverRequest.md)
  - [TagResponse](doc/TagResponse.md)
  - [TokenResponse](doc/TokenResponse.md)

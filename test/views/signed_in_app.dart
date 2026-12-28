@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memories/repositories/admin_repository.dart';
 import 'package:memories/repositories/albums_repository.dart';
 import 'package:memories/repositories/auth_repository.dart';
+import 'package:memories/repositories/descriptions_repository.dart';
 import 'package:memories/repositories/invitations_repository.dart';
 import 'package:memories/repositories/legal_repository.dart';
 import 'package:memories/repositories/members_repository.dart';
@@ -24,6 +25,7 @@ import '../view_models/albums/members_fakes.dart' show FakeMembersRepository;
 import '../view_models/albums/photos_fakes.dart'
     show FakePhotoPicker, FakePhotoSaver, FakePhotosRepository;
 import '../view_models/albums/places_fakes.dart' show FakePlacesRepository;
+import '../view_models/albums/texts_fakes.dart' show FakeDescriptionsRepository;
 import '../view_models/auth/session_notifier_test.dart' show FakeAuthRepository;
 import '../view_models/legal/legal_fakes.dart' show FakeLegalRepository;
 import '../view_models/users/admin_fakes.dart' show FakeAdminRepository;
@@ -46,6 +48,7 @@ class SignedInApp {
     this.picker,
     this.places,
     this.saver,
+    this.texts,
   );
 
   final ProviderContainer container;
@@ -59,6 +62,7 @@ class SignedInApp {
   final FakePhotoPicker picker;
   final FakePlacesRepository places;
   final FakePhotoSaver saver;
+  final FakeDescriptionsRepository texts;
   int logouts = 0;
 
   static Future<SignedInApp> pump(
@@ -72,6 +76,7 @@ class SignedInApp {
     FakePhotoPicker? picker,
     FakePlacesRepository? places,
     FakePhotoSaver? saver,
+    FakeDescriptionsRepository? texts,
     bool settle = true,
     String? startAt,
   }) async {
@@ -85,6 +90,13 @@ class SignedInApp {
     final photoPicker = picker ?? FakePhotoPicker();
     final placesRepository = places ?? FakePlacesRepository();
     final photoSaver = saver ?? FakePhotoSaver();
+    // Sin textos sueltos salvo que el test los pida: así los álbumes de las
+    // demás pruebas se ven como antes de A5.
+    final textsRepository =
+        texts ??
+        (FakeDescriptionsRepository()
+          ..onList = (_) async =>
+              const DescriptionPage(items: [], nextCursor: null));
     final container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),
@@ -97,6 +109,7 @@ class SignedInApp {
         photoPickerProvider.overrideWithValue(photoPicker),
         placesRepositoryProvider.overrideWithValue(placesRepository),
         photoSaverProvider.overrideWithValue(photoSaver),
+        descriptionsRepositoryProvider.overrideWithValue(textsRepository),
         fakeMapTiles,
         legalRepositoryProvider.overrideWithValue(FakeLegalRepository()),
         tokenStoreProvider.overrideWithValue(
@@ -117,6 +130,7 @@ class SignedInApp {
       photoPicker,
       placesRepository,
       photoSaver,
+      textsRepository,
     );
     repository.onLogout = () async => app.logouts++;
     await tester.pumpWidget(

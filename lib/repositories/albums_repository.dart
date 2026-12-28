@@ -139,7 +139,7 @@ class AlbumsRepository {
     end: body.dateEnd,
     role: body.role,
     cover: _toCover(body.cover?.name, body.coverPhotoId),
-  ).withTags(_toTags(body.tags));
+  ).withTags(_toTags(body.tags)).withTextCount(body.standaloneDescriptionCount);
 
   static List<AlbumTag> _toTags(Iterable<api.TagResponse> tags) => [
     for (final tag in tags) AlbumTag(tag.name, removable: tag.removable),

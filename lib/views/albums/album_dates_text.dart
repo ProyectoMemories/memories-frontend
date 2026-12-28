@@ -6,12 +6,12 @@ import '../widgets/spanish_dates.dart';
 String albumDatesText(AlbumDates dates) {
   final start = dates.start;
   final end = dates.end;
-  if (end == null) return _short(start);
-  if (start.year != end.year) return '${_short(start)} – ${_short(end)}';
+  if (end == null) return shortDate(start);
+  if (start.year != end.year) return '${shortDate(start)} – ${shortDate(end)}';
   if (start.month != end.month) {
-    return '${_dayMonth(start)} – ${_short(end)}';
+    return '${_dayMonth(start)} – ${shortDate(end)}';
   }
-  return '${start.day}–${_short(end)}';
+  return '${start.day}–${shortDate(end)}';
 }
 
 /// La misma fecha para el lector de pantalla, sin abreviaturas:
@@ -30,7 +30,8 @@ String albumDatesSpoken(AlbumDates dates) {
   return 'del ${start.day} al ${longDate(end)}';
 }
 
-String _short(DateTime date) => '${_dayMonth(date)} ${date.year}';
+/// Un día como en el mockup: "12 mar 2026" (también los textos, A5).
+String shortDate(DateTime date) => '${_dayMonth(date)} ${date.year}';
 
 String _dayMonth(DateTime date) =>
     '${date.day} ${spanishMonths[date.month - 1].substring(0, 3)}';

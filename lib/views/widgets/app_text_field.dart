@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 
@@ -25,6 +26,10 @@ class AppTextField extends StatelessWidget {
     this.showCounter = false,
     this.maxLines = 1,
     this.minLines,
+    this.inputFormatters,
+    this.style,
+    this.counterText,
+    this.counterSemantics,
   });
 
   /// Texto de la etiqueta tal como se lee; se muestra en mayúsculas.
@@ -62,6 +67,21 @@ class AppTextField extends StatelessWidget {
   final int maxLines;
   final int? minLines;
 
+  /// Para un tope que no cuenta como [maxLength] (los textos del álbum,
+  /// que cuentan como la API).
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Otra letra para lo escrito (la cita de los textos del álbum).
+  final TextStyle? style;
+
+  /// Contador propio bajo el campo ("112 / 2000"), en vez del de
+  /// [maxLength].
+  final String? counterText;
+
+  /// Cómo lee [counterText] el lector de pantalla ("112 de 2000
+  /// caracteres"); sin él, lo lee tal cual.
+  final String? counterSemantics;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -91,9 +111,10 @@ class AppTextField extends StatelessWidget {
             maxLength: maxLength,
             maxLines: maxLines,
             minLines: minLines,
+            inputFormatters: inputFormatters,
             style: readOnly
                 ? textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)
-                : textTheme.bodyLarge,
+                : style ?? textTheme.bodyLarge,
             decoration: InputDecoration(
               fillColor: readOnly ? AppColors.background : null,
               hintText: hint,
@@ -102,7 +123,16 @@ class AppTextField extends StatelessWidget {
               errorText: errorText,
               errorMaxLines: 3,
               helperMaxLines: 3,
-              counterText: showCounter ? null : '',
+              counter: counterText != null && counterSemantics != null
+                  ? Semantics(
+                      label: counterSemantics,
+                      excludeSemantics: true,
+                      child: Text(counterText!, style: textTheme.bodySmall),
+                    )
+                  : null,
+              counterText: counterSemantics != null
+                  ? null
+                  : counterText ?? (showCounter ? null : ''),
               suffixIcon: readOnly
                   ? const Icon(
                       Icons.lock_outline,

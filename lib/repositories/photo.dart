@@ -5,6 +5,9 @@ library;
 import 'dart:typed_data';
 
 import 'album.dart';
+import 'description.dart';
+
+export 'description.dart';
 
 /// Fecha de una foto: el año siempre; el mes y el día solo si se saben
 /// (RN-85). Un día sin mes no existe.
@@ -72,6 +75,7 @@ class Photo {
     required this.uploadedBy,
     required this.createdAt,
     this.location,
+    this.description,
   });
 
   final String id;
@@ -88,6 +92,9 @@ class Photo {
   /// Null si nadie le puso lugar.
   final PhotoLocation? location;
 
+  /// Su texto (A5, HU-42); null si no tiene.
+  final Description? description;
+
   /// La foto con la fecha y el lugar que devolvió la API al editarla.
   Photo withDetails(PhotoDate takenOn, PhotoLocation? location) => Photo(
     id: id,
@@ -97,6 +104,19 @@ class Photo {
     uploadedBy: uploadedBy,
     createdAt: createdAt,
     location: location,
+    description: description,
+  );
+
+  /// La foto con su texto nuevo, o sin texto si [description] es null.
+  Photo withDescription(Description? description) => Photo(
+    id: id,
+    takenOn: takenOn,
+    width: width,
+    height: height,
+    uploadedBy: uploadedBy,
+    createdAt: createdAt,
+    location: location,
+    description: description,
   );
 }
 

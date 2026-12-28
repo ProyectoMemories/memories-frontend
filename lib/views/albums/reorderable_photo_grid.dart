@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 
 import '../../repositories/photo.dart';
 import '../theme/app_colors.dart';
-import 'photo_date_text.dart';
 import 'photo_draggables.dart';
 import 'photo_grid.dart';
 
@@ -217,8 +216,7 @@ class _ArrangeTileState extends State<_ArrangeTile> {
           onShowFocusHighlight: (focused) => setState(() => _focused = focused),
           child: Semantics(
             label: [
-              photoSpokenLabel(widget.photo.takenOn),
-              if (widget.photo.location != null) 'con lugar guardado',
+              photoTileSpokenLabel(widget.photo),
               ?widget.position,
             ].join(', '),
             excludeSemantics: true,

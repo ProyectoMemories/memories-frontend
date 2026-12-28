@@ -32,14 +32,20 @@ class AlbumPhotosSection extends ConsumerWidget {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            // Sin leyenda: el pin sobre la miniatura se entiende solo y el
-            // lector dice "con lugar guardado".
-            child: Semantics(
-              header: true,
-              child: Text(
-                'FOTOS',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
+            child: Row(
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'FOTOS',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ),
+                const Spacer(),
+                // P3: con dos íconos posibles, la leyenda dice cuál es cuál.
+                // El lector ya oye "con texto" y "con lugar guardado".
+                if (list != null) _Legend(list.items),
+              ],
             ),
           ),
         ),
@@ -155,6 +161,37 @@ class _Empty extends StatelessWidget {
               style: style,
               textAlign: TextAlign.center,
             ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "texto · lugar" con sus íconos (V4TextoGuardado), solo con lo que tienen
+/// las fotos cargadas.
+class _Legend extends StatelessWidget {
+  const _Legend(this.photos);
+
+  final List<Photo> photos;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      if (photos.any((photo) => photo.description != null))
+        (Icons.notes, 'texto'),
+      if (photos.any((photo) => photo.location != null))
+        (Icons.location_on_outlined, 'lugar'),
+    ];
+    final style = Theme.of(context).textTheme.labelSmall;
+    return ExcludeSemantics(
+      child: Row(
+        children: [
+          for (final (index, (icon, label)) in items.indexed) ...[
+            if (index > 0) const SizedBox(width: 10),
+            Icon(icon, size: 13, color: style?.color),
+            const SizedBox(width: 3),
+            Text(label, style: style),
           ],
         ],
       ),

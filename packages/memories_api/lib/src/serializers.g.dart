@@ -26,6 +26,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ClientPlatform.serializer)
       ..add(CreateAlbumRequest.serializer)
       ..add(CurrentPasswordRequest.serializer)
+      ..add(DescriptionAuthorResponse.serializer)
+      ..add(DescriptionPageResponse.serializer)
+      ..add(DescriptionRequest.serializer)
+      ..add(DescriptionResponse.serializer)
       ..add(ErrorResponse.serializer)
       ..add(FieldError.serializer)
       ..add(ForgotPasswordRequest.serializer)
@@ -62,16 +66,24 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ResetPasswordRequest.serializer)
       ..add(Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.serializer)
       ..add(Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut.serializer)
+      ..add(
+          Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch
+              .serializer)
       ..add(Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch
           .serializer)
       ..add(Response422CreateAlbumApiV1AlbumsPost.serializer)
       ..add(Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.serializer)
       ..add(
           Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.serializer)
+      ..add(
+          Response422SetPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut
+              .serializer)
       ..add(Response422UpdateAlbumApiV1AlbumsAlbumIdPatch.serializer)
       ..add(
           Response422UpdatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch.serializer)
       ..add(Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost.serializer)
+      ..add(Response422WriteDescriptionApiV1AlbumsAlbumIdDescriptionsPost
+          .serializer)
       ..add(SetCoverRequest.serializer)
       ..add(TagResponse.serializer)
       ..add(TokenResponse.serializer)
@@ -90,6 +102,10 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(
               BuiltList, const [const FullType(AlbumListItemResponse)]),
           () => ListBuilder<AlbumListItemResponse>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(DescriptionResponse)]),
+          () => ListBuilder<DescriptionResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(FieldError)]),
           () => ListBuilder<FieldError>())

@@ -31,6 +31,10 @@ import 'package:memories_api/src/model/change_username_request.dart';
 import 'package:memories_api/src/model/client_platform.dart';
 import 'package:memories_api/src/model/create_album_request.dart';
 import 'package:memories_api/src/model/current_password_request.dart';
+import 'package:memories_api/src/model/description_author_response.dart';
+import 'package:memories_api/src/model/description_page_response.dart';
+import 'package:memories_api/src/model/description_request.dart';
+import 'package:memories_api/src/model/description_response.dart';
 import 'package:memories_api/src/model/error_response.dart';
 import 'package:memories_api/src/model/field_error.dart';
 import 'package:memories_api/src/model/forgot_password_request.dart';
@@ -63,13 +67,16 @@ import 'package:memories_api/src/model/resend_verification_request.dart';
 import 'package:memories_api/src/model/reset_password_request.dart';
 import 'package:memories_api/src/model/response422_add_album_tag_api_v1_albums_album_id_tags_post.dart';
 import 'package:memories_api/src/model/response422_arrange_photos_api_v1_albums_album_id_photos_order_put.dart';
+import 'package:memories_api/src/model/response422_change_description_api_v1_albums_album_id_descriptions_description_id_patch.dart';
 import 'package:memories_api/src/model/response422_change_member_role_api_v1_albums_album_id_members_user_id_patch.dart';
 import 'package:memories_api/src/model/response422_create_album_api_v1_albums_post.dart';
 import 'package:memories_api/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart';
 import 'package:memories_api/src/model/response422_remove_album_tag_api_v1_albums_album_id_tags_name_delete.dart';
+import 'package:memories_api/src/model/response422_set_photo_description_api_v1_albums_album_id_photos_photo_id_description_put.dart';
 import 'package:memories_api/src/model/response422_update_album_api_v1_albums_album_id_patch.dart';
 import 'package:memories_api/src/model/response422_update_photo_api_v1_albums_album_id_photos_photo_id_patch.dart';
 import 'package:memories_api/src/model/response422_upload_photo_api_v1_albums_album_id_photos_post.dart';
+import 'package:memories_api/src/model/response422_write_description_api_v1_albums_album_id_descriptions_post.dart';
 import 'package:memories_api/src/model/set_cover_request.dart';
 import 'package:memories_api/src/model/tag_response.dart';
 import 'package:memories_api/src/model/token_response.dart';
@@ -101,6 +108,10 @@ part 'serializers.g.dart';
   ClientPlatform,
   CreateAlbumRequest,
   CurrentPasswordRequest,
+  DescriptionAuthorResponse,
+  DescriptionPageResponse,
+  DescriptionRequest,
+  DescriptionResponse,
   ErrorResponse,
   FieldError,
   ForgotPasswordRequest,
@@ -133,13 +144,16 @@ part 'serializers.g.dart';
   ResetPasswordRequest,
   Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost,
   Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut,
+  Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch,
   Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch,
   Response422CreateAlbumApiV1AlbumsPost,
   Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost,
   Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete,
+  Response422SetPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut,
   Response422UpdateAlbumApiV1AlbumsAlbumIdPatch,
   Response422UpdatePhotoApiV1AlbumsAlbumIdPhotosPhotoIdPatch,
   Response422UploadPhotoApiV1AlbumsAlbumIdPhotosPost,
+  Response422WriteDescriptionApiV1AlbumsAlbumIdDescriptionsPost,
   SetCoverRequest,
   TagResponse,
   TokenResponse,
@@ -175,6 +189,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(FieldError)]),
         () => ListBuilder<FieldError>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(DescriptionResponse)]),
+        () => ListBuilder<DescriptionResponse>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(LocationInner)]),
