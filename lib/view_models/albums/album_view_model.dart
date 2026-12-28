@@ -36,6 +36,16 @@ class AlbumViewModel extends AsyncNotifier<Album?> {
     if (album != null) state = AsyncData(album.withTags(tags));
   }
 
+  /// Suma [delta] al conteo de textos sueltos al escribir o borrar uno
+  /// (A5, P2), sin volver a pedir el álbum.
+  void changeTextCount(int delta) {
+    if (!ref.mounted) return;
+    final album = state.value;
+    if (album == null) return;
+    final count = album.standaloneTextCount + delta;
+    state = AsyncData(album.withTextCount(count < 0 ? 0 : count));
+  }
+
   void removeTag(String name) {
     if (!ref.mounted) return;
     final album = state.value;

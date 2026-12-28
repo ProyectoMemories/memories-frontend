@@ -15,6 +15,7 @@ Photo fakePhoto(
   String? by = 'ana.rios',
   DateTime? createdAt,
   PhotoLocation? location,
+  Description? description,
 }) => Photo(
   id: id,
   takenOn: takenOn,
@@ -25,6 +26,7 @@ Photo fakePhoto(
       : AlbumOwner(firstName: 'Ana', paternalSurname: 'Ríos', username: by),
   createdAt: createdAt ?? DateTime.utc(2026, 12, 15),
   location: location,
+  description: description,
 );
 
 const fakeCusco = PhotoLocation('Machu Picchu, Cusco', -13.163141, -72.544963);

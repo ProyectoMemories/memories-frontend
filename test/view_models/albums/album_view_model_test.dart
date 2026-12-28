@@ -34,6 +34,24 @@ void main() {
       expect(repository.albumCalls, ['a1']);
     });
 
+    test('changeTextCount suma y no baja de 0 (A5, P2)', () async {
+      repository.onAlbum = (id) async =>
+          fakeAlbum('Viaje', id: id, textCount: 1);
+      final container = buildContainer();
+      container.listen(albumProvider('a1'), (_, _) {});
+      await container.read(albumProvider('a1').future);
+      final viewModel = container.read(albumProvider('a1').notifier);
+
+      viewModel.changeTextCount(1);
+      expect(container.read(albumProvider('a1')).value?.standaloneTextCount, 2);
+
+      viewModel
+        ..changeTextCount(-1)
+        ..changeTextCount(-1)
+        ..changeTextCount(-1);
+      expect(container.read(albumProvider('a1')).value?.standaloneTextCount, 0);
+    });
+
     test('404 es "no disponible" (null), sin error', () async {
       repository.onAlbum = (_) async =>
           throw const ApiError(ApiErrorCode.notFound);
