@@ -42,6 +42,7 @@ import 'package:memories/views/albums/map_tiles.dart';
 import 'package:memories/views/albums/photo_date_sheet.dart';
 import 'package:memories/views/albums/photo_grid.dart';
 import 'package:memories/views/albums/photo_place_card.dart';
+import 'package:memories/views/albums/text_card.dart';
 import 'package:memories/views/app_router.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 import 'package:memories/views/widgets/app_date_field.dart';
@@ -316,6 +317,7 @@ Future<void> _albums(
   await _tags(tester);
   await _invitations(tester, container, inviteeEmail);
   await _photos(tester, container);
+  await _texts(tester);
 
   await _tap(tester, find.byTooltip('Más opciones del álbum'));
   await _tap(tester, find.text('Borrar álbum'));
@@ -464,6 +466,14 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   );
   await _waitFor(tester, find.byType(SnackBar), gone: true);
 
+  // A5 (HU-42): el texto de la foto va por PUT y se ve entre comillas.
+  // Al borrar la foto, la API borra también su texto (RN-64).
+  await _tap(tester, find.text('Escribir un texto'));
+  await _type(tester, 'Texto', 'Llegamos al amanecer.');
+  await _tap(tester, find.text('Guardar en la foto'));
+  await _waitFor(tester, find.text('“Llegamos al amanecer.”'));
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
+
   await _tap(tester, find.text('Usar como portada'));
   await _waitFor(tester, find.text('Es la portada'));
   await _tap(tester, find.text('Borrar'));
@@ -493,6 +503,31 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.text('Quitar portada'));
   await _waitFor(tester, find.text('Portada quitada.'));
   await _waitFor(tester, find.text('Portada quitada.'), gone: true);
+}
+
+/// En el álbum: escribe un texto suelto, lo corrige y lo borra (albums A5,
+/// HU-40, HU-43, HU-44).
+Future<void> _texts(WidgetTester tester) async {
+  await _tap(tester, find.text('Escribir'));
+  await _type(tester, 'Texto', 'Fue el mejor viaje.');
+  await _tap(tester, find.text('Guardar en el álbum'));
+  await _waitFor(tester, find.text('TEXTOS SUELTOS · 1'));
+  await _waitFor(tester, find.text('“Fue el mejor viaje.”'));
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
+
+  await _tap(tester, find.byType(TextCard));
+  await _tap(tester, find.text('Corregir texto'));
+  await _type(tester, 'Texto', 'Fue el mejor viaje de todos.');
+  await _tap(tester, find.text('Guardar cambios'));
+  await _waitFor(tester, find.text('“Fue el mejor viaje de todos.”'));
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
+
+  await _tap(tester, find.byType(TextCard));
+  await _tap(tester, find.text('Borrar texto'));
+  await _tap(tester, find.widgetWithText(FilledButton, 'Borrar texto'));
+  await _waitFor(tester, find.text('Texto borrado.'));
+  await _waitFor(tester, find.textContaining('TEXTOS SUELTOS'), gone: true);
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
 }
 
 /// En el álbum con dos fotos, el dueño pasa la primera al segundo lugar y
