@@ -12,3 +12,10 @@ bool canChangePhoto(Album album, Photo photo, String? myUsername) {
   if (album.role == AlbumRole.viewer || myUsername == null) return false;
   return photo.uploadedBy?.username == myUsername;
 }
+
+/// Si se muestra "Escribir un texto" en una foto que todavía no tiene: lo
+/// escriben quien la subió o el dueño (RN-91), las mismas personas que
+/// cambian su fecha y lugar (RN-83). Con texto, mandan `canChange` y
+/// `canDelete` de la API.
+bool canWritePhotoText(Album album, Photo photo, String? myUsername) =>
+    canChangePhoto(album, photo, myUsername);

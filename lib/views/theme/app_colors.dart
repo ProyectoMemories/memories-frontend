@@ -19,7 +19,11 @@ abstract final class AppColors {
   static const sheetHandle = Color(0xFFCBBBA4);
   static const progressTrack = Color(0xFFE3D3BC);
   static const toast = Color(0xFF2B211B);
-  static const toastIcon = Color(0xFFE2A93B);
+
+  /// Dorado del mockup: el visto de los avisos y el borde del texto de una
+  /// foto (V4Foto).
+  static const accent = Color(0xFFE2A93B);
+  static const toastIcon = accent;
   static const danger = Color(0xFFA3261F);
 
   /// Fondo del mapa mientras llegan las teselas o si no cargan (A4b, V4Foto).

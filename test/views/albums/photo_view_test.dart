@@ -279,8 +279,7 @@ void main() {
   ) async {
     final app = await openPhoto(tester, cover: const AlbumCover.photo('f3'));
 
-    await tester.tap(button('Borrar'));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, button('Borrar'));
     expect(find.text('¿Borrar esta foto del álbum?'), findsOneWidget);
     expect(
       find.text('Es la portada: el álbum quedará sin portada.'),
@@ -303,8 +302,7 @@ void main() {
           throw const ApiError(ApiErrorCode.albumPermissionDenied);
     final app = await openPhoto(tester, photos: photos);
 
-    await tester.tap(button('Borrar'));
-    await tester.pumpAndSettle();
+    await tapVisible(tester, button('Borrar'));
     await tester.tap(find.text('Borrar foto'));
     await tester.pumpAndSettle();
 

@@ -24,6 +24,14 @@ SliverGridDelegate photoGridDelegate(double width) => width >= 600
         crossAxisSpacing: 5,
       );
 
+/// Lo que el lector dice de una miniatura: la fecha y sus insignias, "Foto
+/// del 12 de marzo de 2026, con texto, con lugar guardado".
+String photoTileSpokenLabel(Photo photo) => [
+  photoSpokenLabel(photo.takenOn),
+  if (photo.description != null) 'con texto',
+  if (photo.location != null) 'con lugar guardado',
+].join(', ');
+
 /// Cuadrícula de miniaturas del álbum.
 class SliverPhotoGrid extends StatelessWidget {
   const SliverPhotoGrid({
@@ -99,11 +107,7 @@ class PhotoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: [
-        photoSpokenLabel(photo.takenOn),
-        if (photo.location != null) 'con lugar guardado',
-        ?position,
-      ].join(', '),
+      label: [photoTileSpokenLabel(photo), ?position].join(', '),
       excludeSemantics: true,
       onTap: onTap,
       onTapHint: tapHint,
@@ -160,8 +164,19 @@ class PhotoThumbnail extends ConsumerWidget {
               ),
             ),
           ),
+          // El texto abajo a la izquierda y el lugar a la derecha (A5).
+          if (photo.description != null)
+            const Positioned(
+              left: 6,
+              bottom: 6,
+              child: PhotoBadge(Icons.notes),
+            ),
           if (photo.location != null)
-            const Positioned(right: 6, bottom: 6, child: _PlaceBadge()),
+            const Positioned(
+              right: 6,
+              bottom: 6,
+              child: PhotoBadge(Icons.location_on_outlined),
+            ),
           ?overlay,
         ],
       ),
@@ -169,25 +184,24 @@ class PhotoThumbnail extends ConsumerWidget {
   }
 }
 
-/// Insignia de una foto con lugar (HU-22, V4Album): círculo de 24 px con el
-/// pin.
-class _PlaceBadge extends StatelessWidget {
-  const _PlaceBadge();
+/// Insignia de una miniatura (HU-22, HU-42, V4TextoGuardado): círculo de
+/// 24 px con el ícono del lugar o del texto. También va en la leyenda.
+class PhotoBadge extends StatelessWidget {
+  const PhotoBadge(this.icon, {super.key, this.size = 24});
+
+  final IconData icon;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 24,
-      height: 24,
+      width: size,
+      height: size,
       decoration: const BoxDecoration(
         color: AppColors.surface,
         shape: BoxShape.circle,
       ),
-      child: const Icon(
-        Icons.location_on_outlined,
-        size: 14,
-        color: AppColors.primary,
-      ),
+      child: Icon(icon, size: size * 14 / 24, color: AppColors.primary),
     );
   }
 }

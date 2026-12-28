@@ -9,6 +9,7 @@ import 'package:memories/views/app_router.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
 import '../../view_models/albums/photos_fakes.dart';
+import '../../view_models/albums/texts_fakes.dart';
 import '../signed_in_app.dart';
 
 void main() {
@@ -61,7 +62,7 @@ void main() {
     });
   }
 
-  testWidgets('una foto con lugar lleva la insignia, sin leyenda', (
+  testWidgets('una foto con lugar lleva la insignia y la leyenda "lugar"', (
     tester,
   ) async {
     await openAlbum(
@@ -76,7 +77,9 @@ void main() {
         ),
     );
 
-    expect(find.text('lugar'), findsNothing);
+    // P3 de A5: la leyenda dice solo lo que hay.
+    expect(find.text('lugar'), findsOneWidget);
+    expect(find.text('texto'), findsNothing);
     expect(
       find.descendant(
         of: tiles.first,
@@ -95,6 +98,52 @@ void main() {
       tester.getSemantics(tiles.first),
       isSemantics(
         label: 'Foto del 12 de marzo de 2026, con lugar guardado, 1 de 2',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+  });
+
+  testWidgets('una foto con texto lleva su ícono a la izquierda (A5)', (
+    tester,
+  ) async {
+    await openAlbum(
+      tester,
+      photos: FakePhotosRepository()
+        ..onPhotos = (_) async => PhotoPage(
+          items: [
+            fakePhoto(
+              'f2',
+              location: fakeCusco,
+              description: fakeText('d1', photoId: 'f2'),
+            ),
+            fakePhoto('f1'),
+          ],
+          nextCursor: null,
+        ),
+    );
+
+    expect(find.text('texto'), findsOneWidget);
+    expect(find.text('lugar'), findsOneWidget);
+    final text = find.descendant(
+      of: tiles.first,
+      matching: find.byIcon(Icons.notes),
+    );
+    final place = find.descendant(
+      of: tiles.first,
+      matching: find.byIcon(Icons.location_on_outlined),
+    );
+    expect(tester.getCenter(text).dx, lessThan(tester.getCenter(place).dx));
+    expect(
+      find.descendant(of: tiles.last, matching: find.byIcon(Icons.notes)),
+      findsNothing,
+    );
+    expect(
+      tester.getSemantics(tiles.first),
+      isSemantics(
+        label:
+            'Foto del 12 de marzo de 2026, con texto, con lugar guardado, '
+            '1 de 2',
         isButton: true,
         hasTapAction: true,
       ),

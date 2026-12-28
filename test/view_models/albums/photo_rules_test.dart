@@ -61,4 +61,15 @@ void main() {
     expect(_album(AlbumRole.editor).canArrange, isTrue);
     expect(_album(AlbumRole.viewer).canArrange, isFalse);
   });
+
+  test('el texto de una foto: quien la subió o el dueño (RN-91)', () {
+    final owner = _album(AlbumRole.owner);
+    final editor = _album(AlbumRole.editor);
+    final viewer = _album(AlbumRole.viewer);
+
+    expect(canWritePhotoText(owner, _photo(by: 'otra'), 'yo'), isTrue);
+    expect(canWritePhotoText(editor, _photo(by: 'yo'), 'yo'), isTrue);
+    expect(canWritePhotoText(editor, _photo(by: 'otra'), 'yo'), isFalse);
+    expect(canWritePhotoText(viewer, _photo(by: 'yo'), 'yo'), isFalse);
+  });
 }

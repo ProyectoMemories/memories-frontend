@@ -13,10 +13,12 @@ import '../widgets/app_buttons.dart';
 import '../widgets/app_toast.dart';
 import 'photo_date_text.dart';
 import 'photo_place_card.dart';
+import 'photo_text_actions.dart';
+import 'photo_text_quote.dart';
 
-/// Debajo de la foto (HU-18, HU-22, HU-33, V4Foto): la fecha, quién la
-/// subió, el lugar, "Descargar" para todos y, según el rol, "Editar",
-/// "Borrar" y "Usar como portada".
+/// Debajo de la foto (HU-18, HU-22, HU-33, HU-42, V4Foto): la fecha, quién
+/// la subió, su texto, el lugar, "Descargar" para todos y, según el rol,
+/// los botones del texto, "Editar", "Borrar" y "Usar como portada".
 class PhotoDetails extends ConsumerWidget {
   const PhotoDetails({
     super.key,
@@ -68,7 +70,11 @@ class PhotoDetails extends ConsumerWidget {
     final isCover = album.cover?.photoId == photo.id;
     final canChange = canChangePhoto(album, photo, me);
     final location = photo.location;
+    final text = photo.description;
     // P3: "Editar" y "Borrar" juntos; "Usar como portada" debajo.
+    // Los del texto en su propia fila (A5, P5), así "Editar" y "Borrar"
+    // siguen juntos.
+    final textButtons = photoTextButtons(context, album, photo, me);
     final buttons = [
       if (canChange)
         SecondaryButton(
@@ -111,6 +117,10 @@ class PhotoDetails extends ConsumerWidget {
             color: AppColors.textSecondary,
           ),
         ),
+        if (text != null) ...[
+          const SizedBox(height: 16),
+          PhotoTextQuote(text: text, me: me),
+        ],
         if (location != null) ...[
           const SizedBox(height: 16),
           PhotoPlaceCard(location: location, mapHeight: 120),
@@ -123,6 +133,10 @@ class PhotoDetails extends ConsumerWidget {
           isLoading: downloading,
           onPressed: () => _download(context, ref),
         ),
+        if (textButtons.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          _ButtonRows(textButtons),
+        ],
         if (buttons.isNotEmpty) ...[
           const SizedBox(height: 8),
           _ButtonRows(buttons),
