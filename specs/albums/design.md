@@ -1489,9 +1489,11 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 - `text_card.dart` (nuevo): la tarjeta de 18.1. Hasta 6 líneas y "Ver todo" / "Ver menos" (P6). Si `canChange` o `canDelete`, toda la tarjeta es un botón que abre `text_options_sheet.dart` (P5, con `AppSheet` y `OptionRow`, como la hoja de un miembro).
 - `delete_text_sheet.dart` (nuevo): "¿Borrar este texto?", como `delete_photo_sheet.dart`.
 - `photo_text_quote.dart` (nuevo): el texto de la foto con el borde dorado y el autor ("Escrito por ti", "Escrito por Ana Ríos", "Escrito por una cuenta eliminada").
-- `photo_details.dart`: debajo de la fecha y el autor de la foto, `PhotoTextQuote` si hay texto. Debajo de "Descargar", en la misma `_ButtonRows`: "Escribir un texto" (sin texto y `canWritePhotoText`), o "Corregir texto"/"Reemplazar texto" (`canChange`) y "Borrar texto" (`canDelete`), y después "Editar", "Borrar" y la portada como hoy.
-- `photo_grid.dart`: `_TextBadge` abajo a la izquierda, igual a `_PlaceBadge`; el texto del lector suma ", con texto".
-- `album_photos_section.dart`: la leyenda "texto · lugar" a la derecha de "FOTOS" (P3), solo si alguna foto cargada tiene texto o lugar.
+- `photo_details.dart`: debajo de la fecha y el autor de la foto, `PhotoTextQuote` si hay texto. Debajo de "Descargar", en su propia fila (`photo_text_actions.dart`): "Escribir un texto" (sin texto y `canWritePhotoText`), o "Corregir texto"/"Reemplazar texto" (`canChange`) y "Borrar texto" (`canDelete`). Después, como hoy, "Editar" y "Borrar" juntos y la portada.
+- `photo_grid.dart`: `PhotoBadge` (antes `_PlaceBadge`) para los dos íconos, el de texto abajo a la izquierda; `photoTileSpokenLabel` suma ", con texto" al lector, también en la cuadrícula que se arrastra.
+- `album_photos_section.dart`: la leyenda a la derecha de "FOTOS" (P3), con "texto" y "lugar" solo si alguna foto cargada lo tiene.
+- `album_texts_section.dart` no pide la lista si el conteo es 0.
+- Compartidos nuevos: `quoteStyle` y `quoted` (`theme/app_text_styles.dart`), `AppColors.accent`, `shortDate` (`album_dates_text.dart`), `textAuthor` (`text_author.dart`); `AppTextField` suma `inputFormatters`, `style` y `counterText`.
 - `write_text_view.dart` (nuevo, V4Descripcion): `AuthFormScaffold` con la X, el título y el subtítulo según el objetivo (P4), la miniatura de la foto si es para una foto, `AppTextField` multilínea (Fraunces itálica, `minLines` para los 260 px, `showCounter`) y `BottomActions` con el botón. Al salir con cambios, `leave_text_sheet.dart` (como `leave_upload_sheet.dart`).
 - Rutas (`app_router.dart`):
   - `/albums/:id/texts/new` (texto suelto)

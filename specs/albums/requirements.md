@@ -977,13 +977,13 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P7 como se proponen, D107).
 - **Dado** que soy dueño o editor, **cuando** abro el álbum, **entonces** veo "Escribir" junto a "Subir fotos". El lector no lo ve.
 - **Cuando** lo toco, **entonces** se abre "Un texto para el álbum" con el campo vacío y el contador "0 / 2000".
 - **Mientras** el texto esté vacío o solo tenga espacios, "Guardar en el álbum" no se puede tocar. No deja escribir más de 2000 caracteres.
-- **Cuando** guardo, **entonces** vuelvo al álbum, el texto aparece primero en "TEXTOS SUELTOS", el conteo sube y sale "Texto guardado en el álbum".
+- **Cuando** guardo, **entonces** vuelvo al álbum, el texto aparece primero en "TEXTOS SUELTOS", el conteo sube y sale "Texto guardado en el álbum.".
 - **Si** salgo con algo escrito sin guardar, **entonces** pregunta "¿Dejar el texto sin guardar?" ("Seguir escribiendo" / "Salir sin guardar").
 
 ## HU-41 · Ver los textos sueltos (RF-10, RN-60, RN-15)
 
 - **Dado** un álbum con textos sueltos, **entonces** los veo todos (también como lector), del más reciente al más antiguo, de a 30 con "Cargar más".
-- **Entonces** cada tarjeta muestra el texto entre comillas y debajo quién lo escribió y cuándo: "Ana Ríos · 12 mar 2026", "Escrito por ti · 12 mar 2026" o "Escrito por una cuenta eliminada · 12 mar 2026".
+- **Entonces** cada tarjeta muestra el texto entre comillas y debajo quién lo escribió y cuándo: "Escrito por Ana Ríos · 12 mar 2026", "Escrito por ti · 12 mar 2026" o "Escrito por una cuenta eliminada · 12 mar 2026" (con "Escrito por" siempre, igual que en "Foto").
 - **Dado** un álbum sin textos sueltos, **entonces** no se ve la sección (no hay un "vacío" extra; el álbum ya invita con "Escribir").
 - **Si** falla la carga: "No pudimos cargar los textos." con "Reintentar", sin tapar las fotos.
 
@@ -991,7 +991,7 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P7 como se proponen, D107).
 
 - **Dado** una foto con texto, **entonces** en la cuadrícula su miniatura lleva el ícono de texto abajo a la izquierda (el del lugar sigue abajo a la derecha) y en "Foto" el texto va debajo de la fecha, entre comillas, con quién lo escribió.
 - **Dado** que puedo escribir en la foto (la subí yo o soy el dueño, RN-91), **cuando** no tiene texto, **entonces** veo "Escribir un texto" en "Foto"; **cuando** lo toco, se abre la misma pantalla con el título "Un texto para esta foto" y "Guardar en la foto".
-- **Cuando** guardo, **entonces** vuelvo a "Foto", el texto se ve ahí y en la miniatura, y sale "Texto guardado en la foto".
+- **Cuando** guardo, **entonces** vuelvo a "Foto", el texto se ve ahí y en la miniatura, y sale "Texto guardado en la foto.".
 - **Si** la foto ya no existe: "Esa foto ya no está en el álbum." y la lista se recarga, como al editarla.
 
 ## HU-43 · Corregir un texto (RN-90, RN-91)
@@ -999,12 +999,12 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P7 como se proponen, D107).
 - **Dado** un texto suelto que escribí yo, **cuando** toco su tarjeta, **entonces** veo "Corregir texto" (y "Borrar texto").
 - **Dado** el texto de una foto que puedo cambiar (`can_change`), **entonces** en "Foto" veo "Corregir texto". Si lo escribió otra persona y soy el dueño, el botón dice "Reemplazar texto" (RN-91).
 - **Cuando** lo abro, **entonces** el campo trae el texto actual; "Guardar" no se puede tocar hasta que cambie algo.
-- **Cuando** guardo, **entonces** sale "Texto corregido" y se ve el nuevo.
+- **Cuando** guardo, **entonces** sale "Texto corregido." y se ve el nuevo.
 
 ## HU-44 · Borrar un texto (RN-54, RN-58)
 
 - **Dado** un texto que puedo borrar (`can_delete`: lo escribí yo o soy el dueño), **cuando** toco "Borrar texto", **entonces** pregunta "¿Borrar este texto?" con "Se borra para todos los miembros del álbum." y "Borrar texto" en rojo.
-- **Cuando** confirmo, **entonces** desaparece (de la lista o de la foto), el conteo baja y sale "Texto borrado".
+- **Cuando** confirmo, **entonces** desaparece (de la lista o de la foto), el conteo baja y sale "Texto borrado.".
 - **Dado** un texto que no puedo corregir ni borrar, **entonces** su tarjeta no se puede tocar.
 
 ## HU-45 · Errores al escribir
@@ -1030,7 +1030,7 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P7 como se proponen, D107).
 - **P2 · El conteo.** La API no dice cuántas fotos tiene el álbum, así que "38 FOTOS · 3 TEXTOS SUELTOS" no se puede armar sin otro cambio del backend.
   - **[PROPUESTA]** Cada sección con su título: "TEXTOS SUELTOS · 3" y "FOTOS", sin el número de fotos. Sin cambios en la API.
   - Alternativa: sumar `photo_count` al álbum en el backend (otro PR antes de este) y poner "38 FOTOS".
-- **P3 · Leyenda.** Con dos íconos en la miniatura (texto y lugar), junto a "FOTOS" va la leyenda del mockup: "texto · lugar", con sus íconos. Hoy no hay leyenda porque había un solo ícono.
+- **P3 · Leyenda.** Con dos íconos en la miniatura (texto y lugar), junto a "FOTOS" va la leyenda del mockup: "texto · lugar", con sus íconos. Hoy no hay leyenda porque había un solo ícono. Muestra solo lo que tienen las fotos cargadas: si ninguna tiene texto, solo "lugar".
 - **P4 · Una sola pantalla para escribir.** "Un texto para el álbum" sirve para el texto suelto, el de una foto y para corregir; cambian el título, el botón y el aviso. En la de una foto se ve su miniatura arriba, para saber a cuál se le escribe.
 - **P5 · Opciones del texto suelto en una hoja.** Tocar la tarjeta abre una hoja (como la de un miembro) con "Corregir texto" y "Borrar texto", según `can_change` y `can_delete`. En "Foto", los botones van debajo del texto, de a dos por fila como "Editar" y "Borrar".
 - **P6 · Texto largo en la tarjeta.** Hasta 6 líneas y "Ver todo" para abrirlo ahí mismo. Así un texto de 2000 caracteres no empuja la página.

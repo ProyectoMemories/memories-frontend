@@ -381,6 +381,25 @@ con B de editor y C de lector:
 | A borra la foto mientras B la tiene abierta, y B toca "Descargar" | "Esa foto ya no está en el álbum." y la lista se recarga |
 | En Android 10 o anterior, niegas el permiso | "Para guardar fotos, Memories necesita permiso. Puedes darlo en Ajustes." |
 
+**Textos del álbum (A5).** No cambia la base. En un álbum de A con fotos,
+con B de editor y C de lector:
+
+| Haces | Ves |
+|---|---|
+| Con A o B, abres el álbum | "Subir fotos" y "Escribir" lado a lado; C no ve ninguno |
+| "Escribir" | "Un texto para el álbum", el contador "0 / 2000" y "Guardar en el álbum" gris hasta escribir algo |
+| Escribes y guardas | Vuelves al álbum con "Texto guardado en el álbum."; arriba de FOTOS, "TEXTOS SUELTOS · 1" y la tarjeta "Escrito por ti · <fecha>" |
+| Escribes algo y tocas la X | "¿Dejar el texto sin guardar?" con "Seguir escribiendo" y "Salir sin guardar" |
+| Tocas tu tarjeta | "Corregir texto" y "Borrar texto" |
+| Con A, tocas la tarjeta de B | Solo "Borrar texto" (el dueño no corrige lo que escribió otro, RN-90) |
+| Con C, tocas una tarjeta | No pasa nada |
+| Un texto muy largo | Se corta en 6 líneas y "Ver todo" lo abre |
+| En "Foto" de una foto tuya, "Escribir un texto" | "Un texto para esta foto" con su miniatura; al guardar, el texto entre comillas con borde dorado y "Texto guardado en la foto." |
+| Vuelves al álbum | La miniatura lleva el ícono de texto abajo a la izquierda y junto a FOTOS dice "texto" |
+| Con B, en la foto de A | No ve "Escribir un texto" (RN-91) |
+| Con A, en el texto que B le puso a su foto | "Reemplazar texto" y "Borrar texto" |
+| Borras una foto con texto | Su texto también se va (RN-64) |
+
 ## Cliente de la API
 
 El cliente vive en `packages/memories_api`. Se genera desde el OpenAPI del
