@@ -9,6 +9,7 @@ import '../widgets/app_buttons.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
 import '../widgets/system_back.dart';
+import 'memory_reader.dart';
 import 'memory_status_views.dart';
 
 /// Un recuerdo (HU-04 y HU-05, design.md §4 y §7): según su estado, "Armando
@@ -37,8 +38,11 @@ class MemoryView extends ConsumerWidget {
           onBackToAlbum: back,
         ),
         MemoryStatus.failed => FailedMemoryView(onBackToAlbum: back),
-        // El visor llega en la tarea siguiente.
-        MemoryStatus.ready => const Scaffold(),
+        MemoryStatus.ready => MemoryReader(
+          albumId: albumId,
+          memory: memory,
+          onBack: back,
+        ),
       },
       AsyncValue(hasError: true, isLoading: false) => Scaffold(
         body: SafeArea(
