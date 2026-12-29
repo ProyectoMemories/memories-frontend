@@ -15,7 +15,7 @@ Spec aprobada por Victor el 2026-12-28 (P1 a P9). Backend: PR #54, fusionado.
 - [x] Paso 1: fotos y textos sueltos, aviso de textos y hoja "¿Salir sin generar?" · widget tests
 - [x] Paso 2: título, lista que se ordena (con las acciones de mover del lector) y pie de libro o collage · widget tests
 - [x] `MemoryViewModel` (cargar y preguntar cada 2 s) · tests con `fake_async`
-- [ ] "Armando tu recuerdo" y pantalla de falló · widget tests
+- [x] "Armando tu recuerdo" y pantalla de falló · widget tests
 - [ ] Visor: libro (páginas, flechas, deslizar) y collage · widget tests
 - [ ] `DownloadMemoryViewModel`, `memoryDownloadName` y hoja de descarga del libro · tests
 - [ ] `DeleteMemoryViewModel` y hoja "¿Eliminar …?" · tests
