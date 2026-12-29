@@ -58,13 +58,25 @@ class MemoryDraftViewModel extends Notifier<MemoryDraft> with SetIfMounted {
 
   void setTitle(String title) => state = state.copyWith(title: title);
 
-  /// Lleva el elemento de [from] a [to], su lugar final (como
-  /// `onReorderItem`).
-  void move(int from, int to) {
+  /// Lleva la foto de [from] a [to], su lugar final entre las fotos (como
+  /// `onReorderItem`). Los textos no se mueven (D110).
+  void movePhoto(int from, int to) => _moveWithin<DraftPhoto>(from, to);
+
+  /// Lo mismo con los textos sueltos, entre ellos.
+  void moveText(int from, int to) => _moveWithin<DraftText>(from, to);
+
+  void _moveWithin<T extends DraftEntry>(int from, int to) {
     if (state.isSending || from == to) return;
-    final entries = [...state.entries];
-    entries.insert(to, entries.removeAt(from));
-    state = state.copyWith(entries: entries);
+    final group = state.entries.whereType<T>().toList();
+    group.insert(to, group.removeAt(from));
+    final moved = group.iterator;
+    // Cada lugar del grupo recibe el siguiente en el orden nuevo.
+    state = state.copyWith(
+      entries: [
+        for (final entry in state.entries)
+          if (entry is T) (moved..moveNext()).current else entry,
+      ],
+    );
   }
 
   /// "Quitar texto" y "Poner texto" (P3). Solo si la foto tiene uno.

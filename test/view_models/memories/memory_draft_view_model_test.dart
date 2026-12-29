@@ -106,7 +106,7 @@ void main() {
 
     draftOf(container).toggleText(loose);
     expect(stateOf(container).type, MemoryType.book);
-    // El texto suelto va en la página de la foto (RN-93).
+    // El texto suelto va en la página de la foto (RN-95).
     expect(stateOf(container).minPages, 1);
     expect(stateOf(container).textsJoinPhotos, isTrue);
   });
@@ -149,26 +149,51 @@ void main() {
     expect(stateOf(container).type, MemoryType.book);
   });
 
-  test('move lleva cada elemento a su lugar final', () {
+  test('fotos y textos se mueven cada uno entre los suyos (D110)', () {
     final container = buildContainer();
+    final second = fakeText('t2');
     draftOf(container)
       ..togglePhoto(withText)
-      ..togglePhoto(plain)
       ..toggleText(loose)
-      // El primero al final.
-      ..move(0, 2);
+      ..togglePhoto(plain)
+      ..toggleText(second)
+      // La primera foto al final de las fotos: el texto t1 no se mueve.
+      ..movePhoto(0, 1);
     expect(stateOf(container).entries.map((entry) => entry.id), [
       'f2',
       't1',
       'f1',
+      't2',
     ]);
 
-    draftOf(container).move(2, 0);
+    draftOf(container).moveText(1, 0);
     expect(stateOf(container).entries.map((entry) => entry.id), [
-      'f1',
       'f2',
+      't2',
+      'f1',
       't1',
     ]);
+    expect(stateOf(container).photos.map((photo) => photo.id), ['f2', 'f1']);
+    expect(stateOf(container).texts.map((text) => text.id), ['t2', 't1']);
+  });
+
+  test('cada texto suelto dice con qué foto sale, parejo (RN-95)', () {
+    List<int?> numbers(int photos, int texts) {
+      final draft = MemoryDraft(
+        entries: [
+          for (var i = 0; i < photos; i++)
+            DraftPhoto(fakePhoto('p$i'), withText: false),
+          for (var i = 0; i < texts; i++) DraftText(fakeText('t$i')),
+        ],
+      );
+      return [for (var i = 0; i < texts; i++) draft.photoNumberOfText(i)];
+    }
+
+    expect(numbers(2, 2), [1, 2]);
+    expect(numbers(2, 3), [1, 1, 2]);
+    expect(numbers(3, 2), [1, 2]);
+    expect(numbers(2, 5), [1, 1, 1, 2, 2]);
+    expect(numbers(0, 2), [null, null]);
   });
 
   test('next solo con algo elegido; back conserva todo', () {

@@ -13,9 +13,9 @@ import '../widgets/app_text_field.dart';
 import '../widgets/form_error_text.dart';
 import '../widgets/max_width_box.dart';
 
-/// Ayuda del paso 2 cuando hay fotos y textos (RN-93).
+/// Ayuda del paso 2 cuando hay fotos y textos (RN-95).
 const textsJoinPhotosHint =
-    'Cada texto va en la página de la foto que tiene arriba.';
+    'Se reparten parejo entre las fotos, en este orden.';
 
 /// Paso 2 de "Generar recuerdo" (HU-03, V4Generar2): el título y lo elegido,
 /// que se ordena arrastrando (o con las acciones de mover del lector).
@@ -46,7 +46,22 @@ class _OrderItemsStepState extends ConsumerState<OrderItemsStep> {
     final draft = ref.watch(memoryDraftProvider(albumId));
     final viewModel = ref.read(memoryDraftProvider(albumId).notifier);
     final textTheme = Theme.of(context).textTheme;
-    final entries = draft.entries;
+    final photos = draft.photos;
+    final texts = draft.texts;
+    final enabled = !draft.isSending;
+    Widget label(String text, {String? hint}) => Padding(
+      padding: const EdgeInsets.only(top: 10, bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(text, style: textTheme.labelMedium),
+          if (hint != null) ...[
+            const SizedBox(height: 4),
+            Text(hint, style: textTheme.bodySmall),
+          ],
+        ],
+      ),
+    );
     return CenteredScrollArea(
       builder: (context, side, _) => CustomScrollView(
         slivers: [
@@ -70,34 +85,53 @@ class _OrderItemsStepState extends ConsumerState<OrderItemsStep> {
                         label: 'Título',
                         controller: _title,
                         onChanged: viewModel.setTitle,
-                        enabled: !draft.isSending,
+                        enabled: enabled,
                         maxLength: maxMemoryTitleLength,
                         textInputAction: TextInputAction.done,
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 4),
                       Text(
                         'MANTÉN PRESIONADO Y ARRASTRA PARA ORDENAR',
-                        style: textTheme.labelMedium,
+                        style: textTheme.labelSmall,
                       ),
-                      if (draft.textsJoinPhotos) ...[
-                        const SizedBox(height: 4),
-                        Text(textsJoinPhotosHint, style: textTheme.bodySmall),
-                      ],
-                      const SizedBox(height: 8),
                     ],
                   ),
                 ),
-                SliverReorderableList(
-                  itemCount: entries.length,
-                  onReorderItem: viewModel.move,
-                  itemBuilder: (context, index) => _EntryRow(
-                    key: ValueKey(entries[index].id),
-                    album: widget.album,
-                    entry: entries[index],
-                    index: index,
-                    enabled: !draft.isSending,
+                // Fotos y textos se ordenan cada uno en su lista (D110).
+                if (photos.isNotEmpty) ...[
+                  SliverToBoxAdapter(child: label('FOTOS · ${photos.length}')),
+                  SliverReorderableList(
+                    itemCount: photos.length,
+                    onReorderItem: viewModel.movePhoto,
+                    itemBuilder: (context, index) => _EntryRow(
+                      key: ValueKey(photos[index].id),
+                      album: widget.album,
+                      entry: photos[index],
+                      index: index,
+                      enabled: enabled,
+                    ),
                   ),
-                ),
+                ],
+                if (texts.isNotEmpty) ...[
+                  SliverToBoxAdapter(
+                    child: label(
+                      'TEXTOS SUELTOS · ${texts.length}',
+                      hint: draft.textsJoinPhotos ? textsJoinPhotosHint : null,
+                    ),
+                  ),
+                  SliverReorderableList(
+                    itemCount: texts.length,
+                    onReorderItem: viewModel.moveText,
+                    itemBuilder: (context, index) => _EntryRow(
+                      key: ValueKey(texts[index].id),
+                      album: widget.album,
+                      entry: texts[index],
+                      index: index,
+                      enabled: enabled,
+                      photoNumber: draft.photoNumberOfText(index),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -114,6 +148,7 @@ class _EntryRow extends ConsumerWidget {
     required this.entry,
     required this.index,
     required this.enabled,
+    this.photoNumber,
   });
 
   final Album album;
@@ -121,11 +156,14 @@ class _EntryRow extends ConsumerWidget {
   final int index;
   final bool enabled;
 
+  /// En un texto suelto, la foto con la que sale (RN-95).
+  final int? photoNumber;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final viewModel = ref.read(memoryDraftProvider(album.id).notifier);
     final textTheme = Theme.of(context).textTheme;
-    final (kind, quote) = _describe(entry);
+    final (kind, quote) = _describe(entry, photoNumber);
     final row = Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(16),
@@ -215,14 +253,20 @@ class _EntryRow extends ConsumerWidget {
     );
   }
 
-  static (String, String?) _describe(DraftEntry entry) => switch (entry) {
-    DraftPhoto(withText: true, :final photo) => (
-      'Foto con texto',
-      photo.description?.text,
-    ),
-    DraftPhoto() => ('Foto', null),
-    DraftText(:final text) => ('Texto suelto', text.text),
-  };
+  static (String, String?) _describe(DraftEntry entry, int? photoNumber) =>
+      switch (entry) {
+        DraftPhoto(withText: true, :final photo) => (
+          'Foto con texto',
+          photo.description?.text,
+        ),
+        DraftPhoto() => ('Foto', null),
+        DraftText(:final text) => (
+          photoNumber == null
+              ? 'Texto suelto'
+              : 'Texto suelto · va con la foto $photoNumber',
+          text.text,
+        ),
+      };
 }
 
 class _Thumbnail extends StatelessWidget {

@@ -95,8 +95,12 @@ class MemoryDraft {
       ? MemoryType.book
       : MemoryType.collage;
 
-  /// En un libro, una página por foto con los textos que la siguen; sin
-  /// fotos, una por texto (RN-93). Si no caben, pueden ser más.
+  /// Las fotos y los textos sueltos, cada grupo en su orden (D110).
+  List<DraftPhoto> get photos => entries.whereType<DraftPhoto>().toList();
+  List<DraftText> get texts => entries.whereType<DraftText>().toList();
+
+  /// En un libro, una página por foto con los textos repartidos parejo; sin
+  /// fotos, una por texto (RN-95). Si no caben, pueden ser más.
   int get minPages => switch (type) {
     MemoryType.collage => 1,
     MemoryType.book => photoCount > 0 ? photoCount : textCount,
@@ -104,6 +108,19 @@ class MemoryDraft {
 
   /// Hay fotos y textos sueltos: el paso 2 dice con qué foto va cada texto.
   bool get textsJoinPhotos => photoCount > 0 && textCount > 0;
+
+  /// Con qué foto (1 desde la primera) sale el texto suelto [textIndex], o
+  /// null si no hay fotos. Como en la API: con F fotos y T textos, cada foto
+  /// lleva T ~/ F y las primeras T % F, uno más (RN-95).
+  int? photoNumberOfText(int textIndex) {
+    final photoCount = this.photoCount;
+    if (photoCount == 0) return null;
+    final share = textCount ~/ photoCount;
+    final extra = textCount % photoCount;
+    final inBigger = extra * (share + 1);
+    if (textIndex < inBigger) return textIndex ~/ (share + 1) + 1;
+    return extra + (textIndex - inBigger) ~/ share + 1;
+  }
 
   bool get canGenerate =>
       !isSending && entries.isNotEmpty && title.trim().isNotEmpty;

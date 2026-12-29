@@ -92,12 +92,14 @@ void main() {
     expect(find.text('Foto con texto'), findsOneWidget);
     expect(find.text('“Llegamos justo para el amanecer.”'), findsOneWidget);
     expect(find.text('Sin texto'), findsOneWidget);
-    expect(find.text('Texto suelto'), findsOneWidget);
+    expect(find.text('FOTOS · 2'), findsOneWidget);
+    expect(find.text('TEXTOS SUELTOS · 1'), findsOneWidget);
+    expect(find.text('Texto suelto · va con la foto 1'), findsOneWidget);
     expect(
       find.text('Tiene textos: se generará como libro, de al menos 2 páginas'),
       findsOneWidget,
     );
-    // El texto suelto va con la foto de arriba (RN-93).
+    // Los textos se reparten entre las fotos (RN-95).
     expect(find.text(textsJoinPhotosHint), findsOneWidget);
     expect(
       find.text('Un recuerdo no se puede editar después.'),
@@ -111,8 +113,9 @@ void main() {
     tester,
   ) async {
     await openOrder(tester, withLoose: false);
-    // Sin textos sueltos no hace falta decir con qué foto van.
+    // Sin textos sueltos no hay su lista ni hace falta decir con qué foto van.
     expect(find.text(textsJoinPhotosHint), findsNothing);
+    expect(find.textContaining('TEXTOS SUELTOS'), findsNothing);
 
     await tester.tap(find.text('Quitar texto'));
     await tester.pump();
@@ -142,11 +145,12 @@ void main() {
         },
     ];
 
-    expect([for (final row in actions()) row.length], [2, 4, 2]);
+    // Dos fotos en su lista; el único texto, solo en la suya, no se mueve.
+    expect([for (final row in actions()) row.length], [2, 2, 0]);
 
-    actions().last['Move up']!();
+    actions()[1]['Move up']!();
     await tester.pump();
-    expect(order(app), ['f1', 't1', 'f2']);
+    expect(order(app), ['f2', 'f1', 't1']);
   });
 
   testWidgets('arrastrar con el asa mueve la fila', (tester) async {

@@ -182,11 +182,15 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
 
 # M1b · El libro junta las fotos con sus textos (D109)
 
-Backend: M1b de `memories-backend/specs/memories` (HU-08, Pb1 a Pb6, RN-93).
+Backend: M1b de `memories-backend/specs/memories` (HU-08, Pb1 a Pb6, RN-95).
 En la app no cambia ningún endpoint; solo:
 
 - **Paso 2:** "de al menos N páginas" cuenta las fotos (o los textos, si no
-  hay fotos). Bajo la etiqueta de arrastrar, una línea de ayuda cuando hay
-  fotos y textos: "Cada texto va en la página de la foto que tiene arriba."
+  hay fotos).
+- **Paso 2, dos listas (D110):** las fotos y los textos sueltos se ordenan
+  cada uno en su lista ("FOTOS · N" y "TEXTOS SUELTOS · N"), porque los
+  textos se reparten parejo entre las fotos y su lugar entre ellas ya no
+  importa. Bajo "TEXTOS SUELTOS", la ayuda "Se reparten parejo entre las
+  fotos, en este orden." y en cada texto "va con la foto N".
 - **Visor:** sin cambios (sigue mostrando una imagen por página).
-- Estado: **aprobada** por Victor el 2026-12-29 (D109).
+- Estado: **aprobada** por Victor el 2026-12-29 (D109; las dos listas, D110, el mismo día).

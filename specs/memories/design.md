@@ -73,6 +73,10 @@ se crea `StepProgress` en `widgets/`.
 **Paso 2 (V4Generar2):**
 - H1 "Ordénalo y ponle título"; campo "TÍTULO" del tema (52 px, radio 14).
 - Etiqueta "MANTÉN PRESIONADO Y ARRASTRA PARA ORDENAR".
+- **Dos listas (M1b, D110):** "FOTOS · N" y "TEXTOS SUELTOS · N", cada una
+  con su orden; una fila no pasa a la otra lista. Si hay fotos y textos,
+  bajo "TEXTOS SUELTOS" va la ayuda "Se reparten parejo entre las fotos, en
+  este orden." y cada texto dice "Texto suelto · va con la foto N" (RN-95).
 - Filas en tarjeta, 7 px entre ellas, padding 6/6/6/8: número (12 px, 800,
   16 de ancho), miniatura de 52 px con radio 6 (o el ícono de texto sobre
   `iconTile`), título de la fila en 13 px, 800, la cita en `quoteStyle`
@@ -166,7 +170,7 @@ quedan a los lados de la página.
 | ViewModel | Estado | Qué hace |
 |---|---|---|
 | `AlbumMemoriesViewModel` (familia por álbum) | `AsyncValue<MemoryList>` | Lista con `loadMore` y `reload`; `replace(memory)` y `remove(id)`. Mientras haya alguno `generating`, un `Timer` de 3 s pide cada uno con `get` y lo reemplaza (P4); se cancela en `onDispose` y cuando ya no queda ninguno. |
-| `MemoryDraftViewModel` (familia por álbum, autoDispose) | `MemoryDraft` (inmutable: paso, elementos elegidos en orden, título, estado de envío y error) | `togglePhoto`, `toggleText`, `next`, `back`, `move(from, to)`, `setWithText(index, bool)`, `setTitle`, `generate()`. Calcula `photoCount`, `isFull` (10, RN-31), `type` (collage si no hay ningún texto) y `minPages` (en libro, uno por foto o, sin fotos, uno por texto, RN-93; 1 en collage) y `textsJoinPhotos` (fotos y textos sueltos: el paso 2 muestra la ayuda). `generate()` devuelve el `Memory` creado o deja el error. |
+| `MemoryDraftViewModel` (familia por álbum, autoDispose) | `MemoryDraft` (inmutable: paso, elementos elegidos en orden, título, estado de envío y error) | `togglePhoto`, `toggleText`, `next`, `back`, `movePhoto(from, to)` y `moveText(from, to)` (cada grupo entre los suyos, D110), `setWithText(index, bool)`, `setTitle`, `generate()`. Calcula `photoCount`, `isFull` (10, RN-31), `type` (collage si no hay ningún texto) y `minPages` (en libro, uno por foto o, sin fotos, uno por texto, RN-95; 1 en collage), `photos` y `texts` (cada grupo en su orden), `textsJoinPhotos` (fotos y textos sueltos: el paso 2 muestra la ayuda) y `photoNumberOfText(i)` (con qué foto sale cada texto, la misma cuenta que la API). `generate()` devuelve el `Memory` creado o deja el error. |
 | `MemoryViewModel` (familia por `(albumId, memoryId)`) | `AsyncValue<Memory?>` (null = no disponible, D60) | Carga el recuerdo; si está `generating`, pregunta cada 2 s (HU-04) y se detiene al quedar listo o fallar, o al cerrar la pantalla (autoDispose). Al cambiar, avisa a la lista (`replace`). |
 | `DownloadMemoryViewModel` | `bool` (bajando) | `downloadPage(position)` y `downloadAll()`: usa `PhotoSaver` y los mensajes de A4c; el nombre sale de `memoryDownloadName(title, position, total)`. |
 | `DeleteMemoryViewModel` | `FormStatus` | `DELETE`; con 204 o 404 quita el recuerdo de la lista, recarga el álbum (`memory_count`) y muestra "Recuerdo eliminado." con `albumNoticeProvider`. |
