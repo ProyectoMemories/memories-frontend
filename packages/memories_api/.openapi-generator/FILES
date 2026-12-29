@@ -50,7 +50,7 @@ doc/LoginRequest.md
 doc/MemberListResponse.md
 doc/MemberResponse.md
 doc/MemberRoleRequest.md
-doc/MemoriesApi.md
+doc/MemoryApi.md
 doc/MemoryCreatorResponse.md
 doc/MemoryItemRequest.md
 doc/MemoryOutput.md
@@ -103,7 +103,7 @@ lib/src/api/cover_api.dart
 lib/src/api/descriptions_api.dart
 lib/src/api/health_api.dart
 lib/src/api/legal_api.dart
-lib/src/api/memories_api.dart
+lib/src/api/memory_api.dart
 lib/src/api/photos_api.dart
 lib/src/api/places_api.dart
 lib/src/api/users_api.dart

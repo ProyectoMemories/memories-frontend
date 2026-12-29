@@ -16,12 +16,12 @@ import 'package:memories_api/src/model/memory_page_response.dart';
 import 'package:memories_api/src/model/memory_response.dart';
 import 'package:memories_api/src/model/response422_generate_memory_api_v1_albums_album_id_memories_post.dart';
 
-class MemoriesApi {
+class MemoryApi {
   final Dio _dio;
 
   final Serializers _serializers;
 
-  const MemoriesApi(this._dio, this._serializers);
+  const MemoryApi(this._dio, this._serializers);
 
   /// Delete Memory
   /// Borra el recuerdo con sus páginas; el dueño, o el editor que lo generó (HU-06, RN-33). No hay forma de editarlo (RN-58).

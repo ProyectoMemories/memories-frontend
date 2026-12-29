@@ -17,7 +17,7 @@ export 'package:memories_api/src/api/cover_api.dart';
 export 'package:memories_api/src/api/descriptions_api.dart';
 export 'package:memories_api/src/api/health_api.dart';
 export 'package:memories_api/src/api/legal_api.dart';
-export 'package:memories_api/src/api/memories_api.dart';
+export 'package:memories_api/src/api/memory_api.dart';
 export 'package:memories_api/src/api/photos_api.dart';
 export 'package:memories_api/src/api/places_api.dart';
 export 'package:memories_api/src/api/users_api.dart';
