@@ -129,17 +129,21 @@ class AlbumsRepository {
 
   /// Traduce un álbum de la API. Lo usa también `PhotosRepository`: las
   /// acciones de la portada devuelven el álbum (design.md §12.2).
-  static Album toAlbum(api.AlbumResponse body) => _album(
-    id: body.id,
-    name: body.name,
-    base: body.baseCategory,
-    custom: body.customCategory,
-    description: body.description,
-    start: body.dateStart,
-    end: body.dateEnd,
-    role: body.role,
-    cover: _toCover(body.cover?.name, body.coverPhotoId),
-  ).withTags(_toTags(body.tags)).withTextCount(body.standaloneDescriptionCount);
+  static Album toAlbum(api.AlbumResponse body) =>
+      _album(
+            id: body.id,
+            name: body.name,
+            base: body.baseCategory,
+            custom: body.customCategory,
+            description: body.description,
+            start: body.dateStart,
+            end: body.dateEnd,
+            role: body.role,
+            cover: _toCover(body.cover?.name, body.coverPhotoId),
+          )
+          .withTags(_toTags(body.tags))
+          .withTextCount(body.standaloneDescriptionCount)
+          .withMemoryCount(body.memoryCount);
 
   static List<AlbumTag> _toTags(Iterable<api.TagResponse> tags) => [
     for (final tag in tags) AlbumTag(tag.name, removable: tag.removable),

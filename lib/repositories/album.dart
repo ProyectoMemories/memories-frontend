@@ -128,6 +128,7 @@ class Album {
     this.owner,
     this.cover,
     this.standaloneTextCount = 0,
+    this.memoryCount = 0,
   });
 
   final String id;
@@ -150,6 +151,10 @@ class Album {
   /// lo trae.
   final int standaloneTextCount;
 
+  /// Cuántos recuerdos tiene, sin los que fallaron (M1, P6 del backend). 0
+  /// en la lista de Inicio, que no lo trae.
+  final int memoryCount;
+
   bool get isOwner => role == AlbumRole.owner;
 
   /// Dueño o editor (RN-05). Solo decide si se ve el botón: decide la API.
@@ -170,7 +175,14 @@ class Album {
   /// El álbum con [count] textos sueltos, al escribir o borrar uno (A5).
   Album withTextCount(int count) => _copy(standaloneTextCount: count);
 
-  Album _copy({List<AlbumTag>? tags, int? standaloneTextCount}) => Album(
+  /// El álbum con [count] recuerdos, al generar o borrar uno (M1).
+  Album withMemoryCount(int count) => _copy(memoryCount: count);
+
+  Album _copy({
+    List<AlbumTag>? tags,
+    int? standaloneTextCount,
+    int? memoryCount,
+  }) => Album(
     id: id,
     name: name,
     category: category,
@@ -181,6 +193,7 @@ class Album {
     owner: owner,
     cover: cover,
     standaloneTextCount: standaloneTextCount ?? this.standaloneTextCount,
+    memoryCount: memoryCount ?? this.memoryCount,
   );
 }
 
