@@ -7,7 +7,8 @@ import 'text_author.dart';
 
 /// Tarjeta de un texto suelto (HU-41, V4TextoGuardado, design.md §18.1):
 /// el ícono, el texto entre comillas y quién lo escribió. Hasta 6 líneas y
-/// "Ver todo" (P6). Con [onTap] (puede corregirlo o borrarlo) es un botón.
+/// "Ver todo" (P6). Con [onTap] (puede corregirlo o borrarlo) es un botón
+/// y lleva el ícono de opciones.
 class TextCard extends StatefulWidget {
   const TextCard({super.key, required this.text, required this.me, this.onTap});
 
@@ -53,6 +54,18 @@ class _TextCardState extends State<TextCard> {
               ],
             ),
           ),
+          // Sin el ícono no se notaba que la tarjeta se toca (prueba manual
+          // de M1). Es solo una señal: el botón es toda la tarjeta.
+          if (onTap != null) ...[
+            const SizedBox(width: 6),
+            const ExcludeSemantics(
+              child: Icon(
+                Icons.more_horiz,
+                size: 20,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ],
       ),
     );

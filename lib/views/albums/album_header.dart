@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../repositories/albums_repository.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 import 'album_category_and_tags.dart';
 import 'album_dates_text.dart';
 
@@ -96,15 +97,7 @@ class _DescriptionCard extends StatelessWidget {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
-        text,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontFamily: AppFonts.titles,
-          fontStyle: FontStyle.italic,
-          fontWeight: FontWeight.w500,
-          color: AppColors.textPrimary,
-        ),
-      ),
+      child: Text(text, style: quoteStyle(15)),
     );
   }
 }

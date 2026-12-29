@@ -63,7 +63,7 @@ se crea `StepProgress` en `widgets/`.
     la cuadrícula del álbum).
 - Texto suelto: tarjeta (radio 16) con padding 12 y 12 px de separación;
   casilla de 24 px y radio 7 (elegida en `#7A2E2A` con ✓, si no borde 2 px
-  `#B9A88F`); cita en Fraunces itálica 15 px con interlineado 1.45; autor en
+  `#B9A88F`); cita en `quoteStyle(15)` (Nunito Sans; ver §18.1 de albums); autor en
   12 px, 700, atenuado. Elegida: borde de 2 px `#7A2E2A`. Es la `TextCard`
   de A5 con la casilla delante.
 - Tarjeta de aviso de textos sueltos con flecha (P3 de requisitos).
@@ -75,7 +75,7 @@ se crea `StepProgress` en `widgets/`.
 - Etiqueta "MANTÉN PRESIONADO Y ARRASTRA PARA ORDENAR".
 - Filas en tarjeta, 7 px entre ellas, padding 6/6/6/8: número (12 px, 800,
   16 de ancho), miniatura de 52 px con radio 6 (o el ícono de texto sobre
-  `iconTile`), título de la fila en 13 px, 800, la cita en Fraunces itálica
+  `iconTile`), título de la fila en 13 px, 800, la cita en `quoteStyle`
   13 px, "Quitar texto" como enlace de 13 px, 800 y 44 px de alto, y el
   ícono de arrastrar de 44 px.
 - Pie: línea con ícono de libro "Tiene textos: se generará como **libro**…"
