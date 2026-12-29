@@ -30,6 +30,7 @@ part 'album_response.g.dart';
 /// * [updatedAt]
 /// * [tags]
 /// * [standaloneDescriptionCount] - Cuántos textos sueltos tiene (A5, P4): \"3 TEXTOS SUELTOS\".
+/// * [memoryCount] - Cuántos recuerdos tiene, sin contar los fallidos (M1, P6).
 @BuiltValue()
 abstract class AlbumResponse
     implements Built<AlbumResponse, AlbumResponseBuilder> {
@@ -85,6 +86,10 @@ abstract class AlbumResponse
   /// Cuántos textos sueltos tiene (A5, P4): \"3 TEXTOS SUELTOS\".
   @BuiltValueField(wireName: r'standalone_description_count')
   int get standaloneDescriptionCount;
+
+  /// Cuántos recuerdos tiene, sin contar los fallidos (M1, P6).
+  @BuiltValueField(wireName: r'memory_count')
+  int get memoryCount;
 
   AlbumResponse._();
 
@@ -193,6 +198,11 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
     yield r'standalone_description_count';
     yield serializers.serialize(
       object.standaloneDescriptionCount,
+      specifiedType: const FullType(int),
+    );
+    yield r'memory_count';
+    yield serializers.serialize(
+      object.memoryCount,
       specifiedType: const FullType(int),
     );
   }
@@ -324,6 +334,13 @@ class _$AlbumResponseSerializer implements PrimitiveSerializer<AlbumResponse> {
             specifiedType: const FullType(int),
           ) as int;
           result.standaloneDescriptionCount = valueDes;
+          break;
+        case r'memory_count':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.memoryCount = valueDes;
           break;
         default:
           unhandled.add(key);

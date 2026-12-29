@@ -1,6 +1,6 @@
 # Recuerdos en la app — diseño
 
-Spec: `requirements.md` (M1). Estado: en revisión, junto con P1 a P9.
+Spec: `requirements.md` (M1), aprobada el 2026-12-28 con P1 a P9.
 
 ## 1. Alcance de M1
 

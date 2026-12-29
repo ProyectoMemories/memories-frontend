@@ -33,6 +33,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ErrorResponse.serializer)
       ..add(FieldError.serializer)
       ..add(ForgotPasswordRequest.serializer)
+      ..add(GenerateMemoryRequest.serializer)
       ..add(HTTPValidationError.serializer)
       ..add(HealthResponse.serializer)
       ..add(HealthResponseStatusEnum.serializer)
@@ -52,6 +53,12 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(MemberResponse.serializer)
       ..add(MemberRoleRequest.serializer)
       ..add(MemberRoleRequestRoleEnum.serializer)
+      ..add(MemoryCreatorResponse.serializer)
+      ..add(MemoryItemRequest.serializer)
+      ..add(MemoryOutput.serializer)
+      ..add(MemoryPageResponse.serializer)
+      ..add(MemoryResponse.serializer)
+      ..add(MemoryStatus.serializer)
       ..add(PhotoPageResponse.serializer)
       ..add(PhotoResponse.serializer)
       ..add(PhotoResponseDatePrecisionEnum.serializer)
@@ -72,6 +79,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch
           .serializer)
       ..add(Response422CreateAlbumApiV1AlbumsPost.serializer)
+      ..add(Response422GenerateMemoryApiV1AlbumsAlbumIdMemoriesPost.serializer)
       ..add(Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.serializer)
       ..add(
           Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.serializer)
@@ -118,6 +126,12 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(MemberResponse)]),
           () => ListBuilder<MemberResponse>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(MemoryItemRequest)]),
+          () => ListBuilder<MemoryItemRequest>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(MemoryResponse)]),
+          () => ListBuilder<MemoryResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PhotoResponse)]),
           () => ListBuilder<PhotoResponse>())

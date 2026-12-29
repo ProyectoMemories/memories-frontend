@@ -88,6 +88,8 @@ class _$AlbumResponse extends AlbumResponse {
   final BuiltList<TagResponse> tags;
   @override
   final int standaloneDescriptionCount;
+  @override
+  final int memoryCount;
 
   factory _$AlbumResponse([void Function(AlbumResponseBuilder)? updates]) =>
       (AlbumResponseBuilder()..update(updates))._build();
@@ -106,7 +108,8 @@ class _$AlbumResponse extends AlbumResponse {
       required this.createdAt,
       required this.updatedAt,
       required this.tags,
-      required this.standaloneDescriptionCount})
+      required this.standaloneDescriptionCount,
+      required this.memoryCount})
       : super._();
   @override
   AlbumResponse rebuild(void Function(AlbumResponseBuilder) updates) =>
@@ -132,7 +135,8 @@ class _$AlbumResponse extends AlbumResponse {
         createdAt == other.createdAt &&
         updatedAt == other.updatedAt &&
         tags == other.tags &&
-        standaloneDescriptionCount == other.standaloneDescriptionCount;
+        standaloneDescriptionCount == other.standaloneDescriptionCount &&
+        memoryCount == other.memoryCount;
   }
 
   @override
@@ -152,6 +156,7 @@ class _$AlbumResponse extends AlbumResponse {
     _$hash = $jc(_$hash, updatedAt.hashCode);
     _$hash = $jc(_$hash, tags.hashCode);
     _$hash = $jc(_$hash, standaloneDescriptionCount.hashCode);
+    _$hash = $jc(_$hash, memoryCount.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -172,7 +177,8 @@ class _$AlbumResponse extends AlbumResponse {
           ..add('createdAt', createdAt)
           ..add('updatedAt', updatedAt)
           ..add('tags', tags)
-          ..add('standaloneDescriptionCount', standaloneDescriptionCount))
+          ..add('standaloneDescriptionCount', standaloneDescriptionCount)
+          ..add('memoryCount', memoryCount))
         .toString();
   }
 }
@@ -241,6 +247,10 @@ class AlbumResponseBuilder
   set standaloneDescriptionCount(int? standaloneDescriptionCount) =>
       _$this._standaloneDescriptionCount = standaloneDescriptionCount;
 
+  int? _memoryCount;
+  int? get memoryCount => _$this._memoryCount;
+  set memoryCount(int? memoryCount) => _$this._memoryCount = memoryCount;
+
   AlbumResponseBuilder() {
     AlbumResponse._defaults(this);
   }
@@ -262,6 +272,7 @@ class AlbumResponseBuilder
       _updatedAt = $v.updatedAt;
       _tags = $v.tags.toBuilder();
       _standaloneDescriptionCount = $v.standaloneDescriptionCount;
+      _memoryCount = $v.memoryCount;
       _$v = null;
     }
     return this;
@@ -307,6 +318,8 @@ class AlbumResponseBuilder
                 standaloneDescriptionCount,
                 r'AlbumResponse',
                 'standaloneDescriptionCount'),
+            memoryCount: BuiltValueNullFieldError.checkNotNull(
+                memoryCount, r'AlbumResponse', 'memoryCount'),
           );
     } catch (_) {
       late String _$failedField;

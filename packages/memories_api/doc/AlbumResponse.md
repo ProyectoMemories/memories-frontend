@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **updatedAt** | [**DateTime**](DateTime.md) |  | 
 **tags** | [**BuiltList&lt;TagResponse&gt;**](TagResponse.md) |  | 
 **standaloneDescriptionCount** | **int** | Cuántos textos sueltos tiene (A5, P4): \"3 TEXTOS SUELTOS\". | 
+**memoryCount** | **int** | Cuántos recuerdos tiene, sin contar los fallidos (M1, P6). | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

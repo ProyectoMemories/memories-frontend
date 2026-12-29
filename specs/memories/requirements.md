@@ -1,6 +1,6 @@
 # Recuerdos en la app — requisitos
 
-Estado: M1 **en revisión** (falta la aprobación de Victor de P1 a P9).
+Estado: M1 **aprobada** por Victor el 2026-12-28, con P1 a P9 tal como están abajo.
 
 - Fuente: Lista de requisitos (RF-08, RF-12, RF-22; RNF-02), 01-decisiones
   (D19, D33, D34, D37, D60, D78, D79, D105, D108), 05-reglas-de-negocio
@@ -163,7 +163,7 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
 
 ---
 
-## Decisiones de M1 (por aprobar)
+## Decisiones de M1 (aprobadas el 2026-12-28)
 
 | # | Pregunta | Propuesta |
 |---|---|---|

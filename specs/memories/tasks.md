@@ -4,9 +4,9 @@ Una tarea por commit; cada una con su test y `/check` en verde.
 
 ## M1 · Generar y ver recuerdos (`feat/memories-generate`, RF-08, RF-12, RF-22)
 
-Spec en revisión (P1 a P9). Backend: PR #54, fusionado.
+Spec aprobada por Victor el 2026-12-28 (P1 a P9). Backend: PR #54, fusionado.
 
-- [ ] Cliente regenerado con `/memories` y `memory_count`; `ApiErrorCode.invalidMemory` y `tooManyMemories` · `flutter analyze` pasa
+- [x] Cliente regenerado con `/memories` y `memory_count`; `ApiErrorCode.invalidMemory` y `tooManyMemories` · `flutter analyze` pasa
 - [ ] `Memory`, `MemoryItem`, `MemoryPage`, `Album.memoryCount` y `MemoriesRepository` · tests con un dio falso
 - [ ] `AppRoutes` (`albumMemories`, `newMemory`, `memory`), `?tab=` en la ruta del álbum y colores del visor en `AppColors` · tests del router
 - [ ] `AlbumMemoriesViewModel` (lista, `loadMore`, preguntar por los que se generan) · tests con `fake_async`, incluye el cambio de cuenta

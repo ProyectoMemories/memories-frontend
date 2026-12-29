@@ -16,6 +16,7 @@ import 'package:memories_api/src/api/cover_api.dart';
 import 'package:memories_api/src/api/descriptions_api.dart';
 import 'package:memories_api/src/api/health_api.dart';
 import 'package:memories_api/src/api/legal_api.dart';
+import 'package:memories_api/src/api/memories_api.dart';
 import 'package:memories_api/src/api/photos_api.dart';
 import 'package:memories_api/src/api/places_api.dart';
 import 'package:memories_api/src/api/users_api.dart';
@@ -180,6 +181,12 @@ class MemoriesApi {
   /// by doing that all interceptors will not be executed
   LegalApi getLegalApi() {
     return LegalApi(dio, serializers);
+  }
+
+  /// Get MemoriesApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  MemoriesApi getMemoriesApi() {
+    return MemoriesApi(dio, serializers);
   }
 
   /// Get PhotosApi instance, base route and serializer can be overridden by a given but be careful,
