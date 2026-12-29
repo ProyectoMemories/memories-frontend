@@ -20,6 +20,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AlbumRole.serializer)
       ..add(AlbumTagsResponse.serializer)
       ..add(ArrangePhotosRequest.serializer)
+      ..add(ArrangeTextsRequest.serializer)
       ..add(BaseCategory.serializer)
       ..add(ChangePasswordRequest.serializer)
       ..add(ChangeUsernameRequest.serializer)
@@ -73,6 +74,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ResetPasswordRequest.serializer)
       ..add(Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.serializer)
       ..add(Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut.serializer)
+      ..add(Response422ArrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut
+          .serializer)
       ..add(
           Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch
               .serializer)
@@ -138,6 +141,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PlaceResponse)]),
           () => ListBuilder<PlaceResponse>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())

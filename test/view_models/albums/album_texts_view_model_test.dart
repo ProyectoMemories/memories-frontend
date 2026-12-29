@@ -82,6 +82,45 @@ void main() {
     expect(container.read(albumTextsProvider(albumId)).value!.hasMore, isFalse);
   });
 
+  test('si otro guardó un orden, loadMore vuelve a empezar sin error '
+      '(HU-48)', () async {
+    var reordered = false;
+    repository.onList = (cursor) async {
+      if (cursor != null) {
+        reordered = true;
+        throw const ApiError(ApiErrorCode.textOrderChanged);
+      }
+      return reordered
+          ? DescriptionPage(
+              items: [fakeText('t2'), fakeText('t3')],
+              nextCursor: null,
+            )
+          : DescriptionPage(items: [fakeText('t3')], nextCursor: 'c-1');
+    };
+    final container = buildContainer();
+    await loaded(container);
+
+    await notifier(container).loadMore();
+    await container.read(albumTextsProvider(albumId).future);
+
+    expect(ids(container), ['t2', 't3']);
+    expect(container.read(albumTextsProvider(albumId)).hasError, isFalse);
+  });
+
+  test(
+    'added no agrega el texto si faltan páginas: llegará con Cargar más',
+    () async {
+      repository.onList = (_) async =>
+          DescriptionPage(items: [fakeText('t1')], nextCursor: 'c-1');
+      final container = buildContainer();
+      await loaded(container);
+
+      notifier(container).added(fakeText('nuevo'));
+
+      expect(ids(container), ['t1']);
+    },
+  );
+
   test('si loadMore falla, los de antes siguen', () async {
     repository.onList = (cursor) async => cursor == null
         ? DescriptionPage(items: [fakeText('t3')], nextCursor: 'c-1')
@@ -112,13 +151,22 @@ void main() {
     expect(repository.listCalls, hasLength(2));
   });
 
-  test('added pone el texto primero', () async {
+  test('added pone el texto al final, como la API (RN-94)', () async {
     final container = buildContainer();
     await loaded(container);
 
     notifier(container).added(fakeText('nuevo'));
 
-    expect(ids(container), ['nuevo', 't2', 't1']);
+    expect(ids(container), ['t2', 't1', 'nuevo']);
+  });
+
+  test('applyOrder deja los cargados en el orden guardado', () async {
+    final container = buildContainer();
+    await loaded(container);
+
+    notifier(container).applyOrder(['t1', 't2']);
+
+    expect(ids(container), ['t1', 't2']);
   });
 
   test('replaced lo deja en su lugar con el texto nuevo', () async {

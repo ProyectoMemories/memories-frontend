@@ -369,6 +369,21 @@ fotos en un álbum de A, con B de editor y C de lector.
 | Subes una foto | Queda al final |
 | B mueve fotos mientras A sube una, y B guarda | "Orden guardado."; la foto de A queda al final (al guardar se vuelven a pedir todas las fotos) |
 
+**Orden de los textos sueltos (A5b).** Primero recrea tu base local (README
+del backend, "Ordenar los textos sueltos (A5b)"): la `0001` cambió. Escribe
+al menos tres textos sueltos en un álbum de A, con B de editor y C de lector.
+
+| Haces | Ves |
+|---|---|
+| Con A, abres el álbum | En TEXTOS SUELTOS, los textos del primero al último que escribiste, la ayuda "Arrastra un texto para cambiarlo de lugar…" y una agarradera a la derecha de cada tarjeta |
+| En el teléfono, mantienes apretada una tarjeta y la arrastras | Las demás se corren; al soltar abajo salen "Guardar orden" y "Descartar" |
+| En Chrome, la arrastras desde la agarradera | Igual, sin esperar |
+| Tocas una tarjeta | Se abren "Corregir texto" y "Borrar texto", como antes |
+| Con una tarjeta enfocada (Tab), Ctrl + ↓ | Baja un lugar |
+| Mueves un texto y una foto, y "Guardar orden" | Un solo "Orden guardado."; B y C ven los dos órdenes |
+| Escribes un texto nuevo | Queda al final |
+| Con C (lector) | Las tarjetas sin agarradera ni ayuda |
+
 **Descargar fotos (A4c).** No cambia la base. En un álbum de A con fotos,
 con B de editor y C de lector:
 

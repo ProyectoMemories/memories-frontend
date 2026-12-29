@@ -6,6 +6,7 @@ import '../../repositories/albums_repository.dart';
 import '../../view_models/albums/album_notice.dart';
 import '../../view_models/albums/album_view_model.dart';
 import '../../view_models/albums/photo_arrangement_view_model.dart';
+import '../../view_models/albums/text_arrangement_view_model.dart';
 import '../app_router.dart';
 import '../memories/album_memories_section.dart';
 import '../memories/generate_memory_footer.dart';
@@ -76,8 +77,11 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
     // Al recargar (después de editar) se sigue viendo el de antes.
     final album = state.value;
     final canArrange = album?.canArrange ?? false;
+    // Fotos o textos movidos: un solo pie para los dos (Pt6 de A5b).
     final dirty =
-        canArrange && ref.watch(photoArrangementProvider(albumId)).isDirty;
+        canArrange &&
+        (ref.watch(photoArrangementProvider(albumId)).isDirty ||
+            ref.watch(textArrangementProvider(albumId)).isDirty);
     final Widget body;
     if (album != null) {
       body = _AlbumContent(

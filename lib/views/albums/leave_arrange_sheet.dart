@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../view_models/albums/photo_arrangement_view_model.dart';
-
+import '../../view_models/albums/text_arrangement_view_model.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/sheet_points.dart';
+import 'arrange_footer.dart' show discardArrangement;
 
 /// "¿Descartar el orden nuevo?" (HU-30): sale del álbum sin guardar lo que
 /// se movió. true si la persona confirma.
@@ -33,7 +34,7 @@ class LeaveArrangeSheet extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         const SheetPoints([
-          TextSpan(text: 'Las fotos quedan en el orden de antes.'),
+          TextSpan(text: 'Las fotos y los textos quedan en el orden de antes.'),
         ]),
         const SizedBox(height: 18),
         PrimaryButton(
@@ -58,11 +59,11 @@ Future<bool> confirmLeaveWithArrangement(
   WidgetRef ref,
   String albumId,
 ) async {
-  final provider = photoArrangementProvider(albumId);
-  final state = ref.read(provider);
-  if (state.isSaving) return false;
-  if (!state.isDirty) return true;
+  final photos = ref.read(photoArrangementProvider(albumId));
+  final texts = ref.read(textArrangementProvider(albumId));
+  if (photos.isSaving || texts.isSaving) return false;
+  if (!photos.isDirty && !texts.isDirty) return true;
   if (!await confirmLeaveArrange(context)) return false;
-  if (context.mounted) ref.read(provider.notifier).discard();
+  if (context.mounted) discardArrangement(ref, albumId);
   return context.mounted;
 }

@@ -139,4 +139,35 @@ void main() {
       throwsApiError(ApiErrorCode.invalidDescription),
     );
   });
+
+  group('arrange', () {
+    test('manda PUT con todos los textos sueltos en el orden nuevo', () async {
+      adapter.handler = (_) async => jsonReply(204);
+
+      await buildRepository().arrange(albumId, ['t2', 't1', 't3']);
+
+      final request = adapter.requests.single;
+      expect(request.method, 'PUT');
+      expect(request.path, '/api/v1/albums/$albumId/descriptions/order');
+      expect(request.data, {
+        'description_ids': ['t2', 't1', 't3'],
+      });
+    });
+
+    for (final (status, wire, code) in [
+      (409, 'text_order_outdated', ApiErrorCode.textOrderOutdated),
+      (409, 'text_order_changed', ApiErrorCode.textOrderChanged),
+      (422, 'invalid_text_order', ApiErrorCode.invalidTextOrder),
+      (403, 'album_permission_denied', ApiErrorCode.albumPermissionDenied),
+    ]) {
+      test('$status $wire llega como $code', () async {
+        adapter.handler = (_) async => apiError(status, wire);
+
+        await expectLater(
+          buildRepository().arrange(albumId, ['t1']),
+          throwsApiError(code),
+        );
+      });
+    }
+  });
 }

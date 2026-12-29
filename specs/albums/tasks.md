@@ -183,9 +183,9 @@ Después del PR del backend A5b. Cambia la `0001` del backend: recrear la
 base local.
 
 - [x] Spec aprobada (HU-48, Pt5 y Pt6)
-- [ ] Regenerar el cliente; `DescriptionsRepository.arrange`; la lista ya no va del más reciente al más antiguo · tests de repositorios
-- [ ] `AlbumTextsViewModel`: textos nuevos al final y 409 `text_order_changed` en "Cargar más" · tests
-- [ ] `TextArrangementViewModel` (borrador, mover, descartar, guardar, errores) · tests
-- [ ] Sección "TEXTOS SUELTOS" arrastrable y el pie compartido con las fotos (Pt6) · widget tests por rol, teclado y lector
+- [x] Regenerar el cliente; `DescriptionsRepository.arrange`; la lista ya no va del más reciente al más antiguo · tests de repositorios
+- [x] `AlbumTextsViewModel`: textos nuevos al final y 409 `text_order_changed` en "Cargar más" · tests
+- [x] `TextArrangementViewModel` (borrador, mover, descartar, guardar, errores) · tests
+- [x] Sección "TEXTOS SUELTOS" arrastrable y el pie compartido con las fotos (Pt6) · widget tests por rol, teclado y lector
 - [ ] `integration_test`; README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome y en el emulador

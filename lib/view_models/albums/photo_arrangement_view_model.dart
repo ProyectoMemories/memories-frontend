@@ -75,10 +75,13 @@ class PhotoArrangementViewModel extends Notifier<PhotoArrangement> {
   }
 
   /// Pide todas las fotos de nuevo y manda el orden entero (P2): lo movido
-  /// primero, y detrás las que no estaban cargadas, en su orden.
-  Future<void> save() async {
+  /// primero, y detrás las que no estaban cargadas, en su orden. true si
+  /// quedó guardado (o no había nada que guardar). Sin [announce] no avisa
+  /// "Orden guardado.": falta guardar los textos (Pt6 de A5b).
+  Future<bool> save({bool announce = true}) async {
     final draft = state.draftIds;
-    if (draft == null || state.isSaving) return;
+    if (draft == null) return true;
+    if (state.isSaving) return false;
     state = PhotoArrangement(draftIds: draft, isSaving: true);
     // Se leen antes del await: después el ViewModel pudo cerrarse.
     final notices = ref.read(albumNoticeProvider.notifier);
@@ -88,14 +91,15 @@ class PhotoArrangementViewModel extends Notifier<PhotoArrangement> {
       final all = await _loadAll(repository);
       await repository.arrange(_albumId, _final(draft, all));
     }, 'al guardar el orden de las fotos');
-    if (!ref.mounted) return;
+    if (!ref.mounted) return error == null;
     if (error == null) {
-      notices.show(photoOrderSavedNotice, AlbumNoticePlace.album);
+      if (announce) notices.show(photoOrderSavedNotice, AlbumNoticePlace.album);
       photos.applyOrder(draft);
       state = const PhotoArrangement();
-      return;
+      return true;
     }
     _fail(draft, error, notices);
+    return false;
   }
 
   static List<String> _final(List<String> draft, List<String> all) {

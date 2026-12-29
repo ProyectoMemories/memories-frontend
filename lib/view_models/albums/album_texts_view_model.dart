@@ -6,8 +6,8 @@ import '../../repositories/descriptions_repository.dart';
 import '../auth/session_notifier.dart';
 import '../form_status.dart';
 
-/// Textos sueltos del álbum (HU-41, design.md §18.4), del más reciente al
-/// más antiguo.
+/// Textos sueltos del álbum (HU-41, design.md §18.4), en el orden del álbum
+/// (RN-94): sin ordenar, del primero al último que se escribió.
 @immutable
 class TextList {
   const TextList({
@@ -78,8 +78,10 @@ class AlbumTextsViewModel extends AsyncNotifier<TextList> {
       page = await repository.list(_albumId, cursor: current.nextCursor);
     }, 'al cargar más textos');
     if (!ref.mounted || generation != _generation || state.isLoading) return;
-    // El cursor ya no sirve (se borró ese texto): desde el inicio.
+    // El cursor ya no sirve: desde el inicio.
     if (error?.code == ApiErrorCode.invalidCursor) return reload();
+    // Alguien guardó otro orden (HU-48): desde el inicio, sin error.
+    if (error?.code == ApiErrorCode.textOrderChanged) return reload();
     final next = page;
     state = AsyncData(
       error != null || next == null
@@ -91,19 +93,33 @@ class AlbumTextsViewModel extends AsyncNotifier<TextList> {
     );
   }
 
-  /// Un texto recién escrito va primero, como lo ordena la API (HU-40).
+  /// Un texto recién escrito va al final, como lo guarda la API (RN-94). Si
+  /// faltan páginas, llegará con "Cargar más": no se agrega ahora para no
+  /// repetirlo.
   void added(Description text) {
+    if (!ref.mounted) return;
+    final current = state.value;
+    if (current == null || current.hasMore) return;
+    state = AsyncData(
+      current.copyWith(
+        items: [
+          for (final item in current.items)
+            if (item.id != text.id) item,
+          text,
+        ],
+      ),
+    );
+  }
+
+  /// Pone los textos cargados en el orden recién guardado, sin volver a
+  /// pedirlos. Si faltan páginas, "Cargar más" recibe 409 y vuelve a
+  /// empezar (HU-48).
+  void applyOrder(List<String> ids) {
     if (!ref.mounted) return;
     final current = state.value;
     if (current == null) return;
     state = AsyncData(
-      current.copyWith(
-        items: [
-          text,
-          for (final item in current.items)
-            if (item.id != text.id) item,
-        ],
-      ),
+      current.copyWith(items: textsOrderedBy(ids, current.items)),
     );
   }
 
@@ -148,6 +164,14 @@ class AlbumTextsViewModel extends AsyncNotifier<TextList> {
     final merged = [for (final item in items) byId.remove(item.id) ?? item];
     return [...merged, ...byId.values];
   }
+}
+
+/// [texts] con los de [ids] primero, en ese orden, y detrás los que no
+/// están en [ids], en su orden. Como `orderedBy` de las fotos.
+List<Description> textsOrderedBy(List<String> ids, List<Description> texts) {
+  final byId = {for (final text in texts) text.id: text};
+  final first = [for (final id in ids) ?byId.remove(id)];
+  return [...first, ...byId.values];
 }
 
 final albumTextsProvider = AsyncNotifierProvider.autoDispose

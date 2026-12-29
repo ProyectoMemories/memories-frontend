@@ -9,12 +9,57 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**arrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut**](DescriptionsApi.md#arrangetextsapiv1albumsalbumiddescriptionsorderput) | **PUT** /api/v1/albums/{album_id}/descriptions/order | Arrange Texts
 [**changeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch**](DescriptionsApi.md#changedescriptionapiv1albumsalbumiddescriptionsdescriptionidpatch) | **PATCH** /api/v1/albums/{album_id}/descriptions/{description_id} | Change Description
 [**deleteDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdDelete**](DescriptionsApi.md#deletedescriptionapiv1albumsalbumiddescriptionsdescriptioniddelete) | **DELETE** /api/v1/albums/{album_id}/descriptions/{description_id} | Delete Description
 [**listDescriptionsApiV1AlbumsAlbumIdDescriptionsGet**](DescriptionsApi.md#listdescriptionsapiv1albumsalbumiddescriptionsget) | **GET** /api/v1/albums/{album_id}/descriptions | List Descriptions
 [**setPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut**](DescriptionsApi.md#setphotodescriptionapiv1albumsalbumidphotosphotoiddescriptionput) | **PUT** /api/v1/albums/{album_id}/photos/{photo_id}/description | Set Photo Description
 [**writeDescriptionApiV1AlbumsAlbumIdDescriptionsPost**](DescriptionsApi.md#writedescriptionapiv1albumsalbumiddescriptionspost) | **POST** /api/v1/albums/{album_id}/descriptions | Write Description
 
+
+# **arrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut**
+> arrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut(albumId, arrangeTextsRequest)
+
+Arrange Texts
+
+Guarda el orden de los textos sueltos (HU-47, RN-94): el dueño y los editores. Las páginas pedidas antes dan 409 `text_order_changed`.
+
+### Example
+```dart
+import 'package:memories_api/api.dart';
+
+final api = MemoriesApi().getDescriptionsApi();
+final String albumId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final ArrangeTextsRequest arrangeTextsRequest = ; // ArrangeTextsRequest | 
+
+try {
+    api.arrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut(albumId, arrangeTextsRequest);
+} on DioException catch (e) {
+    print('Exception when calling DescriptionsApi->arrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **albumId** | **String**|  | 
+ **arrangeTextsRequest** | [**ArrangeTextsRequest**](ArrangeTextsRequest.md)|  | 
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[HTTPBearer](../README.md#HTTPBearer)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **changeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch**
 > DescriptionResponse changeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch(albumId, descriptionId, descriptionRequest)
@@ -112,7 +157,7 @@ void (empty response body)
 
 List Descriptions
 
-Los textos sueltos, del más reciente al más antiguo, de 30 en 30 (HU-36). Los ven todos los miembros (RN-60).
+Los textos sueltos en el orden del álbum, de 30 en 30 (HU-36, HU-46, RN-94). Los ven todos los miembros (RN-60).
 
 ### Example
 ```dart

@@ -1532,3 +1532,46 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 - **Atrás del navegador en la web:** no pasa por `PopScope`, así que no pregunta "¿Dejar el texto sin guardar?" (igual que en los demás formularios).
 - El título de la pantalla sale de lo que había al abrirla (`state.original`), no de la foto: al guardar no cambia mientras se cierra.
 - Android sigue sin probarse en el emulador; se prueba con dobles y en Chrome.
+
+## 19. A5b · Ordenar los textos sueltos (HU-48, RN-94, D109)
+
+**API.** `PUT /api/v1/albums/{id}/descriptions/order` con
+`{"description_ids": [...]}` (`DescriptionsRepository.arrange`); errores
+`text_order_outdated`, `text_order_changed` e `invalid_text_order` en
+`ApiErrorCode`. La lista ya llega por posición: sin ordenar, del primero al
+último que se escribió.
+
+**ViewModels.**
+- `AlbumTextsViewModel`: `added` pone el texto al final (si faltan páginas
+  no lo agrega: llegará con "Cargar más"); `applyOrder(ids)`; 409
+  `text_order_changed` en "Cargar más" vuelve a empezar sin error.
+- `TextArrangementViewModel` (familia por álbum, autoDispose), igual que
+  `PhotoArrangementViewModel` (§16): borrador `draftIds`, `move`,
+  `discard` y `save({announce})`, que pide todas las páginas y manda la
+  lista entera; 409 `text_order_outdated` deja el borrador con "Los textos
+  del álbum cambiaron mientras ordenabas. Vuelve a intentarlo."; 403 avisa
+  "Ya no puedes ordenar los textos de este álbum." y recarga; 404 recarga el
+  álbum. `PhotoArrangementViewModel.save` también recibe `announce` y
+  devuelve si guardó.
+
+**Vista.**
+- `AlbumTextsSection`: con `canArrange` y 2 textos o más, la ayuda
+  "Arrastra un texto para cambiarlo de lugar (en el teléfono, mantenlo
+  apretado primero)." (13 px, como la de las fotos) y un
+  `SliverReorderableList`: cada tarjeta se arrastra manteniéndola apretada
+  y con la agarradera de 44 px a la derecha (cursor de mano en PC); Ctrl +
+  ↑/↓ con la tarjeta enfocada; el lector de pantalla recibe las acciones de
+  mover de la lista ("Mover hacia arriba/abajo", en español en la app). Un
+  toque sigue abriendo las opciones. El lector y con un solo texto: la
+  lista de siempre, sin agarradera.
+- `ArrangeFooter` (Pt6): se ve si cambiaron las fotos o los textos;
+  "Guardar orden" guarda las fotos (sin aviso si faltan los textos) y
+  después los textos; un solo "Orden guardado." al final; muestra el error
+  de la parte que falló. "Descartar" vuelve las dos. Salir del álbum con
+  cambios pide confirmar ("Las fotos y los textos quedan en el orden de
+  antes.").
+
+**Pruebas.** Repositorio (PUT y errores); `AlbumTextsViewModel` (al final,
+`applyOrder`, 409 en "Cargar más"); `TextArrangementViewModel` (mover,
+descartar, guardar con páginas, 409, 403, sin red, sin cambios); widgets por
+rol, teclado, lector de pantalla, 409, pie compartido y salir con cambios.

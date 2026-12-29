@@ -17,7 +17,7 @@ class DescriptionsRepository {
 
   final api.DescriptionsApi _api;
 
-  /// Una página de textos sueltos, del más reciente al más antiguo (HU-41).
+  /// Una página de textos sueltos, en el orden del álbum (HU-41, RN-94).
   Future<DescriptionPage> list(String albumId, {String? cursor}) async {
     final body = await readApi(
       () => _api.listDescriptionsApiV1AlbumsAlbumIdDescriptionsGet(
@@ -82,6 +82,20 @@ class DescriptionsRepository {
             albumId: albumId,
             descriptionId: id,
           );
+    } on DioException catch (error) {
+      throw ApiError.fromDio(error);
+    }
+  }
+
+  /// Guarda el orden de todos los textos sueltos del álbum (HU-48, RN-94).
+  Future<void> arrange(String albumId, List<String> descriptionIds) async {
+    try {
+      await _api.arrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut(
+        albumId: albumId,
+        arrangeTextsRequest: api.ArrangeTextsRequest(
+          (b) => b..descriptionIds.replace(descriptionIds),
+        ),
+      );
     } on DioException catch (error) {
       throw ApiError.fromDio(error);
     }
