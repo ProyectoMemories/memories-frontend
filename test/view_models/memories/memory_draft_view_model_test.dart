@@ -106,7 +106,17 @@ void main() {
 
     draftOf(container).toggleText(loose);
     expect(stateOf(container).type, MemoryType.book);
-    expect(stateOf(container).minPages, 2);
+    // El texto suelto va en la página de la foto (RN-93).
+    expect(stateOf(container).minPages, 1);
+    expect(stateOf(container).textsJoinPhotos, isTrue);
+  });
+
+  test('un libro sin fotos tiene una página por texto', () {
+    final container = buildContainer();
+    draftOf(container).toggleText(loose);
+
+    expect(stateOf(container).minPages, 1);
+    expect(stateOf(container).textsJoinPhotos, isFalse);
   });
 
   test('no pasa de 10 fotos y lo avisa (RN-31); los textos no cuentan', () {

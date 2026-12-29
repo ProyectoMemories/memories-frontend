@@ -26,5 +26,5 @@ Spec aprobada por Victor el 2026-12-28 (P1 a P9). Backend: PR #54, fusionado.
 
 En la misma rama `feat/memories-generate`, después del PR del backend M1b.
 
-- [ ] `minPages` cuenta las fotos (o los textos si no hay fotos) y la ayuda del paso 2 · tests del ViewModel y del paso 2
+- [x] `minPages` cuenta las fotos (o los textos si no hay fotos) y la ayuda del paso 2 · tests del ViewModel y del paso 2
 - [ ] Prueba manual con un libro de 2 fotos y 4 textos

@@ -1045,7 +1045,7 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P7 como se proponen, D107).
 - Origen: prueba manual de M1, 2026-12-29. Victor Vergara: arrastrar
   también los textos en el álbum, en su propia sección, sin mezclarlos con
   las fotos.
-- Estado: **[PROPUESTA]**, pendiente de aprobación.
+- Estado: **aprobada** por Victor el 2026-12-29 (D109).
 
 ## HU-48 · Ordenar los textos sueltos arrastrando (RN-94)
 

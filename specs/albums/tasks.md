@@ -182,7 +182,7 @@ Spec aprobada por Victor el 2026-12-27 (P1 a P7, D107). Backend A5 fusionado (PR
 Después del PR del backend A5b. Cambia la `0001` del backend: recrear la
 base local.
 
-- [ ] Spec aprobada (HU-48, Pt5 y Pt6)
+- [x] Spec aprobada (HU-48, Pt5 y Pt6)
 - [ ] Regenerar el cliente; `DescriptionsRepository.arrange`; la lista ya no va del más reciente al más antiguo · tests de repositorios
 - [ ] `AlbumTextsViewModel`: textos nuevos al final y 409 `text_order_changed` en "Cargar más" · tests
 - [ ] `TextArrangementViewModel` (borrador, mover, descartar, guardar, errores) · tests

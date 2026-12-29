@@ -95,8 +95,15 @@ class MemoryDraft {
       ? MemoryType.book
       : MemoryType.collage;
 
-  /// Una página por elemento en un libro; un texto largo puede ocupar más.
-  int get minPages => type == MemoryType.book ? entries.length : 1;
+  /// En un libro, una página por foto con los textos que la siguen; sin
+  /// fotos, una por texto (RN-93). Si no caben, pueden ser más.
+  int get minPages => switch (type) {
+    MemoryType.collage => 1,
+    MemoryType.book => photoCount > 0 ? photoCount : textCount,
+  };
+
+  /// Hay fotos y textos sueltos: el paso 2 dice con qué foto va cada texto.
+  bool get textsJoinPhotos => photoCount > 0 && textCount > 0;
 
   bool get canGenerate =>
       !isSending && entries.isNotEmpty && title.trim().isNotEmpty;

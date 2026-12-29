@@ -13,6 +13,10 @@ import '../widgets/app_text_field.dart';
 import '../widgets/form_error_text.dart';
 import '../widgets/max_width_box.dart';
 
+/// Ayuda del paso 2 cuando hay fotos y textos (RN-93).
+const textsJoinPhotosHint =
+    'Cada texto va en la página de la foto que tiene arriba.';
+
 /// Paso 2 de "Generar recuerdo" (HU-03, V4Generar2): el título y lo elegido,
 /// que se ordena arrastrando (o con las acciones de mover del lector).
 class OrderItemsStep extends ConsumerStatefulWidget {
@@ -75,6 +79,10 @@ class _OrderItemsStepState extends ConsumerState<OrderItemsStep> {
                         'MANTÉN PRESIONADO Y ARRASTRA PARA ORDENAR',
                         style: textTheme.labelMedium,
                       ),
+                      if (draft.textsJoinPhotos) ...[
+                        const SizedBox(height: 4),
+                        Text(textsJoinPhotosHint, style: textTheme.bodySmall),
+                      ],
                       const SizedBox(height: 8),
                     ],
                   ),

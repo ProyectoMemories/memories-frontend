@@ -189,4 +189,4 @@ En la app no cambia ningún endpoint; solo:
   hay fotos). Bajo la etiqueta de arrastrar, una línea de ayuda cuando hay
   fotos y textos: "Cada texto va en la página de la foto que tiene arriba."
 - **Visor:** sin cambios (sigue mostrando una imagen por página).
-- Estado: **[PROPUESTA]**, pendiente de aprobación.
+- Estado: **aprobada** por Victor el 2026-12-29 (D109).

@@ -5,6 +5,7 @@ import 'package:memories/repositories/photos_repository.dart';
 import 'package:memories/view_models/memories/memory_draft_view_model.dart';
 import 'package:memories/views/app_router.dart';
 import 'package:memories/views/memories/choosable_tiles.dart';
+import 'package:memories/views/memories/order_items_step.dart';
 
 import '../../view_models/albums/albums_fakes.dart';
 import '../../view_models/albums/photos_fakes.dart';
@@ -93,9 +94,11 @@ void main() {
     expect(find.text('Sin texto'), findsOneWidget);
     expect(find.text('Texto suelto'), findsOneWidget);
     expect(
-      find.text('Tiene textos: se generará como libro, de al menos 3 páginas'),
+      find.text('Tiene textos: se generará como libro, de al menos 2 páginas'),
       findsOneWidget,
     );
+    // El texto suelto va con la foto de arriba (RN-93).
+    expect(find.text(textsJoinPhotosHint), findsOneWidget);
     expect(
       find.text('Un recuerdo no se puede editar después.'),
       findsOneWidget,
@@ -108,6 +111,8 @@ void main() {
     tester,
   ) async {
     await openOrder(tester, withLoose: false);
+    // Sin textos sueltos no hace falta decir con qué foto van.
+    expect(find.text(textsJoinPhotosHint), findsNothing);
 
     await tester.tap(find.text('Quitar texto'));
     await tester.pump();
