@@ -1,0 +1,125 @@
+import 'package:flutter/foundation.dart';
+
+import '../../repositories/memories_repository.dart';
+import '../../repositories/photos_repository.dart';
+
+/// Tope de fotos por recuerdo (RN-31). La API tiene el mismo y es la que manda.
+const maxPhotosPerMemory = 10;
+
+/// Hasta 100 caracteres sin contar los bordes (RN-36).
+const maxMemoryTitleLength = 100;
+
+/// Un elemento elegido, con lo que hace falta para mostrarlo en los pasos.
+sealed class DraftEntry {
+  const DraftEntry();
+
+  String get id;
+
+  /// Si aporta un texto: decide que salga un libro (RN-57).
+  bool get hasText;
+
+  MemoryItem toItem();
+}
+
+final class DraftPhoto extends DraftEntry {
+  const DraftPhoto(this.photo, {required this.withText});
+
+  final Photo photo;
+
+  /// Con su texto, o sin él ("Quitar texto"). Solo true si la foto tiene uno.
+  final bool withText;
+
+  @override
+  String get id => photo.id;
+
+  @override
+  bool get hasText => withText;
+
+  @override
+  MemoryItem toItem() => PhotoItem(photo.id, withText: withText);
+}
+
+final class DraftText extends DraftEntry {
+  const DraftText(this.text);
+
+  final Description text;
+
+  @override
+  String get id => text.id;
+
+  @override
+  bool get hasText => true;
+
+  @override
+  MemoryItem toItem() => TextItem(text.id);
+}
+
+enum DraftStep { choose, order }
+
+/// Lo que se va armando en "Generar recuerdo" (HU-02 y HU-03, design.md §6).
+@immutable
+class MemoryDraft {
+  const MemoryDraft({
+    this.step = DraftStep.choose,
+    this.entries = const [],
+    this.title = '',
+    this.photoLimitReached = false,
+    this.isSending = false,
+    this.errorMessage,
+  });
+
+  final DraftStep step;
+
+  /// En el orden del recuerdo: el de la elección, y luego el que se arrastre.
+  final List<DraftEntry> entries;
+  final String title;
+
+  /// Se tocó una foto más con 10 elegidas: la vista lo avisa.
+  final bool photoLimitReached;
+  final bool isSending;
+  final String? errorMessage;
+
+  int get photoCount => entries.whereType<DraftPhoto>().length;
+  int get textCount => entries.whereType<DraftText>().length;
+  bool get isFull => photoCount >= maxPhotosPerMemory;
+  bool get isEmpty => entries.isEmpty;
+
+  /// El número que se ve sobre lo elegido (1 desde el primero), o null.
+  int? numberOf(String id) {
+    final index = entries.indexWhere((entry) => entry.id == id);
+    return index < 0 ? null : index + 1;
+  }
+
+  /// Con algún texto es un libro; solo fotos sin texto, un collage (RN-57).
+  MemoryType get type => entries.any((entry) => entry.hasText)
+      ? MemoryType.book
+      : MemoryType.collage;
+
+  /// Una página por elemento en un libro; un texto largo puede ocupar más.
+  int get minPages => type == MemoryType.book ? entries.length : 1;
+
+  bool get canGenerate =>
+      !isSending && entries.isNotEmpty && title.trim().isNotEmpty;
+
+  /// Las fotos elegidas cuyo texto viene con ellas, para el aviso del paso 1.
+  List<int> get photosWithTextNumbers => [
+    for (final (index, entry) in entries.indexed)
+      if (entry is DraftPhoto && entry.withText) index + 1,
+  ];
+
+  MemoryDraft copyWith({
+    DraftStep? step,
+    List<DraftEntry>? entries,
+    String? title,
+    bool photoLimitReached = false,
+    bool isSending = false,
+    String? errorMessage,
+  }) => MemoryDraft(
+    step: step ?? this.step,
+    entries: entries ?? this.entries,
+    title: title ?? this.title,
+    photoLimitReached: photoLimitReached,
+    isSending: isSending,
+    errorMessage: errorMessage,
+  );
+}
