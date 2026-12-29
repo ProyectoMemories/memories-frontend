@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide Description;
@@ -53,9 +54,20 @@ void main() {
       card.text.id,
   ];
 
-  /// Arrastra la primera tarjeta hacia abajo con su agarradera.
-  Future<void> dragFirstDown(WidgetTester tester) async {
-    final gesture = await tester.startGesture(tester.getCenter(handle.first));
+  /// Arrastra la primera tarjeta hacia abajo con su agarradera: con el dedo
+  /// la mantiene apretada antes; con el mouse, al momento.
+  Future<void> dragFirstDown(
+    WidgetTester tester, {
+    PointerDeviceKind kind = PointerDeviceKind.touch,
+    Finder? from,
+  }) async {
+    final gesture = await tester.startGesture(
+      tester.getCenter((from ?? handle).first),
+      kind: kind,
+    );
+    if (kind == PointerDeviceKind.touch) {
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    }
     for (var step = 0; step < 12; step++) {
       await gesture.moveBy(const Offset(0, 20));
       await tester.pump(const Duration(milliseconds: 16));
@@ -97,6 +109,83 @@ void main() {
       expect(find.text('Orden guardado.'), findsOneWidget);
     });
   }
+
+  testWidgets('ir a Recuerdos con un orden sin guardar pide descartarlo', (
+    tester,
+  ) async {
+    await openAlbum(tester);
+    await dragFirstDown(tester);
+
+    await tester.tap(find.text('Recuerdos'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Descartar el orden nuevo?'), findsOneWidget);
+    await tester.tap(find.text('Seguir ordenando'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextCard), findsNWidgets(3));
+    expect(save, findsOneWidget);
+
+    await tester.tap(find.text('Recuerdos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Descartar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextCard), findsNothing);
+    expect(save, findsNothing);
+    expect(texts.arrangements, isEmpty);
+  });
+
+  testWidgets('en Recuerdos no está el pie de ordenar', (tester) async {
+    await openAlbum(tester);
+
+    await tester.tap(find.text('Recuerdos'));
+    await tester.pumpAndSettle();
+
+    expect(save, findsNothing);
+    expect(discard, findsNothing);
+  });
+
+  testWidgets('con el mouse se arrastra la tarjeta al momento', (tester) async {
+    await openAlbum(tester);
+
+    await dragFirstDown(
+      tester,
+      kind: PointerDeviceKind.mouse,
+      from: find.byType(TextCard),
+    );
+
+    expect(shownTexts(tester).first, isNot('a'));
+    expect(save, findsOneWidget);
+  });
+
+  testWidgets('con el dedo, arrastrar sin mantener no mueve nada', (
+    tester,
+  ) async {
+    await openAlbum(tester);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(TextCard).first),
+    );
+    for (var step = 0; step < 12; step++) {
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(shownTexts(tester), ['a', 'b', 'c']);
+    expect(save, findsNothing);
+  });
+
+  testWidgets('un clic con el mouse abre las opciones', (tester) async {
+    await openAlbum(tester);
+
+    await tester.tap(
+      find.byType(TextCard).first,
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Corregir texto'), findsOneWidget);
+  });
 
   testWidgets('lector: ni agarradera ni ayuda', (tester) async {
     await openAlbum(tester, role: AlbumRole.viewer);

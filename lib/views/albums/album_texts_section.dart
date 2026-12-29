@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_layout.dart';
 import '../widgets/load_more.dart';
 import '../widgets/retry_message.dart';
+import 'photo_draggables.dart';
 import 'text_card.dart';
 import 'text_options_sheet.dart';
 
@@ -201,16 +203,18 @@ class _ArrangeableText extends StatelessWidget {
             },
           ),
         },
-        child: ReorderableDelayedDragStartListener(
+        // Como las fotos: con el dedo se mantiene apretada; con el mouse se
+        // arrastra al momento desde cualquier parte de la tarjeta.
+        child: _TouchDragListener(
           index: index,
           enabled: enabled,
-          child: Row(
-            children: [
-              Expanded(child: child),
-              ReorderableDragStartListener(
-                index: index,
-                enabled: enabled,
-                child: const MouseRegion(
+          child: _MouseDragListener(
+            index: index,
+            enabled: enabled,
+            child: Row(
+              children: [
+                Expanded(child: child),
+                const MouseRegion(
                   cursor: SystemMouseCursors.grab,
                   child: SizedBox.square(
                     dimension: 44,
@@ -221,11 +225,44 @@ class _ArrangeableText extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Dedo o lápiz: mantener apretado, para no confundirlo con el scroll.
+class _TouchDragListener extends ReorderableDelayedDragStartListener {
+  const _TouchDragListener({
+    required super.index,
+    required super.enabled,
+    required super.child,
+  });
+
+  @override
+  MultiDragGestureRecognizer createRecognizer() =>
+      DelayedMultiDragGestureRecognizer(
+        debugOwner: this,
+        supportedDevices: touchPointerDevices,
+      );
+}
+
+/// Mouse o trackpad: arrastra al momento; un clic sin mover sigue abriendo
+/// las opciones del texto.
+class _MouseDragListener extends ReorderableDragStartListener {
+  const _MouseDragListener({
+    required super.index,
+    required super.enabled,
+    required super.child,
+  });
+
+  @override
+  MultiDragGestureRecognizer createRecognizer() =>
+      ImmediateMultiDragGestureRecognizer(
+        debugOwner: this,
+        supportedDevices: mousePointerDevices,
+      );
 }

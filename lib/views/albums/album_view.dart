@@ -71,6 +71,14 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
     });
   }
 
+  /// Guardar u ordenar es de Contenido: con un orden sin guardar, ir a
+  /// Recuerdos pide descartarlo antes (los recuerdos se ordenarán aparte).
+  Future<void> _switchTab(BuildContext context, AlbumTab tab) async {
+    if (tab == _tab) return;
+    if (!await confirmLeaveWithArrangement(context, ref, albumId)) return;
+    if (mounted) setState(() => _tab = tab);
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(albumProvider(albumId));
@@ -87,7 +95,7 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
       body = _AlbumContent(
         album,
         tab: _tab,
-        onTab: (tab) => setState(() => _tab = tab),
+        onTab: (tab) => _switchTab(context, tab),
       );
     } else if (state.isLoading) {
       body = const Center(
@@ -111,9 +119,9 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
           if (!didPop) _leave(context);
         },
         child: Scaffold(
-          // Abajo del todo: los avisos salen encima, sin taparlo.
-          // Un orden sin guardar se ve en las dos pestañas.
-          bottomNavigationBar: dirty || (canArrange && _tab == AlbumTab.content)
+          // Abajo del todo: los avisos salen encima, sin taparlo. El pie de
+          // ordenar es solo de Contenido.
+          bottomNavigationBar: canArrange && _tab == AlbumTab.content
               ? ArrangeFooter(albumId: albumId)
               : _tab == AlbumTab.memories && (album?.canGenerate ?? false)
               ? GenerateMemoryFooter(albumId: albumId)

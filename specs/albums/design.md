@@ -746,6 +746,8 @@ foto y portada como `ImageProvider`), nunca al repositorio. `Album` suma
 
 **Subir fotos** (`upload_photos_view.dart`, ruta `/albums/:id/photos/new`):
 abre la galería al entrar (si se cancela sin elegir, vuelve al álbum).
+Si después se quitan todas las de la tira, dice "No hay fotos elegidas." y
+ofrece "Elegir fotos" (prueba manual del 2026-12-29: quedaba vacía).
 Tira (`picked_photo_strip.dart`), "FOTO 1 DE 3", el campo "Fecha de la
 foto" (`AppPickerField`) que abre `photo_date_sheet.dart` (ruedas de día
 con "Sin día" primero, mes y año de 1900 al actual; no deja pasar de hoy),
@@ -1558,13 +1560,19 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 - `AlbumTextsSection`: con `canArrange` y 2 textos o más, la ayuda
   "Arrastra un texto para cambiarlo de lugar (en el teléfono, mantenlo
   apretado primero)." (13 px, como la de las fotos) y un
-  `SliverReorderableList`: cada tarjeta se arrastra manteniéndola apretada
-  y con la agarradera de 44 px a la derecha (cursor de mano en PC); Ctrl +
+  `SliverReorderableList`: como las fotos (`photo_draggables.dart`), con el
+  dedo la tarjeta se mantiene apretada antes de arrastrar y con el mouse se
+  arrastra al momento desde cualquier parte (un clic sin mover abre las
+  opciones); la agarradera de 44 px a la derecha es la señal (cursor de
+  mano en PC). Cambio de la prueba manual del 2026-12-29; Ctrl +
   ↑/↓ con la tarjeta enfocada; el lector de pantalla recibe las acciones de
   mover de la lista ("Mover hacia arriba/abajo", en español en la app). Un
   toque sigue abriendo las opciones. El lector y con un solo texto: la
   lista de siempre, sin agarradera.
-- `ArrangeFooter` (Pt6): se ve si cambiaron las fotos o los textos;
+- `ArrangeFooter` (Pt6): solo en la pestaña Contenido (prueba manual del
+  2026-12-29: los recuerdos tendrán su propio orden); ir a Recuerdos con un
+  orden sin guardar abre "¿Descartar el orden nuevo?". Se ve si cambiaron
+  las fotos o los textos;
   "Guardar orden" guarda las fotos (sin aviso si faltan los textos) y
   después los textos; un solo "Orden guardado." al final; muestra el error
   de la parte que falló. "Descartar" vuelve las dos. Salir del álbum con
