@@ -167,7 +167,7 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
 
 | # | Pregunta | Propuesta |
 |---|---|---|
-| P1 | ¿Cómo se separan el contenido y los recuerdos? | El selector **"Contenido · Recuerdos"** del mockup bajo el encabezado. "Calendario" no se muestra hasta M3 (no se deja una pestaña vacía). La pestaña elegida va en la ruta (`?tab=recuerdos`), para que "Volver al álbum" caiga en Recuerdos y el botón atrás del navegador funcione. |
+| P1 | ¿Cómo se separan el contenido y los recuerdos? | El selector **"Contenido · Recuerdos"** del mockup bajo el encabezado. "Calendario" no se muestra hasta M3 (no se deja una pestaña vacía). La pestaña con la que se abre va en la ruta (`?tab=recuerdos`), para que "Volver al álbum" caiga en Recuerdos; cambiar de pestaña no cambia la ruta (no agrega pasos al botón atrás). Ajustado al implementar. |
 | P2 | ¿Dónde está "Generar recuerdo"? | **Fijo abajo en la pestaña Recuerdos**, como el mockup, solo para dueño y editor. En "Contenido" sigue el pie de ordenar fotos de hoy. El lector no lo ve y no ve un botón desactivado (RN-05). |
 | P3 | ¿Qué orden y qué texto traen las cosas al paso 2? | **El orden en que las elegí** en las dos pestañas, que es lo que ya muestran los números. Una foto con texto entra **con su texto**; "Quitar texto" lo saca y **"Poner texto"** lo devuelve (mejora: el mockup no tiene cómo volver). |
 | P4 | ¿Cómo se entera la lista de que uno quedó listo? | Mientras la pestaña Recuerdos tenga alguno "generándose", la app pide **ese recuerdo cada 3 s** y cambia su tarjeta; no recarga la lista entera (no pierde lo cargado con "Cargar más"). "Falló" se ve como tarjeta atenuada que abre la pantalla de falló, desde donde se elimina. |

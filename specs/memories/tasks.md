@@ -8,7 +8,7 @@ Spec aprobada por Victor el 2026-12-28 (P1 a P9). Backend: PR #54, fusionado.
 
 - [x] Cliente regenerado con `/memories` y `memory_count`; `ApiErrorCode.invalidMemory` y `tooManyMemories` · `flutter analyze` pasa
 - [x] `Memory`, `MemoryItem`, `MemoryPage`, `Album.memoryCount` y `MemoriesRepository` · tests con un dio falso
-- [ ] `AppRoutes` (`albumMemories`, `newMemory`, `memory`), `?tab=` en la ruta del álbum y colores del visor en `AppColors` · tests del router
+- [x] `AppRoutes` (`album(memories:)`, `newMemory`, `memory`) y colores del visor en `AppColors` · test de las rutas (cada `GoRoute` entra con su pantalla)
 - [ ] `AlbumMemoriesViewModel` (lista, `loadMore`, preguntar por los que se generan) · tests con `fake_async`, incluye el cambio de cuenta
 - [ ] Selector "Contenido · Recuerdos", pestaña Recuerdos, `MemoryCard` y pie "Generar recuerdo" · widget tests (dueño, editor, lector, vacío, generándose, falló)
 - [ ] `MemoryDraftViewModel` (elegir, tope, tipo, páginas, ordenar, texto, generar y errores) · tests

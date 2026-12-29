@@ -125,7 +125,7 @@ quedan a los lados de la página.
 
 | Ruta | Pantalla |
 |---|---|
-| `/albums/:id?tab=recuerdos` | Álbum en la pestaña Recuerdos (P1) |
+| `/albums/:id?tab=recuerdos` | Álbum abierto en la pestaña Recuerdos (P1); al cambiar de pestaña la ruta no cambia |
 | `/albums/:id/memories/new` | Generar recuerdo, pasos 1 y 2 (el paso es estado del ViewModel: volver no pierde la selección) |
 | `/albums/:id/memories/:memoryId` | Visor; si el recuerdo se está generando muestra "Armando…" y si falló, la pantalla de falló |
 

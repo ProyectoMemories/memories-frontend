@@ -51,7 +51,12 @@ abstract final class AppRoutes {
   static const editProfile = '/profile/edit';
   static const adminAccounts = '/profile/admin';
   static const newAlbum = '/albums/new';
-  static String album(String id) => '/albums/$id';
+
+  /// Con [memories], el álbum se abre en la pestaña Recuerdos (P1 de M1).
+  static String album(String id, {bool memories = false}) =>
+      memories ? '/albums/$id?$albumTabParam=$memoriesTab' : '/albums/$id';
+  static const albumTabParam = 'tab';
+  static const memoriesTab = 'recuerdos';
   static String editAlbum(String id) => '/albums/$id/edit';
   static String albumMembers(String id) => '/albums/$id/members';
   static String inviteToAlbum(String id) => '/albums/$id/members/invite';
@@ -64,6 +69,9 @@ abstract final class AppRoutes {
       '/albums/$id/texts/$textId/edit';
   static String photoText(String id, String photoId) =>
       '/albums/$id/photos/$photoId/text';
+  static String newMemory(String id) => '/albums/$id/memories/new';
+  static String memory(String id, String memoryId) =>
+      '/albums/$id/memories/$memoryId';
 }
 
 /// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
