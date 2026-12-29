@@ -139,14 +139,14 @@ void main() {
     expect(stateOf(container).type, MemoryType.book);
   });
 
-  test('move usa los índices de ReorderableListView', () {
+  test('move lleva cada elemento a su lugar final', () {
     final container = buildContainer();
     draftOf(container)
       ..togglePhoto(withText)
       ..togglePhoto(plain)
       ..toggleText(loose)
-      // El primero al final: ReorderableListView dice 3, no 2.
-      ..move(0, 3);
+      // El primero al final.
+      ..move(0, 2);
     expect(stateOf(container).entries.map((entry) => entry.id), [
       'f2',
       't1',

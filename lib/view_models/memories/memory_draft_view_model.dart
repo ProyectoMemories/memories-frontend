@@ -58,13 +58,12 @@ class MemoryDraftViewModel extends Notifier<MemoryDraft> with SetIfMounted {
 
   void setTitle(String title) => state = state.copyWith(title: title);
 
-  /// Mueve un elemento con los índices de `ReorderableListView`, que cuenta
-  /// [to] antes de quitar el que se mueve.
+  /// Lleva el elemento de [from] a [to], su lugar final (como
+  /// `onReorderItem`).
   void move(int from, int to) {
-    if (state.isSending) return;
+    if (state.isSending || from == to) return;
     final entries = [...state.entries];
-    final target = to > from ? to - 1 : to;
-    entries.insert(target, entries.removeAt(from));
+    entries.insert(to, entries.removeAt(from));
     state = state.copyWith(entries: entries);
   }
 

@@ -86,7 +86,8 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
   - "Texto suelto" y el texto.
 - **Dado** el ícono de arrastrar, **cuando** mantengo presionado y arrastro,
   **entonces** la fila cambia de lugar y los números se corren. Con lector
-  de pantalla, cada fila tiene "Subir" y "Bajar".
+  de pantalla, cada fila tiene las acciones de mover de la lista ("Mover hacia
+  arriba", "hacia abajo", "al principio" y "al final"), en español.
 - **Dado** el pie, **entonces** dice qué saldrá (RF-12, D34):
   - con algún texto, "Tiene textos: se generará como **libro**, de al menos
     N páginas" (un texto muy largo puede ocupar más, P3 del backend);

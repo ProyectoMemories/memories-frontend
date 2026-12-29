@@ -182,7 +182,7 @@ Mensajes de error al generar (`design:ux-copy`):
 - `memory_card.dart`: la polaroid de la lista.
 - `generate_memory_view.dart`: barra, pasos y pie; `choose_items_step.dart`
   (fotos y textos) y `order_items_step.dart` (título y lista que se ordena con
-  `ReorderableListView` y acciones "Subir"/"Bajar" en `Semantics`).
+  `SliverReorderableList`, que ya da al lector las acciones de mover).
 - `memory_view.dart`: elige entre `generating_memory_view.dart`,
   `failed_memory_view.dart` y `memory_reader.dart` (libro con `PageView` o
   collage).

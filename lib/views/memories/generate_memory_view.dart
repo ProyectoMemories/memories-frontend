@@ -12,6 +12,7 @@ import '../widgets/retry_message.dart';
 import '../widgets/system_back.dart';
 import 'choose_items_step.dart';
 import 'leave_memory_sheet.dart';
+import 'order_items_step.dart';
 
 /// "Generar recuerdo" (HU-02 a HU-04, design.md §4 y §7): paso 1 (elegir) y
 /// paso 2 (ordenar y poner título) en la misma ruta, para que volver no
@@ -34,6 +35,16 @@ class GenerateMemoryView extends ConsumerWidget {
     if (context.mounted) _close(context);
   }
 
+  /// Generado: "Armando tu recuerdo" toma el lugar del formulario, para que
+  /// atrás no vuelva a algo ya enviado (design.md §4).
+  Future<void> _generate(BuildContext context, WidgetRef ref) async {
+    final memory = await ref
+        .read(memoryDraftProvider(albumId).notifier)
+        .generate();
+    if (memory == null || !context.mounted) return;
+    context.pushReplacement(AppRoutes.memory(albumId, memory.id));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final album = ref.watch(albumProvider(albumId));
@@ -45,9 +56,13 @@ class GenerateMemoryView extends ConsumerWidget {
     if (album.value case final album?) {
       body = isFirst
           ? ChooseItemsStep(album: album)
-          // El paso 2 llega en la tarea siguiente.
-          : const SizedBox.shrink();
-      footer = isFirst ? ChooseItemsFooter(albumId: albumId) : null;
+          : OrderItemsStep(album: album);
+      footer = isFirst
+          ? ChooseItemsFooter(albumId: albumId)
+          : OrderItemsFooter(
+              albumId: albumId,
+              onGenerate: () => _generate(context, ref),
+            );
     } else if (album.hasError && !album.isLoading) {
       body = MaxWidthBox(
         child: RetryMessage(
