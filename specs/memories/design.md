@@ -112,6 +112,17 @@ una sola acción, el botón ocupa medio ancho centrado para no estirarse.
   agregan a `AppColors` como `viewerBackground`, `viewerSurface`,
   `viewerMuted` y `viewerDanger`.
 
+**Descargar (P7):** un collage baja directo. Un libro abre la hoja de la
+app con dos filas: "Esta página" ("Página 2 de 4") y "Todas las páginas
+(4)" ("Se guardan una por una"). Mientras baja, el botón muestra un
+indicador y no se puede tocar. El archivo se llama como el título, sin
+los símbolos que no sirven en un archivo (`\ / : * ? " < > |`) y, en un
+libro, con la página en dos cifras: `Viaje-02.jpg`; un collage va sin
+número (`Cusco.jpg`) y un título que queda vacío pasa a "recuerdo". Si a
+la mitad falla una página, se para y se avisa; las anteriores ya quedaron
+guardadas. Si otro lo borró (404), se avisa "Este recuerdo ya no está
+disponible." y el visor lo vuelve a pedir.
+
 **Eliminar (V4EliminarRecuerdo):** la hoja inferior de la app (la de borrar
 foto o texto): H1 Fraunces 24 px, lista de 15 px con interlineado 1.45,
 botón de peligro y "Cancelar" secundario.

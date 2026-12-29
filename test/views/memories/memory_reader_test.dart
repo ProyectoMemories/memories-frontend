@@ -144,4 +144,77 @@ void main() {
     expect(app.location, '/albums/a1');
     expect(find.text('RECUERDOS · 2'), findsOneWidget);
   });
+
+  testWidgets('un collage baja directo y avisa', (tester) async {
+    memories.onGet = (id) async =>
+        fakeMemory(id, title: 'Cusco', type: MemoryType.collage, pageCount: 1);
+    final app = await openMemory(tester);
+
+    await tester.tap(find.text('Descargar'));
+    await settle(tester);
+
+    expect(find.text('Todas las páginas (1)'), findsNothing);
+    expect(app.saver.saved.single.$2, 'Cusco.jpg');
+    expect(find.text('Recuerdo guardado en tu teléfono.'), findsOneWidget);
+  });
+
+  testWidgets('un libro pregunta: "Esta página" baja la que se ve', (
+    tester,
+  ) async {
+    memories.onGet = (id) async => fakeMemory(id, title: 'Viaje');
+    final app = await openMemory(tester);
+    await tester.tap(find.byTooltip('Página siguiente'));
+    await settle(tester);
+
+    await tester.tap(find.text('Descargar'));
+    await settle(tester);
+    expect(find.text('Página 2 de 4'), findsNWidgets(2));
+    await tester.tap(find.text('Esta página'));
+    await settle(tester);
+
+    expect(memories.downloadCalls, [('m1', 2)]);
+    expect(app.saver.saved.single.$2, 'Viaje-02.jpg');
+  });
+
+  testWidgets('un libro: "Todas las páginas (4)" baja las cuatro', (
+    tester,
+  ) async {
+    final app = await openMemory(tester);
+
+    await tester.tap(find.text('Descargar'));
+    await settle(tester);
+    await tester.tap(find.text('Todas las páginas (4)'));
+    await settle(tester);
+
+    expect(memories.downloadCalls.map((call) => call.$2), [1, 2, 3, 4]);
+    expect(app.saver.saved, hasLength(4));
+  });
+
+  testWidgets('cerrar la hoja no baja nada', (tester) async {
+    final app = await openMemory(tester);
+
+    await tester.tap(find.text('Descargar'));
+    await settle(tester);
+    await tester.tapAt(const Offset(10, 10));
+    await settle(tester);
+
+    expect(find.text('Esta página'), findsNothing);
+    expect(app.saver.saved, isEmpty);
+  });
+
+  testWidgets('en PC las flechas van a los lados de la página', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openMemory(tester);
+
+    final page = tester.getRect(find.byType(PageView));
+    final next = tester.getCenter(find.byTooltip('Página siguiente'));
+    expect(next.dx, greaterThan(page.right));
+    expect(next.dy, lessThan(page.bottom));
+
+    await tester.tap(find.byTooltip('Página siguiente'));
+    await settle(tester);
+    expect(find.text('Página 2 de 4'), findsOneWidget);
+  });
 }

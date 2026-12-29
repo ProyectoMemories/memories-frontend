@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../repositories/memories_repository.dart';
+import '../../view_models/memories/download_memory_view_model.dart';
 import '../../view_models/memories/memory_view_model.dart';
 import '../app_router.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
 import '../widgets/system_back.dart';
+import 'download_memory_sheet.dart';
 import 'memory_reader.dart';
 import 'memory_status_views.dart';
 
@@ -42,6 +44,9 @@ class MemoryView extends ConsumerWidget {
           albumId: albumId,
           memory: memory,
           onBack: back,
+          isDownloading: ref.watch(downloadMemoryProvider(args)),
+          onDownload: (page) =>
+              downloadMemory(context, ref, args, memory, page),
         ),
       },
       AsyncValue(hasError: true, isLoading: false) => Scaffold(
