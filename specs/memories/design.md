@@ -128,7 +128,7 @@ foto o texto): H1 Fraunces 24 px, lista de 15 px con interlineado 1.45,
 botón de peligro y "Cancelar" secundario.
 
 **PC (P9):** las mismas pantallas a 720 px (`MaxWidthBox`), con la barra de
-desplazamiento al borde (`CenteredScrollArea`). Paso 1 en 4 columnas,
+desplazamiento al borde (`CenteredScrollArea`). Paso 1 en 5 columnas (la cuadrícula del álbum; ajuste al implementar),
 Recuerdos en 3. Visor: la página se ajusta al alto disponible; las flechas
 quedan a los lados de la página.
 
