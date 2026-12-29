@@ -10,6 +10,7 @@ import '../widgets/app_buttons.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
 import '../widgets/system_back.dart';
+import 'delete_memory_sheet.dart';
 import 'download_memory_sheet.dart';
 import 'memory_reader.dart';
 import 'memory_status_views.dart';
@@ -33,13 +34,27 @@ class MemoryView extends ConsumerWidget {
     final args = (albumId: albumId, memoryId: memoryId);
     final state = ref.watch(memoryProvider(args));
     void back() => _backToAlbum(context);
+    // Null si no puedo borrarlo (RN-33): no se ve "Eliminar".
+    VoidCallback? deleteOf(Memory memory) => memory.canDelete
+        ? () async {
+            final deleted = await showDeleteMemorySheet(
+              context,
+              args: args,
+              memory: memory,
+            );
+            if (deleted && context.mounted) back();
+          }
+        : null;
     final Widget page = switch (state) {
       AsyncValue(value: final memory?) => switch (memory.status) {
         MemoryStatus.generating => GeneratingMemoryView(
           memory: memory,
           onBackToAlbum: back,
         ),
-        MemoryStatus.failed => FailedMemoryView(onBackToAlbum: back),
+        MemoryStatus.failed => FailedMemoryView(
+          onBackToAlbum: back,
+          onDelete: deleteOf(memory),
+        ),
         MemoryStatus.ready => MemoryReader(
           albumId: albumId,
           memory: memory,
@@ -47,6 +62,7 @@ class MemoryView extends ConsumerWidget {
           isDownloading: ref.watch(downloadMemoryProvider(args)),
           onDownload: (page) =>
               downloadMemory(context, ref, args, memory, page),
+          onDelete: deleteOf(memory),
         ),
       },
       AsyncValue(hasError: true, isLoading: false) => Scaffold(

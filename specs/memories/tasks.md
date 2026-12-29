@@ -18,6 +18,6 @@ Spec aprobada por Victor el 2026-12-28 (P1 a P9). Backend: PR #54, fusionado.
 - [x] "Armando tu recuerdo" y pantalla de falló · widget tests
 - [x] Visor: libro (páginas, flechas, deslizar) y collage · widget tests
 - [x] `DownloadMemoryViewModel`, `memoryDownloadName` y hoja de descarga del libro · tests
-- [ ] `DeleteMemoryViewModel` y hoja "¿Eliminar …?" · tests
+- [x] `DeleteMemoryViewModel` y hoja "¿Eliminar …?" · tests
 - [ ] `integration_test`: generar un collage, esperar, abrirlo y eliminarlo; README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con un libro de varias páginas y un texto largo
