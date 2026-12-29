@@ -87,8 +87,8 @@ se crea `StepProgress` en `widgets/`.
 15 px con interlineado 1.5 y ancho máximo 290, barra de 240 × 8 px (radio 4,
 fondo `#E3D3BC`). Abajo, "Volver al álbum" como botón secundario (P5).
 
-**Pestaña Recuerdos (V4AlbumRecuerdos):** etiqueta "4 RECUERDOS · del más
-nuevo al más antiguo"; cuadrícula de 2 columnas con 18 px vertical y 14 px
+**Pestaña Recuerdos (V4AlbumRecuerdos):** etiqueta "RECUERDOS · N" (el mockup dice "4 RECUERDOS · del más
+nuevo al más antiguo"; se iguala a "TEXTOS SUELTOS · N"); cuadrícula de 2 columnas con 18 px vertical y 14 px
 horizontal; polaroid con padding 8, rotación alterna de ±1,5° y ±1°, imagen
 de 110 px de alto; título en Fraunces 700, 14 px; "Libro · 4 páginas" en
 12 px, 700; "Tú · 22 oct 2026" en 11 px, 700. Generándose: capa

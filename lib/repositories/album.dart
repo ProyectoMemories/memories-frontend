@@ -170,6 +170,9 @@ class Album {
   /// Dueño o editor escriben textos sueltos (RN-54). Igual: decide la API.
   bool get canWrite => role != AlbumRole.viewer;
 
+  /// Dueño o editor generan recuerdos (RN-05, RN-33). Igual: decide la API.
+  bool get canGenerate => role != AlbumRole.viewer;
+
   Album withTags(List<AlbumTag> tags) => _copy(tags: tags);
 
   /// El álbum con [count] textos sueltos, al escribir o borrar uno (A5).

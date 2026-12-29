@@ -7,6 +7,7 @@ import '../../view_models/albums/my_albums_view_model.dart';
 import '../app_router.dart';
 import '../home_view.dart';
 import '../widgets/app_buttons.dart';
+import '../widgets/card_grid.dart';
 import '../widgets/load_more.dart';
 import '../widgets/retry_message.dart';
 import 'album_card.dart';
@@ -75,8 +76,6 @@ class _Section extends StatelessWidget {
   final String title;
   final List<Album> albums;
 
-  static const _wideFrom = 600.0;
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -89,59 +88,20 @@ class _Section extends StatelessWidget {
         const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, constraints) {
-            final wide = constraints.maxWidth >= _wideFrom;
-            return _Grid(
-              albums: albums,
+            final wide = constraints.maxWidth >= CardGrid.wideFrom;
+            return CardGrid(
+              itemCount: albums.length,
               columns: wide ? 3 : 2,
-              coverHeight: wide ? 150 : 104,
+              itemBuilder: (context, index) => AlbumCard(
+                album: albums[index],
+                index: index,
+                coverHeight: wide ? 150 : 104,
+                onTap: () => context.push(AppRoutes.album(albums[index].id)),
+              ),
             );
           },
         ),
       ],
-    );
-  }
-}
-
-class _Grid extends StatelessWidget {
-  const _Grid({
-    required this.albums,
-    required this.columns,
-    required this.coverHeight,
-  });
-
-  final List<Album> albums;
-  final int columns;
-  final double coverHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var start = 0; start < albums.length; start += columns) {
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: 16));
-      rows.add(
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = start; i < start + columns; i++) ...[
-              if (i > start) const SizedBox(width: 14),
-              Expanded(
-                child: i < albums.length ? _card(context, i) : const SizedBox(),
-              ),
-            ],
-          ],
-        ),
-      );
-    }
-    return Column(children: rows);
-  }
-
-  Widget _card(BuildContext context, int index) {
-    final album = albums[index];
-    return AlbumCard(
-      album: album,
-      index: index,
-      coverHeight: coverHeight,
-      onTap: () => context.push(AppRoutes.album(album.id)),
     );
   }
 }

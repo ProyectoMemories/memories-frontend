@@ -255,8 +255,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/albums/:id',
-        builder: (context, state) =>
-            AlbumView(albumId: state.pathParameters['id']!),
+        builder: (context, state) => AlbumView(
+          albumId: state.pathParameters['id']!,
+          initialTab:
+              state.uri.queryParameters[AppRoutes.albumTabParam] ==
+                  AppRoutes.memoriesTab
+              ? AlbumTab.memories
+              : AlbumTab.content,
+        ),
         routes: [
           GoRoute(
             path: 'edit',

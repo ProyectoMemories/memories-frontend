@@ -28,7 +28,7 @@ Como miembro de un álbum (dueño, editor o lector), quiero ver sus recuerdos.
   el selector "Contenido · Recuerdos" (P1). "Contenido" es lo que hay hoy
   (textos y fotos) y viene elegido.
 - **Dado** "Recuerdos", **cuando** lo elijo, **entonces** veo
-  "N RECUERDOS · del más nuevo al más antiguo" y una tarjeta polaroid por
+  "RECUERDOS · N" (como "TEXTOS SUELTOS · N"; del más nuevo al más antiguo) y una tarjeta polaroid por
   recuerdo, de 2 columnas (3 en PC), con:
   - la miniatura de su primera página;
   - el título;

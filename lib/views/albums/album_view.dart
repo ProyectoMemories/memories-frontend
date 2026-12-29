@@ -7,7 +7,10 @@ import '../../view_models/albums/album_notice.dart';
 import '../../view_models/albums/album_view_model.dart';
 import '../../view_models/albums/photo_arrangement_view_model.dart';
 import '../app_router.dart';
+import '../memories/album_memories_section.dart';
+import '../memories/generate_memory_footer.dart';
 import '../widgets/app_buttons.dart';
+import '../widgets/app_segmented.dart';
 import '../widgets/auth_top_bar.dart';
 import '../widgets/max_width_box.dart';
 import '../widgets/retry_message.dart';
@@ -21,19 +24,46 @@ import 'arrange_footer.dart';
 import 'leave_arrange_sheet.dart';
 import 'viewer_notice_card.dart';
 
+/// Las dos pestañas del álbum (P1 de memories M1). "Calendario" llega en M3.
+enum AlbumTab {
+  content('Contenido'),
+  memories('Recuerdos');
+
+  const AlbumTab(this.label);
+
+  final String label;
+}
+
 /// El álbum (HU-03, HU-18, design.md §4 y §12.4): el encabezado y, debajo,
-/// sus fotos.
-class AlbumView extends ConsumerWidget {
-  const AlbumView({super.key, required this.albumId});
+/// su contenido o sus recuerdos.
+class AlbumView extends ConsumerStatefulWidget {
+  const AlbumView({
+    super.key,
+    required this.albumId,
+    this.initialTab = AlbumTab.content,
+  });
 
   final String albumId;
+
+  /// "Volver al álbum" desde un recuerdo lo abre en Recuerdos. Cambiar de
+  /// pestaña no cambia la ruta (P1).
+  final AlbumTab initialTab;
+
+  @override
+  ConsumerState<AlbumView> createState() => _AlbumViewState();
+}
+
+class _AlbumViewState extends ConsumerState<AlbumView> {
+  late AlbumTab _tab = widget.initialTab;
+
+  String get albumId => widget.albumId;
 
   void _back(BuildContext context) =>
       context.canPop() ? context.pop() : context.go(AppRoutes.home);
 
   /// Con un orden sin guardar, pregunta antes. Sale en el cuadro siguiente:
   /// el PopScope tiene que ver primero que ya no hay cambios.
-  Future<void> _leave(BuildContext context, WidgetRef ref) async {
+  Future<void> _leave(BuildContext context) async {
     if (!await confirmLeaveWithArrangement(context, ref, albumId)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (context.mounted) _back(context);
@@ -41,7 +71,7 @@ class AlbumView extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final state = ref.watch(albumProvider(albumId));
     // Al recargar (después de editar) se sigue viendo el de antes.
     final album = state.value;
@@ -50,7 +80,11 @@ class AlbumView extends ConsumerWidget {
         canArrange && ref.watch(photoArrangementProvider(albumId)).isDirty;
     final Widget body;
     if (album != null) {
-      body = _AlbumContent(album);
+      body = _AlbumContent(
+        album,
+        tab: _tab,
+        onTab: (tab) => setState(() => _tab = tab),
+      );
     } else if (state.isLoading) {
       body = const Center(
         child: CircularProgressIndicator(semanticsLabel: 'Cargando el álbum'),
@@ -70,12 +104,15 @@ class AlbumView extends ConsumerWidget {
       child: PopScope(
         canPop: !dirty,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _leave(context, ref);
+          if (!didPop) _leave(context);
         },
         child: Scaffold(
           // Abajo del todo: los avisos salen encima, sin taparlo.
-          bottomNavigationBar: canArrange
+          // Un orden sin guardar se ve en las dos pestañas.
+          bottomNavigationBar: dirty || (canArrange && _tab == AlbumTab.content)
               ? ArrangeFooter(albumId: albumId)
+              : _tab == AlbumTab.memories && (album?.canGenerate ?? false)
+              ? GenerateMemoryFooter(albumId: albumId)
               : null,
           body: SafeArea(
             // La lista ocupa todo el ancho (su barra va al borde en PC); la
@@ -86,7 +123,7 @@ class AlbumView extends ConsumerWidget {
                 MaxWidthBox(
                   child: AuthTopBar(
                     title: '',
-                    onBack: () => _leave(context, ref),
+                    onBack: () => _leave(context),
                     // Miembros los ve todo el que tiene acceso (RN-78, P1 de
                     // A3b); las opciones son solo del dueño (RN-05).
                     actions: [
@@ -118,9 +155,11 @@ class AlbumView extends ConsumerWidget {
 }
 
 class _AlbumContent extends StatelessWidget {
-  const _AlbumContent(this.album);
+  const _AlbumContent(this.album, {required this.tab, required this.onTab});
 
   final Album album;
+  final AlbumTab tab;
+  final ValueChanged<AlbumTab> onTab;
 
   @override
   Widget build(BuildContext context) {
@@ -146,10 +185,24 @@ class _AlbumContent extends StatelessWidget {
                       child: ViewerNoticeCard(),
                     ),
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                // P1: antes que las fotos, que crecen con "Cargar más".
-                AlbumTextsSection(album: album),
-                AlbumPhotosSection(album: album),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 16, bottom: 20),
+                    child: AppSegmented<AlbumTab>(
+                      values: AlbumTab.values,
+                      selected: tab,
+                      labelOf: (tab) => tab.label,
+                      onSelected: onTab,
+                    ),
+                  ),
+                ),
+                if (tab == AlbumTab.memories)
+                  AlbumMemoriesSection(album: album)
+                else ...[
+                  // P1 de A5: antes que las fotos, que crecen con "Cargar más".
+                  AlbumTextsSection(album: album),
+                  AlbumPhotosSection(album: album),
+                ],
               ],
             ),
           ),
