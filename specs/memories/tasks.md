@@ -12,7 +12,7 @@ Spec aprobada por Victor el 2026-12-28 (P1 a P9). Backend: PR #54, fusionado.
 - [x] `AlbumMemoriesViewModel` (lista, `loadMore`, preguntar por los que se generan) · tests con `fake_async`, incluye el cambio de cuenta
 - [x] Selector "Contenido · Recuerdos", pestaña Recuerdos, `MemoryCard` y pie "Generar recuerdo" · widget tests (dueño, editor, lector, vacío, generándose, falló)
 - [x] `MemoryDraftViewModel` (elegir, tope, tipo, páginas, ordenar, texto, generar y errores) · tests
-- [ ] Paso 1: fotos y textos sueltos, aviso de textos y hoja "¿Salir sin generar?" · widget tests
+- [x] Paso 1: fotos y textos sueltos, aviso de textos y hoja "¿Salir sin generar?" · widget tests
 - [ ] Paso 2: título, lista que se ordena (con "Subir"/"Bajar") y pie de libro o collage · widget tests
 - [ ] `MemoryViewModel` (cargar y preguntar cada 2 s) · tests con `fake_async`
 - [ ] "Armando tu recuerdo" y pantalla de falló · widget tests

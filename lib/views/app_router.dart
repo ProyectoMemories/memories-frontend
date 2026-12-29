@@ -27,6 +27,7 @@ import 'auth/underage_view.dart';
 import 'auth/verify_email_view.dart';
 import 'home_view.dart';
 import 'legal/privacy_policy_view.dart';
+import 'memories/generate_memory_view.dart';
 import 'not_found_view.dart';
 import 'users/admin_accounts_view.dart';
 import 'users/edit_profile_view.dart';
@@ -286,6 +287,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'photos/new',
             builder: (context, state) =>
                 UploadPhotosView(albumId: state.pathParameters['id']!),
+          ),
+          // "new" antes que ":memoryId", como en las fotos.
+          GoRoute(
+            path: 'memories/new',
+            builder: (context, state) =>
+                GenerateMemoryView(albumId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: 'cover',
