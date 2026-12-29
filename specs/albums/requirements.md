@@ -1035,3 +1035,42 @@ Estado: **aprobada** por Victor el 2026-12-27 (P1 a P7 como se proponen, D107).
 - **P5 · Opciones del texto suelto en una hoja.** Tocar la tarjeta abre una hoja (como la de un miembro) con "Corregir texto" y "Borrar texto", según `can_change` y `can_delete`. En "Foto", los botones van debajo del texto, de a dos por fila como "Editar" y "Borrar".
 - **P6 · Texto largo en la tarjeta.** Hasta 6 líneas y "Ver todo" para abrirlo ahí mismo. Así un texto de 2000 caracteres no empuja la página.
 - **P7 · El largo se cuenta como la API.** La API cuenta caracteres sin los espacios de los bordes; un emoji compuesto (👨‍👩‍👧) son varios caracteres para ella. El contador y el tope cuentan igual que la API, para que nunca se acepte en la app algo que la API rechace.
+
+---
+
+# A5b · Ordenar los textos sueltos (RF-10, D109)
+
+- Backend: A5b de `memories-backend/specs/albums` (`PUT
+  …/descriptions/order`, RN-94). Primero va su PR (backend primero).
+- Origen: prueba manual de M1, 2026-12-29. Victor Vergara: arrastrar
+  también los textos en el álbum, en su propia sección, sin mezclarlos con
+  las fotos.
+- Estado: **[PROPUESTA]**, pendiente de aprobación.
+
+## HU-48 · Ordenar los textos sueltos arrastrando (RN-94)
+
+- **Dado** que soy dueño o editor y hay 2 textos sueltos o más, **cuando**
+  mantengo apretada una tarjeta (o la arrastro con el mouse desde su
+  agarradera), **entonces** la muevo dentro de "TEXTOS SUELTOS", como las
+  fotos en "FOTOS" (Pt5).
+- **Dado** que moví textos, fotos o los dos, **entonces** el pie del álbum
+  muestra "Guardar orden" y "Descartar", uno solo para las dos secciones;
+  guardar manda lo que cambió (Pt6).
+- **Dado** que soy lector, **entonces** las tarjetas no se arrastran.
+- Un toque sigue abriendo las opciones del texto (Corregir / Borrar).
+- Errores como en las fotos: 409 `text_order_outdated` con su mensaje y el
+  borrador sigue; 403 "Ya no puedes ordenar…"; 404 recarga el álbum.
+- Los textos sin ordenar salen del primero al último que se escribió, y uno
+  nuevo va al final (cambia lo de hoy: el más reciente primero).
+- Teclado y lector de pantalla como las fotos: Ctrl + ↑/↓ y las acciones
+  "Mover antes/después".
+
+## Decisiones de A5b
+
+- **Pt5 · Cómo se arrastra.** Lista vertical (`SliverReorderableList`), con
+  mantener apretado en el teléfono y una agarradera visible en PC, como el
+  paso 2 de "Generar recuerdo" (que ya lo hace así).
+- **Pt6 · Un solo pie.** Si cambian las dos secciones, "Guardar orden"
+  guarda las fotos y después los textos; si falla el segundo, el primero
+  queda guardado y el mensaje dice cuál faltó. Así no hay dos barras
+  apiladas al pie.

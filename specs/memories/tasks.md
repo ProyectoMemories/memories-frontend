@@ -21,3 +21,10 @@ Spec aprobada por Victor el 2026-12-28 (P1 a P9). Backend: PR #54, fusionado.
 - [x] `DeleteMemoryViewModel` y hoja "¿Eliminar …?" · tests
 - [x] `integration_test`: generar un collage, esperar, abrirlo y eliminarlo; README, guía del frontend en Drive y Lista de requisitos
 - [ ] Prueba manual en Chrome (puerto 3000) y en el emulador, con un libro de varias páginas y un texto largo
+
+## M1b · El libro junta las fotos con sus textos (D109)
+
+En la misma rama `feat/memories-generate`, después del PR del backend M1b.
+
+- [ ] `minPages` cuenta las fotos (o los textos si no hay fotos) y la ayuda del paso 2 · tests del ViewModel y del paso 2
+- [ ] Prueba manual con un libro de 2 fotos y 4 textos

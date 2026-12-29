@@ -177,3 +177,16 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
 | P7 | ¿Cómo se descarga un libro? | Una hoja con **"Esta página"** y **"Todas las páginas (N)"**. Todas se bajan una por una con nombres `<título>-01.jpg`, `-02.jpg`…; en web Chrome puede preguntar una vez si permite varias descargas. Un solo archivo (PDF) queda fuera del MVP (D34, P8 del backend). |
 | P8 | ¿Se pregunta antes de salir con algo elegido? | **Sí**, la hoja "¿Salir sin generar?" ("Lo que elegiste no se guarda.", "Salir" y "Seguir eligiendo"), como al salir de subir fotos. Sin nada elegido, sale directo. |
 | P9 | ¿Qué se ve en PC? | Las mismas pantallas, centradas a 720 px como el resto de la app. La cuadrícula del paso 1 es la del álbum: 5 columnas (ajustado al implementar: era 4) y las tarjetas de Recuerdos a 3. En el visor, la página se ajusta al alto de la ventana (es 4:5) con las flechas a los lados. |
+
+---
+
+# M1b · El libro junta las fotos con sus textos (D109)
+
+Backend: M1b de `memories-backend/specs/memories` (HU-08, Pb1 a Pb6, RN-93).
+En la app no cambia ningún endpoint; solo:
+
+- **Paso 2:** "de al menos N páginas" cuenta las fotos (o los textos, si no
+  hay fotos). Bajo la etiqueta de arrastrar, una línea de ayuda cuando hay
+  fotos y textos: "Cada texto va en la página de la foto que tiene arriba."
+- **Visor:** sin cambios (sigue mostrando una imagen por página).
+- Estado: **[PROPUESTA]**, pendiente de aprobación.
