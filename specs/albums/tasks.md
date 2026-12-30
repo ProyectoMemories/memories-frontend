@@ -177,7 +177,7 @@ Spec aprobada por Victor el 2026-12-27 (P1 a P7, D107). Backend A5 fusionado (PR
 - [ ] Prueba manual en Chrome (puerto 3000)
 - [ ] Prueba manual en el emulador o un teléfono
 
-## A5b · Ordenar los textos sueltos (`feat/albums-text-order`, RF-10, D109)
+## A5b · Ordenar los textos sueltos (`feat/albums-text-order`, RF-35, D109)
 
 Después del PR del backend A5b. Cambia la `0001` del backend: recrear la
 base local.
@@ -187,5 +187,5 @@ base local.
 - [x] `AlbumTextsViewModel`: textos nuevos al final y 409 `text_order_changed` en "Cargar más" · tests
 - [x] `TextArrangementViewModel` (borrador, mover, descartar, guardar, errores) · tests
 - [x] Sección "TEXTOS SUELTOS" arrastrable y el pie compartido con las fotos (Pt6) · widget tests por rol, teclado y lector
-- [ ] `integration_test`; README, guía del frontend en Drive y Lista de requisitos
-- [ ] Prueba manual en Chrome y en el emulador
+- [x] `integration_test`; README, guía del frontend en Drive y Lista de requisitos · el recorrido no arrastra textos (lo cubren los widget tests) y pasa en el emulador (2026-12-30)
+- [ ] Prueba manual en Chrome y en el emulador · Chrome hecho por Victor (2026-12-30); falta el emulador

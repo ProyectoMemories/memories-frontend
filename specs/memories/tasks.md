@@ -34,5 +34,5 @@ En la misma rama `feat/memories-generate`, después del PR del backend M1b.
 
 - [x] Selector "Fotos · Textos", vacío de Textos y pie compartido · widget tests
 - [x] Ruta `/albums/:id/memories`, tarjeta "Recuerdos · N" y página con "Generar recuerdo" · widget tests y del router
-- [ ] `integration_test` ajustado (pestaña Textos y página de recuerdos): correrlo en Chrome y en el emulador
-- [ ] Prueba manual en Chrome y en el emulador
+- [x] `integration_test` ajustado (pestaña Textos y página de recuerdos) · en verde en el emulador (2026-12-30); en Chrome no, porque falta `chromedriver` en el equipo
+- [ ] Prueba manual en Chrome y en el emulador · Chrome hecho por Victor (2026-12-30); falta el emulador
