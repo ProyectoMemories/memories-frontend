@@ -33,7 +33,7 @@ void main() {
       albums: FakeAlbumsRepository()
         ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, memoryCount: 2),
       memories: memories,
-      startAt: AppRoutes.album('a1', memories: true),
+      startAt: AppRoutes.albumMemories('a1'),
     );
     app.container.read(routerProvider).push(AppRoutes.memory('a1', 'm1'));
     await settle(tester);
@@ -52,7 +52,7 @@ void main() {
       albums: FakeAlbumsRepository()
         ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, memoryCount: 2),
       memories: memories,
-      startAt: AppRoutes.album('a1', memories: true),
+      startAt: AppRoutes.albumMemories('a1'),
     );
 
     await tester.ensureVisible(find.byType(MemoryCard).last);
@@ -135,13 +135,13 @@ void main() {
     expect(find.bySemanticsLabel('Página 1 de 4'), findsOneWidget);
   });
 
-  testWidgets('"Volver" regresa a la pestaña Recuerdos', (tester) async {
+  testWidgets('"Volver" regresa a la página de recuerdos', (tester) async {
     final app = await openMemory(tester);
 
     await tester.tap(find.byTooltip('Volver'));
     await settle(tester);
 
-    expect(app.location, '/albums/a1');
+    expect(app.location, '/albums/a1/memories');
     expect(find.text('RECUERDOS · 2'), findsOneWidget);
   });
 

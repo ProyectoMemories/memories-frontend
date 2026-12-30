@@ -42,6 +42,9 @@ void main() {
     await tester.pumpAndSettle();
     router.push(AppRoutes.album('a1'));
     await tester.pumpAndSettle();
+    // Los textos tienen su pestaña (M1c).
+    await tester.tap(find.text('Textos'));
+    await tester.pumpAndSettle();
     return app;
   }
 
@@ -110,37 +113,22 @@ void main() {
     });
   }
 
-  testWidgets('ir a Recuerdos con un orden sin guardar pide descartarlo', (
+  testWidgets('el pie es uno para Fotos y Textos: cambiar no pregunta', (
     tester,
   ) async {
     await openAlbum(tester);
     await dragFirstDown(tester);
+    final moved = shownTexts(tester);
 
-    await tester.tap(find.text('Recuerdos'));
+    await tester.tap(find.text('Fotos'));
     await tester.pumpAndSettle();
-    expect(find.text('¿Descartar el orden nuevo?'), findsOneWidget);
-    await tester.tap(find.text('Seguir ordenando'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextCard), findsNWidgets(3));
+    expect(find.text('¿Descartar el orden nuevo?'), findsNothing);
+    expect(find.byType(TextCard), findsNothing);
     expect(save, findsOneWidget);
 
-    await tester.tap(find.text('Recuerdos'));
+    await tester.tap(find.text('Textos'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Descartar'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextCard), findsNothing);
-    expect(save, findsNothing);
-    expect(texts.arrangements, isEmpty);
-  });
-
-  testWidgets('en Recuerdos no está el pie de ordenar', (tester) async {
-    await openAlbum(tester);
-
-    await tester.tap(find.text('Recuerdos'));
-    await tester.pumpAndSettle();
-
-    expect(save, findsNothing);
-    expect(discard, findsNothing);
+    expect(shownTexts(tester), moved);
   });
 
   testWidgets('con el mouse se arrastra la tarjeta al momento', (tester) async {

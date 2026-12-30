@@ -29,7 +29,7 @@ void main() {
       albums: albums,
       photos: photos,
       texts: texts,
-      startAt: AppRoutes.album('a1', memories: true),
+      startAt: AppRoutes.albumMemories('a1'),
     );
     app.container.read(routerProvider).push(AppRoutes.newMemory('a1'));
     await tester.pumpAndSettle();
@@ -166,7 +166,7 @@ void main() {
     await tester.tap(find.byTooltip('Cerrar'));
     await tester.pumpAndSettle();
 
-    expect(app.location, '/albums/a1');
+    expect(app.location, '/albums/a1/memories');
   });
 
   testWidgets('cerrar con algo elegido pregunta (P8)', (tester) async {
@@ -186,6 +186,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Salir'));
     await tester.pumpAndSettle();
-    expect(app.location, '/albums/a1');
+    expect(app.location, '/albums/a1/memories');
   });
 }

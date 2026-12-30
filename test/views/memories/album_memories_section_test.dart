@@ -26,32 +26,58 @@ void main() {
       tester,
       albums: albums,
       memories: memories,
-      startAt: AppRoutes.album('a1', memories: true),
+      startAt: AppRoutes.albumMemories('a1'),
     );
   }
 
   setUp(() => memories = FakeMemoriesRepository());
 
-  testWidgets('el álbum se abre en Contenido y cambia a Recuerdos', (
+  testWidgets('la tarjeta del álbum abre la página de recuerdos y vuelve', (
     tester,
   ) async {
     final albums = FakeAlbumsRepository()
       ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, memoryCount: 2);
-    await SignedInApp.pump(
+    final app = await SignedInApp.pump(
       tester,
       albums: albums,
       memories: memories,
       startAt: AppRoutes.album('a1'),
     );
     expect(find.text('FOTOS'), findsOneWidget);
+    expect(find.text('Ver y generar recuerdos'), findsOneWidget);
     expect(memories.listCalls, isEmpty);
 
-    await tester.tap(find.text('Recuerdos'));
+    await tester.tap(find.text('Recuerdos · 2'));
     await tester.pumpAndSettle();
 
-    expect(find.text('FOTOS'), findsNothing);
+    expect(app.location, AppRoutes.albumMemories('a1'));
     expect(find.text('RECUERDOS · 2'), findsOneWidget);
     expect(find.byType(MemoryCard), findsNWidgets(2));
+    expect(find.text('Generar recuerdo'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.pumpAndSettle();
+    expect(app.location, AppRoutes.album('a1'));
+  });
+
+  testWidgets('el lector ve "Ver los recuerdos" y no puede generar', (
+    tester,
+  ) async {
+    final albums = FakeAlbumsRepository()
+      ..onAlbum = (id) async =>
+          fakeAlbum('Viaje', id: id, role: AlbumRole.viewer, memoryCount: 2);
+    await SignedInApp.pump(
+      tester,
+      albums: albums,
+      memories: memories,
+      startAt: AppRoutes.album('a1'),
+    );
+    expect(find.text('Ver los recuerdos'), findsOneWidget);
+
+    await tester.tap(find.text('Recuerdos · 2'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Generar recuerdo'), findsNothing);
   });
 
   testWidgets('cada tarjeta dice formato, quién y cuándo', (tester) async {
@@ -95,7 +121,7 @@ void main() {
       albums: FakeAlbumsRepository()
         ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, memoryCount: 1),
       memories: memories,
-      startAt: AppRoutes.album('a1', memories: true),
+      startAt: AppRoutes.albumMemories('a1'),
       // La tarjeta que se genera sigue preguntando: no se asienta.
       settle: false,
     );

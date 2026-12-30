@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../repositories/album_member.dart';
 import '../auth/session_notifier.dart';
 
-/// Dónde se muestra el aviso: en Inicio, en el álbum, en sus miembros o en
-/// una foto abierta.
-enum AlbumNoticePlace { home, album, members, photo }
+/// Dónde se muestra el aviso: en Inicio, en el álbum, en sus miembros, en
+/// una foto abierta o en los recuerdos del álbum.
+enum AlbumNoticePlace { home, album, members, photo, memories }
 
 typedef AlbumNoticeMessage = ({String text, AlbumNoticePlace place});
 

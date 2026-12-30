@@ -39,6 +39,9 @@ void main() {
     );
     app.container.read(routerProvider).go(AppRoutes.album('a1'));
     await tester.pumpAndSettle();
+    // Los textos tienen su pestaña (M1c).
+    await tester.tap(find.text('Textos'));
+    await tester.pumpAndSettle();
     return app;
   }
 
@@ -81,11 +84,8 @@ void main() {
     expect(find.text('“Lo mío”'), findsOneWidget);
     expect(find.text('Escrito por ti · 27 dic 2026'), findsOneWidget);
     expect(find.text('Escrito por Ana Ríos · 27 dic 2026'), findsOneWidget);
-    // Los textos van antes que las fotos (P1).
-    expect(
-      tester.getTopLeft(find.text('TEXTOS SUELTOS · 2')).dy,
-      lessThan(tester.getTopLeft(find.text('FOTOS')).dy),
-    );
+    // Las fotos están en su pestaña (M1c).
+    expect(find.text('FOTOS'), findsNothing);
   });
 
   testWidgets('la tarjeta que se toca se lee con quién la escribió', (
@@ -121,13 +121,15 @@ void main() {
     );
   });
 
-  testWidgets('sin textos sueltos no hay sección ni se pide la lista', (
+  testWidgets('sin textos sueltos lo dice y no se pide la lista', (
     tester,
   ) async {
     final texts = textsOf([]);
     await openAlbum(tester, textCount: 0, texts: texts);
 
-    expect(find.textContaining('TEXTOS SUELTOS'), findsNothing);
+    expect(find.text('TEXTOS SUELTOS · 0'), findsOneWidget);
+    expect(find.text('Todavía no hay textos sueltos.'), findsOneWidget);
+    expect(find.text('Escribe el primero con «Escribir».'), findsOneWidget);
     expect(texts.listCalls, isEmpty);
   });
 

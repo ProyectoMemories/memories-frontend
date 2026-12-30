@@ -207,7 +207,9 @@ void main() {
       ..onPhotos = (cursor) async => cursor == null
           ? PhotoPage(items: [fakePhoto('f2')], nextCursor: 'c1')
           : PhotoPage(items: [fakePhoto('f1')], nextCursor: null);
-    await openAlbum(tester, photos: photos);
+    // Con la tarjeta de recuerdos (M1c) "Cargar más" queda bajo el borde de
+    // 800 × 600: se usa un alto de PC.
+    await openAlbum(tester, photos: photos, screen: const Size(800, 1000));
     // Si faltan páginas el total no se sabe: sin "1 de 1".
     expect(
       find.bySemanticsLabel('Foto del 12 de marzo de 2026'),

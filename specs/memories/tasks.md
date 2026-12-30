@@ -29,3 +29,10 @@ En la misma rama `feat/memories-generate`, después del PR del backend M1b.
 - [x] `minPages` cuenta las fotos (o los textos si no hay fotos) y la ayuda del paso 2 · tests del ViewModel y del paso 2
 - [x] Paso 2 en dos listas (fotos y textos sueltos) y "va con la foto N" (D110) · tests del ViewModel y del paso 2
 - [x] Prueba manual con un libro de 2 fotos y 4 textos · Victor en Chrome (2026-12-30)
+
+## M1c · Recuerdos en su propia página; álbum en "Fotos · Textos"
+
+- [x] Selector "Fotos · Textos", vacío de Textos y pie compartido · widget tests
+- [x] Ruta `/albums/:id/memories`, tarjeta "Recuerdos · N" y página con "Generar recuerdo" · widget tests y del router
+- [ ] `integration_test` ajustado (pestaña Textos y página de recuerdos): correrlo en Chrome y en el emulador
+- [ ] Prueba manual en Chrome y en el emulador

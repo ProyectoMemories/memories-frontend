@@ -20,9 +20,9 @@ class FakeSessionNotifier extends SessionNotifier {
 }
 
 void main() {
-  test('rutas de los recuerdos (M1, design §4)', () {
+  test('rutas de los recuerdos (M1 y M1c, design §4)', () {
     expect(AppRoutes.album('a1'), '/albums/a1');
-    expect(AppRoutes.album('a1', memories: true), '/albums/a1?tab=recuerdos');
+    expect(AppRoutes.albumMemories('a1'), '/albums/a1/memories');
     expect(AppRoutes.newMemory('a1'), '/albums/a1/memories/new');
     expect(AppRoutes.memory('a1', 'm1'), '/albums/a1/memories/m1');
   });

@@ -51,7 +51,7 @@ void main() {
       photos: photos,
       texts: texts,
       memories: memories,
-      startAt: AppRoutes.album('a1', memories: true),
+      startAt: AppRoutes.albumMemories('a1'),
     );
     app.container.read(routerProvider).push(AppRoutes.newMemory('a1'));
     await tester.pumpAndSettle();

@@ -22,7 +22,7 @@ void main() {
       albums: FakeAlbumsRepository()
         ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, memoryCount: 1),
       memories: memories,
-      startAt: AppRoutes.album('a1', memories: true),
+      startAt: AppRoutes.albumMemories('a1'),
       settle: settle,
     );
     app.container.read(routerProvider).push(AppRoutes.memory('a1', 'm1'));
@@ -88,19 +88,17 @@ void main() {
     await close(tester, app);
   });
 
-  testWidgets('"Volver al álbum" vuelve a la pestaña Recuerdos', (
-    tester,
-  ) async {
+  testWidgets('"Volver a los recuerdos" vuelve a su página', (tester) async {
     memories.onGet = (id) async =>
         fakeMemory(id, status: MemoryStatus.generating);
     final app = await openMemory(tester, settle: false);
 
-    await tester.tap(find.text('Volver al álbum'));
+    await tester.tap(find.text('Volver a los recuerdos'));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    expect(app.location, '/albums/a1');
+    expect(app.location, '/albums/a1/memories');
     expect(find.text('RECUERDOS · 1'), findsOneWidget);
     await close(tester, app);
   });
@@ -114,7 +112,7 @@ void main() {
       find.text('Puede que una foto ya no esté en el álbum.'),
       findsOneWidget,
     );
-    expect(find.text('Volver al álbum'), findsOneWidget);
+    expect(find.text('Volver a los recuerdos'), findsOneWidget);
   });
 
   testWidgets('uno que ya no está: "ya no está disponible" (D60)', (
@@ -124,9 +122,9 @@ void main() {
     final app = await openMemory(tester);
 
     expect(find.text('Este recuerdo ya no está disponible.'), findsOneWidget);
-    await tester.tap(find.text('Volver al álbum'));
+    await tester.tap(find.text('Volver a los recuerdos'));
     await tester.pumpAndSettle();
-    expect(app.location, '/albums/a1');
+    expect(app.location, '/albums/a1/memories');
   });
 
   testWidgets('sin red: "Reintentar" vuelve a pedirlo', (tester) async {

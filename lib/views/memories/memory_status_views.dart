@@ -43,7 +43,7 @@ class GeneratingMemoryView extends StatelessWidget {
         ),
       ),
       footer: SecondaryButton(
-        label: 'Volver al álbum',
+        label: 'Volver a los recuerdos',
         onPressed: onBackToAlbum,
       ),
     );
@@ -87,7 +87,10 @@ class FailedMemoryView extends StatelessWidget {
             ),
             const SizedBox(height: 10),
           ],
-          SecondaryButton(label: 'Volver al álbum', onPressed: onBackToAlbum),
+          SecondaryButton(
+            label: 'Volver a los recuerdos',
+            onPressed: onBackToAlbum,
+          ),
         ],
       ),
     );

@@ -248,3 +248,36 @@ Mensajes de error al generar (`design:ux-copy`):
   responde `invalid_memory`; se resuelve como en §6, sin perder el resto.
 - **Arrastrar en web.** `ReorderableListView` usa el asa en PC y mantener
   presionado en el celular; se prueba en los dos.
+
+---
+
+# M1c · Recuerdos en su propia página; el álbum en "Fotos · Textos"
+
+Prueba manual del 2026-12-30: los textos y las fotos se veían apretados en
+la misma pestaña. Victor eligió el 2026-12-30 (reemplaza P1 y P2 de M1 y la
+nota de Pt6 de A5b en `specs/albums/design.md` §19):
+
+- **Álbum:** el selector pasa a **"Fotos · Textos"** (empieza en Fotos).
+  Fotos: "FOTOS" y la cuadrícula de hoy. Textos: "TEXTOS SUELTOS · N" y sus
+  tarjetas; sin textos, "Todavía no hay textos sueltos." (y, si puedo
+  escribir, "Escribe el primero con «Escribir».", como en Fotos). La pestaña no
+  va en la ruta.
+- **Pie de ordenar:** uno solo para las dos pestañas, como hoy: se puede
+  mover fotos, pasar a Textos, mover textos y guardar todo junto. Cambiar
+  de pestaña no pregunta nada.
+- **Recuerdos, en su página** `/albums/:id/memories`: se entra por una
+  tarjeta "Recuerdos · N" con "Ver y generar recuerdos" (o "Ver los
+  recuerdos" para el lector) entre el encabezado y el selector. La página
+  tiene la barra con "Recuerdos", el nombre del álbum, "RECUERDOS · N", la
+  cuadrícula de hoy y "Generar recuerdo" fijo abajo (dueño y editor).
+- **Rutas:** `/albums/:id/memories` con `new` y `:memoryId` debajo, así
+  atrás desde un recuerdo vuelve a la página de recuerdos y de ahí al
+  álbum. "Volver al álbum" desde el visor o al cerrar "Generar recuerdo"
+  sin pila va a `/albums/:id/memories`. Se quita `?tab=recuerdos`.
+- **"Volver al álbum"** del visor, de "Armando tu recuerdo" y de la pantalla
+  de falló pasa a **"Volver a los recuerdos"**, porque lleva a esa página.
+- **Avisos:** "Recuerdo eliminado." sale en la página de recuerdos
+  (`AlbumNoticePlace.memories`).
+- "Calendario" (M3) se decidirá con M3; no queda un hueco en el selector.
+
+Decisión a registrar en el 01 al abrir el PR (D111).

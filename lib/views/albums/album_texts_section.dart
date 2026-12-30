@@ -21,9 +21,9 @@ const arrangeTextsHint =
     'Arrastra un texto para cambiarlo de lugar (en el teléfono, mantenlo '
     'apretado primero).';
 
-/// "TEXTOS SUELTOS · N" y sus tarjetas (HU-41, design.md §18.5). Va antes
-/// de las fotos (P1) y no se ve si el álbum no tiene textos sueltos. El
-/// dueño y los editores los ordenan arrastrando, con 2 o más (HU-48, Pt5).
+/// La pestaña Textos (M1c de memories): "TEXTOS SUELTOS · N" y sus tarjetas
+/// (HU-41, design.md §18.5), o "Todavía no hay textos sueltos.". El dueño y
+/// los editores los ordenan arrastrando, con 2 o más (HU-48, Pt5).
 class AlbumTextsSection extends ConsumerWidget {
   const AlbumTextsSection({super.key, required this.album});
 
@@ -32,14 +32,6 @@ class AlbumTextsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final count = album.standaloneTextCount;
-    // Sin textos no se pide la lista: el conteo viene con el álbum (P2).
-    if (count == 0) return const SliverToBoxAdapter(child: SizedBox.shrink());
-    final state = ref.watch(albumTextsProvider(album.id));
-    final viewModel = ref.read(albumTextsProvider(album.id).notifier);
-    final list = state.isReloading ? null : state.value;
-    final me = ref.watch(myProfileProvider).value?.username;
-    final arrangement = ref.watch(textArrangementProvider(album.id));
-    final arranger = ref.read(textArrangementProvider(album.id).notifier);
     final header = Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Semantics(
@@ -50,6 +42,24 @@ class AlbumTextsSection extends ConsumerWidget {
         ),
       ),
     );
+    // Sin textos no se pide la lista: el conteo viene con el álbum (P2).
+    if (count == 0) {
+      return SliverToBoxAdapter(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            header,
+            _NoTexts(canWrite: album.canWrite),
+          ],
+        ),
+      );
+    }
+    final state = ref.watch(albumTextsProvider(album.id));
+    final viewModel = ref.read(albumTextsProvider(album.id).notifier);
+    final list = state.isReloading ? null : state.value;
+    final me = ref.watch(myProfileProvider).value?.username;
+    final arrangement = ref.watch(textArrangementProvider(album.id));
+    final arranger = ref.read(textArrangementProvider(album.id).notifier);
     VoidCallback? optionsOf(Description text) =>
         text.canChange || text.canDelete
         ? () => showTextOptionsSheet(context, album.id, text)
@@ -151,6 +161,34 @@ class AlbumTextsSection extends ConsumerWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Como "Todavía no hay fotos." en la pestaña Fotos.
+class _NoTexts extends StatelessWidget {
+  const _NoTexts({required this.canWrite});
+
+  final bool canWrite;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          Text('Todavía no hay textos sueltos.', style: style),
+          if (canWrite) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Escribe el primero con «Escribir».',
+              style: style,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ],
       ),
     );

@@ -4,12 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../repositories/albums_repository.dart';
 import '../../view_models/albums/album_notice.dart';
+import '../../view_models/albums/album_photos_view_model.dart';
+import '../../view_models/albums/album_texts_view_model.dart';
 import '../../view_models/albums/album_view_model.dart';
 import '../../view_models/albums/photo_arrangement_view_model.dart';
 import '../../view_models/albums/text_arrangement_view_model.dart';
 import '../app_router.dart';
-import '../memories/album_memories_section.dart';
-import '../memories/generate_memory_footer.dart';
+import '../memories/album_memories_card.dart';
 import '../widgets/app_buttons.dart';
 import '../widgets/app_segmented.dart';
 import '../widgets/auth_top_bar.dart';
@@ -25,37 +26,30 @@ import 'arrange_footer.dart';
 import 'leave_arrange_sheet.dart';
 import 'viewer_notice_card.dart';
 
-/// Las dos pestañas del álbum (P1 de memories M1). "Calendario" llega en M3.
+/// Las dos pestañas del álbum (M1c de memories): los recuerdos tienen su
+/// propia página.
 enum AlbumTab {
-  content('Contenido'),
-  memories('Recuerdos');
+  photos('Fotos'),
+  texts('Textos');
 
   const AlbumTab(this.label);
 
   final String label;
 }
 
-/// El álbum (HU-03, HU-18, design.md §4 y §12.4): el encabezado y, debajo,
-/// su contenido o sus recuerdos.
+/// El álbum (HU-03, HU-18, design.md §4 y §12.4): el encabezado, la
+/// tarjeta de sus recuerdos y, debajo, sus fotos o sus textos.
 class AlbumView extends ConsumerStatefulWidget {
-  const AlbumView({
-    super.key,
-    required this.albumId,
-    this.initialTab = AlbumTab.content,
-  });
+  const AlbumView({super.key, required this.albumId});
 
   final String albumId;
-
-  /// "Volver al álbum" desde un recuerdo lo abre en Recuerdos. Cambiar de
-  /// pestaña no cambia la ruta (P1).
-  final AlbumTab initialTab;
 
   @override
   ConsumerState<AlbumView> createState() => _AlbumViewState();
 }
 
 class _AlbumViewState extends ConsumerState<AlbumView> {
-  late AlbumTab _tab = widget.initialTab;
+  AlbumTab _tab = AlbumTab.photos;
 
   String get albumId => widget.albumId;
 
@@ -71,20 +65,20 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
     });
   }
 
-  /// Guardar u ordenar es de Contenido: con un orden sin guardar, ir a
-  /// Recuerdos pide descartarlo antes (los recuerdos se ordenarán aparte).
-  Future<void> _switchTab(BuildContext context, AlbumTab tab) async {
-    if (tab == _tab) return;
-    if (!await confirmLeaveWithArrangement(context, ref, albumId)) return;
-    if (mounted) setState(() => _tab = tab);
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(albumProvider(albumId));
     // Al recargar (después de editar) se sigue viendo el de antes.
     final album = state.value;
     final canArrange = album?.canArrange ?? false;
+    // Las dos listas siguen vivas al cambiar de pestaña: "Guardar orden"
+    // guarda lo movido en las dos (M1c). Sin textos no se pide la lista (P2).
+    if (album != null) {
+      ref.listen(albumPhotosProvider(albumId), (_, _) {});
+      if (album.standaloneTextCount > 0) {
+        ref.listen(albumTextsProvider(albumId), (_, _) {});
+      }
+    }
     // Fotos o textos movidos: un solo pie para los dos (Pt6 de A5b).
     final dirty =
         canArrange &&
@@ -95,7 +89,7 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
       body = _AlbumContent(
         album,
         tab: _tab,
-        onTab: (tab) => _switchTab(context, tab),
+        onTab: (tab) => setState(() => _tab = tab),
       );
     } else if (state.isLoading) {
       body = const Center(
@@ -119,12 +113,10 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
           if (!didPop) _leave(context);
         },
         child: Scaffold(
-          // Abajo del todo: los avisos salen encima, sin taparlo. El pie de
-          // ordenar es solo de Contenido.
-          bottomNavigationBar: canArrange && _tab == AlbumTab.content
+          // Abajo del todo: los avisos salen encima, sin taparlo. Uno solo
+          // para las dos pestañas: fotos y textos se guardan juntos (M1c).
+          bottomNavigationBar: canArrange
               ? ArrangeFooter(albumId: albumId)
-              : _tab == AlbumTab.memories && (album?.canGenerate ?? false)
-              ? GenerateMemoryFooter(albumId: albumId)
               : null,
           body: SafeArea(
             // La lista ocupa todo el ancho (su barra va al borde en PC); la
@@ -199,6 +191,12 @@ class _AlbumContent extends StatelessWidget {
                   ),
                 SliverToBoxAdapter(
                   child: Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: AlbumMemoriesCard(album: album),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
                     padding: const EdgeInsets.only(top: 16, bottom: 20),
                     child: AppSegmented<AlbumTab>(
                       values: AlbumTab.values,
@@ -208,13 +206,10 @@ class _AlbumContent extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (tab == AlbumTab.memories)
-                  AlbumMemoriesSection(album: album)
-                else ...[
-                  // P1 de A5: antes que las fotos, que crecen con "Cargar más".
-                  AlbumTextsSection(album: album),
+                if (tab == AlbumTab.texts)
+                  AlbumTextsSection(album: album)
+                else
                   AlbumPhotosSection(album: album),
-                ],
               ],
             ),
           ),

@@ -24,7 +24,7 @@ class GenerateMemoryView extends ConsumerWidget {
 
   void _close(BuildContext context) => context.canPop()
       ? context.pop()
-      : context.go(AppRoutes.album(albumId, memories: true));
+      : context.go(AppRoutes.albumMemories(albumId));
 
   /// Paso 2: vuelve al 1. Paso 1 con algo elegido: pregunta (P8).
   Future<void> _back(BuildContext context, WidgetRef ref) async {

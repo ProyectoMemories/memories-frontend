@@ -1569,10 +1569,10 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
   mover de la lista ("Mover hacia arriba/abajo", en español en la app). Un
   toque sigue abriendo las opciones. El lector y con un solo texto: la
   lista de siempre, sin agarradera.
-- `ArrangeFooter` (Pt6): solo en la pestaña Contenido (prueba manual del
-  2026-12-29: los recuerdos tendrán su propio orden); ir a Recuerdos con un
-  orden sin guardar abre "¿Descartar el orden nuevo?". Se ve si cambiaron
-  las fotos o los textos;
+- `ArrangeFooter` (Pt6): desde M1c (`specs/memories/design.md`, 2026-12-30)
+  el álbum se divide en "Fotos · Textos" y los recuerdos tienen su página;
+  el pie es uno para las dos pestañas y cambiar de pestaña no pregunta. Se
+  ve si cambiaron las fotos o los textos;
   "Guardar orden" guarda las fotos (sin aviso si faltan los textos) y
   después los textos; un solo "Orden guardado." al final; muestra el error
   de la parte que falló. "Descartar" vuelve las dos. Salir del álbum con

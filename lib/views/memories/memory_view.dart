@@ -23,11 +23,11 @@ class MemoryView extends ConsumerWidget {
   final String albumId;
   final String memoryId;
 
-  /// Al álbum en Recuerdos. Normalmente está debajo; si se entró por un
+  /// A los recuerdos del álbum. Normalmente está debajo; si se entró por un
   /// enlace, se abre.
   void _backToAlbum(BuildContext context) => context.canPop()
       ? context.pop()
-      : context.go(AppRoutes.album(albumId, memories: true));
+      : context.go(AppRoutes.albumMemories(albumId));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,7 +111,10 @@ class _Unavailable extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
-                  PrimaryButton(label: 'Volver al álbum', onPressed: onBack),
+                  PrimaryButton(
+                    label: 'Volver a los recuerdos',
+                    onPressed: onBack,
+                  ),
                 ],
               ),
             ),
