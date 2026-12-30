@@ -243,28 +243,26 @@ class _ArrangeableText extends StatelessWidget {
         },
         // Como las fotos: con el dedo se mantiene apretada; con el mouse se
         // arrastra al momento desde cualquier parte de la tarjeta.
-        child: _TouchDragListener(
+        child: _DragListener(
           index: index,
           enabled: enabled,
-          child: _MouseDragListener(
-            index: index,
-            enabled: enabled,
-            child: Row(
-              children: [
-                Expanded(child: child),
-                const MouseRegion(
+          child: Row(
+            children: [
+              Expanded(child: child),
+              // Solo una señal: las acciones de mover ya las da la lista.
+              const ExcludeSemantics(
+                child: MouseRegion(
                   cursor: SystemMouseCursors.grab,
                   child: SizedBox.square(
                     dimension: 44,
                     child: Icon(
                       Icons.drag_indicator,
                       color: AppColors.textSecondary,
-                      semanticLabel: 'Arrastrar para ordenar',
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -272,35 +270,35 @@ class _ArrangeableText extends StatelessWidget {
   }
 }
 
-/// Dedo o lápiz: mantener apretado, para no confundirlo con el scroll.
-class _TouchDragListener extends ReorderableDelayedDragStartListener {
-  const _TouchDragListener({
-    required super.index,
-    required super.enabled,
-    required super.child,
-  });
-
-  @override
-  MultiDragGestureRecognizer createRecognizer() =>
-      DelayedMultiDragGestureRecognizer(
-        debugOwner: this,
-        supportedDevices: touchPointerDevices,
-      );
-}
-
-/// Mouse o trackpad: arrastra al momento; un clic sin mover sigue abriendo
+/// Empieza el arrastre según el puntero, con un solo reconocedor por toque:
+/// el dedo o el lápiz mantienen apretado (para no confundirlo con el
+/// scroll); el mouse arrastra al momento, y un clic sin mover sigue abriendo
 /// las opciones del texto.
-class _MouseDragListener extends ReorderableDragStartListener {
-  const _MouseDragListener({
-    required super.index,
-    required super.enabled,
-    required super.child,
+class _DragListener extends StatelessWidget {
+  const _DragListener({
+    required this.index,
+    required this.enabled,
+    required this.child,
   });
 
+  final int index;
+  final bool enabled;
+  final Widget child;
+
   @override
-  MultiDragGestureRecognizer createRecognizer() =>
-      ImmediateMultiDragGestureRecognizer(
-        debugOwner: this,
-        supportedDevices: mousePointerDevices,
-      );
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: enabled
+          ? (event) =>
+                SliverReorderableList.maybeOf(context)?.startItemDragReorder(
+                  index: index,
+                  event: event,
+                  recognizer: mousePointerDevices.contains(event.kind)
+                      ? ImmediateMultiDragGestureRecognizer(debugOwner: this)
+                      : DelayedMultiDragGestureRecognizer(debugOwner: this),
+                )
+          : null,
+      child: child,
+    );
+  }
 }

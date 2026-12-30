@@ -53,8 +53,10 @@ Future<void> saveArrangement(WidgetRef ref, String albumId) async {
   final photos = ref.read(photoArrangementProvider(albumId).notifier);
   final texts = ref.read(textArrangementProvider(albumId).notifier);
   final textsDirty = ref.read(textArrangementProvider(albumId)).isDirty;
+  final photosDirty = ref.read(photoArrangementProvider(albumId)).isDirty;
   if (!await photos.save(announce: !textsDirty)) return;
-  await texts.save();
+  // Si fallan los textos, el mensaje dice que las fotos sí quedaron (Pt6).
+  await texts.save(afterPhotos: photosDirty);
 }
 
 /// "Descartar": las fotos y los textos vuelven a su orden guardado.

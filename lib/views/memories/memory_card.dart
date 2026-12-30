@@ -7,7 +7,7 @@ import '../theme/app_colors.dart';
 import '../widgets/polaroid_frame.dart';
 import 'memory_texts.dart';
 
-/// La polaroid de un recuerdo en la pestaña Recuerdos (HU-01, V4AlbumRecuerdos).
+/// La polaroid de un recuerdo en la página de recuerdos (HU-01, V4AlbumRecuerdos).
 class MemoryCard extends StatelessWidget {
   const MemoryCard({
     super.key,

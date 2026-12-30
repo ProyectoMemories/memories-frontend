@@ -283,6 +283,24 @@ void main() {
     expect(find.text('Orden guardado.'), findsOneWidget);
   });
 
+  testWidgets('si las fotos se guardan y los textos fallan, lo dice (Pt6)', (
+    tester,
+  ) async {
+    texts.onArrange = (_) async => throw const ApiError(ApiErrorCode.network);
+    final app = await openAlbum(tester);
+    await dragFirstDown(tester);
+    app.container.read(photoArrangementProvider('a1').notifier).move(1, 0);
+    await tester.pumpAndSettle();
+
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(photos.arrangements, hasLength(1));
+    expect(find.textContaining(photosSavedTextsFailed), findsOneWidget);
+    // Los textos siguen movidos para reintentar.
+    expect(save, findsOneWidget);
+  });
+
   testWidgets('salir con textos movidos pide confirmar', (tester) async {
     final app = await openAlbum(tester);
     await dragFirstDown(tester);

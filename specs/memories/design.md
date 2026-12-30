@@ -280,4 +280,4 @@ nota de Pt6 de A5b en `specs/albums/design.md` §19):
   (`AlbumNoticePlace.memories`).
 - "Calendario" (M3) se decidirá con M3; no queda un hueco en el selector.
 
-Decisión a registrar en el 01 al abrir el PR (D111).
+Registrada en el 01 como **D111** (2026-12-30).

@@ -20,14 +20,16 @@ Lo que el mockup muestra y **no** llega en M1: "Compartir" en el recuerdo y
 la línea "Quienes lo recibieron compartido dejarán de verlo" al eliminar
 (M2), la pestaña "Calendario" (M3) y "A mi ritmo" (P6).
 
-## HU-01 · La pestaña Recuerdos del álbum (RF-08, RN-60)
+## HU-01 · Los recuerdos del álbum (RF-08, RN-60)
 
 Como miembro de un álbum (dueño, editor o lector), quiero ver sus recuerdos.
 
 - **Dado** un álbum, **cuando** lo abro, **entonces** bajo el encabezado veo
-  el selector "Contenido · Recuerdos" (P1). "Contenido" es lo que hay hoy
-  (textos y fotos) y viene elegido.
-- **Dado** "Recuerdos", **cuando** lo elijo, **entonces** veo
+  la tarjeta "Recuerdos · N" ("Ver y generar recuerdos", o "Ver los
+  recuerdos" para el lector) y, debajo, el selector "Fotos · Textos", que
+  empieza en Fotos (D111, reemplaza P1).
+- **Dado** la tarjeta, **cuando** la toco, **entonces** se abre la página
+  "Recuerdos" (`/albums/:id/memories`) con el nombre del álbum y
   "RECUERDOS · N" (como "TEXTOS SUELTOS · N"; del más nuevo al más antiguo) y una tarjeta polaroid por
   recuerdo, de 2 columnas (3 en PC), con:
   - la miniatura de su primera página;
@@ -103,15 +105,15 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
 
 - **Dado** "Generar recuerdo", **cuando** la API responde, **entonces** paso
   a "Armando tu recuerdo": "Estamos uniendo las fotos y los textos en un
-  libro (o collage). Puedes salir: lo encontrarás en la pestaña Recuerdos
-  del álbum." y una barra que se mueve sin porcentaje (P5).
+  libro (o collage). Puedes salir: lo encontrarás en los recuerdos del
+  álbum." y una barra que se mueve sin porcentaje (P5).
 - La app pregunta cada 2 segundos. **Dado** que queda listo, **entonces**
   se abre el recuerdo sola, en lugar de esta pantalla (P5).
-- **Dado** "Volver al álbum", **entonces** vuelvo al álbum en "Recuerdos" y
-  dejo de preguntar.
+- **Dado** "Volver a los recuerdos", **entonces** vuelvo a la página de
+  recuerdos y dejo de preguntar (D111).
 - **Dado** que falló, **entonces** veo "No pudimos armar este recuerdo.",
   "Puede que una foto ya no esté en el álbum." y "Eliminar recuerdo" y
-  "Volver al álbum".
+  "Volver a los recuerdos".
 - **Dado** un error al generar, **entonces** sigo en el paso 2 con un
   mensaje (design.md §6): el tope de recuerdos (RN-59), algo que ya no está
   en el álbum, perder el permiso o la red.
@@ -128,7 +130,7 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
 - **Dado** una tarjeta que se está generando, **entonces** se abre "Armando
   tu recuerdo"; **dada** una que falló, la pantalla de "falló" (HU-04).
 - **Dado** un recuerdo que ya no existe (otro lo borró), **entonces** veo
-  "Este recuerdo ya no está disponible." y vuelvo al álbum (D60).
+  "Este recuerdo ya no está disponible." y "Volver a los recuerdos" (D60).
 - Abajo: "Descargar" y, si puedo borrarlo (`can_delete`), "Eliminar".
 
 ## HU-06 · Descargar un recuerdo (RF-22, D105, P8 del backend)
@@ -149,8 +151,9 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
   toco "Eliminar", **entonces** veo la hoja "¿Eliminar "<título>"?" con
   "Las fotos y los textos siguen en el álbum." y "No se puede deshacer.",
   y los botones "Eliminar recuerdo" y "Cancelar".
-- **Dado** que confirmo, **entonces** vuelvo al álbum en "Recuerdos", el
-  recuerdo ya no está, el contador baja y veo "Recuerdo eliminado.".
+- **Dado** que confirmo, **entonces** vuelvo a la página de recuerdos, el
+  recuerdo ya no está, el contador se vuelve a pedir y veo "Recuerdo
+  eliminado.".
 - **Dado** que no puedo borrarlo, **entonces** no veo "Eliminar" (RN-33).
   **Dado** que perdí el permiso mientras tanto (403), **entonces** veo
   "Ya no puedes eliminar este recuerdo." y se recarga.
@@ -169,11 +172,11 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
 
 | # | Pregunta | Propuesta |
 |---|---|---|
-| P1 | ¿Cómo se separan el contenido y los recuerdos? | El selector **"Contenido · Recuerdos"** del mockup bajo el encabezado. "Calendario" no se muestra hasta M3 (no se deja una pestaña vacía). La pestaña con la que se abre va en la ruta (`?tab=recuerdos`), para que "Volver al álbum" caiga en Recuerdos; cambiar de pestaña no cambia la ruta (no agrega pasos al botón atrás). Ajustado al implementar. |
-| P2 | ¿Dónde está "Generar recuerdo"? | **Fijo abajo en la pestaña Recuerdos**, como el mockup, solo para dueño y editor. En "Contenido" sigue el pie de ordenar fotos de hoy. El lector no lo ve y no ve un botón desactivado (RN-05). |
+| P1 | ¿Cómo se separan el contenido y los recuerdos? | **Reemplazada por D111 (M1c, 2026-12-30):** el álbum tiene "Fotos · Textos" y los recuerdos su propia página, a la que se entra por la tarjeta "Recuerdos · N". Antes: el selector **"Contenido · Recuerdos"** del mockup bajo el encabezado. "Calendario" no se muestra hasta M3 (no se deja una pestaña vacía). La pestaña con la que se abre va en la ruta (`?tab=recuerdos`), para que "Volver al álbum" caiga en Recuerdos; cambiar de pestaña no cambia la ruta (no agrega pasos al botón atrás). Ajustado al implementar. |
+| P2 | ¿Dónde está "Generar recuerdo"? | **Ajustada por D111:** fijo abajo en la página de recuerdos. Antes: **fijo abajo en la pestaña Recuerdos**, como el mockup, solo para dueño y editor. En "Contenido" sigue el pie de ordenar fotos de hoy. El lector no lo ve y no ve un botón desactivado (RN-05). |
 | P3 | ¿Qué orden y qué texto traen las cosas al paso 2? | **El orden en que las elegí** en las dos pestañas, que es lo que ya muestran los números. Una foto con texto entra **con su texto**; "Quitar texto" lo saca y **"Poner texto"** lo devuelve (mejora: el mockup no tiene cómo volver). |
-| P4 | ¿Cómo se entera la lista de que uno quedó listo? | Mientras la pestaña Recuerdos tenga alguno "generándose", la app pide **ese recuerdo cada 3 s** y cambia su tarjeta; no recarga la lista entera (no pierde lo cargado con "Cargar más"). "Falló" se ve como tarjeta atenuada que abre la pantalla de falló, desde donde se elimina. |
-| P5 | ¿Qué muestra "Armando tu recuerdo"? | La API no dice por qué página va, así que **la barra se mueve sin número** (el mockup dice "Página 2 de 4"). Al quedar listo **abre el recuerdo sola**; por eso no hace falta "Ver cuando esté listo". Queda "Volver al álbum". Se deja de preguntar al salir de la pantalla. |
+| P4 | ¿Cómo se entera la lista de que uno quedó listo? | Mientras la lista de recuerdos tenga alguno "generándose", la app pide **ese recuerdo cada 3 s** y cambia su tarjeta; no recarga la lista entera (no pierde lo cargado con "Cargar más"). "Falló" se ve como tarjeta atenuada que abre la pantalla de falló, desde donde se elimina. |
+| P5 | ¿Qué muestra "Armando tu recuerdo"? | La API no dice por qué página va, así que **la barra se mueve sin número** (el mockup dice "Página 2 de 4"). Al quedar listo **abre el recuerdo sola**; por eso no hace falta "Ver cuando esté listo". Queda "Volver al álbum" (desde D111, "Volver a los recuerdos"). Se deja de preguntar al salir de la pantalla. |
 | P6 | ¿"A mi ritmo" (pasar páginas solas)? | **No en M1**: solo "Página 3 de 4" con flechas y deslizar. Pasar solas es una función nueva que no está en RF-08; si se quiere, va a la Lista como "No MVP". |
 | P7 | ¿Cómo se descarga un libro? | Una hoja con **"Esta página"** y **"Todas las páginas (N)"**. Todas se bajan una por una con nombres `<título>-01.jpg`, `-02.jpg`…; en web Chrome puede preguntar una vez si permite varias descargas. Un solo archivo (PDF) queda fuera del MVP (D34, P8 del backend). |
 | P8 | ¿Se pregunta antes de salir con algo elegido? | **Sí**, la hoja "¿Salir sin generar?" ("Lo que elegiste no se guarda.", "Salir" y "Seguir eligiendo"), como al salir de subir fotos. Sin nada elegido, sale directo. |

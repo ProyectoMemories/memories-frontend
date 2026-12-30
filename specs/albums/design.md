@@ -1488,7 +1488,7 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 ### 18.5 Pantallas y widgets (`lib/views/albums/`)
 
 - `album_view.dart`: el `action` de `AlbumHeader` pasa a ser `AlbumActions` (nuevo, `album_actions.dart`): "Subir fotos" y "Escribir" en una fila, de igual ancho. El lector no ve ninguno, como hoy.
-- `album_texts_section.dart` (nuevo): título "TEXTOS SUELTOS · N" (`labelMedium`, como "FOTOS"), las tarjetas y `LoadMore`. No se ve si N es 0. Va antes de `AlbumPhotosSection` (P1).
+- `album_texts_section.dart` (nuevo): título "TEXTOS SUELTOS · N" (`labelMedium`, como "FOTOS"), las tarjetas y `LoadMore`. No se ve si N es 0. Va antes de `AlbumPhotosSection` (P1). Desde D111 (M1c de memories) es la pestaña Textos, con "Todavía no hay textos sueltos." si N es 0.
 - `text_card.dart` (nuevo): la tarjeta de 18.1. Hasta 6 líneas y "Ver todo" / "Ver menos" (P6). Si `canChange` o `canDelete`, toda la tarjeta es un botón (con el ícono `more_horiz`) que abre `text_options_sheet.dart` (P5, con `AppSheet` y `OptionRow`, como la hoja de un miembro).
 - `delete_text_sheet.dart` (nuevo): "¿Borrar este texto?", como `delete_photo_sheet.dart`.
 - `photo_text_quote.dart` (nuevo): el texto de la foto con el borde dorado y el autor ("Escrito por ti", "Escrito por Ana Ríos", "Escrito por una cuenta eliminada").

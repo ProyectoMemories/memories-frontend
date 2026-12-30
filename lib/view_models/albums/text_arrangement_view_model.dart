@@ -10,6 +10,11 @@ import 'album_texts_view_model.dart';
 import 'album_view_model.dart';
 import 'photo_arrangement_view_model.dart' show photoOrderSavedNotice;
 
+/// Va antes del error cuando las fotos sí se guardaron (Pt6: el mensaje
+/// dice cuál faltó).
+const photosSavedTextsFailed =
+    'Las fotos quedaron en su orden nuevo, pero los textos no. ';
+
 const textsChangedWhileArranging =
     'Los textos del álbum cambiaron mientras ordenabas. Vuelve a intentarlo.';
 const cannotArrangeTextsNotice =
@@ -78,7 +83,7 @@ class TextArrangementViewModel extends Notifier<TextArrangement> {
   /// Pide todos los textos de nuevo y manda el orden entero: lo movido
   /// primero, y detrás los que no estaban cargados, en su orden. true si
   /// quedó guardado (o no había nada que guardar).
-  Future<bool> save({bool announce = true}) async {
+  Future<bool> save({bool announce = true, bool afterPhotos = false}) async {
     final draft = state.draftIds;
     if (draft == null) return true;
     if (state.isSaving) return false;
@@ -98,7 +103,7 @@ class TextArrangementViewModel extends Notifier<TextArrangement> {
       state = const TextArrangement();
       return true;
     }
-    _fail(draft, error, notices);
+    _fail(draft, error, notices, afterPhotos: afterPhotos);
     return false;
   }
 
@@ -109,13 +114,19 @@ class TextArrangementViewModel extends Notifier<TextArrangement> {
     return [...moved, ...all.where((id) => !placed.contains(id))];
   }
 
-  void _fail(List<String> draft, ApiError error, AlbumNotice notices) {
+  void _fail(
+    List<String> draft,
+    ApiError error,
+    AlbumNotice notices, {
+    required bool afterPhotos,
+  }) {
+    final prefix = afterPhotos ? photosSavedTextsFailed : '';
     switch (error.code) {
       // Alguien escribió o borró textos entre la carga y el guardado.
       case ApiErrorCode.textOrderOutdated:
         state = TextArrangement(
           draftIds: draft,
-          errorMessage: textsChangedWhileArranging,
+          errorMessage: '$prefix$textsChangedWhileArranging',
         );
       // 403: le cambiaron el rol a lector.
       case ApiErrorCode.albumPermissionDenied:
@@ -129,7 +140,7 @@ class TextArrangementViewModel extends Notifier<TextArrangement> {
       default:
         state = TextArrangement(
           draftIds: draft,
-          errorMessage: AuthMessages.general(error),
+          errorMessage: '$prefix${AuthMessages.general(error)}',
         );
     }
   }

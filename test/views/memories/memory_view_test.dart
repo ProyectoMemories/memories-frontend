@@ -12,7 +12,7 @@ import '../signed_in_app.dart';
 void main() {
   late FakeMemoriesRepository memories;
 
-  /// El recuerdo m1 abierto sobre la pestaña Recuerdos del álbum a1.
+  /// El recuerdo m1 abierto sobre la página de recuerdos del álbum a1.
   Future<SignedInApp> openMemory(
     WidgetTester tester, {
     bool settle = true,
@@ -62,7 +62,7 @@ void main() {
     expect(
       find.text(
         'Estamos uniendo las fotos y los textos en un libro. Puedes salir: '
-        'lo encontrarás en la pestaña Recuerdos del álbum.',
+        'lo encontrarás en los recuerdos del álbum.',
       ),
       findsOneWidget,
     );
