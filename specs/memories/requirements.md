@@ -58,7 +58,8 @@ Como dueño o editor, quiero elegir qué entra en el recuerdo.
   "Fotos · N / Textos sueltos · N".
 - **Dado** "Fotos", **entonces** veo la cuadrícula de las fotos del álbum
   (3 columnas, como la del álbum). Al tocar una, se marca con un número: el
-  orden en que la elegí. Al tocarla otra vez, se desmarca y los números se
+  orden en que la elegí entre las fotos (D110: el mismo número que en el
+  paso 2). Al tocarla otra vez, se desmarca y los números se
   corren. Las que tienen texto llevan su ícono.
 - **Dado** 10 fotos elegidas, **cuando** toco otra, **entonces** no se marca
   y aparece "Puedes elegir hasta 10 fotos." (RN-31).

@@ -54,14 +54,23 @@ void main() {
   setUp(() {
     repository = FakeMemoriesRepository();
     albums = FakeAlbumsRepository()
-      ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, memoryCount: 2);
+      ..onAlbum = (id) async => fakeAlbum(
+        'Viaje',
+        id: id,
+        // La API ya no lo cuenta después de borrarlo.
+        memoryCount: 2 - repository.deleteCalls.length,
+      );
   });
 
-  test('lo elimina: sale de la lista, baja el contador y avisa', () async {
+  test('lo elimina: sale de la lista, recarga el contador y avisa', () async {
     final container = await buildContainer();
+    final albumGets = albums.albumCalls.length;
 
     expect(await delete(container), isTrue);
+    await container.read(albumProvider('a1').future);
 
+    // Vuelve a pedir el álbum (design §5): uno que falló no estaba contado.
+    expect(albums.albumCalls.length, albumGets + 1);
     expect(repository.deleteCalls, [('a1', 'm1')]);
     expect(listed(container), ['m2']);
     expect(container.read(albumProvider('a1')).value!.memoryCount, 1);
@@ -69,6 +78,18 @@ void main() {
       container.read(albumNoticeProvider.notifier).take(AlbumNoticePlace.album),
       memoryDeletedNotice,
     );
+  });
+
+  test('uno que se generaba y falla hace recargar el contador', () async {
+    final container = await buildContainer();
+    final list = container.read(albumMemoriesProvider('a1').notifier)
+      ..replaced(fakeMemory('m1', status: MemoryStatus.generating));
+    final albumGets = albums.albumCalls.length;
+
+    list.replaced(fakeMemory('m1', status: MemoryStatus.failed));
+    await container.read(albumProvider('a1').future);
+
+    expect(albums.albumCalls.length, albumGets + 1);
   });
 
   test('si otro ya lo había borrado (404), lo da por eliminado', () async {

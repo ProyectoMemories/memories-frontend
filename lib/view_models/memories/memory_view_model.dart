@@ -22,6 +22,9 @@ class MemoryViewModel extends AsyncNotifier<Memory?> {
   final MemoryArgs _args;
   Timer? _timer;
 
+  /// Con la red lenta, una vuelta no empieza antes de que termine la otra.
+  bool _polling = false;
+
   @override
   Future<Memory?> build() async {
     ref.onDispose(_stop);
@@ -54,12 +57,15 @@ class MemoryViewModel extends AsyncNotifier<Memory?> {
   }
 
   Future<void> _poll() async {
+    if (_polling) return;
+    _polling = true;
     Memory? memory;
     final error = await callApi(() async {
       memory = await ref
           .read(memoriesRepositoryProvider)
           .get(_args.albumId, _args.memoryId);
     }, 'al revisar un recuerdo que se genera');
+    _polling = false;
     if (!ref.mounted) return;
     // Un error de red se reintenta en la vuelta siguiente.
     if (error != null && error.code != ApiErrorCode.notFound) return;

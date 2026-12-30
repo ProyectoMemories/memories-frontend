@@ -72,7 +72,7 @@ se crea `StepProgress` en `widgets/`.
 
 **Paso 2 (V4Generar2):**
 - H1 "Ordénalo y ponle título"; campo "TÍTULO" del tema (52 px, radio 14).
-- Etiqueta "MANTÉN PRESIONADO Y ARRASTRA PARA ORDENAR".
+- Ayuda "Arrastra para cambiar el orden (en el teléfono, mantén apretado primero)." en 13 px, como la del álbum (antes, la etiqueta en mayúsculas del mockup; cambiada por uniformidad).
 - **Dos listas (M1b, D110):** "FOTOS · N" y "TEXTOS SUELTOS · N", cada una
   con su orden; una fila no pasa a la otra lista. Si hay fotos y textos,
   bajo "TEXTOS SUELTOS" va la ayuda "Se reparten parejo entre las fotos, en

@@ -14,6 +14,11 @@ import '../widgets/form_error_text.dart';
 import '../widgets/max_width_box.dart';
 
 /// Ayuda del paso 2 cuando hay fotos y textos (RN-95).
+/// Cómo se ordena, con la misma forma que la ayuda del álbum.
+const orderItemsHint =
+    'Arrastra para cambiar el orden (en el teléfono, mantén apretado '
+    'primero).';
+
 const textsJoinPhotosHint =
     'Se reparten parejo entre las fotos, en este orden.';
 
@@ -90,10 +95,8 @@ class _OrderItemsStepState extends ConsumerState<OrderItemsStep> {
                         textInputAction: TextInputAction.done,
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        'MANTÉN PRESIONADO Y ARRASTRA PARA ORDENAR',
-                        style: textTheme.labelSmall,
-                      ),
+                      // Una frase de 13 px, como la ayuda de ordenar del álbum.
+                      Text(orderItemsHint, style: textTheme.bodySmall),
                     ],
                   ),
                 ),

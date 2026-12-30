@@ -15,7 +15,11 @@ void main() {
     final app = await SignedInApp.pump(
       tester,
       albums: FakeAlbumsRepository()
-        ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, memoryCount: 2),
+        ..onAlbum = (id) async => fakeAlbum(
+          'Viaje',
+          id: id,
+          memoryCount: 2 - memories.deleteCalls.length,
+        ),
       memories: memories,
       startAt: AppRoutes.album('a1', memories: true),
     );

@@ -84,10 +84,14 @@ class MemoryDraft {
   bool get isFull => photoCount >= maxPhotosPerMemory;
   bool get isEmpty => entries.isEmpty;
 
-  /// El número que se ve sobre lo elegido (1 desde el primero), o null.
+  /// El número que se ve sobre lo elegido, o null. Las fotos se cuentan
+  /// entre las fotos y los textos entre los textos, como en las dos listas
+  /// del paso 2 (D110): la foto 2 del paso 1 es la foto 2 del paso 2.
   int? numberOf(String id) {
-    final index = entries.indexWhere((entry) => entry.id == id);
-    return index < 0 ? null : index + 1;
+    final entry = entries.where((entry) => entry.id == id).firstOrNull;
+    if (entry == null) return null;
+    final group = entry is DraftPhoto ? photos : texts;
+    return group.indexWhere((other) => other.id == id) + 1;
   }
 
   /// Con algún texto es un libro; solo fotos sin texto, un collage (RN-57).
@@ -127,8 +131,8 @@ class MemoryDraft {
 
   /// Las fotos elegidas cuyo texto viene con ellas, para el aviso del paso 1.
   List<int> get photosWithTextNumbers => [
-    for (final (index, entry) in entries.indexed)
-      if (entry is DraftPhoto && entry.withText) index + 1,
+    for (final (index, photo) in photos.indexed)
+      if (photo.withText) index + 1,
   ];
 
   MemoryDraft copyWith({

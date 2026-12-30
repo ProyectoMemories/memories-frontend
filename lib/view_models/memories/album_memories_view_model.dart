@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/api_error.dart';
 import '../../repositories/memories_repository.dart';
+import '../albums/album_view_model.dart';
 import '../auth/session_notifier.dart';
 import '../form_status.dart';
 
@@ -112,9 +113,20 @@ class AlbumMemoriesViewModel extends AsyncNotifier<MemoryList> {
   );
 
   /// Un recuerdo que cambió de estado queda en su lugar.
-  void replaced(Memory memory) => _edit(
-    (items) => [for (final item in items) item.id == memory.id ? memory : item],
-  );
+  void replaced(Memory memory) {
+    final before = state.value?.items.where((item) => item.id == memory.id);
+    final wasGenerating = before?.firstOrNull?.isGenerating ?? false;
+    _edit(
+      (items) => [
+        for (final item in items) item.id == memory.id ? memory : item,
+      ],
+    );
+    // "RECUERDOS · N" no cuenta los que fallaron (design §2): el álbum lo
+    // vuelve a pedir en vez de adivinar.
+    if (wasGenerating && memory.status == MemoryStatus.failed) {
+      ref.invalidate(albumProvider(_albumId));
+    }
+  }
 
   /// Quita un recuerdo borrado o que ya no está (HU-07).
   void removed(String id) => _edit(

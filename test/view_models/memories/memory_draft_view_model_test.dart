@@ -68,19 +68,21 @@ void main() {
       ..onAlbum = (id) async => fakeAlbum('Viaje', id: id, memoryCount: 2);
   });
 
-  test('numera en el orden de la elección y corre los números al soltar', () {
+  test('numera las fotos entre las fotos, como en el paso 2 (D110)', () {
     final container = buildContainer();
     draftOf(container)
       ..togglePhoto(plain)
       ..toggleText(loose)
       ..togglePhoto(withText);
     expect(stateOf(container).numberOf('f2'), 1);
-    expect(stateOf(container).numberOf('t1'), 2);
-    expect(stateOf(container).numberOf('f1'), 3);
+    expect(stateOf(container).numberOf('t1'), 1);
+    expect(stateOf(container).numberOf('f1'), 2);
+    expect(stateOf(container).photosWithTextNumbers, [2]);
 
     draftOf(container).togglePhoto(plain);
 
     expect(stateOf(container).numberOf('f2'), isNull);
+    expect(stateOf(container).numberOf('f1'), 1);
     expect(stateOf(container).numberOf('t1'), 1);
     expect(
       (stateOf(container).photoCount, stateOf(container).textCount),

@@ -54,7 +54,9 @@ class DeleteMemoryViewModel extends Notifier<DeleteMemoryState>
     ref
         .read(albumMemoriesProvider(_args.albumId).notifier)
         .removed(_args.memoryId);
-    ref.read(albumProvider(_args.albumId).notifier).changeMemoryCount(-1);
+    // Recarga el álbum (design §5): uno que falló no estaba en
+    // "RECUERDOS · N", así que restar 1 lo dejaría mal.
+    ref.invalidate(albumProvider(_args.albumId));
     setIfMounted(const DeleteMemoryState());
     return true;
   }
