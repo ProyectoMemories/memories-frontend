@@ -27,6 +27,7 @@ import 'auth/underage_view.dart';
 import 'auth/verify_email_view.dart';
 import 'home_view.dart';
 import 'legal/privacy_policy_view.dart';
+import 'memories/album_memories_view.dart';
 import 'memories/generate_memory_view.dart';
 import 'memories/memory_view.dart';
 import 'not_found_view.dart';
@@ -54,11 +55,10 @@ abstract final class AppRoutes {
   static const adminAccounts = '/profile/admin';
   static const newAlbum = '/albums/new';
 
-  /// Con [memories], el álbum se abre en la pestaña Recuerdos (P1 de M1).
-  static String album(String id, {bool memories = false}) =>
-      memories ? '/albums/$id?$albumTabParam=$memoriesTab' : '/albums/$id';
-  static const albumTabParam = 'tab';
-  static const memoriesTab = 'recuerdos';
+  static String album(String id) => '/albums/$id';
+
+  /// Los recuerdos del álbum, en su página (M1c).
+  static String albumMemories(String id) => '/albums/$id/memories';
   static String editAlbum(String id) => '/albums/$id/edit';
   static String albumMembers(String id) => '/albums/$id/members';
   static String inviteToAlbum(String id) => '/albums/$id/members/invite';
@@ -257,14 +257,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/albums/:id',
-        builder: (context, state) => AlbumView(
-          albumId: state.pathParameters['id']!,
-          initialTab:
-              state.uri.queryParameters[AppRoutes.albumTabParam] ==
-                  AppRoutes.memoriesTab
-              ? AlbumTab.memories
-              : AlbumTab.content,
-        ),
+        builder: (context, state) =>
+            AlbumView(albumId: state.pathParameters['id']!),
         routes: [
           GoRoute(
             path: 'edit',
@@ -289,18 +283,27 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) =>
                 UploadPhotosView(albumId: state.pathParameters['id']!),
           ),
-          // "new" antes que ":memoryId", como en las fotos.
+          // Debajo de la página de recuerdos: atrás desde un recuerdo vuelve
+          // a ella (M1c).
           GoRoute(
-            path: 'memories/new',
+            path: 'memories',
             builder: (context, state) =>
-                GenerateMemoryView(albumId: state.pathParameters['id']!),
-          ),
-          GoRoute(
-            path: 'memories/:memoryId',
-            builder: (context, state) => MemoryView(
-              albumId: state.pathParameters['id']!,
-              memoryId: state.pathParameters['memoryId']!,
-            ),
+                AlbumMemoriesView(albumId: state.pathParameters['id']!),
+            routes: [
+              // "new" antes que ":memoryId", como en las fotos.
+              GoRoute(
+                path: 'new',
+                builder: (context, state) =>
+                    GenerateMemoryView(albumId: state.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: ':memoryId',
+                builder: (context, state) => MemoryView(
+                  albumId: state.pathParameters['id']!,
+                  memoryId: state.pathParameters['memoryId']!,
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: 'cover',

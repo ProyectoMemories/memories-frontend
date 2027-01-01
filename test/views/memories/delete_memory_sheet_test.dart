@@ -21,7 +21,7 @@ void main() {
           memoryCount: 2 - memories.deleteCalls.length,
         ),
       memories: memories,
-      startAt: AppRoutes.album('a1', memories: true),
+      startAt: AppRoutes.albumMemories('a1'),
     );
     app.container.read(routerProvider).push(AppRoutes.memory('a1', 'm1'));
     await pumpFrames(tester);
@@ -33,7 +33,7 @@ void main() {
     imageCache.clear();
   });
 
-  testWidgets('confirmar lo elimina y vuelve al álbum con el aviso', (
+  testWidgets('confirmar lo elimina y vuelve a los recuerdos con el aviso', (
     tester,
   ) async {
     final app = await openMemory(tester);
@@ -51,7 +51,7 @@ void main() {
     await pumpFrames(tester);
 
     expect(memories.deleteCalls, [('a1', 'm1')]);
-    expect(app.location, '/albums/a1');
+    expect(app.location, '/albums/a1/memories');
     expect(find.text('RECUERDOS · 1'), findsOneWidget);
     expect(find.text('Recuerdo eliminado.'), findsOneWidget);
   });
@@ -99,7 +99,7 @@ void main() {
     await pumpFrames(tester);
 
     expect(memories.deleteCalls, [('a1', 'm1')]);
-    expect(app.location, '/albums/a1');
+    expect(app.location, '/albums/a1/memories');
   });
 }
 

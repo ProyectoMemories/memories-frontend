@@ -3,16 +3,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 // Los dos arrastres de la cuadrícula del álbum (reorderable_photo_grid.dart):
-// anidados, cada uno atiende solo a su tipo de puntero.
+// anidados, cada uno atiende solo a su tipo de puntero. Los textos sueltos
+// usan los mismos tipos (album_texts_section.dart).
 
-const _touchDevices = {
+/// Dedo o lápiz: se mantiene apretado antes de arrastrar.
+const touchPointerDevices = {
   PointerDeviceKind.touch,
   PointerDeviceKind.stylus,
   PointerDeviceKind.invertedStylus,
   PointerDeviceKind.unknown,
 };
 
-const _mouseDevices = {PointerDeviceKind.mouse, PointerDeviceKind.trackpad};
+/// Mouse o trackpad: se arrastra al momento.
+const mousePointerDevices = {
+  PointerDeviceKind.mouse,
+  PointerDeviceKind.trackpad,
+};
 
 /// Mantener apretado y arrastrar: así no se confunde con el scroll.
 class TouchPhotoDraggable extends LongPressDraggable<String> {
@@ -35,7 +41,7 @@ class TouchPhotoDraggable extends LongPressDraggable<String> {
   ) =>
       DelayedMultiDragGestureRecognizer(
           delay: delay,
-          supportedDevices: _touchDevices,
+          supportedDevices: touchPointerDevices,
         )
         ..onStart = (position) {
           final drag = onStart(position);
@@ -63,6 +69,6 @@ class MousePhotoDraggable extends Draggable<String> {
   MultiDragGestureRecognizer createRecognizer(
     GestureMultiDragStartCallback onStart,
   ) =>
-      ImmediateMultiDragGestureRecognizer(supportedDevices: _mouseDevices)
+      ImmediateMultiDragGestureRecognizer(supportedDevices: mousePointerDevices)
         ..onStart = onStart;
 }

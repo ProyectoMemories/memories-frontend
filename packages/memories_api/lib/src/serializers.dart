@@ -25,6 +25,7 @@ import 'package:memories_api/src/model/album_response.dart';
 import 'package:memories_api/src/model/album_role.dart';
 import 'package:memories_api/src/model/album_tags_response.dart';
 import 'package:memories_api/src/model/arrange_photos_request.dart';
+import 'package:memories_api/src/model/arrange_texts_request.dart';
 import 'package:memories_api/src/model/base_category.dart';
 import 'package:memories_api/src/model/change_password_request.dart';
 import 'package:memories_api/src/model/change_username_request.dart';
@@ -74,6 +75,7 @@ import 'package:memories_api/src/model/resend_verification_request.dart';
 import 'package:memories_api/src/model/reset_password_request.dart';
 import 'package:memories_api/src/model/response422_add_album_tag_api_v1_albums_album_id_tags_post.dart';
 import 'package:memories_api/src/model/response422_arrange_photos_api_v1_albums_album_id_photos_order_put.dart';
+import 'package:memories_api/src/model/response422_arrange_texts_api_v1_albums_album_id_descriptions_order_put.dart';
 import 'package:memories_api/src/model/response422_change_description_api_v1_albums_album_id_descriptions_description_id_patch.dart';
 import 'package:memories_api/src/model/response422_change_member_role_api_v1_albums_album_id_members_user_id_patch.dart';
 import 'package:memories_api/src/model/response422_create_album_api_v1_albums_post.dart';
@@ -110,6 +112,7 @@ part 'serializers.g.dart';
   AlbumRole,
   AlbumTagsResponse,
   ArrangePhotosRequest,
+  ArrangeTextsRequest,
   BaseCategory,
   ChangePasswordRequest,
   ChangeUsernameRequest,
@@ -159,6 +162,7 @@ part 'serializers.g.dart';
   ResetPasswordRequest,
   Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost,
   Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut,
+  Response422ArrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut,
   Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch,
   Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch,
   Response422CreateAlbumApiV1AlbumsPost,

@@ -42,12 +42,14 @@ class FakeDescriptionsRepository implements DescriptionsRepository {
     text,
   ) async => fakeText('de-$photoId', text: text, photoId: photoId);
   Future<void> Function(String id) onDelete = (_) async {};
+  Future<void> Function(List<String> ids) onArrange = (_) async {};
 
   final listCalls = <(String, String?)>[];
   final writeCalls = <(String, String)>[];
   final changeCalls = <(String, String, String)>[];
   final setOnPhotoCalls = <(String, String, String)>[];
   final deleteCalls = <(String, String)>[];
+  final arrangements = <(String, List<String>)>[];
 
   @override
   Future<DescriptionPage> list(String albumId, {String? cursor}) {
@@ -77,5 +79,11 @@ class FakeDescriptionsRepository implements DescriptionsRepository {
   Future<void> delete(String albumId, String id) {
     deleteCalls.add((albumId, id));
     return onDelete(id);
+  }
+
+  @override
+  Future<void> arrange(String albumId, List<String> descriptionIds) {
+    arrangements.add((albumId, descriptionIds));
+    return onArrange(descriptionIds);
   }
 }

@@ -30,8 +30,8 @@ class GeneratingMemoryView extends StatelessWidget {
       art: const _Polaroids(),
       title: 'Armando tu recuerdo',
       message:
-          'Estamos uniendo $what. Puedes salir: lo encontrarás en la '
-          'pestaña Recuerdos del álbum.',
+          'Estamos uniendo $what. Puedes salir: lo encontrarás en los '
+          'recuerdos del álbum.',
       extra: SizedBox(
         width: 240,
         child: ClipRRect(
@@ -43,7 +43,7 @@ class GeneratingMemoryView extends StatelessWidget {
         ),
       ),
       footer: SecondaryButton(
-        label: 'Volver al álbum',
+        label: 'Volver a los recuerdos',
         onPressed: onBackToAlbum,
       ),
     );
@@ -87,7 +87,10 @@ class FailedMemoryView extends StatelessWidget {
             ),
             const SizedBox(height: 10),
           ],
-          SecondaryButton(label: 'Volver al álbum', onPressed: onBackToAlbum),
+          SecondaryButton(
+            label: 'Volver a los recuerdos',
+            onPressed: onBackToAlbum,
+          ),
         ],
       ),
     );

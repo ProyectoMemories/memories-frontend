@@ -24,6 +24,9 @@ import 'picked_photo_strip.dart';
 const fromPhotoHint = 'Desde la foto';
 const dateHint = 'El año es obligatorio; el mes y el día, opcionales.';
 
+/// Se quitaron todas las fotos elegidas: se puede elegir otras o cerrar.
+const noPhotosPickedText = 'No hay fotos elegidas.';
+
 /// "Subir fotos" (HU-17, V4SubirFotos, design.md §12.4). Al entrar abre la
 /// galería; si se cancela sin elegir, vuelve al álbum.
 class UploadPhotosView extends ConsumerStatefulWidget {
@@ -118,7 +121,7 @@ class _UploadPhotosViewState extends ConsumerState<UploadPhotosView> {
               ),
               Expanded(
                 child: item == null
-                    ? const SizedBox.shrink()
+                    ? _NoPhotos(onPick: _viewModel.pick)
                     : _Form(
                         state: state,
                         item: item,
@@ -136,6 +139,39 @@ class _UploadPhotosViewState extends ConsumerState<UploadPhotosView> {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Sin fotos elegidas (se quitaron todas): en vez de una pantalla vacía.
+class _NoPhotos extends StatelessWidget {
+  const _NoPhotos({required this.onPick});
+
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaxWidthBox(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              noPhotosPickedText,
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            PrimaryButton(
+              label: 'Elegir fotos',
+              icon: Icons.photo_library_outlined,
+              onPressed: onPick,
+            ),
+          ],
         ),
       ),
     );

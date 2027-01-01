@@ -11,8 +11,8 @@ import '../widgets/load_more.dart';
 import '../widgets/retry_message.dart';
 import 'memory_card.dart';
 
-/// La pestaña Recuerdos del álbum (HU-01, design.md §7): "RECUERDOS · N" y
-/// sus tarjetas, o carga, error o vacío. El encabezado sigue visible.
+/// Los recuerdos del álbum, en su página (HU-01, design.md §7 y M1c):
+/// "RECUERDOS · N" y sus tarjetas, o carga, error o vacío.
 class AlbumMemoriesSection extends ConsumerWidget {
   const AlbumMemoriesSection({super.key, required this.album});
 

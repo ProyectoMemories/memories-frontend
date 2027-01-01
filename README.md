@@ -369,6 +369,22 @@ fotos en un álbum de A, con B de editor y C de lector.
 | Subes una foto | Queda al final |
 | B mueve fotos mientras A sube una, y B guarda | "Orden guardado."; la foto de A queda al final (al guardar se vuelven a pedir todas las fotos) |
 
+**Orden de los textos sueltos (A5b).** Primero recrea tu base local (README
+del backend, "Ordenar los textos sueltos (A5b)"): la `0001` cambió. Escribe
+al menos tres textos sueltos en un álbum de A, con B de editor y C de lector.
+
+| Haces | Ves |
+|---|---|
+| Con A, abres el álbum y eliges "Textos" | En TEXTOS SUELTOS, los textos del primero al último que escribiste, la ayuda "Arrastra un texto para cambiarlo de lugar…" y una agarradera a la derecha de cada tarjeta |
+| En el teléfono, mantienes apretada una tarjeta y la arrastras | Las demás se corren; al soltar abajo salen "Guardar orden" y "Descartar" |
+| En Chrome, la arrastras desde cualquier parte | Igual, sin esperar; un clic sin mover abre sus opciones |
+| Tocas una tarjeta | Se abren "Corregir texto" y "Borrar texto", como antes |
+| Con una tarjeta enfocada (Tab), Ctrl + ↓ | Baja un lugar |
+| Mueves un texto, pasas a "Fotos", mueves una foto y "Guardar orden" | Cambiar de pestaña no pregunta; un solo "Orden guardado."; B y C ven los dos órdenes |
+| Sin textos sueltos, eliges "Textos" | "Todavía no hay textos sueltos." y, para A y B, "Escribe el primero con «Escribir»." |
+| Escribes un texto nuevo | Queda al final |
+| Con C (lector) | Las tarjetas sin agarradera ni ayuda |
+
 **Descargar fotos (A4c).** No cambia la base. En un álbum de A con fotos,
 con B de editor y C de lector:
 
@@ -409,22 +425,22 @@ fotos y textos, con B de editor y C de lector:
 
 | Haces | Ves |
 |---|---|
-| Abres el álbum | Arriba, "Contenido · Recuerdos"; empieza en Contenido |
-| Tocas "Recuerdos" sin ninguno | "Todavía no hay recuerdos en este álbum."; A y B ven "Generar recuerdo" abajo, C no |
-| "Generar recuerdo" | Paso 1 de 2: "Fotos · N" y "Textos sueltos · N"; cada toque numera lo que eliges |
+| Abres el álbum | Bajo el encabezado, la tarjeta "Recuerdos · N" (A y B: "Ver y generar recuerdos"; C: "Ver los recuerdos") y debajo "Fotos · Textos", que empieza en Fotos (D111) |
+| Tocas la tarjeta sin ninguno | La página "Recuerdos" con el nombre del álbum y "Todavía no hay recuerdos en este álbum."; A y B ven "Generar recuerdo" abajo, C no; "Volver" regresa al álbum |
+| "Generar recuerdo" | Paso 1 de 2: "Fotos · N" y "Textos sueltos · N"; cada foto que eliges lleva su número entre las fotos |
 | Eliges 10 fotos e intentas una más | "Puedes elegir hasta 10 fotos." y la 11 no se marca |
 | Tocas la X con algo elegido | "¿Salir sin generar?" con "Salir" y "Seguir eligiendo" |
-| "Siguiente" | Paso 2 de 2: TÍTULO, la lista para ordenar (mantén presionado o usa el asa) y "Quitar texto" en las fotos con texto |
+| "Siguiente" | Paso 2 de 2: TÍTULO, la ayuda para ordenar, las listas FOTOS y TEXTOS SUELTOS ("va con la foto N") y "Quitar texto" en las fotos con texto |
 | Solo fotos sin texto | El pie dice que será un collage; con algún texto, un libro y sus páginas |
 | "Generar recuerdo" sin título | El botón no se puede tocar |
 | "Generar recuerdo" | "Armando tu recuerdo" con la barra; a los pocos segundos se abre solo |
-| "Volver al álbum" mientras se arma | La tarjeta dice "Generándose…" y cambia sola al quedar listo |
+| "Volver a los recuerdos" mientras se arma | La tarjeta dice "Generándose…" y cambia sola al quedar listo |
 | Abres un libro | Fondo oscuro, una barra por página, flechas y "Página 1 de N"; también se pasa deslizando. En Chrome ancho, las flechas a los lados |
 | Abres un collage | La imagen entera, sin flechas |
 | "Descargar" en un collage | En Chrome baja `<título>.jpg` y "Recuerdo descargado."; en el teléfono "Recuerdo guardado en tu teléfono." (galería, álbum "Memories") |
 | "Descargar" en un libro | "Esta página" o "Todas las páginas (N)": `<título>-01.jpg`, `-02.jpg`… Chrome pregunta una vez si permite varias descargas |
 | Con C, abres uno | Solo "Descargar"; con B, "Eliminar" solo en los que generó B |
-| "Eliminar" | "¿Eliminar "<título>"?"; al confirmar vuelves a Recuerdos, el contador baja y sale "Recuerdo eliminado." |
+| "Eliminar" | "¿Eliminar "<título>"?"; al confirmar vuelves a la página de recuerdos, el contador baja y sale "Recuerdo eliminado." |
 | A saca a B mientras B tiene la hoja abierta, y B confirma | "Ya no puedes eliminar este recuerdo." |
 | A borra uno que B tiene abierto, y B toca "Descargar" | "Este recuerdo ya no está disponible." |
 | Una foto del recuerdo se borra mientras eliges | Al generar, "Algo de lo que elegiste cambió en el álbum…": se quita de lo elegido y lo demás se queda |

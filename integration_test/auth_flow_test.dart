@@ -510,14 +510,14 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
 }
 
 /// En el álbum con dos fotos: genera un collage con las dos, espera a que
-/// la API lo arme, lo abre, lo descarga y lo elimina; vuelve a Contenido
-/// (memories M1, HU-02 a HU-07). Las pantallas de recuerdos tienen
+/// la API lo arme, lo abre, lo descarga y lo elimina; vuelve al álbum
+/// (memories M1 y M1c, HU-02 a HU-07). Las pantallas de recuerdos tienen
 /// indicadores que giran mientras esperan: se toca con [_press], sin
 /// `pumpAndSettle`.
 Future<void> _memories(WidgetTester tester) async {
   // "Orden guardado." taparía el pie del paso 1.
   await _waitFor(tester, find.byType(SnackBar), gone: true);
-  await _tap(tester, find.text('Recuerdos'));
+  await _tap(tester, find.text('Recuerdos · 0'));
   await _waitFor(tester, find.text('Todavía no hay recuerdos en este álbum.'));
   await _press(tester, find.widgetWithText(FilledButton, 'Generar recuerdo'));
   final tiles = find.byType(ChoosablePhotoTile);
@@ -546,7 +546,8 @@ Future<void> _memories(WidgetTester tester) async {
   await _waitFor(tester, find.text('Recuerdo eliminado.'));
   await _waitFor(tester, find.text('Todavía no hay recuerdos en este álbum.'));
   await _waitFor(tester, find.byType(SnackBar), gone: true);
-  await _tap(tester, find.text('Contenido'));
+  await _tap(tester, find.byTooltip('Volver'));
+  await _waitFor(tester, find.text('Recuerdos · 0'));
 }
 
 /// Como [_tap], pero sin esperar a que todo quede quieto.
@@ -566,6 +567,8 @@ Future<void> _texts(WidgetTester tester) async {
   await _tap(tester, find.text('Escribir'));
   await _type(tester, 'Texto', 'Fue el mejor viaje.');
   await _tap(tester, find.text('Guardar en el álbum'));
+  // Los textos tienen su pestaña (memories M1c).
+  await _tap(tester, find.text('Textos'));
   await _waitFor(tester, find.text('TEXTOS SUELTOS · 1'));
   await _waitFor(tester, find.text('“Fue el mejor viaje.”'));
   await _waitFor(tester, find.byType(SnackBar), gone: true);
@@ -581,8 +584,9 @@ Future<void> _texts(WidgetTester tester) async {
   await _tap(tester, find.text('Borrar texto'));
   await _tap(tester, find.widgetWithText(FilledButton, 'Borrar texto'));
   await _waitFor(tester, find.text('Texto borrado.'));
-  await _waitFor(tester, find.textContaining('TEXTOS SUELTOS'), gone: true);
+  await _waitFor(tester, find.text('Todavía no hay textos sueltos.'));
   await _waitFor(tester, find.byType(SnackBar), gone: true);
+  await _tap(tester, find.text('Fotos'));
 }
 
 /// En el álbum con dos fotos, el dueño pasa la primera al segundo lugar y

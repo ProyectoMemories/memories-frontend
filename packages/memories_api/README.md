@@ -99,6 +99,7 @@ Class | Method | HTTP request | Description
 [*CoverApi*](doc/CoverApi.md) | [**removeCoverApiV1AlbumsAlbumIdCoverDelete**](doc/CoverApi.md#removecoverapiv1albumsalbumidcoverdelete) | **DELETE** /api/v1/albums/{album_id}/cover | Remove Cover
 [*CoverApi*](doc/CoverApi.md) | [**setCoverPhotoApiV1AlbumsAlbumIdCoverPut**](doc/CoverApi.md#setcoverphotoapiv1albumsalbumidcoverput) | **PUT** /api/v1/albums/{album_id}/cover | Set Cover Photo
 [*CoverApi*](doc/CoverApi.md) | [**uploadCoverApiV1AlbumsAlbumIdCoverUploadPut**](doc/CoverApi.md#uploadcoverapiv1albumsalbumidcoveruploadput) | **PUT** /api/v1/albums/{album_id}/cover/upload | Upload Cover
+[*DescriptionsApi*](doc/DescriptionsApi.md) | [**arrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut**](doc/DescriptionsApi.md#arrangetextsapiv1albumsalbumiddescriptionsorderput) | **PUT** /api/v1/albums/{album_id}/descriptions/order | Arrange Texts
 [*DescriptionsApi*](doc/DescriptionsApi.md) | [**changeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch**](doc/DescriptionsApi.md#changedescriptionapiv1albumsalbumiddescriptionsdescriptionidpatch) | **PATCH** /api/v1/albums/{album_id}/descriptions/{description_id} | Change Description
 [*DescriptionsApi*](doc/DescriptionsApi.md) | [**deleteDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdDelete**](doc/DescriptionsApi.md#deletedescriptionapiv1albumsalbumiddescriptionsdescriptioniddelete) | **DELETE** /api/v1/albums/{album_id}/descriptions/{description_id} | Delete Description
 [*DescriptionsApi*](doc/DescriptionsApi.md) | [**listDescriptionsApiV1AlbumsAlbumIdDescriptionsGet**](doc/DescriptionsApi.md#listdescriptionsapiv1albumsalbumiddescriptionsget) | **GET** /api/v1/albums/{album_id}/descriptions | List Descriptions
@@ -138,6 +139,7 @@ Class | Method | HTTP request | Description
  - [AlbumRole](doc/AlbumRole.md)
  - [AlbumTagsResponse](doc/AlbumTagsResponse.md)
  - [ArrangePhotosRequest](doc/ArrangePhotosRequest.md)
+ - [ArrangeTextsRequest](doc/ArrangeTextsRequest.md)
  - [BaseCategory](doc/BaseCategory.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ChangeUsernameRequest](doc/ChangeUsernameRequest.md)
@@ -187,6 +189,7 @@ Class | Method | HTTP request | Description
  - [ResetPasswordRequest](doc/ResetPasswordRequest.md)
  - [Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost](doc/Response422AddAlbumTagApiV1AlbumsAlbumIdTagsPost.md)
  - [Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut](doc/Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut.md)
+ - [Response422ArrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut](doc/Response422ArrangeTextsApiV1AlbumsAlbumIdDescriptionsOrderPut.md)
  - [Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch](doc/Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch.md)
  - [Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch](doc/Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch.md)
  - [Response422CreateAlbumApiV1AlbumsPost](doc/Response422CreateAlbumApiV1AlbumsPost.md)

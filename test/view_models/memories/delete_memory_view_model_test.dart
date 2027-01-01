@@ -75,7 +75,9 @@ void main() {
     expect(listed(container), ['m2']);
     expect(container.read(albumProvider('a1')).value!.memoryCount, 1);
     expect(
-      container.read(albumNoticeProvider.notifier).take(AlbumNoticePlace.album),
+      container
+          .read(albumNoticeProvider.notifier)
+          .take(AlbumNoticePlace.memories),
       memoryDeletedNotice,
     );
   });

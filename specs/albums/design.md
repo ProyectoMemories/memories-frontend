@@ -746,6 +746,8 @@ foto y portada como `ImageProvider`), nunca al repositorio. `Album` suma
 
 **Subir fotos** (`upload_photos_view.dart`, ruta `/albums/:id/photos/new`):
 abre la galería al entrar (si se cancela sin elegir, vuelve al álbum).
+Si después se quitan todas las de la tira, dice "No hay fotos elegidas." y
+ofrece "Elegir fotos" (prueba manual del 2026-12-29: quedaba vacía).
 Tira (`picked_photo_strip.dart`), "FOTO 1 DE 3", el campo "Fecha de la
 foto" (`AppPickerField`) que abre `photo_date_sheet.dart` (ruedas de día
 con "Sin día" primero, mes y año de 1900 al actual; no deja pasar de hoy),
@@ -1486,7 +1488,7 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 ### 18.5 Pantallas y widgets (`lib/views/albums/`)
 
 - `album_view.dart`: el `action` de `AlbumHeader` pasa a ser `AlbumActions` (nuevo, `album_actions.dart`): "Subir fotos" y "Escribir" en una fila, de igual ancho. El lector no ve ninguno, como hoy.
-- `album_texts_section.dart` (nuevo): título "TEXTOS SUELTOS · N" (`labelMedium`, como "FOTOS"), las tarjetas y `LoadMore`. No se ve si N es 0. Va antes de `AlbumPhotosSection` (P1).
+- `album_texts_section.dart` (nuevo): título "TEXTOS SUELTOS · N" (`labelMedium`, como "FOTOS"), las tarjetas y `LoadMore`. No se ve si N es 0. Va antes de `AlbumPhotosSection` (P1). Desde D111 (M1c de memories) es la pestaña Textos, con "Todavía no hay textos sueltos." si N es 0.
 - `text_card.dart` (nuevo): la tarjeta de 18.1. Hasta 6 líneas y "Ver todo" / "Ver menos" (P6). Si `canChange` o `canDelete`, toda la tarjeta es un botón (con el ícono `more_horiz`) que abre `text_options_sheet.dart` (P5, con `AppSheet` y `OptionRow`, como la hoja de un miembro).
 - `delete_text_sheet.dart` (nuevo): "¿Borrar este texto?", como `delete_photo_sheet.dart`.
 - `photo_text_quote.dart` (nuevo): el texto de la foto con el borde dorado y el autor ("Escrito por ti", "Escrito por Ana Ríos", "Escrito por una cuenta eliminada").
@@ -1532,3 +1534,52 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 - **Atrás del navegador en la web:** no pasa por `PopScope`, así que no pregunta "¿Dejar el texto sin guardar?" (igual que en los demás formularios).
 - El título de la pantalla sale de lo que había al abrirla (`state.original`), no de la foto: al guardar no cambia mientras se cierra.
 - Android sigue sin probarse en el emulador; se prueba con dobles y en Chrome.
+
+## 19. A5b · Ordenar los textos sueltos (HU-48, RN-94, D109)
+
+**API.** `PUT /api/v1/albums/{id}/descriptions/order` con
+`{"description_ids": [...]}` (`DescriptionsRepository.arrange`); errores
+`text_order_outdated`, `text_order_changed` e `invalid_text_order` en
+`ApiErrorCode`. La lista ya llega por posición: sin ordenar, del primero al
+último que se escribió.
+
+**ViewModels.**
+- `AlbumTextsViewModel`: `added` pone el texto al final (si faltan páginas
+  no lo agrega: llegará con "Cargar más"); `applyOrder(ids)`; 409
+  `text_order_changed` en "Cargar más" vuelve a empezar sin error.
+- `TextArrangementViewModel` (familia por álbum, autoDispose), igual que
+  `PhotoArrangementViewModel` (§16): borrador `draftIds`, `move`,
+  `discard` y `save({announce})`, que pide todas las páginas y manda la
+  lista entera; 409 `text_order_outdated` deja el borrador con "Los textos
+  del álbum cambiaron mientras ordenabas. Vuelve a intentarlo."; 403 avisa
+  "Ya no puedes ordenar los textos de este álbum." y recarga; 404 recarga el
+  álbum. `PhotoArrangementViewModel.save` también recibe `announce` y
+  devuelve si guardó.
+
+**Vista.**
+- `AlbumTextsSection`: con `canArrange` y 2 textos o más, la ayuda
+  "Arrastra un texto para cambiarlo de lugar (en el teléfono, mantenlo
+  apretado primero)." (13 px, como la de las fotos) y un
+  `SliverReorderableList`: como las fotos (`photo_draggables.dart`), con el
+  dedo la tarjeta se mantiene apretada antes de arrastrar y con el mouse se
+  arrastra al momento desde cualquier parte (un clic sin mover abre las
+  opciones); la agarradera de 44 px a la derecha es la señal (cursor de
+  mano en PC). Cambio de la prueba manual del 2026-12-29; Ctrl +
+  ↑/↓ con la tarjeta enfocada; el lector de pantalla recibe las acciones de
+  mover de la lista ("Mover hacia arriba/abajo", en español en la app). Un
+  toque sigue abriendo las opciones. El lector y con un solo texto: la
+  lista de siempre, sin agarradera.
+- `ArrangeFooter` (Pt6): desde M1c (`specs/memories/design.md`, 2026-12-30)
+  el álbum se divide en "Fotos · Textos" y los recuerdos tienen su página;
+  el pie es uno para las dos pestañas y cambiar de pestaña no pregunta. Se
+  ve si cambiaron las fotos o los textos;
+  "Guardar orden" guarda las fotos (sin aviso si faltan los textos) y
+  después los textos; un solo "Orden guardado." al final; muestra el error
+  de la parte que falló. "Descartar" vuelve las dos. Salir del álbum con
+  cambios pide confirmar ("Las fotos y los textos quedan en el orden de
+  antes.").
+
+**Pruebas.** Repositorio (PUT y errores); `AlbumTextsViewModel` (al final,
+`applyOrder`, 409 en "Cargar más"); `TextArrangementViewModel` (mover,
+descartar, guardar con páginas, 409, 403, sin red, sin cambios); widgets por
+rol, teclado, lector de pantalla, 409, pie compartido y salir con cambios.

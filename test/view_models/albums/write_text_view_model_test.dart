@@ -116,7 +116,7 @@ void main() {
     const target = NewStandaloneText(albumId);
 
     test(
-      'manda el texto sin los bordes; va primero y suma al conteo',
+      'manda el texto sin los bordes; va al final y suma al conteo',
       () async {
         final c = await buildContainer(target);
         vm(c, target).setText('  Hola  ');
@@ -124,7 +124,7 @@ void main() {
         expect(await vm(c, target).save(), isTrue);
 
         expect(texts.writeCalls, [(albumId, 'Hola')]);
-        expect(textIds(c), ['nuevo', 't2', 't1']);
+        expect(textIds(c), ['t2', 't1', 'nuevo']);
         expect(textCount(c), 3);
         expect(notice(c, AlbumNoticePlace.album), textSavedInAlbumNotice);
       },

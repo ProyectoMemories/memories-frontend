@@ -78,6 +78,13 @@ enum ApiErrorCode {
   /// La lista mandada repite fotos: no debería pasar.
   invalidPhotoOrder('invalid_photo_order'),
 
+  /// Orden de los textos sueltos (A5b, RN-94), como el de las fotos: otro
+  /// orden guardado mientras se pasaban las páginas (se vuelve a empezar),
+  /// textos escritos o borrados mientras se ordenaba, o uno repetido.
+  textOrderChanged('text_order_changed'),
+  textOrderOutdated('text_order_outdated'),
+  invalidTextOrder('invalid_text_order'),
+
   /// Recuerdos (M1): algo elegido ya no es del álbum o cambió (se recarga la
   /// selección).
   invalidMemory('invalid_memory'),

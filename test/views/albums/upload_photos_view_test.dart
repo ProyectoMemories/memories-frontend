@@ -300,6 +300,23 @@ void main() {
     expect(find.text('Subir 2 fotos'), findsOneWidget);
   });
 
+  testWidgets('al quitar todas, ofrece elegir otras', (tester) async {
+    final app = await openAlbum(tester, picked: [fakePicked('a.jpg')]);
+    await tapUpload(tester);
+
+    await tester.tap(find.bySemanticsLabel('Quitar esta foto'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(noPhotosPickedText), findsOneWidget);
+    expect(find.textContaining('Subir 1'), findsNothing);
+
+    app.picker.many = [fakePicked('b.jpg'), fakePicked('c.jpg')];
+    await tester.tap(find.widgetWithText(FilledButton, 'Elegir fotos'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('FOTO 1 DE 2'), findsOneWidget);
+  });
+
   testWidgets('la hoja no deja elegir meses futuros', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

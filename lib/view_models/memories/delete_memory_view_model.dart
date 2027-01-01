@@ -49,7 +49,7 @@ class DeleteMemoryViewModel extends Notifier<DeleteMemoryState>
     }
     ref
         .read(albumNoticeProvider.notifier)
-        .show(memoryDeletedNotice, AlbumNoticePlace.album);
+        .show(memoryDeletedNotice, AlbumNoticePlace.memories);
     if (!ref.mounted) return true;
     ref
         .read(albumMemoriesProvider(_args.albumId).notifier)
