@@ -134,7 +134,7 @@ rutas `/albums/new` y `/albums/:id/edit`):
 - Barra: volver a la izquierda; "⋯" a la derecha solo si `role == owner`.
 - Chip de la categoría (28 px, 12 px); nombre en Fraunces 700, 30 px;
   "Eres dueño · 12–16 mar 2026" en 13 px, `textSecondary`.
-- Descripción en una `card` (radio 16) con Fraunces cursiva 15 px.
+- Descripción en una `card` (radio 16) con `quoteStyle(15)` (Nunito Sans 400; ver 18.1).
 - Lugar de las fotos: texto `textSecondary` "Pronto podrás subir fotos aquí."
 - Cargando: indicador; error: `RetryMessage`; 404: "Este álbum ya no está
   disponible." y "Volver a Inicio".
@@ -1446,10 +1446,11 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
   - "Subir fotos" y "Escribir" (ícono de tres líneas), `btn2` lado a lado con 8 px entre ellos. El mockup los hace de 48 px; aquí se usa `SecondaryButton` con su alto de siempre, para que sean iguales a los de "Foto".
   - Leyenda junto al título: ícono de 13 px + "texto", ícono + "lugar", 12 px w700 `textSecondary`, 10 px entre las dos.
   - Ícono en la miniatura: círculo de 24 px `surface` con el ícono de 14 px `primary`, abajo a la izquierda a 6 px (el del lugar, abajo a la derecha).
-  - Tarjeta del texto suelto: `surface` (radio 16; sin sombra, como la tarjeta del lector), padding 12/14, ícono de 18 px `primary` a la izquierda con 10 px de espacio; texto en Fraunces itálica 15, interlineado 1,45, entre comillas “…”; debajo, 3 px, el autor en 12 px w700 `textSecondary`.
+  - Tarjeta del texto suelto: `surface` (radio 16; sin sombra, como la tarjeta del lector), padding 12/14, ícono de 18 px `primary` a la izquierda con 10 px de espacio; texto en `quoteStyle(15)`, entre comillas “…”; debajo, 3 px, el autor en 12 px w700 `textSecondary`. Si se puede tocar, a la derecha un ícono `more_horiz` de 20 px `textSecondary` (solo señal: el botón sigue siendo toda la tarjeta).
+  - **Ajustado en la prueba manual de M1 (2026-12-29):** el mockup usaba Fraunces itálica para los textos, pero desentonaba con el resto. `quoteStyle` pasa a Nunito Sans 400, interlineado 1,5, `textPrimary`, en el campo, la tarjeta, "Foto", la descripción del álbum y los pasos de "Generar recuerdo". Y sin el ícono no se notaba que la tarjeta abre "Corregir texto" y "Borrar texto".
   - Aviso oscuro "Texto guardado en el álbum" con el visto en dorado (`AppToast`).
-- **V4Descripcion:** X "Cerrar" a la izquierda y "Escribir" en la barra; h1 "Un texto para el álbum"; subtítulo "Cuenta algo que las fotos no muestran. Después podrás usarlo al generar un recuerdo."; etiqueta TEXTO; campo en Fraunces itálica, alto mínimo 260; contador "112 / 2000" a la derecha; pie con "Guardar en el álbum".
-- **V4Foto:** el texto debajo de la fecha, Fraunces itálica 17, entre comillas, con borde izquierdo de 3 px dorado (`#E2A93B`; hoy existe solo como `AppColors.toastIcon`, se agrega `AppColors.accent` con ese valor y el aviso lo usa) y 14 px de padding a la izquierda.
+- **V4Descripcion:** X "Cerrar" a la izquierda y "Escribir" en la barra; h1 "Un texto para el álbum"; subtítulo "Cuenta algo que las fotos no muestran. Después podrás usarlo al generar un recuerdo."; etiqueta TEXTO; campo en `quoteStyle(16)`, alto mínimo 260; contador "112 / 2000" a la derecha; pie con "Guardar en el álbum".
+- **V4Foto:** el texto debajo de la fecha, `quoteStyle(17)`, entre comillas, con borde izquierdo de 3 px dorado (`#E2A93B`; hoy existe solo como `AppColors.toastIcon`, se agrega `AppColors.accent` con ese valor y el aviso lo usa) y 14 px de padding a la izquierda.
 
 ### 18.2 Datos (`lib/repositories/`)
 
@@ -1486,7 +1487,7 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 
 - `album_view.dart`: el `action` de `AlbumHeader` pasa a ser `AlbumActions` (nuevo, `album_actions.dart`): "Subir fotos" y "Escribir" en una fila, de igual ancho. El lector no ve ninguno, como hoy.
 - `album_texts_section.dart` (nuevo): título "TEXTOS SUELTOS · N" (`labelMedium`, como "FOTOS"), las tarjetas y `LoadMore`. No se ve si N es 0. Va antes de `AlbumPhotosSection` (P1).
-- `text_card.dart` (nuevo): la tarjeta de 18.1. Hasta 6 líneas y "Ver todo" / "Ver menos" (P6). Si `canChange` o `canDelete`, toda la tarjeta es un botón que abre `text_options_sheet.dart` (P5, con `AppSheet` y `OptionRow`, como la hoja de un miembro).
+- `text_card.dart` (nuevo): la tarjeta de 18.1. Hasta 6 líneas y "Ver todo" / "Ver menos" (P6). Si `canChange` o `canDelete`, toda la tarjeta es un botón (con el ícono `more_horiz`) que abre `text_options_sheet.dart` (P5, con `AppSheet` y `OptionRow`, como la hoja de un miembro).
 - `delete_text_sheet.dart` (nuevo): "¿Borrar este texto?", como `delete_photo_sheet.dart`.
 - `photo_text_quote.dart` (nuevo): el texto de la foto con el borde dorado y el autor ("Escrito por ti", "Escrito por Ana Ríos", "Escrito por una cuenta eliminada").
 - `photo_details.dart`: debajo de la fecha y el autor de la foto, `PhotoTextQuote` si hay texto. Debajo de "Descargar", en su propia fila (`photo_text_actions.dart`): "Escribir un texto" (sin texto y `canWritePhotoText`), o "Corregir texto"/"Reemplazar texto" (`canChange`) y "Borrar texto" (`canDelete`). Después, como hoy, "Editar" y "Borrar" juntos y la portada.
@@ -1494,7 +1495,7 @@ P1 a P7 aprobadas el 2026-12-27 (D107).
 - `album_photos_section.dart`: la leyenda a la derecha de "FOTOS" (P3), con "texto" y "lugar" solo si alguna foto cargada lo tiene.
 - `album_texts_section.dart` no pide la lista si el conteo es 0.
 - Compartidos nuevos: `quoteStyle` y `quoted` (`theme/app_text_styles.dart`), `AppColors.accent`, `shortDate` (`album_dates_text.dart`), `textAuthor` (`text_author.dart`); `AppTextField` suma `inputFormatters`, `style`, `counterText` y `counterSemantics` (el contador se lee "Texto, 112 de 2000 caracteres").
-- `write_text_view.dart` (nuevo, V4Descripcion): `AuthFormScaffold` con la X, el título y el subtítulo según el objetivo (P4), la miniatura de la foto si es para una foto, `AppTextField` multilínea (Fraunces itálica, `minLines` para los 260 px, `showCounter`) y `BottomActions` con el botón. Al salir con cambios, `leave_text_sheet.dart` (como `leave_upload_sheet.dart`).
+- `write_text_view.dart` (nuevo, V4Descripcion): `AuthFormScaffold` con la X, el título y el subtítulo según el objetivo (P4), la miniatura de la foto si es para una foto, `AppTextField` multilínea (`quoteStyle(16)`, `minLines` para los 260 px, `showCounter`) y `BottomActions` con el botón. Al salir con cambios, `leave_text_sheet.dart` (como `leave_upload_sheet.dart`).
 - Rutas (`app_router.dart`):
   - `/albums/:id/texts/new` (texto suelto)
   - `/albums/:id/texts/:textId/edit` (corregir): toma el texto de `AlbumTextsViewModel`; si no está (se recargó la página en la web), vuelve al álbum.

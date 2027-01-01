@@ -46,6 +46,16 @@ class AlbumViewModel extends AsyncNotifier<Album?> {
     state = AsyncData(album.withTextCount(count < 0 ? 0 : count));
   }
 
+  /// Suma [delta] al conteo de recuerdos al generar o borrar uno (M1), sin
+  /// volver a pedir el álbum.
+  void changeMemoryCount(int delta) {
+    if (!ref.mounted) return;
+    final album = state.value;
+    if (album == null) return;
+    final count = album.memoryCount + delta;
+    state = AsyncData(album.withMemoryCount(count < 0 ? 0 : count));
+  }
+
   void removeTag(String name) {
     if (!ref.mounted) return;
     final album = state.value;

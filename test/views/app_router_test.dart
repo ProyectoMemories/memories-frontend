@@ -20,6 +20,13 @@ class FakeSessionNotifier extends SessionNotifier {
 }
 
 void main() {
+  test('rutas de los recuerdos (M1, design §4)', () {
+    expect(AppRoutes.album('a1'), '/albums/a1');
+    expect(AppRoutes.album('a1', memories: true), '/albums/a1?tab=recuerdos');
+    expect(AppRoutes.newMemory('a1'), '/albums/a1/memories/new');
+    expect(AppRoutes.memory('a1', 'm1'), '/albums/a1/memories/m1');
+  });
+
   group('redirectFor', () {
     String? go(SessionStatus status, String location) =>
         redirectFor(status, Uri.parse(location));

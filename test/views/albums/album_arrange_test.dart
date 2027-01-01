@@ -171,6 +171,10 @@ void main() {
   testWidgets('volver a dejarla donde estaba quita "Guardar orden"', (
     tester,
   ) async {
+    // Con el selector "Contenido · Recuerdos" (memories M1), en 800 × 600 el
+    // pie de "Guardar orden" tapa la segunda fila: se usa un alto de teléfono.
+    await tester.binding.setSurfaceSize(const Size(800, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await openAlbum(tester);
     await mouseDrag(tester, 'c', 'a');
     await mouseDrag(tester, 'c', 'b');

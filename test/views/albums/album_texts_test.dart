@@ -136,6 +136,15 @@ void main() {
   ) async {
     await openAlbum(tester);
 
+    expect(
+      find.descendant(of: card('t1'), matching: find.byIcon(Icons.more_horiz)),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: card('t2'), matching: find.byIcon(Icons.more_horiz)),
+      findsOneWidget,
+    );
+
     await tester.tap(card('t1'));
     await tester.pumpAndSettle();
 

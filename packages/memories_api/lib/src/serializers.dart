@@ -38,6 +38,7 @@ import 'package:memories_api/src/model/description_response.dart';
 import 'package:memories_api/src/model/error_response.dart';
 import 'package:memories_api/src/model/field_error.dart';
 import 'package:memories_api/src/model/forgot_password_request.dart';
+import 'package:memories_api/src/model/generate_memory_request.dart';
 import 'package:memories_api/src/model/http_validation_error.dart';
 import 'package:memories_api/src/model/health_response.dart';
 import 'package:memories_api/src/model/invitation_list_response.dart';
@@ -54,6 +55,12 @@ import 'package:memories_api/src/model/login_request.dart';
 import 'package:memories_api/src/model/member_list_response.dart';
 import 'package:memories_api/src/model/member_response.dart';
 import 'package:memories_api/src/model/member_role_request.dart';
+import 'package:memories_api/src/model/memory_creator_response.dart';
+import 'package:memories_api/src/model/memory_item_request.dart';
+import 'package:memories_api/src/model/memory_output.dart';
+import 'package:memories_api/src/model/memory_page_response.dart';
+import 'package:memories_api/src/model/memory_response.dart';
+import 'package:memories_api/src/model/memory_status.dart';
 import 'package:memories_api/src/model/photo_page_response.dart';
 import 'package:memories_api/src/model/photo_response.dart';
 import 'package:memories_api/src/model/photo_uploader_response.dart';
@@ -70,6 +77,7 @@ import 'package:memories_api/src/model/response422_arrange_photos_api_v1_albums_
 import 'package:memories_api/src/model/response422_change_description_api_v1_albums_album_id_descriptions_description_id_patch.dart';
 import 'package:memories_api/src/model/response422_change_member_role_api_v1_albums_album_id_members_user_id_patch.dart';
 import 'package:memories_api/src/model/response422_create_album_api_v1_albums_post.dart';
+import 'package:memories_api/src/model/response422_generate_memory_api_v1_albums_album_id_memories_post.dart';
 import 'package:memories_api/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart';
 import 'package:memories_api/src/model/response422_remove_album_tag_api_v1_albums_album_id_tags_name_delete.dart';
 import 'package:memories_api/src/model/response422_set_photo_description_api_v1_albums_album_id_photos_photo_id_description_put.dart';
@@ -115,6 +123,7 @@ part 'serializers.g.dart';
   ErrorResponse,
   FieldError,
   ForgotPasswordRequest,
+  GenerateMemoryRequest,
   HTTPValidationError,
   HealthResponse,
   InvitationListResponse,
@@ -131,6 +140,12 @@ part 'serializers.g.dart';
   MemberListResponse,
   MemberResponse,
   MemberRoleRequest,
+  MemoryCreatorResponse,
+  MemoryItemRequest,
+  MemoryOutput,
+  MemoryPageResponse,
+  MemoryResponse,
+  MemoryStatus,
   PhotoPageResponse,
   PhotoResponse,
   PhotoUploaderResponse,
@@ -147,6 +162,7 @@ part 'serializers.g.dart';
   Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch,
   Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch,
   Response422CreateAlbumApiV1AlbumsPost,
+  Response422GenerateMemoryApiV1AlbumsAlbumIdMemoriesPost,
   Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost,
   Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete,
   Response422SetPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut,
@@ -183,12 +199,24 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<PhotoResponse>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(AccountResponse)]),
-        () => ListBuilder<AccountResponse>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(FieldError)]),
         () => ListBuilder<FieldError>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MemberResponse)]),
+        () => ListBuilder<MemberResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AlbumListItemResponse)]),
+        () => ListBuilder<AlbumListItemResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MemoryResponse)]),
+        () => ListBuilder<MemoryResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(AccountResponse)]),
+        () => ListBuilder<AccountResponse>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(DescriptionResponse)]),
@@ -199,16 +227,12 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<LocationInner>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MemoryItemRequest)]),
+        () => ListBuilder<MemoryItemRequest>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ValidationError)]),
         () => ListBuilder<ValidationError>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(MemberResponse)]),
-        () => ListBuilder<MemberResponse>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(AlbumListItemResponse)]),
-        () => ListBuilder<AlbumListItemResponse>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(String)]),

@@ -26,6 +26,15 @@ abstract final class AppColors {
   static const toastIcon = accent;
   static const danger = Color(0xFFA3261F);
 
+  /// Visor del recuerdo (V4RecuerdoLibro, M1 design §3): fondo oscuro, botones,
+  /// textos atenuados, "Eliminar" y la barra de una página por ver.
+  static const viewerBackground = Color(0xFF2A1F1A);
+  static const viewerSurface = Color(0xFF3A2C24);
+  static const viewerText = background;
+  static const viewerMuted = Color(0xFFCBBBA4);
+  static const viewerDanger = Color(0xFFF2B8B0);
+  static const viewerTrack = label;
+
   /// Fondo del mapa mientras llegan las teselas o si no cargan (A4b, V4Foto).
   static const mapBackground = Color(0xFFE6DCC8);
 

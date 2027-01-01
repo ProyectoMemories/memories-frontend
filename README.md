@@ -55,8 +55,9 @@ flutter test                          # pruebas
 enlace del correo → reusar el enlace → desactivar y volver a entrar →
 eliminar y cancelar entrando, con un álbum creado, editado, etiquetado y borrado en
 medio; antes de borrarlo, sube dos fotos con un lugar, le quita el lugar a
-una con "Editar", pone una de portada, la borra, sube una imagen de portada,
-la ve en Inicio y la quita)
+una con "Editar", genera un collage con las dos, espera a que la API lo
+arme, lo abre, lo descarga y lo elimina, pone una de portada, la borra, sube
+una imagen de portada, la ve en Inicio y la quita)
 contra el backend local, en el emulador y en Chrome. Crea una cuenta nueva
 `it.<número>@ejemplo.pe` en cada corrida y lee los enlaces de Mailpit. Las
 fotos no salen de la galería: la prueba usa un doble de `PhotoPicker` con PNG
@@ -399,6 +400,34 @@ con B de editor y C de lector:
 | Con B, en la foto de A | No ve "Escribir un texto" (RN-91) |
 | Con A, en el texto que B le puso a su foto | "Reemplazar texto" y "Borrar texto" |
 | Borras una foto con texto | Su texto también se va (RN-64) |
+
+## Probar recuerdos contra el backend local
+
+Necesita el backend con el módulo de recuerdos (M1, `memories-backend` en
+`main`) y MinIO levantado (`docker compose up -d`). En un álbum de A con
+fotos y textos, con B de editor y C de lector:
+
+| Haces | Ves |
+|---|---|
+| Abres el álbum | Arriba, "Contenido · Recuerdos"; empieza en Contenido |
+| Tocas "Recuerdos" sin ninguno | "Todavía no hay recuerdos en este álbum."; A y B ven "Generar recuerdo" abajo, C no |
+| "Generar recuerdo" | Paso 1 de 2: "Fotos · N" y "Textos sueltos · N"; cada toque numera lo que eliges |
+| Eliges 10 fotos e intentas una más | "Puedes elegir hasta 10 fotos." y la 11 no se marca |
+| Tocas la X con algo elegido | "¿Salir sin generar?" con "Salir" y "Seguir eligiendo" |
+| "Siguiente" | Paso 2 de 2: TÍTULO, la lista para ordenar (mantén presionado o usa el asa) y "Quitar texto" en las fotos con texto |
+| Solo fotos sin texto | El pie dice que será un collage; con algún texto, un libro y sus páginas |
+| "Generar recuerdo" sin título | El botón no se puede tocar |
+| "Generar recuerdo" | "Armando tu recuerdo" con la barra; a los pocos segundos se abre solo |
+| "Volver al álbum" mientras se arma | La tarjeta dice "Generándose…" y cambia sola al quedar listo |
+| Abres un libro | Fondo oscuro, una barra por página, flechas y "Página 1 de N"; también se pasa deslizando. En Chrome ancho, las flechas a los lados |
+| Abres un collage | La imagen entera, sin flechas |
+| "Descargar" en un collage | En Chrome baja `<título>.jpg` y "Recuerdo descargado."; en el teléfono "Recuerdo guardado en tu teléfono." (galería, álbum "Memories") |
+| "Descargar" en un libro | "Esta página" o "Todas las páginas (N)": `<título>-01.jpg`, `-02.jpg`… Chrome pregunta una vez si permite varias descargas |
+| Con C, abres uno | Solo "Descargar"; con B, "Eliminar" solo en los que generó B |
+| "Eliminar" | "¿Eliminar "<título>"?"; al confirmar vuelves a Recuerdos, el contador baja y sale "Recuerdo eliminado." |
+| A saca a B mientras B tiene la hoja abierta, y B confirma | "Ya no puedes eliminar este recuerdo." |
+| A borra uno que B tiene abierto, y B toca "Descargar" | "Este recuerdo ya no está disponible." |
+| Una foto del recuerdo se borra mientras eliges | Al generar, "Algo de lo que elegiste cambió en el álbum…": se quita de lo elegido y lo demás se queda |
 
 ## Cliente de la API
 

@@ -27,6 +27,8 @@ import 'auth/underage_view.dart';
 import 'auth/verify_email_view.dart';
 import 'home_view.dart';
 import 'legal/privacy_policy_view.dart';
+import 'memories/generate_memory_view.dart';
+import 'memories/memory_view.dart';
 import 'not_found_view.dart';
 import 'users/admin_accounts_view.dart';
 import 'users/edit_profile_view.dart';
@@ -51,7 +53,12 @@ abstract final class AppRoutes {
   static const editProfile = '/profile/edit';
   static const adminAccounts = '/profile/admin';
   static const newAlbum = '/albums/new';
-  static String album(String id) => '/albums/$id';
+
+  /// Con [memories], el álbum se abre en la pestaña Recuerdos (P1 de M1).
+  static String album(String id, {bool memories = false}) =>
+      memories ? '/albums/$id?$albumTabParam=$memoriesTab' : '/albums/$id';
+  static const albumTabParam = 'tab';
+  static const memoriesTab = 'recuerdos';
   static String editAlbum(String id) => '/albums/$id/edit';
   static String albumMembers(String id) => '/albums/$id/members';
   static String inviteToAlbum(String id) => '/albums/$id/members/invite';
@@ -64,6 +71,9 @@ abstract final class AppRoutes {
       '/albums/$id/texts/$textId/edit';
   static String photoText(String id, String photoId) =>
       '/albums/$id/photos/$photoId/text';
+  static String newMemory(String id) => '/albums/$id/memories/new';
+  static String memory(String id, String memoryId) =>
+      '/albums/$id/memories/$memoryId';
 }
 
 /// Rutas que se ven sin sesión. Con sesión llevan a Inicio, salvo las de
@@ -247,8 +257,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/albums/:id',
-        builder: (context, state) =>
-            AlbumView(albumId: state.pathParameters['id']!),
+        builder: (context, state) => AlbumView(
+          albumId: state.pathParameters['id']!,
+          initialTab:
+              state.uri.queryParameters[AppRoutes.albumTabParam] ==
+                  AppRoutes.memoriesTab
+              ? AlbumTab.memories
+              : AlbumTab.content,
+        ),
         routes: [
           GoRoute(
             path: 'edit',
@@ -272,6 +288,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'photos/new',
             builder: (context, state) =>
                 UploadPhotosView(albumId: state.pathParameters['id']!),
+          ),
+          // "new" antes que ":memoryId", como en las fotos.
+          GoRoute(
+            path: 'memories/new',
+            builder: (context, state) =>
+                GenerateMemoryView(albumId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'memories/:memoryId',
+            builder: (context, state) => MemoryView(
+              albumId: state.pathParameters['id']!,
+              memoryId: state.pathParameters['memoryId']!,
+            ),
           ),
           GoRoute(
             path: 'cover',

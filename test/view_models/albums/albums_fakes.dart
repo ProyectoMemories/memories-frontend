@@ -13,6 +13,7 @@ Album fakeAlbum(
   AlbumOwner? owner,
   AlbumCover? cover,
   int textCount = 0,
+  int memoryCount = 0,
 }) => Album(
   id: id ?? 'id-$name',
   name: name,
@@ -24,6 +25,7 @@ Album fakeAlbum(
   owner: owner,
   cover: cover,
   standaloneTextCount: textCount,
+  memoryCount: memoryCount,
 );
 
 /// Doble del repositorio: responde lo que el test indique y guarda los

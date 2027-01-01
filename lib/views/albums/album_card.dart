@@ -1,11 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../repositories/albums_repository.dart';
 import '../../view_models/albums/photo_images.dart';
 import '../theme/app_colors.dart';
+import '../widgets/polaroid_frame.dart';
 import 'album_dates_text.dart';
 
 /// Color de la categoría: el fondo del álbum sin portada, o mientras carga.
@@ -39,8 +38,6 @@ class AlbumCard extends StatelessWidget {
   /// 104 px en el teléfono y 150 px en PC (W4Inicio).
   final double coverHeight;
 
-  static const _degrees = [-2.0, 1.5, 1.0, -1.5];
-
   /// Bajo el nombre: la fecha en los míos; en los compartidos, de quién es
   /// y mi rol ("De Ana Ríos · Editor", P4 de A3b).
   String? get _detail {
@@ -65,59 +62,41 @@ class AlbumCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final detail = _detail;
-    return Semantics(
-      container: true,
-      button: true,
+    return PolaroidFrame(
+      index: index,
       label: _spoken,
-      excludeSemantics: true,
       onTap: onTap,
-      child: Transform.rotate(
-        angle: _degrees[index % _degrees.length] * math.pi / 180,
-        child: Material(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(4),
-          shadowColor: AppColors.polaroidShadow,
-          elevation: 3,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(4),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Cover(album: album, height: coverHeight),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          album.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontSize: 15,
-                            height: 1.2,
-                          ),
-                        ),
-                        if (detail != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            detail,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.labelSmall,
-                          ),
-                        ],
-                      ],
-                    ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Cover(album: album, height: coverHeight),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 8, 2, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  album.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontSize: 15,
+                    height: 1.2,
+                  ),
+                ),
+                if (detail != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    detail,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall,
                   ),
                 ],
-              ),
+              ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

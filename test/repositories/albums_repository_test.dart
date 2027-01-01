@@ -20,6 +20,7 @@ Map<String, Object?> albumBody({
   String role = 'owner',
   List<Map<String, Object?>>? tags,
   int standaloneDescriptionCount = 0,
+  int memoryCount = 0,
 }) => {
   'id': id,
   'name': name,
@@ -33,6 +34,7 @@ Map<String, Object?> albumBody({
   'updated_at': '2026-12-10T15:04:05Z',
   'tags': ?tags,
   'standalone_description_count': standaloneDescriptionCount,
+  'memory_count': memoryCount,
 };
 
 /// Un álbum de la lista: trae a su dueño (A3b, design.md §11.1).
@@ -134,6 +136,19 @@ void main() {
 
     expect(album.standaloneTextCount, 3);
     expect(album.withTags(const []).standaloneTextCount, 3);
+  });
+
+  test('album trae cuántos recuerdos tiene (M1)', () async {
+    adapter.handler = (_) async => jsonReply(
+      200,
+      albumBody(standaloneDescriptionCount: 2, memoryCount: 4),
+    );
+
+    final album = await buildRepository().album(albumId);
+
+    expect(album.memoryCount, 4);
+    final changed = album.withMemoryCount(3).withTextCount(1);
+    expect((changed.memoryCount, changed.standaloneTextCount), (3, 1));
   });
 
   test('album trae las etiquetas con removable; la lista no trae', () async {

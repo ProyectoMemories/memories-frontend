@@ -3,7 +3,8 @@
 // (users, HU-02) → crear, editar, etiquetar y borrar un álbum (albums A1 y
 // A2), invitar y anular (A3), ver las personas (A3b), y subir fotos,
 // elegir, subir y quitar la portada, verla en Inicio y borrar una foto
-// (A4a), ponerle lugar al subir, verlo y quitarlo con "Editar" (A4b) →
+// (A4a), ponerle lugar al subir, verlo y quitarlo con "Editar" (A4b),
+// generar un collage, verlo, descargarlo y eliminarlo (memories M1) →
 // cambiar
 // contraseña → logout → recuperar la contraseña con
 // el enlace del correo → reusar el enlace ya no sirve → desactivar la cuenta
@@ -37,6 +38,7 @@ import 'package:memories/repositories/photo_picker.dart';
 import 'package:memories/repositories/places_repository.dart';
 import 'package:memories/repositories/session/token_store.dart';
 import 'package:memories/view_models/albums/download_photo_view_model.dart';
+import 'package:memories/view_models/memories/download_memory_view_model.dart';
 import 'package:memories/views/albums/album_card.dart';
 import 'package:memories/views/albums/map_tiles.dart';
 import 'package:memories/views/albums/photo_date_sheet.dart';
@@ -44,6 +46,7 @@ import 'package:memories/views/albums/photo_grid.dart';
 import 'package:memories/views/albums/photo_place_card.dart';
 import 'package:memories/views/albums/text_card.dart';
 import 'package:memories/views/app_router.dart';
+import 'package:memories/views/memories/choosable_tiles.dart';
 import 'package:memories/views/widgets/app_checkbox_row.dart';
 import 'package:memories/views/widgets/app_date_field.dart';
 import 'package:memories/views/widgets/app_picker_field.dart';
@@ -427,6 +430,7 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   );
 
   await _arrange(tester);
+  await _memories(tester);
 
   // El lugar y la fecha con solo el año llegaron de la API; "Editar" le
   // pone marzo y el día 1 y le quita el lugar en un solo PATCH.
@@ -503,6 +507,57 @@ Future<void> _photos(WidgetTester tester, ProviderContainer container) async {
   await _tap(tester, find.text('Quitar portada'));
   await _waitFor(tester, find.text('Portada quitada.'));
   await _waitFor(tester, find.text('Portada quitada.'), gone: true);
+}
+
+/// En el álbum con dos fotos: genera un collage con las dos, espera a que
+/// la API lo arme, lo abre, lo descarga y lo elimina; vuelve a Contenido
+/// (memories M1, HU-02 a HU-07). Las pantallas de recuerdos tienen
+/// indicadores que giran mientras esperan: se toca con [_press], sin
+/// `pumpAndSettle`.
+Future<void> _memories(WidgetTester tester) async {
+  // "Orden guardado." taparía el pie del paso 1.
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
+  await _tap(tester, find.text('Recuerdos'));
+  await _waitFor(tester, find.text('Todavía no hay recuerdos en este álbum.'));
+  await _press(tester, find.widgetWithText(FilledButton, 'Generar recuerdo'));
+  final tiles = find.byType(ChoosablePhotoTile);
+  await _press(tester, tiles.at(1));
+  await _press(tester, tiles.first);
+  await _press(tester, find.text('Siguiente'));
+  await _type(tester, 'Título', 'Collage de prueba');
+  await _press(tester, find.widgetWithText(FilledButton, 'Generar recuerdo'));
+
+  // "Armando tu recuerdo" pregunta cada 2 s y abre el visor solo.
+  await _waitFor(
+    tester,
+    find.text('Descargar'),
+    timeout: const Duration(seconds: 60),
+  );
+  expect(find.text('Collage de prueba'), findsOneWidget);
+  await _press(tester, find.text('Descargar'));
+  await _waitFor(
+    tester,
+    find.text(kIsWeb ? memoryDownloadedNotice : memorySavedNotice),
+  );
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
+
+  await _press(tester, find.text('Eliminar'));
+  await _press(tester, find.widgetWithText(FilledButton, 'Eliminar recuerdo'));
+  await _waitFor(tester, find.text('Recuerdo eliminado.'));
+  await _waitFor(tester, find.text('Todavía no hay recuerdos en este álbum.'));
+  await _waitFor(tester, find.byType(SnackBar), gone: true);
+  await _tap(tester, find.text('Contenido'));
+}
+
+/// Como [_tap], pero sin esperar a que todo quede quieto.
+Future<void> _press(WidgetTester tester, Finder finder) async {
+  await _waitFor(tester, finder);
+  await tester.ensureVisible(finder.first);
+  await tester.pump();
+  await tester.tap(finder.first);
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 /// En el álbum: escribe un texto suelto, lo corrige y lo borra (albums A5,

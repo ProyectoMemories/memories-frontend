@@ -106,6 +106,12 @@ Class | Method | HTTP request | Description
 [*DescriptionsApi*](doc/DescriptionsApi.md) | [**writeDescriptionApiV1AlbumsAlbumIdDescriptionsPost**](doc/DescriptionsApi.md#writedescriptionapiv1albumsalbumiddescriptionspost) | **POST** /api/v1/albums/{album_id}/descriptions | Write Description
 [*HealthApi*](doc/HealthApi.md) | [**healthHealthGet**](doc/HealthApi.md#healthhealthget) | **GET** /health | Health
 [*LegalApi*](doc/LegalApi.md) | [**getPrivacyPolicyApiV1LegalPrivacyPolicyGet**](doc/LegalApi.md#getprivacypolicyapiv1legalprivacypolicyget) | **GET** /api/v1/legal/privacy-policy | Get Privacy Policy
+[*MemoryApi*](doc/MemoryApi.md) | [**deleteMemoryApiV1AlbumsAlbumIdMemoriesMemoryIdDelete**](doc/MemoryApi.md#deletememoryapiv1albumsalbumidmemoriesmemoryiddelete) | **DELETE** /api/v1/albums/{album_id}/memories/{memory_id} | Delete Memory
+[*MemoryApi*](doc/MemoryApi.md) | [**generateMemoryApiV1AlbumsAlbumIdMemoriesPost**](doc/MemoryApi.md#generatememoryapiv1albumsalbumidmemoriespost) | **POST** /api/v1/albums/{album_id}/memories | Generate Memory
+[*MemoryApi*](doc/MemoryApi.md) | [**getMemoryApiV1AlbumsAlbumIdMemoriesMemoryIdGet**](doc/MemoryApi.md#getmemoryapiv1albumsalbumidmemoriesmemoryidget) | **GET** /api/v1/albums/{album_id}/memories/{memory_id} | Get Memory
+[*MemoryApi*](doc/MemoryApi.md) | [**getMemoryPageFileApiV1AlbumsAlbumIdMemoriesMemoryIdPagesPositionFileGet**](doc/MemoryApi.md#getmemorypagefileapiv1albumsalbumidmemoriesmemoryidpagespositionfileget) | **GET** /api/v1/albums/{album_id}/memories/{memory_id}/pages/{position}/file | Get Memory Page File
+[*MemoryApi*](doc/MemoryApi.md) | [**getMemoryPageThumbnailApiV1AlbumsAlbumIdMemoriesMemoryIdPagesPositionThumbnailGet**](doc/MemoryApi.md#getmemorypagethumbnailapiv1albumsalbumidmemoriesmemoryidpagespositionthumbnailget) | **GET** /api/v1/albums/{album_id}/memories/{memory_id}/pages/{position}/thumbnail | Get Memory Page Thumbnail
+[*MemoryApi*](doc/MemoryApi.md) | [**listMemoriesApiV1AlbumsAlbumIdMemoriesGet**](doc/MemoryApi.md#listmemoriesapiv1albumsalbumidmemoriesget) | **GET** /api/v1/albums/{album_id}/memories | List Memories
 [*PhotosApi*](doc/PhotosApi.md) | [**arrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut**](doc/PhotosApi.md#arrangephotosapiv1albumsalbumidphotosorderput) | **PUT** /api/v1/albums/{album_id}/photos/order | Arrange Photos
 [*PhotosApi*](doc/PhotosApi.md) | [**deletePhotoApiV1AlbumsAlbumIdPhotosPhotoIdDelete**](doc/PhotosApi.md#deletephotoapiv1albumsalbumidphotosphotoiddelete) | **DELETE** /api/v1/albums/{album_id}/photos/{photo_id} | Delete Photo
 [*PhotosApi*](doc/PhotosApi.md) | [**getPhotoFileApiV1AlbumsAlbumIdPhotosPhotoIdFileGet**](doc/PhotosApi.md#getphotofileapiv1albumsalbumidphotosphotoidfileget) | **GET** /api/v1/albums/{album_id}/photos/{photo_id}/file | Get Photo File
@@ -145,6 +151,7 @@ Class | Method | HTTP request | Description
  - [ErrorResponse](doc/ErrorResponse.md)
  - [FieldError](doc/FieldError.md)
  - [ForgotPasswordRequest](doc/ForgotPasswordRequest.md)
+ - [GenerateMemoryRequest](doc/GenerateMemoryRequest.md)
  - [HTTPValidationError](doc/HTTPValidationError.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [InvitationListResponse](doc/InvitationListResponse.md)
@@ -161,6 +168,12 @@ Class | Method | HTTP request | Description
  - [MemberListResponse](doc/MemberListResponse.md)
  - [MemberResponse](doc/MemberResponse.md)
  - [MemberRoleRequest](doc/MemberRoleRequest.md)
+ - [MemoryCreatorResponse](doc/MemoryCreatorResponse.md)
+ - [MemoryItemRequest](doc/MemoryItemRequest.md)
+ - [MemoryOutput](doc/MemoryOutput.md)
+ - [MemoryPageResponse](doc/MemoryPageResponse.md)
+ - [MemoryResponse](doc/MemoryResponse.md)
+ - [MemoryStatus](doc/MemoryStatus.md)
  - [PhotoPageResponse](doc/PhotoPageResponse.md)
  - [PhotoResponse](doc/PhotoResponse.md)
  - [PhotoUploaderResponse](doc/PhotoUploaderResponse.md)
@@ -177,6 +190,7 @@ Class | Method | HTTP request | Description
  - [Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch](doc/Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch.md)
  - [Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch](doc/Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch.md)
  - [Response422CreateAlbumApiV1AlbumsPost](doc/Response422CreateAlbumApiV1AlbumsPost.md)
+ - [Response422GenerateMemoryApiV1AlbumsAlbumIdMemoriesPost](doc/Response422GenerateMemoryApiV1AlbumsAlbumIdMemoriesPost.md)
  - [Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost](doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md)
  - [Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete](doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md)
  - [Response422SetPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut](doc/Response422SetPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut.md)

@@ -31,6 +31,7 @@ doc/DescriptionsApi.md
 doc/ErrorResponse.md
 doc/FieldError.md
 doc/ForgotPasswordRequest.md
+doc/GenerateMemoryRequest.md
 doc/HTTPValidationError.md
 doc/HealthApi.md
 doc/HealthResponse.md
@@ -49,6 +50,13 @@ doc/LoginRequest.md
 doc/MemberListResponse.md
 doc/MemberResponse.md
 doc/MemberRoleRequest.md
+doc/MemoryApi.md
+doc/MemoryCreatorResponse.md
+doc/MemoryItemRequest.md
+doc/MemoryOutput.md
+doc/MemoryPageResponse.md
+doc/MemoryResponse.md
+doc/MemoryStatus.md
 doc/PhotoPageResponse.md
 doc/PhotoResponse.md
 doc/PhotoUploaderResponse.md
@@ -67,6 +75,7 @@ doc/Response422ArrangePhotosApiV1AlbumsAlbumIdPhotosOrderPut.md
 doc/Response422ChangeDescriptionApiV1AlbumsAlbumIdDescriptionsDescriptionIdPatch.md
 doc/Response422ChangeMemberRoleApiV1AlbumsAlbumIdMembersUserIdPatch.md
 doc/Response422CreateAlbumApiV1AlbumsPost.md
+doc/Response422GenerateMemoryApiV1AlbumsAlbumIdMemoriesPost.md
 doc/Response422InviteMemberApiV1AlbumsAlbumIdInvitationsPost.md
 doc/Response422RemoveAlbumTagApiV1AlbumsAlbumIdTagsNameDelete.md
 doc/Response422SetPhotoDescriptionApiV1AlbumsAlbumIdPhotosPhotoIdDescriptionPut.md
@@ -94,6 +103,7 @@ lib/src/api/cover_api.dart
 lib/src/api/descriptions_api.dart
 lib/src/api/health_api.dart
 lib/src/api/legal_api.dart
+lib/src/api/memory_api.dart
 lib/src/api/photos_api.dart
 lib/src/api/places_api.dart
 lib/src/api/users_api.dart
@@ -129,6 +139,7 @@ lib/src/model/description_response.dart
 lib/src/model/error_response.dart
 lib/src/model/field_error.dart
 lib/src/model/forgot_password_request.dart
+lib/src/model/generate_memory_request.dart
 lib/src/model/health_response.dart
 lib/src/model/http_validation_error.dart
 lib/src/model/invitation_list_response.dart
@@ -145,6 +156,12 @@ lib/src/model/login_request.dart
 lib/src/model/member_list_response.dart
 lib/src/model/member_response.dart
 lib/src/model/member_role_request.dart
+lib/src/model/memory_creator_response.dart
+lib/src/model/memory_item_request.dart
+lib/src/model/memory_output.dart
+lib/src/model/memory_page_response.dart
+lib/src/model/memory_response.dart
+lib/src/model/memory_status.dart
 lib/src/model/photo_page_response.dart
 lib/src/model/photo_response.dart
 lib/src/model/photo_uploader_response.dart
@@ -161,6 +178,7 @@ lib/src/model/response422_arrange_photos_api_v1_albums_album_id_photos_order_put
 lib/src/model/response422_change_description_api_v1_albums_album_id_descriptions_description_id_patch.dart
 lib/src/model/response422_change_member_role_api_v1_albums_album_id_members_user_id_patch.dart
 lib/src/model/response422_create_album_api_v1_albums_post.dart
+lib/src/model/response422_generate_memory_api_v1_albums_album_id_memories_post.dart
 lib/src/model/response422_invite_member_api_v1_albums_album_id_invitations_post.dart
 lib/src/model/response422_remove_album_tag_api_v1_albums_album_id_tags_name_delete.dart
 lib/src/model/response422_set_photo_description_api_v1_albums_album_id_photos_photo_id_description_put.dart

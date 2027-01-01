@@ -78,6 +78,13 @@ enum ApiErrorCode {
   /// La lista mandada repite fotos: no debería pasar.
   invalidPhotoOrder('invalid_photo_order'),
 
+  /// Recuerdos (M1): algo elegido ya no es del álbum o cambió (se recarga la
+  /// selección).
+  invalidMemory('invalid_memory'),
+
+  /// Llegué al tope de recuerdos de mi cuenta (RN-59).
+  tooManyMemories('too_many_memories'),
+
   /// 422 de formato: la API dice qué campos estaban mal en [ApiError.fields].
   validationError('validation_error'),
 
